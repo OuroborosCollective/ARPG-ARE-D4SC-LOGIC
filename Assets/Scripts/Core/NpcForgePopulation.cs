@@ -86,33 +86,28 @@ namespace AreArpg.Core
         private void ReceiveCreatureHit(MonsterState enemy, int amount, bool committed = false)
         {
             int prior = PlayerHealth;
+            // On the ash road a bear and two patrols can strike in the same roll window.
+            // Keep the patrols' original pressure only while they are fighting alongside the bear.
+            bool jointFight = Progression.EntryAct == 3 && Progression.Road.Started &&
+                !Progression.Road.Bear.IsDead && Monsters.Contains(Progression.Road.Bear);
+            // Rift strikes already choose damage per telegraph and phase; keep normal guard and protection below.
+            if (CombatV2 && !jointFight && enemy.Rift == RiftFoe.None)
+                amount = CombatRules.CreatureBlow(enemy.Role, enemy.Kind, amount, Progression.WornProtectionBp, forestRoute: InForest);
             ReceiveHit(amount, true, enemy.Xmm, enemy.Zmm);
             LearnCreatureHit(enemy, prior - PlayerHealth, committed);
         }
-        private bool ForgeCreatureMayAttack(MonsterState enemy,long targetX,long targetZ)
+        // #532. Host legality applies before the learned policy, including after loading an old decision.
+        private bool ForgeCreatureMayAttack(MonsterState enemy)
         {
             EnsureCreatureMind(enemy);if(enemy.Mind==null)return true;
             int injury=enemy.MaxHealth<=0?0:FixedPoint.Clamp((int)((long)(enemy.MaxHealth-enemy.Health)*10000/enemy.MaxHealth));
+            // Flight is an NPC action. Injury and fear still inform the choice between waiting and attacking.
             ulong legal=ActionSet.Of(ForgeAction.Wait,ForgeAction.Attack);
-            if(enemy.Kind<=1&&injury>=7500)legal|=ActionSet.Of(ForgeAction.Flee);
             var relation=enemy.Mind.RelationshipTo("player");
             var frame=new ObservationFrame(legal,new[]{new Observation(Feature.Danger,10000),new Observation(Feature.Hostility,10000),new Observation(Feature.Injury,injury),new Observation(Feature.Fear,relation.Fear)});
             var decision=UtilityEvaluator.Decide(enemy.Mind.Controller,frame,enemy.Mind.DecisionState,Progression.Social.Forge.ProcessedTicks,cognition:enemy.Mind.Cognition);
             LearningEvidence?.CaptureDecision(enemy.Mind,frame,Progression.Social.Forge.ProcessedTicks,decision,"ArenaSimulation.ForgeCreatureMayAttack");
-            var action=decision.Action;
-            if(action==ForgeAction.Flee)
-            {
-                long before=DistanceSquared(enemy.Xmm,enemy.Zmm,targetX,targetZ);
-                long dx=enemy.Xmm-targetX,dz=enemy.Zmm-targetZ;if(dx==0&&dz==0)dx=1000;
-                long distance=Math.Max(1,FixedMath.IntegerSqrt(dx*dx+dz*dz)),nx=enemy.Xmm+dx*MonsterSpeedMmPerTick/distance,nz=enemy.Zmm+dz*MonsterSpeedMmPerTick/distance;
-                if(CanStand(nx,nz)){enemy.Xmm=nx;enemy.Zmm=nz;}else if(CanStand(nx,enemy.Zmm))enemy.Xmm=nx;else if(CanStand(enemy.Xmm,nz))enemy.Zmm=nz;
-                if(DistanceSquared(enemy.Xmm,enemy.Zmm,targetX,targetZ)>before)
-                {
-                    enemy.Mind.Cognition.RecordOutcome(action,Progression.Social.Forge.ProcessedTicks,1);
-                    LearningEvidence?.CaptureOutcome(enemy.Mind,action,Progression.Social.Forge.ProcessedTicks,1,"escape");
-                }
-            }
-            return action==ForgeAction.Attack;
+            return decision.Action==ForgeAction.Attack;
         }
     }
 }

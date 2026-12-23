@@ -58,7 +58,7 @@ internal static class CryptDungeonTests
         return payload+"|"+hash.ToString("X16",System.Globalization.CultureInfo.InvariantCulture);
     }
     private static (int,int) Cell(long x,long z) { return ((int)((x+26000)/4000)-6,(int)((z+26000)/4000)-6); }
-    internal static void WalkFight(ArenaSimulation w,long x,long z,bool fetchingKey=false)
+    internal static void WalkFight(ArenaSimulation w,long x,long z,bool fetchingKey=false,bool collectLoot=true)
     {
         var start=Cell(w.PlayerXmm,w.PlayerZmm); var end=Cell(x,z);
         var before=new Dictionary<(int,int),(int,int)> { [start]=start }; var queue=new Queue<(int,int)>(); queue.Enqueue(start);
@@ -72,18 +72,18 @@ internal static class CryptDungeonTests
         {
             // Room network (#223): behind the closed gate of the north hall, fetch the key first.
             var floor=w.Progression.Dungeon.Current;
-            if(floor.Layout.HasKey && !floor.KeyTaken && !fetchingKey) { WalkFight(w,floor.Layout.KeyXmm,floor.Layout.KeyZmm,true); WalkFight(w,x,z); return; }
+            if(floor.Layout.HasKey && !floor.KeyTaken && !fetchingKey) { WalkFight(w,floor.Layout.KeyXmm,floor.Layout.KeyZmm,true,collectLoot); WalkFight(w,x,z,false,collectLoot); return; }
         }
         if(!before.ContainsKey(end)) throw new Exception("No test walking route to "+x+","+z);
         var path=new List<(int,int)>(); var node=end;
         while(node!=start) { path.Add(node); node=before[node]; }
         path.Reverse();
         // Visit cell centres to avoid diagonal corner-cutting; every step is actual movement and combat.
-        Segment(w,start.Item1*4000,start.Item2*4000);
-        foreach(var p in path) Segment(w,p.Item1*4000,p.Item2*4000);
-        Segment(w,x,z);
+        Segment(w,start.Item1*4000,start.Item2*4000,collectLoot);
+        foreach(var p in path) Segment(w,p.Item1*4000,p.Item2*4000,collectLoot);
+        Segment(w,x,z,collectLoot);
     }
-    private static void Segment(ArenaSimulation w,long x,long z)
+    private static void Segment(ArenaSimulation w,long x,long z,bool collectLoot)
     {
         for(int t=0;t<800;t++)
         {
@@ -94,7 +94,7 @@ internal static class CryptDungeonTests
             if(!threat && Math.Abs(dx)<450 && Math.Abs(dz)<450) { w.SetMoveInput(0,0); return; }
             w.SetMoveInput(threat?0:Math.Abs(dx)<350?0:Math.Sign(dx)*10000,threat?0:Math.Abs(dz)<350?0:Math.Sign(dz)*10000);
             if(w.Progression.EntryAct==7 && w.Progression.Rattler.Creature.BossWindupTicks>0) w.SetMoveInput(0,-10000);
-            w.ActivateSkill(3); w.ActivateSkill(1); w.ActivateSkill(0); w.ActivateSkill(2); w.TryCollectLoot(); w.Step();
+            w.ActivateSkill(3); w.ActivateSkill(1); w.ActivateSkill(0); w.ActivateSkill(2); if (collectLoot) w.TryCollectLoot(); w.Step();
         }
         throw new Exception("Dungeon route blocked at "+w.PlayerXmm+","+w.PlayerZmm+" toward "+x+","+z);
     }
@@ -112,6 +112,7 @@ internal static class CryptDungeonTests
     }
     internal static void Run(Action<bool,string> check)
     {
+        CryptReaverTests.Run(check);
         var layouts=new HashSet<string>(); var spawns=new HashSet<string>(); bool emptyChests=false;
         for(ulong seed=1;seed<=128;seed++) for(int depth=1;depth<=3;depth++)
         {

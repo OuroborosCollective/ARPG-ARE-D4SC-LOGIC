@@ -38,7 +38,10 @@ namespace AreArpg.Core
     /// <summary>Immutable shipped enemy families. Publishing a changed definition requires a new revision.</summary>
     public static class MonsterCatalog
     {
-        public const int Revision = 1;
+        public const int Revision = 2;
+        public const string GravebornRavager = "undead.graveborn-ravager";
+        public const string SkullhornReaver = "undead.skullhorn-reaver";
+        public const string DreadclawWarlord = "undead.dreadclaw-warlord";
         private static readonly MonsterDefinition[] Definitions =
         {
             // Orks: brute melee, a shaman that keeps its distance, an elite warrior.
@@ -47,7 +50,11 @@ namespace AreArpg.Core
             new MonsterDefinition("ork.warrior", "Ork-Krieger", MonsterFamily.Ork, MonsterRole.Elite, 520, 1),
             // Centaurs: a fast ranged skirmisher and an elite charger.
             new MonsterDefinition("centaur.archer", "Zentaur-Schütze", MonsterFamily.Centaur, MonsterRole.Ranged, 300, 0),
-            new MonsterDefinition("centaur.charger", "Zentaur-Stürmer", MonsterFamily.Centaur, MonsterRole.Elite, 480, 1)
+            new MonsterDefinition("centaur.charger", "Zentaur-Stürmer", MonsterFamily.Centaur, MonsterRole.Elite, 480, 1),
+            // Distinct actors, sharing the existing combat-role and loot rules.
+            new MonsterDefinition(GravebornRavager, "Graveborn Ravager", MonsterFamily.Undead, MonsterRole.Swarm, 380, 0),
+            new MonsterDefinition(SkullhornReaver, "Skullhorn Reaver", MonsterFamily.Undead, MonsterRole.Shield, 550, 1),
+            new MonsterDefinition(DreadclawWarlord, "Dreadclaw Warlord", MonsterFamily.Undead, MonsterRole.Elite, 600, 1)
         };
 
         public static IReadOnlyList<MonsterDefinition> All { get { return Definitions; } }
@@ -67,7 +74,7 @@ namespace AreArpg.Core
             int health = def.BaseHealth + scale;
             return new MonsterState
             {
-                Id = monsterId, Kind = def.LootKind, Family = def.Family, Role = def.Role,
+                Id = monsterId, DefinitionId = def.Id, Kind = def.LootKind, Family = def.Family, Role = def.Role,
                 Xmm = x, Zmm = z, PreviousXmm = x, PreviousZmm = z, Health = health, MaxHealth = health
             };
         }

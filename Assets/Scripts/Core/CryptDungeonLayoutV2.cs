@@ -15,13 +15,13 @@ namespace AreArpg.Core
     public sealed partial class CryptDungeonLayout
     {
         /// <summary>1: fixed rooms of the first crypt. 2: the room network of issue #223. 3: the room network with a
-        /// burial vault (owner decision of 7 December 2026), laid for new runs only.</summary>
+        /// burial vault. 4: same geometry and groups plus an independent named monster per main floor.</summary>
         public int Revision { get; private set; } = 1;
-        public const int FixedRevision = 1, RoomNetworkRevision = 2, BurialVaultRevision = 3;
+        public const int FixedRevision = 1, RoomNetworkRevision = 2, BurialVaultRevision = 3, ReaverRevision = 4;
         /// <summary>The revision a newly laid crypt run carries.</summary>
-        public const int CurrentRevision = BurialVaultRevision;
-        public static bool IsKnownRevision(int revision) { return revision >= FixedRevision && revision <= BurialVaultRevision; }
-        /// <summary>Revision 3 only: a vault of new floor cells off the room network, away from the north hall. No creature,
+        public const int CurrentRevision = ReaverRevision;
+        public static bool IsKnownRevision(int revision) { return revision >= FixedRevision && revision <= CurrentRevision; }
+        /// <summary>Revision 3 onwards: a vault of new floor cells off the room network, away from the north hall. No creature,
         /// key, shrine or trap is placed in it; only the small vault chest of forge fragments.</summary>
         public bool HasBurialVault { get; private set; }
         /// <summary>South-west cell of the vault and its extent in cells along x and z.</summary>
@@ -75,28 +75,29 @@ namespace AreArpg.Core
         public const int TrapPeriodTicks = 30, TrapWarningTicks = 5;
         /// <summary>A trap strike hurts like a ghoul's blow (environmental damage, no block).</summary>
         public const int TrapDamage = 40;
-        /// <summary>Creatures per floor at most.</summary>
-        public const int MaximumCreatures = 8;
+        // The old groups keep their limit, order and loot ids even on a new run.
+        private const int OriginalGroupLimit = 8;
+        public const int MaximumCreatures = OriginalGroupLimit + 1;
 
         /// <summary>Room places for the network's middle rooms (cell centres of 3 x 3 rooms).</summary>
         private static readonly (int x, int z)[] Slots = { (0, -1), (-4, -5), (4, -5), (-4, -1), (4, -1), (-5, 4), (5, 4) };
         private const int EntranceX = 0, EntranceZ = -5, HallX = 0, HallZ = 4, HallHalfWidth = 2;
 
         /// <summary>A crypt floor of the given revision: 1 for the fixed rooms of the first crypt, 2 for the room network,
-        /// 3 for the room network with its burial vault.</summary>
+        /// 3 adds the burial vault, 4 adds the named crypt creatures.</summary>
         public static CryptDungeonLayout Create(ulong seed, int depth, int revision)
         {
             if (revision == FixedRevision) return new CryptDungeonLayout(seed, depth);
-            if (revision != RoomNetworkRevision && revision != BurialVaultRevision) throw new ArgumentOutOfRangeException(nameof(revision));
+            if (!IsKnownRevision(revision)) throw new ArgumentOutOfRangeException(nameof(revision));
             if (depth < 1 || depth > 4) throw new ArgumentOutOfRangeException(nameof(depth));
-            var layout = new CryptDungeonLayout(seed, depth, DungeonBuilderV2.BuildCompact(seed, depth));
-            if (revision == BurialVaultRevision) { layout._vaultSeed = seed; layout.AddBurialVault(); }
+            var layout = new CryptDungeonLayout(seed, depth, DungeonBuilderV2.BuildCompact(seed, depth), revision);
+            if (revision >= BurialVaultRevision) { layout._vaultSeed = seed; layout.AddBurialVault(); }
             return layout;
         }
 
-        private CryptDungeonLayout(ulong seed, int depth, DungeonBlueprint plan)
+        private CryptDungeonLayout(ulong seed, int depth, DungeonBlueprint plan, int revision)
         {
-            Depth = depth; Revision = 2; Plan = plan; GateOpen = false;
+            Depth = depth; Revision = revision; Plan = plan; GateOpen = false;
             var rng = new DeterministicRng(seed ^ ((ulong)depth * 0xD1B54A32D192ED03UL) ^ 0x7A3C5E91UL);
 
             // Places: entrance south, end room = north hall, the middle rooms on shuffled slots. The middle slot (0,-1)
@@ -154,7 +155,7 @@ namespace AreArpg.Core
             }
             ChestMask = mask;
 
-            // Creature groups by room kind, most important first, at most MaximumCreatures.
+            // Creature groups by room kind, most important first, capped independently of the extra spawn.
             var groups = new List<(int room, MonsterRole role, int kind)>();
             if (depth < 3) groups.Add((plan.EndRoom, MonsterRole.Elite, 1));
             // The bonus floor (#188): the existing ember warden (shape 3) holds the north hall with his pedestal.
@@ -169,7 +170,7 @@ namespace AreArpg.Core
             var perRoom = new Dictionary<int, int>();
             foreach (var g in groups)
             {
-                if (spawns.Count == MaximumCreatures) break;
+                if (spawns.Count == OriginalGroupLimit) break;
                 perRoom.TryGetValue(g.room, out int n); perRoom[g.room] = n + 1;
                 long x = place[g.room].x * (long)CellMm + SpawnOffsetX[n], z = place[g.room].z * (long)CellMm + SpawnOffsetZ[n];
                 int hp = g.kind == 0 ? 320 + depth * 40 : g.kind == 1 ? 480 + depth * 50 : EmberWardenHealth;
@@ -178,6 +179,23 @@ namespace AreArpg.Core
                     Id = 100 + depth * 10 + spawns.Count, Kind = g.kind, Family = MonsterFamily.Undead, Role = g.role,
                     Xmm = x, Zmm = z, PreviousXmm = x, PreviousZmm = z, Health = hp, MaxHealth = hp
                 });
+            }
+            if (revision == ReaverRevision && depth <= 3)
+            {
+                // Compact plans have 7-9 rooms. Even with entrance, end, key and all three
+                // special rooms set aside, at least one ordinary side chamber remains.
+                // Prefer an unoccupied chamber, then the one farthest from the entrance.
+                int side = Enumerable.Range(0, plan.RoomCount)
+                    .Where(r => r != plan.Entrance && r != plan.EndRoom && r != plan.KeyRoom &&
+                                _roomKinds[r] == DungeonRoomKind.Ordinary)
+                    .OrderBy(r => perRoom.ContainsKey(r) ? 1 : 0)
+                    .ThenByDescending(r => place[r].x * place[r].x + (place[r].z - EntranceZ) * (place[r].z - EntranceZ))
+                    .ThenBy(r => r).First();
+                // West cell of the 3 x 3 room, clear of the centred group and the chest.
+                long x = (place[side].x - 1) * (long)CellMm, z = place[side].z * (long)CellMm;
+                string definition = depth == 1 ? MonsterCatalog.GravebornRavager :
+                    depth == 2 ? MonsterCatalog.SkullhornReaver : MonsterCatalog.DreadclawWarlord;
+                spawns.Add(MonsterCatalog.Spawn(definition, 100 + depth * 10 + OriginalGroupLimit, x, z, depth));
             }
             _spawns = spawns.ToArray();
         }
@@ -247,7 +265,6 @@ namespace AreArpg.Core
                             HasBurialVault = true; BurialVaultMinCellX = x; BurialVaultMinCellZ = z; BurialVaultWidth = w; BurialVaultLength = l;
                         }
             // Should no empty cell off the ring border the network, the floor stays that of revision 2: a new run never fails.
-            Revision = BurialVaultRevision;
             if (!HasBurialVault) return;
             _chests[VaultChestIndex] = (BurialVaultCellX * (long)CellMm, BurialVaultCellZ * (long)CellMm);
             ChestMask |= 1 << VaultChestIndex;

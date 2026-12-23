@@ -24,7 +24,9 @@ namespace AreArpg.Core
     /// </summary>
     public static class CombatV2Rules
     {
-        public const int Revision = 8;
+        // Revision 10 changes defense, wound pressure, attribute scaling and stance punishments.
+        // The combat section remains readable. Replay hashes must identify the changed rules.
+        public const int Revision = 10;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         /// <summary>Revision 8: 2.34 m over 9 ticks (2.6 m/s) instead of 2.8 m over 8; the untouchable ticks 2 to 4 stay.</summary>
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 5, 25);
@@ -278,6 +280,8 @@ namespace AreArpg.Core
         public long FacingXbp { get; private set; }
         public long FacingZbp { get; private set; } = 10000;
         public int DodgedAttacks { get; private set; }
+        /// <summary>Blows that broke a raised guard (stamina gone); for the presentation like BlockedAttacks, never hashed or saved.</summary>
+        public int GuardBreaks { get; private set; }
         /// <summary>Strike results that landed during the last <see cref="Step"/>; the presentation reads them after the tick.</summary>
         public readonly List<SkillResult> Impacts = new List<SkillResult>();
         public ActionTiming CurrentActionTiming => _timing;
@@ -287,6 +291,8 @@ namespace AreArpg.Core
                 Progression.GearBonus(WeaponAffix.Haste)).Total)
             : AttackCooldown(0);
         private ActionTiming _timing;
+        // Inventory changes during windup cannot retroactively lengthen the accepted strike.
+        private int _primaryBaseTicks;
         private long _dodgeXbp, _dodgeZbp;
         private PotionType _drinkType;
         private bool _guardReleased, _staminaSpent;
@@ -316,8 +322,9 @@ namespace AreArpg.Core
                 if (ActionKind != CombatActionKind.None) return true;
                 if (Aschbeter != null && !Aschbeter.IsDead &&
                     DistanceSquared(Aschbeter.Xmm, Aschbeter.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(AschbeterState.DetectMm)) return true;
+                if (TotenhainNear(CombatV2Rules.CombatRadiusMm)) return true;
                 foreach (var m in Monsters)
-                    if (!m.IsDead && (m.Kind != 4 || Progression.Road.Started) &&
+                    if (!m.IsDead && !SleepingWarlord(m) && (m.Kind != 4 || Progression.Road.Started) &&
                         DistanceSquared(m.Xmm, m.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(CombatV2Rules.CombatRadiusMm)) return true;
                 return false;
             }
@@ -348,6 +355,11 @@ namespace AreArpg.Core
             {
                 Face(Aschbeter.Xmm - PlayerXmm, Aschbeter.Zmm - PlayerZmm);
                 result.HasTarget = true; result.TargetXmm = Aschbeter.Xmm; result.TargetZmm = Aschbeter.Zmm;
+            }
+            else if (TotenhainInReach(AttackRange(slot)) is TotenhainWatchMember undead)
+            {
+                Face(undead.Xmm - PlayerXmm, undead.Zmm - PlayerZmm);
+                result.HasTarget = true; result.TargetXmm = undead.Xmm; result.TargetZmm = undead.Zmm;
             }
             BeginAction(slot == 0 ? CombatActionKind.Strike : slot == 1 ? CombatActionKind.HeavyStrike : CombatActionKind.Ruin, timing, slot);
             result.Activated = true;
@@ -394,12 +406,15 @@ namespace AreArpg.Core
 
         private void BeginAction(CombatActionKind kind, ActionTiming timing, int slot)
         {
+            _primaryBaseTicks = kind == CombatActionKind.Strike
+                ? CombatV2Rules.Primary(Progression.Equipment.Weapon?.Definition).Total : 0;
             ActionKind = kind; _timing = timing; ActionSlot = slot; ActionTick = 0; _guardReleased = false;
             ActionSequence++;
         }
 
         private void EndAction()
         {
+            _primaryBaseTicks = 0;
             ActionKind = CombatActionKind.None; ActionSlot = -1; ActionTick = 0; _guardReleased = false;
             HealTarget = HealTargetKind.None; HealTargetIndex = -1;
         }
@@ -506,7 +521,7 @@ namespace AreArpg.Core
                         return Math.Max(1, amount * CombatV2Rules.DeflectChipBp / 10000);
                     }
                     // Guard break: stamina is gone, the guard drops and half the blow gets through.
-                    SpendStamina(Stamina);
+                    SpendStamina(Stamina); GuardBreaks++;
                     _guardReleased = true; ActionTick = 0; _timing = new ActionTiming(0, 0, CombatV2Rules.GuardBreakTicks, 0);
                     damage = Math.Max(1, amount * CombatV2Rules.GuardBreakChipBp / 10000);
                 }
@@ -537,6 +552,14 @@ namespace AreArpg.Core
                 Impacts.Add(result);
                 return;
             }
+            if (nearest == null && TotenhainInReach(range) is TotenhainWatchMember undead)
+            {
+                Resource = Math.Min(100, Resource + skill.FocusGain);
+                HitTotenhainSkill(skill, slot, undead, range, result);
+                result.Message = skill.DisplayName + ": gegen " + undead.Name;
+                Impacts.Add(result);
+                return;
+            }
             if (nearest == null) { result.Message = skill.DisplayName + ": ins Leere"; Impacts.Add(result); return; }
             Resource = Math.Min(100, Resource + skill.FocusGain);
             ApplySkillHits(skill, slot, nearest, range, result);
@@ -552,6 +575,7 @@ namespace AreArpg.Core
             Mix(ref h, (ulong)ActionKind); Mix(ref h, (ulong)(ActionSlot + 1)); Mix(ref h, (ulong)ActionTick); Mix(ref h, ActionSequence);
             if (ActionKind != CombatActionKind.None)
             {
+                if (ActionKind == CombatActionKind.Strike) Mix(ref h, (ulong)_primaryBaseTicks);
                 Mix(ref h, (ulong)_timing.Startup); Mix(ref h, (ulong)_timing.Active);
                 Mix(ref h, (ulong)_timing.Recovery); Mix(ref h, (ulong)_timing.Stamina);
             }

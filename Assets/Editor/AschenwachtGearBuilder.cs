@@ -97,6 +97,14 @@ namespace AreArpg.EditorTools
             return true;
         }
 
+        // Rebuild only the visor after adjusting its fit, not the rest of the armour or the staffs.
+        public static void RebuildAdventurerVisor()
+        {
+            var skins = ReadableSkins(AschenwachtCourtBuilder.CourtModels + "Visierhelm.fbx");
+            if (!FitToHero(new[] { (RegionalRelic.A_Visierhelm, skins) }, MeshFolder))
+                throw new InvalidOperationException("The private hero or visor source is missing.");
+        }
+
         /// <summary>The skinned meshes of a model file on the Glockenwacht's skeleton, made readable for fitting.</summary>
         internal static SkinnedMeshRenderer[] ReadableSkins(string path)
         {
@@ -153,14 +161,20 @@ namespace AreArpg.EditorTools
                 var animator = heroInstance.GetComponentsInChildren<Animator>(true).First(a => a.isHuman);
                 var fit = new HeroFit { Skin = heroInstance.GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(s => s.sharedMesh ? s.sharedMesh.vertexCount : 0).First() };
                 fit.Body = HeroBody(animator, fit.Skin, out fit.Index);
-                fit.Body.HeadWidth = HeadWidth(fit.Skin.sharedMesh, fit.Index[HumanBodyBones.Head], fit.Body);
-                fit.Body.HeadPoints = HeadPoints(fit.Skin, animator.GetBoneTransform(HumanBodyBones.Head));
+                bool adventurer = fit.Skin.sharedMesh.name == AdventurerGearBaker.BodyName;
+                var hair = adventurer ? AdventurerGearBaker.HairVertices(fit.Skin) : null;
+                fit.Body.HeadPoints = HeadPoints(fit.Skin, animator.GetBoneTransform(HumanBodyBones.Head), hair);
+                var across = Vector3.Cross(fit.Body.Up, fit.Body.Front).normalized;
+                fit.Body.HeadWidth = adventurer
+                    ? fit.Body.HeadPoints.Max(v => Vector3.Dot(v, across)) - fit.Body.HeadPoints.Min(v => Vector3.Dot(v, across))
+                    : HeadWidth(fit.Skin.sharedMesh, fit.Index[HumanBodyBones.Head], fit.Body);
                 fit.Body.HeadBox = new Bounds(fit.Body.HeadPoints[0], Vector3.zero);
                 foreach (var p in fit.Body.HeadPoints) fit.Body.HeadBox.Encapsulate(p);
                 fit.GuardHead = GuardHeadWidth();
-                fit.Surface = Surface(fit.Skin);
+                fit.Surface = Surface(fit.Skin, hair);
                 foreach (var piece in pieces) BuildArmour(piece, meshFolder, fit);
-                BuildHairlessHero(fit.Skin);
+                // The Adventurer uses its own material masks in RegionalFit_EntryHero.
+                if (!adventurer) BuildHairlessHero(fit.Skin);
             }
             finally { UnityEngine.Object.DestroyImmediate(heroInstance); }
             AssetDatabase.SaveAssets();
@@ -274,7 +288,7 @@ namespace AreArpg.EditorTools
         /// The points of the hero's head and face: weighted mostly to the head bone or a bone below it (jaw, brows, eyes,
         /// nose, ears), but not to his hair, which a worn helm hides (AschenwachtGearPresentation).
         /// </summary>
-        private static Vector3[] HeadPoints(SkinnedMeshRenderer skin, Transform head)
+        private static Vector3[] HeadPoints(SkinnedMeshRenderer skin, Transform head, HashSet<int> excluded)
         {
             var bones = skin.bones;
             var face = new bool[bones.Length];
@@ -288,7 +302,7 @@ namespace AreArpg.EditorTools
             }
             var vertices = skin.sharedMesh.vertices; var weights = skin.sharedMesh.boneWeights;
             var points = new List<Vector3>();
-            for (int v = 0; v < vertices.Length; v++) if (face[weights[v].boneIndex0]) points.Add(vertices[v]);
+            for (int v = 0; v < vertices.Length; v++) if (face[weights[v].boneIndex0] && (excluded == null || !excluded.Contains(v))) points.Add(vertices[v]);
             if (points.Count == 0) throw new InvalidOperationException("No head points to measure");
             return points.ToArray();
         }
@@ -395,7 +409,7 @@ namespace AreArpg.EditorTools
         }
 
         /// <summary>The hero's points in bind space, without those of his hair (a worn head piece hides it).</summary>
-        private static Vector3[] Surface(SkinnedMeshRenderer skin)
+        private static Vector3[] Surface(SkinnedMeshRenderer skin, HashSet<int> excluded)
         {
             var bones = skin.bones;
             var hair = new bool[bones.Length];
@@ -403,7 +417,7 @@ namespace AreArpg.EditorTools
                 for (var t = bones[b]; t; t = t.parent) if (t.name.IndexOf("Hair", StringComparison.OrdinalIgnoreCase) >= 0) { hair[b] = true; break; }
             var vertices = skin.sharedMesh.vertices; var weights = skin.sharedMesh.boneWeights;
             var surface = new List<Vector3>(vertices.Length);
-            for (int v = 0; v < vertices.Length; v++) if (!hair[weights[v].boneIndex0]) surface.Add(vertices[v]);
+            for (int v = 0; v < vertices.Length; v++) if (!hair[weights[v].boneIndex0] && (excluded == null || !excluded.Contains(v))) surface.Add(vertices[v]);
             return surface.ToArray();
         }
 
@@ -616,7 +630,92 @@ namespace AreArpg.EditorTools
                 }
             }
             var points = outVertices.ToArray();
-            if (piece.Head == HeadFit.WedgeHelm || piece.Head == HeadFit.BrimmedHat || piece.Head == HeadFit.ConventHood)
+            // A ray from the new face centre can meet the visor's interior near the neck opening.
+            // Scaling the entire helmet by that shortest hit produced a four-metre helmet.
+            // Fit its rigid envelope around the hairless head, preserving the original proportions.
+            if (piece.Head == HeadFit.Closed && fit.Skin.sharedMesh.name == AdventurerGearBaker.BodyName
+                && piece.Name == nameof(RegionalRelic.A_Visierhelm))
+            {
+                var box = new Bounds(points[0], Vector3.zero);
+                foreach (var vertex in points) box.Encapsulate(vertex);
+                var face = hero.HeadBox;
+                float scale = Mathf.Max(1.30f * face.size.x / box.size.x,
+                    1.18f * face.size.y / box.size.y, 1.24f * face.size.z / box.size.z);
+                // Keep the eye slit and front silhouette in their existing positions. The shell
+                // has a lower rear concavity: its bounding box alone does not clear the scalp.
+                const float rearClearance = .046f;
+                const float rearBlend = .068f;
+                Vector3 rear = -hero.Front;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    points[i] = face.center + hero.Front * .008f + (points[i] - box.center) * scale;
+                    float t = Mathf.Clamp01(Vector3.Dot(points[i] - face.center, rear) / rearBlend);
+                    points[i] += rear * (rearClearance * t * t * (3f - 2f * t));
+                    // Transform shell normals by the inverse transpose of the local stretch.
+                    Vector3 n = outNormals[i];
+                    float slope = 1f + rearClearance * (6f * t * (1f - t)) / rearBlend;
+                    outNormals[i] = (n + rear * (Vector3.Dot(n, rear) * (1f / slope - 1f))).normalized;
+                }
+
+                // Pinholes along the original mesh seams remain even with proper exterior
+                // clearance. Fit a dark, inward layer to the posterior scalp, not the eye
+                // slit or the neck opening. It shares the visor's mesh and material slot.
+                var dark = groups.FindIndex(g => g.material && g.material.name == "dunkel");
+                if (dark < 0) throw new InvalidOperationException("The visor has no dark rear-lining material.");
+                var lining = groups[dark].triangles;
+                var source = fit.Skin.sharedMesh;
+                var vertices = source.vertices;
+                var normals = source.normals;
+                var masks = source.boneWeights;
+                var hair = AdventurerGearBaker.HairVertices(fit.Skin);
+                int headBone = fit.Index[HumanBodyBones.Head];
+                var head = fit.Skin.bones[headBone];
+                var cranial = fit.Skin.bones.Select(b => b && (b == head || b.IsChildOf(head))).ToArray();
+                var all = new List<Vector3>(points);
+                var added = new Dictionary<int, int>();
+                int startIndex = lining.Count;
+                bool Posterior(int i)
+                {
+                    Vector3 radial = vertices[i] - face.center;
+                    Vector3 side = Vector3.Cross(hero.Up, hero.Front).normalized;
+                    // Close the lining around the ears, without moving its central edge at the visor.
+                    float sideRoom = Mathf.SmoothStep(0f, .028f, Mathf.InverseLerp(.050f, .077f, Mathf.Abs(Vector3.Dot(radial, side))));
+                    if (hair.Contains(i) || vertices[i].y < face.min.y + .11f * face.size.y ||
+                        Vector3.Dot(radial, hero.Front) > .036f + sideRoom) return false;
+                    var w = masks[i];
+                    return (cranial[w.boneIndex0] ? w.weight0 : 0) + (cranial[w.boneIndex1] ? w.weight1 : 0) +
+                           (cranial[w.boneIndex2] ? w.weight2 : 0) + (cranial[w.boneIndex3] ? w.weight3 : 0) > .84f;
+                }
+                int LiningVertex(int i)
+                {
+                    if (added.TryGetValue(i, out int index)) return index;
+                    Vector3 n = normals[i].normalized;
+                    Vector3 v = vertices[i];
+                    index = all.Count;
+                    added.Add(i, index);
+                    // Leave the upper shell and visor untouched; give the low rear scalp
+                    // more margin inside the lining when the hero lowers into the idle pose.
+                    float lowerRear = 1f - Mathf.InverseLerp(face.min.y + .15f * face.size.y, face.center.y, v.y);
+                    all.Add(v + (.008f + .020f * lowerRear) * n + .002f * rear);
+                    outNormals.Add(n);
+                    outUv.Add(new Vector2(.5f, .5f) + new Vector2(v.x - face.center.x, v.y - face.center.y) * 2f);
+                    outWeights.Add(new BoneWeight { boneIndex0 = Slot(HumanBodyBones.Head), weight0 = 1f });
+                    return index;
+                }
+                var headTriangles = source.triangles;
+                for (int i = 0; i < headTriangles.Length; i += 3)
+                {
+                    int a = headTriangles[i], b = headTriangles[i+1], c = headTriangles[i+2];
+                    if (!Posterior(a) || !Posterior(b) || !Posterior(c)) continue;
+                    lining.Add(LiningVertex(a)); lining.Add(LiningVertex(b)); lining.Add(LiningVertex(c));
+                }
+                int liningTriangles = (lining.Count - startIndex) / 3;
+                if (liningTriangles < 100 || liningTriangles > 9000)
+                    throw new InvalidOperationException("Unexpected rear lining triangle count: " + liningTriangles);
+                Debug.Log($"ARE_VISOR_LINING triangles={liningTriangles}, vertices={added.Count}");
+                points = all.ToArray();
+            }
+            else if (piece.Head == HeadFit.WedgeHelm || piece.Head == HeadFit.BrimmedHat || piece.Head == HeadFit.ConventHood)
                 FitOrderHead(points, outNormals, hero, piece.Head);
             else if (piece.Head != HeadFit.None) FitOverHead(points, groups.SelectMany(g => g.triangles).ToArray(), hero, piece.Head == HeadFit.Open);
             else if (piece.LayOver) LayOverHero(points, outWeights.Select(w => used[w.boneIndex0]).ToArray(), groups.SelectMany(g => g.triangles).ToArray(), fit);

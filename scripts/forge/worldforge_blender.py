@@ -2,9 +2,11 @@
 """Private, local World Forge batch export queue. Only a completed directory is published."""
 import argparse
 import contextlib
+from decimal import Decimal, InvalidOperation
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import pwd
@@ -83,6 +85,17 @@ def valid_id(key):
     return key
 
 
+def keep_intact_result(root, result):
+    # The caller holds publish.lock while deciding whether to keep or move the result.
+    if not os.path.lexists(result):
+        return False
+    if result_intact(result):
+        return True
+    preserved = Path(tempfile.mkdtemp(prefix=result.name + "-", dir=root / "damaged"))
+    result.rename(preserved / "previous")
+    return False
+
+
 def submit(root, source, ash_license=None):
     ext = source.suffix.lower()
     if ext not in FORMATS or not source.is_file():
@@ -98,11 +111,8 @@ def submit(root, source, ash_license=None):
         if ash_license is not None:
             (job / "ash-license.sha256").write_text(ash_license, encoding="ascii")
         with lock(root, "publish.lock"):
-            result = root / "results" / key
-            if result.exists() and not result_intact(result):
-                preserved = Path(tempfile.mkdtemp(prefix=key + "-", dir=root / "damaged"))
-                result.rename(preserved / "previous")
-            if not any((root / name / key).exists() for name in ("queue", "results", "failed")):
+            if (not keep_intact_result(root, root / "results" / key)
+                    and not any((root / name / key).exists() for name in ("queue", "failed"))):
                 job.rename(root / "queue" / key)
         return key
 
@@ -110,7 +120,7 @@ def submit(root, source, ash_license=None):
 def status(root, key):
     valid_id(key)
     result = root / "results" / key
-    if result.exists():
+    if os.path.lexists(result):
         return {"state": "ready" if result_intact(result) else "damaged", "directory": str(result)}
     error = root / "failed" / key / "error.txt"
     if error.is_file():
@@ -132,26 +142,279 @@ def retry(root, key):
         (root / "queue" / key / "error.txt").unlink()
 
 
+def gltf_integer(value):
+    if type(value) is int:
+        return value
+    # Inspect the exact fractional part before converting. Keep exponent notation
+    # within double-precision magnitude to avoid expanding unbounded exponents.
+    if isinstance(value, Decimal):
+        if value.is_zero():
+            return 0
+        if value.adjusted() <= 308 and value == value.to_integral_value():
+            return int(value)
+    return None
+
+
+def reject_gltf_json_constant(literal):
+    raise ValueError(f"glTF model.gltf contains an invalid JSON number: {literal}")
+
+
 def check_gltf(output):
-    doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"))
-    if doc["asset"]["version"] != "2.0" or not doc.get("buffers"):
+    try:
+        doc = json.loads((output / "model.gltf").read_text(encoding="utf-8"),
+                         parse_float=Decimal, parse_constant=reject_gltf_json_constant)
+    except RecursionError as error:
+        raise ValueError("glTF model.gltf exceeds the JSON nesting limit") from error
+    except InvalidOperation as error:
+        raise ValueError("glTF model.gltf contains an unsupported numeric literal") from error
+    if not isinstance(doc, dict):
+        raise ValueError("Expected a glTF document object")
+    asset = doc.get("asset")
+    buffers = doc.get("buffers")
+    images = doc.get("images", [])
+    if not isinstance(asset, dict) or asset.get("version") != "2.0" or not isinstance(buffers, list) or not buffers:
         raise ValueError("Missing glTF 2.0 geometry buffer")
-    for item in [*doc["buffers"], *doc.get("images", [])]:
-        uri = item.get("uri")
-        if uri is None and "bufferView" in item:
-            continue
-        if not isinstance(uri, str):
-            raise ValueError("Missing glTF resource URI")
-        location = urlsplit(uri)
-        path = PurePosixPath(unquote(location.path))
-        if (location.scheme or location.netloc or location.query or location.fragment
-                or path.is_absolute() or ".." in path.parts or "\\" in str(path)
-                or not (output / path).is_file()):
-            raise ValueError(f"Missing or non-local glTF resource: {uri}")
-    for buffer in doc["buffers"]:
-        size = buffer.get("byteLength")
-        if type(size) is not int or size <= 0 or (output / unquote(buffer["uri"])).stat().st_size != size:
+    if not isinstance(images, list):
+        raise ValueError("Expected a glTF images array")
+    buffer_paths = []
+    for buffer in buffers:
+        if not isinstance(buffer, dict):
+            raise ValueError("Expected a glTF buffer object")
+        sidecar = gltf_sidecar(output, buffer.get("uri"))
+        size = gltf_integer(buffer.get("byteLength"))
+        if size is None or size <= 0 or sidecar.stat().st_size != size:
             raise ValueError("glTF buffer length does not match its sidecar")
+        buffer_paths.append(sidecar)
+    views = doc.get("bufferViews", [])
+    if not isinstance(views, list):
+        raise ValueError("Expected a glTF bufferViews array")
+    for view in views:
+        if not isinstance(view, dict):
+            raise ValueError("Expected a glTF bufferView object")
+        buffer_index = gltf_integer(view.get("buffer"))
+        offset = gltf_integer(view.get("byteOffset", 0))
+        length = gltf_integer(view.get("byteLength"))
+        if (buffer_index is None or not 0 <= buffer_index < len(buffers)
+                or offset is None or offset < 0
+                or length is None or length <= 0
+                or offset + length > buffers[buffer_index]["byteLength"]):
+            raise ValueError("glTF bufferView has an invalid buffer or byte range")
+        view.update(buffer=buffer_index, byteOffset=offset, byteLength=length)
+        if "byteStride" in view:
+            stride = gltf_integer(view["byteStride"])
+            if stride is None or not 4 <= stride <= 252 or stride % 4:
+                raise ValueError("glTF bufferView has an invalid byte stride")
+            view["byteStride"] = stride
+        if "target" in view:
+            target = gltf_integer(view["target"])
+            if target is None:
+                raise ValueError("glTF bufferView target must be an integer")
+            if target == 34963 and "byteStride" in view:  # ELEMENT_ARRAY_BUFFER
+                raise ValueError("glTF index bufferView must omit byteStride")
+    accessors = doc.get("accessors", [])
+    if not isinstance(accessors, list):
+        raise ValueError("Expected a glTF accessors array")
+    for accessor in accessors:
+        if not isinstance(accessor, dict):
+            raise ValueError("Expected a glTF accessor object")
+        if "bufferView" in accessor:
+            index = gltf_integer(accessor["bufferView"])
+            if index is None or not 0 <= index < len(views):
+                raise ValueError("glTF accessor references a missing or invalid bufferView")
+            check_dense_accessor(accessor, views[index])
+        elif "byteOffset" in accessor:
+            raise ValueError("glTF accessor byteOffset requires a bufferView")
+        elif "sparse" not in accessor:
+            accessor_layout(accessor, "accessor")
+            positive_accessor_count(accessor)
+        if "sparse" in accessor:
+            sparse = accessor["sparse"]
+            if not isinstance(sparse, dict):
+                raise ValueError("Expected a glTF sparse accessor object")
+            sparse_count = positive_accessor_count(sparse, "sparse accessor")
+            accessor_count = positive_accessor_count(accessor)
+            if sparse_count > accessor_count:
+                raise ValueError("glTF sparse accessor count must not exceed the accessor count")
+            sparse_views = {}
+            for name in ("indices", "values"):
+                source = sparse.get(name)
+                index = gltf_integer(source.get("bufferView")) if isinstance(source, dict) else None
+                if index is None or not 0 <= index < len(views):
+                    raise ValueError(f"glTF sparse accessor {name} references a missing or invalid bufferView")
+                if "byteStride" in views[index] or "target" in views[index]:
+                    raise ValueError(f"glTF sparse accessor {name} bufferView must omit byteStride and target")
+                sparse_views[name] = views[index]
+            indices = sparse["indices"]
+            component_type = gltf_integer(indices.get("componentType"))
+            index_sizes = {5121: 1, 5123: 2, 5125: 4}
+            if component_type not in index_sizes:
+                raise ValueError("glTF sparse indices require an unsigned integer componentType")
+            width = index_sizes[component_type]
+            offset = gltf_integer(indices.get("byteOffset", 0))
+            view = sparse_views["indices"]
+            if (offset is None or offset < 0 or offset % width
+                    or view.get("byteOffset", 0) % width
+                    or offset + sparse_count * width > view["byteLength"]):
+                raise ValueError("glTF sparse indices have an invalid byte offset or range")
+            check_sparse_values(accessor, sparse["values"], sparse_views["values"], sparse_count)
+            check_sparse_index_values(buffer_paths[view["buffer"]], view.get("byteOffset", 0) + offset,
+                                      width, sparse_count, accessor_count)
+    for image in images:
+        if not isinstance(image, dict):
+            raise ValueError("Expected a glTF image object")
+        embedded = "bufferView" in image
+        if embedded == ("uri" in image):
+            raise ValueError("glTF image requires exactly one of uri or bufferView")
+        if embedded:
+            mime_type = image.get("mimeType")
+            if not isinstance(mime_type, str) or not mime_type.strip():
+                raise ValueError("glTF embedded image requires a nonempty mimeType")
+            index = gltf_integer(image["bufferView"])
+            if index is None or not 0 <= index < len(views):
+                raise ValueError("glTF embedded image references a missing or invalid bufferView")
+            if "byteStride" in views[index]:
+                raise ValueError("glTF embedded image bufferView must omit byteStride")
+            continue
+        gltf_sidecar(output, image["uri"])
+
+
+def check_sparse_index_values(path, offset, width, count, accessor_count):
+    index_struct = struct.Struct({1: "<B", 2: "<H", 4: "<I"}[width])
+    previous = -1
+    with path.open("rb") as stream:
+        stream.seek(offset)
+        while count:
+            chunk_count = min(count, 16384)
+            byte_count = chunk_count * width
+            data = stream.read(byte_count)
+            if len(data) != byte_count:
+                raise ValueError("glTF sparse index values are truncated")
+            for (index,) in index_struct.iter_unpack(data):
+                if not previous < index < accessor_count:
+                    raise ValueError("glTF sparse index values must increase strictly and stay within the accessor count")
+                previous = index
+            count -= chunk_count
+
+
+def positive_accessor_count(accessor, section="accessor"):
+    count = gltf_integer(accessor.get("count"))
+    if count is None or count <= 0:
+        raise ValueError(f"glTF {section} count must be a positive integer")
+    return count
+
+
+def check_dense_accessor(accessor, view):
+    width, element_stride, last_element_size = accessor_layout(accessor, "accessor")
+    count = positive_accessor_count(accessor)
+    offset = gltf_integer(accessor.get("byteOffset", 0))
+    stride = view.get("byteStride", element_stride)
+    if stride < element_stride:
+        raise ValueError("glTF accessor has an invalid byte stride")
+    if (offset is None or offset < 0
+            or offset % width or view.get("byteOffset", 0) % width
+            or offset + (count - 1) * stride + last_element_size > view["byteLength"]):
+        raise ValueError("glTF accessor has an invalid byte offset or range")
+    if accessor["type"].startswith("MAT") and offset % 4:
+        raise ValueError("glTF matrix accessor byteOffset requires four-byte alignment")
+
+
+def gltf_float_bound(value):
+    # glTF stores decimal spellings of IEEE-754 single-precision bounds.
+    try:
+        rounded = struct.unpack("<f", struct.pack("<f", float(value)))[0]
+    except OverflowError:
+        rounded = math.inf
+    if not math.isfinite(rounded):
+        raise ValueError("glTF accessor bounds must round to finite FLOAT values")
+    return rounded
+
+
+def accessor_layout(accessor, section):
+    component_sizes = {5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4}
+    dimensions = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 2, "MAT3": 3, "MAT4": 4}
+    component_type = gltf_integer(accessor.get("componentType"))
+    shape = accessor.get("type")
+    if (component_type not in component_sizes
+            or not isinstance(shape, str) or shape not in dimensions):
+        raise ValueError(f"glTF {section} requires a valid accessor type and componentType")
+    normalized = accessor.get("normalized", False)
+    if not isinstance(normalized, bool):
+        raise ValueError("glTF accessor normalized must be a boolean")
+    if normalized and component_type in (5125, 5126):
+        raise ValueError("glTF accessor normalized must be false for UNSIGNED_INT and FLOAT")
+    width = component_sizes[component_type]
+    dimension = dimensions[shape]
+    matrix = shape.startswith("MAT")
+    component_count = dimension * dimension if matrix else dimension
+    integer_ranges = {
+        5120: (-128, 127), 5121: (0, 255),
+        5122: (-32768, 32767), 5123: (0, 65535),
+        5125: (0, 4294967295),
+    }
+    integer_range = integer_ranges.get(component_type)
+    component_bounds = {}
+    for name in ("min", "max"):
+        if name not in accessor:
+            continue
+        bounds = accessor[name]
+        if (not isinstance(bounds, list) or len(bounds) != component_count
+                or any(type(value) not in (int, Decimal) for value in bounds)):
+            raise ValueError(f"glTF accessor {name} must contain {component_count} numeric components")
+        if integer_range is not None:
+            lower, upper = integer_range
+            # The bounds use raw component values even when normalized is true.
+            for value in bounds:
+                integer = gltf_integer(value)
+                if integer is None or not lower <= integer <= upper:
+                    raise ValueError(f"glTF accessor {name} must contain integers in [{lower}, {upper}]")
+            component_bounds[name] = bounds
+        else:
+            component_bounds[name] = [gltf_float_bound(value) for value in bounds]
+    if ("min" in component_bounds and "max" in component_bounds
+            and any(lower > upper for lower, upper in zip(component_bounds["min"], component_bounds["max"]))):
+        raise ValueError("glTF accessor min must not exceed max for any component")
+    last_element_size = stride = dimension * width
+    if matrix:
+        column_stride = (last_element_size + 3) // 4 * 4
+        stride = dimension * column_stride
+        # Only padding between columns is needed to read the final element.
+        last_element_size += (dimension - 1) * column_stride
+    return width, stride, last_element_size
+
+
+def check_sparse_values(accessor, values, view, count):
+    width, stride, last_element_size = accessor_layout(accessor, "sparse values")
+    offset = gltf_integer(values.get("byteOffset", 0))
+    if (offset is None or offset < 0 or offset % width
+            or view.get("byteOffset", 0) % width
+            or offset + (count - 1) * stride + last_element_size > view["byteLength"]):
+        raise ValueError("glTF sparse values have an invalid byte offset or range")
+
+
+def gltf_sidecar(output, uri):
+    if not isinstance(uri, str):
+        raise ValueError("Missing glTF resource URI")
+    location = urlsplit(uri)
+    path = PurePosixPath(unquote(location.path))
+    sidecar = output / path
+    if (location.scheme or location.netloc or location.query or location.fragment
+            or path.is_absolute() or ".." in path.parts or "\\" in str(path)
+            or not sidecar.is_file()):
+        raise ValueError(f"Missing or non-local glTF resource: {uri}")
+    return sidecar
+
+
+def export_files(output):
+    directories = [output]
+    while directories:
+        for path in directories.pop().iterdir():
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                directories.append(path)
+            elif stat.S_ISREG(mode):
+                yield path
+            else:
+                raise ValueError(f"Unexpected output type: {path.name}")
 
 
 def result_intact(output):
@@ -175,7 +438,7 @@ def result_intact(output):
                     or fingerprint(file) != (item["sha256"], item["size"])):
                 return False
             files.add(path)
-        expected = {p.relative_to(output) for p in output.rglob("*") if p.is_file() and p != output / "receipt.json"}
+        expected = {p.relative_to(output) for p in export_files(output) if p != output / "receipt.json"}
         if files != expected or not all(PurePosixPath(n) in files for n in ("model.fbx", "model.glb", "model.gltf")):
             return False
         check_gltf(output)
@@ -186,12 +449,7 @@ def result_intact(output):
 
 def receipt(output, key, source_hash, version, recipe, ash_license=None, source_ext=None):
     files = []
-    for path in sorted(output.rglob("*")):
-        mode = path.lstat().st_mode
-        if stat.S_ISDIR(mode):
-            continue
-        if not stat.S_ISREG(mode):
-            raise ValueError(f"Unexpected output type: {path.name}")
+    for path in sorted(export_files(output)):
         digest, size = fingerprint(path)
         if not size:
             raise ValueError(f"Empty output: {path.name}")
@@ -238,9 +496,11 @@ def process(root, job):
     # A killed process leaves the immutable input queued. Restart from a clean output.
     if working.exists():
         shutil.rmtree(working)
-    if (root / "results" / key / "receipt.json").is_file() and result_intact(root / "results" / key):
-        shutil.rmtree(job)
-        return
+    result = root / "results" / key
+    with lock(root, "publish.lock"):
+        if keep_intact_result(root, result):
+            shutil.rmtree(job)
+            return
     working.mkdir()
     output = working / "output"
     output.mkdir()
@@ -275,7 +535,7 @@ def process(root, job):
                            stderr=subprocess.STDOUT, check=True, timeout=900)
         receipt(output, key, source_hash, version, recipe, ash_license, source.suffix)
         with lock(root, "publish.lock"):
-            output.rename(root / "results" / key)
+            output.rename(result)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         tail = ""
         if log_path.exists():

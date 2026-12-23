@@ -214,8 +214,9 @@ internal static class OssuaryWalkTests
                 if (CourtLayout.CanStand(x, z + CourtLayout.CellMm)) steepest = Math.Max(steepest, Math.Abs(here - CourtLayout.HeightMm(x, z + CourtLayout.CellMm)));
             }
         // Decoded from both generated tables: the court before had 97,318 free cells; 1,164 were added along the old frame's
-        // western edge and at the gate, none on its two raised corners.
-        check(west == 104667 && old == 97318 + 1164, "totenhain-free-cells-104667-west-and-98482-in-the-old-court");
+        // western edge and at the gate, none on its two raised corners. The garden had 104,667; the owner's pieces of
+        // 2026-12-17 (totenhain_ownerstuecke.csv) stand on 2,264 of them and on no cell of the old court.
+        check(west == 104667 - 2264 && old == 97318 + 1164, "totenhain-free-cells-102403-west-and-98482-in-the-old-court");
         // The court's own largest step between neighbouring walkable cells is 150 mm; the garden adds no ledge to it.
         check(steepest == 150 && !CourtLayout.CanStand(-43125, -44875) && CourtLayout.HeightMm(-43125, -44875) == 1150 &&
             !CourtLayout.CanStand(-43625, 44875) && CourtLayout.CanStand(-43875, 44875) && CourtLayout.CanStand(-43875, -44875) && CourtLayout.CanStand(-42625, 0),
@@ -234,6 +235,34 @@ internal static class OssuaryWalkTests
             "totenhain-ground-level");
         foreach (long[] corner in new[] { new long[] { -84000, 3000 }, new long[] { -120000, -42000 }, new long[] { -46000, 42000 }, new long[] { -50000, -43000 } })
             check(CourtLayout.Route(CourtLayout.SpawnXmm, CourtLayout.SpawnZmm, corner[0], corner[1]).Length > 0, "totenhain-reachable-from-the-portal-" + corner[0] / 1000 + "-" + corner[1] / 1000);
+        OwnerPieces(check);
+    }
+
+    // The owner's Meshy pieces in the Totenhain (owner order 2026-12-17, package 1; footprints in
+    // Tools/Art/aschenwacht/totenhain_ownerstuecke.csv): each stands where nobody walks through it, and the ways stay open.
+    private static void OwnerPieces(Action<bool, string> check)
+    {
+        long[][] solid =
+        {
+            new long[] { -46000, 400 }, new long[] { -46000, 5600 },            // the two pillars of the cemetery gate
+            new long[] { -120000, 3000 },                                        // the mausoleum at the west end of the procession way
+            new long[] { -114000, -600 }, new long[] { -114000, 6600 },         // its two gargoyles
+            new long[] { -98000, 43000 }, new long[] { -104000, -40500 }, new long[] { -67000, 31500 },
+            new long[] { -94000, 26000 }, new long[] { -74000, -33000 }, new long[] { -94000, -11000 }, new long[] { -74000, 15000 },
+            new long[] { -60000, 6500 }, new long[] { -78000, 6500 }, new long[] { -100000, 6500 },      // three lanterns
+        };
+        check(solid.All(p => !CourtLayout.CanStand(p[0], p[1])), "totenhain-owner-pieces-block-their-ground");
+        check(CourtLayout.CanStand(-46000, 3000) && CourtLayout.CanStand(-44250, 3000) && !CourtLayout.CanStand(-46000, 1500) && !CourtLayout.CanStand(-46000, 4500),
+            "totenhain-owner-gate-leaves-a-way-between-its-pillars");
+        check(CourtLayout.CanStand(-60000, 3000) && CourtLayout.CanStand(-78000, 3000) && CourtLayout.CanStand(-100000, 3000) && CourtLayout.CanStand(-84000, 20000),
+            "totenhain-owner-pieces-keep-the-procession-way-and-the-aisle-free");
+        check(CourtLayout.Route(CourtLayout.SpawnXmm, CourtLayout.SpawnZmm, -115750, 3000).Length > 0, "totenhain-owner-mausoleum-door-reachable-through-the-gate");
+        // The cherubs' altar figure in the children's chapel (owner choice 2026-12-17) blocks nothing: the floor right in front
+        // of Serach's ember at the altar (the ember itself lies on blocked ground, reached from 0.65 m) stays walkable and reachable.
+        long chapelFloorZ = SerachQuestSites.ChildChapelZmm - 650;
+        check(CourtLayout.CanStand(SerachQuestSites.ChildChapelXmm, chapelFloorZ) &&
+            CourtLayout.Route(CourtLayout.SpawnXmm, CourtLayout.SpawnZmm, SerachQuestSites.ChildChapelXmm, chapelFloorZ).Length > 0,
+            "totenhain-owner-chapel-cherubs-keep-the-chapel-ember-reachable");
     }
 
     private static void CourtRoutes(Action<bool, string> check)

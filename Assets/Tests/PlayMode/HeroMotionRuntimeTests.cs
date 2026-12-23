@@ -109,6 +109,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator HeroBreathesWalksStrikesHisComboAndStaysOnTheGround()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             if (Resources.Load<GameObject>("ARE/Visuals/EntryHero") == null) Assert.Ignore("Requires the private hero (Resources/ARE/Visuals/EntryHero)");
             var hero = HeroSkeleton();
             var failures = new List<string>();
@@ -120,6 +121,9 @@ namespace AreArpg.PlayMode.Tests
             {
                 for (int i = 0; i < 20; i++) yield return null;
 
+                // Sample every phase at 60 Hz. At the software renderer's variable frame
+                // rate complete changes of the leading foot can fall between two samples.
+                Time.captureDeltaTime = 1f / 60f;
                 // Standing: the idle breathes, so the head is not frozen.
                 Quaternion headStart = hero.Head.localRotation; float headTurn = 0f;
                 for (float t = 0; t < 2f; t += Time.deltaTime)
@@ -133,7 +137,8 @@ namespace AreArpg.PlayMode.Tests
                 long startX = Game.PlayerXmm, startZ = Game.PlayerZmm;
                 ScriptMove(0, 10000);
                 int swaps = 0; float last = 0f; float handTravel = 0f; Vector3 handBefore = hero.Root.InverseTransformPoint(hero.RightHand.position);
-                for (float t = 0; t < 2.5f; t += Time.deltaTime)
+                const int walkFrames = 150; // 2.5 seconds at the same cadence as the dodge
+                for (int frame = 0; frame < walkFrames; frame++)
                 {
                     float lead = hero.Root.InverseTransformPoint(hero.LeftFoot.position).z - hero.Root.InverseTransformPoint(hero.RightFoot.position).z;
                     if (Mathf.Abs(lead) > .08f) { if (last != 0f && Mathf.Sign(lead) != Mathf.Sign(last)) swaps++; last = lead; }
@@ -144,6 +149,7 @@ namespace AreArpg.PlayMode.Tests
                 ScriptMove(0, 0);
                 long walked = System.Math.Abs(Game.PlayerZmm - startZ) + System.Math.Abs(Game.PlayerXmm - startX);
                 Assert.Greater(walked, 1500, "The Core moved the hero (the test walks for real)");
+                Debug.Log($"Walked {walked} mm in {walkFrames} samples, {swaps} changes of the leading foot");
                 Expect(swaps >= 3, "Walking, the feet swap front and back: only " + swaps + " swaps");
                 for (int i = 0; i < 30; i++) yield return null;
 
@@ -188,6 +194,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(900000), Category("PrivateArt")]
         public IEnumerator EveryDodgeOfEveryArmourLoadKeepsTheHeroOverTheFloor()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var projection = RequireArmouryClips("armor_light__backstep", out var rig);
             var standingHero = HeroSkeleton();
             float clock = Time.captureDeltaTime;
@@ -307,6 +314,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator ThreeStandingTapsAtSixAndNineCoreTicksPlayThreeAcceptedHcapStages()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false;
             Time.captureDeltaTime = 1f / 30; // TickOnce's accumulator plus this frame clock cannot catch up twice.
@@ -354,6 +362,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator ForwardSteeringKeepsTheAcceptedStrikeAndItsBufferedFollowUp()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false; Time.captureDeltaTime = 1f / 30;
             var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
@@ -407,6 +416,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator TapsWithTheStickHeldChainTheWeaponsStrokesAndWalkingOffStartsOver()
         {
+            HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             // Owner 2026-12-12 (#324): on a phone one thumb holds the stick while the other taps strike. The stick only steers:
             // the taps still run through the weapon's own strokes. Only walking off between two strokes starts the combo over.
             var hero = RequireIssue299Hero(out var projection, out string bank);

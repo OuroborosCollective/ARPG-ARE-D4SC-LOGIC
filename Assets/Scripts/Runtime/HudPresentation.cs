@@ -28,6 +28,7 @@ namespace AreArpg.UnityClient
         private RectTransform _hudRoot;
         private Vector4 _hudGeometry;
         private int _hudBuiltAct = -1;
+        private bool _hudBuiltEnglish;
         private Text _hudChapter, _hudLevel, _hudHealthText, _hudFocusText, _hudObjective, _hudMessage;
         private Image _hudHealthFill, _hudFocusFill, _hudXpFill, _hudFade;
         private Image _hudDonate; private Text _hudDonateLabel, _hudTakeRationLabel;
@@ -78,6 +79,7 @@ namespace AreArpg.UnityClient
             _hudGeometry = new Vector4(HudScreenWidth, HudScreenHeight, l.SafeArea.xMin + l.SafeArea.width * 3f, l.SafeArea.yMin + l.SafeArea.height * 7f);
 
             _hudBuiltAct = _game != null ? _game.PresentationLocation : -1;
+            _hudBuiltEnglish = UiText.English;
             _hudGameplay = AshenUiTheme.Node("Gameplay", _hudRoot).gameObject;
             AshenUiTheme.Stretch((RectTransform)_hudGameplay.transform);
             Transform g = _hudGameplay.transform;
@@ -105,7 +107,7 @@ namespace AreArpg.UnityClient
             _hudFault = AshenUiTheme.Frame("StorageFault", _hudRoot, new Rect(16f, 16f, l.Width - 32f, 116f)).gameObject;
             var fault = AshenUiTheme.Label("Text", _hudFault.transform, 18, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
             AshenUiTheme.Stretch(fault.rectTransform, 14f);
-            fault.text = "SPIELSTAND-PRÜFUNG FEHLGESCHLAGEN\nDein Charakter wurde nicht überschrieben.\nStelle einen gültigen Spielstand wieder her.";
+            fault.text = UiText.T("SPIELSTAND-PRÜFUNG FEHLGESCHLAGEN\nDein Charakter wurde nicht überschrieben.\nStelle einen gültigen Spielstand wieder her.");
         }
 
         private static Image FilledBar(string name, Transform parent, Color color, float inset = 2f)
@@ -126,7 +128,7 @@ namespace AreArpg.UnityClient
             _hudLevel = AshenUiTheme.Label("Level", portrait.transform, 26, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
             AshenUiTheme.Stretch(_hudLevel.rectTransform, 6f);
             var lvTag = AshenUiTheme.Label("LvTag", portrait.transform, 11, AshenUiTheme.Bronze, TextAnchor.UpperCenter, FontStyle.Bold);
-            AshenUiTheme.Place(lvTag.rectTransform, new Rect(0f, 14f, l.PortraitRect.width, 14f)); lvTag.text = "STUFE";
+            AshenUiTheme.Place(lvTag.rectTransform, new Rect(0f, 14f, l.PortraitRect.width, 14f)); lvTag.text = UiText.T("STUFE");
 
             _hudChapter = AshenUiTheme.Label("Chapter", g, 15, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
             AshenUiTheme.Place(_hudChapter.rectTransform, new Rect(112f, 20f, l.StatusPanelRect.width - 104f, 24f));
@@ -150,36 +152,56 @@ namespace AreArpg.UnityClient
             _hudStaminaFill = FilledBar("StaminaFill", sBack.transform, new Color(0.62f, 0.78f, 0.30f, 1f), 0.75f);
         }
 
+        private const float TrackerMessageHeight = 30f;
+        private const float TrackerInset = 3f;
+
         private void BuildQuestTracker(Transform g, ArenaHudLayout l)
         {
             Rect q = l.QuestTrackerRect;
             var frame = AshenUiTheme.Frame("QuestTracker", g, q);
             frame.color = new Color(1f, 1f, 1f, 0.82f);
             var marker = AshenUiTheme.Label("Marker", frame.transform, 14, AshenUiTheme.Ember, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(marker.rectTransform, new Rect(10f, 6f, 16f, 18f)); marker.text = "◆";
-            // The journal button (from act II) occupies the right end of the tracker.
-            float textWidth = q.width - (_game != null && _game.Progression.EntryAct >= 2 ? 128f : 36f);
+            AshenUiTheme.Place(marker.rectTransform, new Rect(6f, 5f, 16f, 18f)); marker.text = "◆";
+            // The journal can also open in the court and kiln yard before act II.
+            float right = _game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 5f : q.width - 10f;
             _hudObjective = AshenUiTheme.Label("Objective", frame.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(26f, 5f, textWidth, 36f));
-            _hudObjective.resizeTextForBestFit = true; _hudObjective.resizeTextMinSize = 10; _hudObjective.resizeTextMaxSize = 13;
+            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(22f, TrackerInset, right - 22f - TrackerInset, q.height - 2f * TrackerInset));
+            _hudObjective.alignByGeometry = true;
+            _hudObjective.lineSpacing = 0.94f;
+            _hudObjective.resizeTextForBestFit = true;
+            _hudObjective.resizeTextMinSize = 11;
+            _hudObjective.resizeTextMaxSize = 13;
             _hudMessage = AshenUiTheme.Label("Message", frame.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, 41f, textWidth + 14f, 16f));
-            _hudMessage.horizontalOverflow = HorizontalWrapMode.Overflow;
+            _hudMessage.alignByGeometry = true;
+            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, q.height - TrackerMessageHeight - TrackerInset, right - 12f, TrackerMessageHeight));
+        }
+
+        private string MillClue => _game.Progression.EntryAct == 3 && _game.AtWorldPassage && !_game.HungerForwardOpen
+            ? UiText.T("Alte Mühle: Erst den Verband am Wegzeichen untersuchen.") : null;
+
+        // The Core supplies the exact task. Keep its dynamic count outside the translation key.
+        private static string PresentedCampTask(string task)
+        {
+            if (!UiText.English || string.IsNullOrEmpty(task)) return task;
+            int digits = 0;
+            while (digits < task.Length && char.IsDigit(task[digits])) digits++;
+            return digits == 0 ? UiText.T(task) : task.Substring(0, digits) + UiText.T(task.Substring(digits));
         }
 
         private void BuildCamp(Transform g, ArenaHudLayout l)
         {
-            _hudCamp = AshenUiTheme.Frame("Camp", g, l.CampPanelRect, "Die gestohlenen Vorräte").gameObject;
+            _hudCamp = AshenUiTheme.Frame("Camp", g, l.CampPanelRect, UiText.T("Die gestohlenen Vorräte")).gameObject;
             Transform c = _hudCamp.transform;
             _hudCampStock = AshenUiTheme.Label("Stock", c, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudCampStock.rectTransform, new Rect(14f, 28f, l.CampPanelRect.width - 28f, 18f));
+            AshenUiTheme.Place(_hudCampStock.rectTransform, new Rect(14f, 26f, l.CampPanelRect.width - 28f, 17f));
             _hudCampState = AshenUiTheme.Label("State", c, 12, AshenUiTheme.Muted, TextAnchor.UpperLeft);
-            AshenUiTheme.Place(_hudCampState.rectTransform, new Rect(14f, 45f, l.CampPanelRect.width - 28f, 20f));
-            var donate = HudButton("Donate", g, l.DonationRect, Application.isMobilePlatform ? DonationButtonLabel(true) : DonationButtonLabel(false),
+            AshenUiTheme.Place(_hudCampState.rectTransform, new Rect(14f, 43f, l.CampPanelRect.width - 28f, 30f));
+            _hudCampState.lineSpacing = 0.94f;
+            var donate = HudButton("Donate", g, l.DonationRect, UiText.T(DonationButtonLabel(Application.isMobilePlatform)),
                 new Color(0.32f, 0.27f, 0.18f, 1f));
             donate.transform.SetParent(c, true);
             _hudDonate = donate.GetComponent<Image>(); _hudDonateLabel = donate.GetComponentInChildren<Text>();
-            _hudTakeRation = HudButton("TakeRation", g, l.TakeRationRect, Application.isMobilePlatform ? "ENTWENDEN" : "T: ENTWENDEN",
+            _hudTakeRation = HudButton("TakeRation", g, l.TakeRationRect, Application.isMobilePlatform ? UiText.T("ENTWENDEN") : UiText.T("T: ENTWENDEN"),
                 new Color(0.42f, 0.18f, 0.14f, 1f), 11);
             _hudTakeRation.transform.SetParent(c, true);
             _hudTakeRationLabel = _hudTakeRation.GetComponentInChildren<Text>();
@@ -247,7 +269,7 @@ namespace AreArpg.UnityClient
                     AshenUiTheme.Place(glyph.rectTransform, new Rect(0f, 4f, r.width, r.height - 20f)); glyph.text = MenuGlyphs[i];
                 }
                 var t = AshenUiTheme.Label("Label", b.transform, 10, AshenUiTheme.Parchment, TextAnchor.LowerCenter, FontStyle.Bold);
-                AshenUiTheme.Place(t.rectTransform, new Rect(0f, r.height - 18f, r.width, 14f)); t.text = MenuLabels[i];
+                AshenUiTheme.Place(t.rectTransform, new Rect(0f, r.height - 18f, r.width, 14f)); t.text = UiText.T(MenuLabels[i]);
                 if (i == 0)
                 {
                     var badge = AshenUiTheme.Image("Badge", b.transform, AshenUiTheme.RoundButton, AshenUiTheme.Ember);
@@ -290,7 +312,7 @@ namespace AreArpg.UnityClient
                     AshenUiTheme.Stretch(ic.rectTransform, r.width * 0.2f);
                 }
                 var name = AshenUiTheme.Label("Name", face.transform, i == 0 ? 17 : 12, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
-                AshenUiTheme.Stretch(name.rectTransform, 6f); name.text = SkillLabels[i];
+                AshenUiTheme.Stretch(name.rectTransform, 6f); name.text = UiText.T(SkillLabels[i]);
                 var cd = AshenUiTheme.Image("Cooldown", face.transform, AshenUiTheme.RoundButton, new Color(0f, 0f, 0f, 0.68f), false);
                 AshenUiTheme.Stretch(cd.rectTransform, 3f);
                 cd.type = Image.Type.Filled; cd.fillMethod = Image.FillMethod.Radial360; cd.fillOrigin = (int)Image.Origin360.Top; cd.fillClockwise = false;
@@ -312,13 +334,13 @@ namespace AreArpg.UnityClient
             _hudPickupGlow = AshenUiTheme.Image("Glow", pick.transform, AshenUiTheme.Glow, new Color(1f, 0.8f, 0.3f, 0f));
             AshenUiTheme.Stretch(_hudPickupGlow.rectTransform, -12f);
             var pt = AshenUiTheme.Label("Label", pick.transform, 10, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
-            AshenUiTheme.Stretch(pt.rectTransform, 2f); pt.text = Application.isMobilePlatform ? "AUF-\nHEBEN" : "AUF-\nHEBEN (E)";
+            AshenUiTheme.Stretch(pt.rectTransform, 2f); pt.text = Application.isMobilePlatform ? UiText.T("AUF-\nHEBEN") : UiText.T("AUF-\nHEBEN (E)");
 
             var dodge = AshenUiTheme.Image("Dodge", g, AshenUiTheme.RoundButton, Color.white);
             AshenUiTheme.Place(dodge.rectTransform, l.DodgeRect);
             _hudDodge = dodge.gameObject; _hudDodgeFace = dodge;
             var dl = AshenUiTheme.Label("Label", dodge.transform, 10, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
-            AshenUiTheme.Stretch(dl.rectTransform, 2f); dl.text = Application.isMobilePlatform ? "AUS-\nWEICHEN" : "AUS-\nWEICHEN\n(LEER)";
+            AshenUiTheme.Stretch(dl.rectTransform, 2f); dl.text = Application.isMobilePlatform ? UiText.T("AUS-\nWEICHEN") : UiText.T("AUS-\nWEICHEN\n(LEER)");
             var flask = AshenUiTheme.Image("Flask", g, AshenUiTheme.RoundButton, Color.white);
             AshenUiTheme.Place(flask.rectTransform, l.FlaskRect);
             _hudFlask = flask.gameObject;
@@ -337,7 +359,7 @@ namespace AreArpg.UnityClient
             _hudMastery = AshenUiTheme.Node("Mastery", g).gameObject;
             AshenUiTheme.Stretch((RectTransform)_hudMastery.transform);
             for (int i = 0; i < 3; i++)
-                HudButton("Mastery" + i, _hudMastery.transform, l.MasteryRect(i), MasteryLabels[i], new Color(0.55f, 0.32f, 0.12f, 1f), 11);
+                HudButton("Mastery" + i, _hudMastery.transform, l.MasteryRect(i), UiText.T(MasteryLabels[i]), new Color(0.55f, 0.32f, 0.12f, 1f), 11);
         }
 
         private void BuildNpcCard(Transform g, ArenaHudLayout l)
@@ -353,7 +375,7 @@ namespace AreArpg.UnityClient
             AshenUiTheme.Place(_hudNpcLine2.rectTransform, new Rect(16f, 58f, p.width - 32f, 18f));
             for (int i = 0; i < 4; i++)
             {
-                string label = Application.isMobilePlatform ? NpcActionLabels[i] : NpcActionKeys[i] + "  " + NpcActionLabels[i];
+                string label = Application.isMobilePlatform ? UiText.T(NpcActionLabels[i]) : NpcActionKeys[i] + "  " + UiText.T(NpcActionLabels[i]);
                 var b = HudButton("Action" + i, g, l.NpcActionRect(i), label,
                     i >= 2 ? new Color(0.46f, 0.16f, 0.12f, 1f) : new Color(0.30f, 0.25f, 0.18f, 1f));
                 b.transform.SetParent(c, true);
@@ -369,24 +391,24 @@ namespace AreArpg.UnityClient
             var box = AshenUiTheme.Frame("Panel", _hudDefeat.transform, l.DefeatPanelRect);
             var t = AshenUiTheme.Label("Text", box.transform, 22, AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
             AshenUiTheme.Stretch(t.rectTransform, 8f);
-            t.text = "<color=#E0472C>BESIEGT</color>\n<size=14>" + (Application.isMobilePlatform ? "Tippe auf NEU BEGINNEN" : "R oder Klick: neu beginnen") + "</size>";
-            HudButton("Restart", _hudDefeat.transform, l.RestartRect, "NEU BEGINNEN", new Color(0.50f, 0.20f, 0.14f, 1f), 16);
+            t.text = UiText.T("<color=#E0472C>BESIEGT</color>\n<size=14>") + (Application.isMobilePlatform ? UiText.T("Tippe auf NEU BEGINNEN") : UiText.T("R oder Klick: neu beginnen")) + "</size>";
+            HudButton("Restart", _hudDefeat.transform, l.RestartRect, UiText.T("NEU BEGINNEN"), new Color(0.50f, 0.20f, 0.14f, 1f), 16);
         }
 
         /// <summary>The flask button (#277): its charges and capacity, "FLASCHE 1/1", inside the 70-unit round button.</summary>
         public static string FlaskButtonLabel(CraftingState crafting, bool mobile) =>
-            (mobile ? "FLASCHE\n" : "FLASCHE (Q)\n") + crafting.FlaskCharges + "/" + crafting.FlaskCapacity;
+            (mobile ? UiText.T("FLASCHE\n") : UiText.T("FLASCHE (Q)\n")) + crafting.FlaskCharges + "/" + crafting.FlaskCapacity;
 
         /// <summary>Current quest objective for the tracker; Core-owned texts first.</summary>
         public static string ObjectiveText(ArenaSimulation game)
         {
             if (game.Progression.HungerStage > 0) return game.HungerObjective;
-            if (game.InKilnYard) return KilnYard.Objective + " Funde: " + KilnYard.FoundCount(game.Progression) + "/2.";
-            if (game.InCourt) return CourtLore.Objective + " Spuren: " + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
-            if (game.Progression.EntryAct == 1) return "Verlasse die Krypta. Besiege ihre Wächter und sichere die Beute.";
-            if (game.Progression.EntryAct == 2) return "Folge dem Dorfweg: Ilyan hungert, Mara und Dorn erwarten dich.";
-            if (game.IsVillage) return "Aschengrenze: Lager, Wache und Nordpass.";
-            return game.CryptCleared ? "Die Halle ist frei. Suche den Weg in die Tiefe." : "Erkunde die Krypta und bezwinge ihre Bewohner.";
+            if (game.InKilnYard) return KilnYard.Objective + UiText.T(" Funde: ") + KilnYard.FoundCount(game.Progression) + "/2.";
+            if (game.InCourt) return CourtLore.Objective + UiText.T(" Spuren: ") + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
+            if (game.Progression.EntryAct == 1) return UiText.T("Verlasse die Krypta. Besiege ihre Wächter und sichere die Beute.");
+            if (game.Progression.EntryAct == 2) return UiText.T("Folge dem Dorfweg: Ilyan hungert, Mara und Dorn erwarten dich.");
+            if (game.IsVillage) return UiText.T("Aschengrenze: Lager, Wache und Nordpass.");
+            return game.CryptCleared ? UiText.T("Die Halle ist frei. Suche den Weg in die Tiefe.") : UiText.T("Erkunde die Krypta und bezwinge ihre Bewohner.");
         }
 
         private static float Fraction(BigInteger value, BigInteger max)
@@ -412,7 +434,7 @@ namespace AreArpg.UnityClient
             if (_game == null) return;
             ArenaHudLayout l = CurrentHudLayout();
             var geometry = new Vector4(HudScreenWidth, HudScreenHeight, l.SafeArea.xMin + l.SafeArea.width * 3f, l.SafeArea.yMin + l.SafeArea.height * 7f);
-            if (_hudCanvas == null || _hudRoot == null || geometry != _hudGeometry || _hudBuiltAct != _game.PresentationLocation) BuildHud();
+            if (_hudCanvas == null || _hudRoot == null || geometry != _hudGeometry || _hudBuiltAct != _game.PresentationLocation || _hudBuiltEnglish != UiText.English) BuildHud();
 
             _hudFault.SetActive(_storageFault);
             bool over = _game.GameOver;
@@ -428,7 +450,7 @@ namespace AreArpg.UnityClient
             _hudHealthFill.fillAmount = Mathf.Clamp01(_game.PlayerHealth / (float)Mathf.Max(1, _game.MaxPlayerHealth));
             _hudHealthText.text = _game.PlayerHealth + " / " + _game.MaxPlayerHealth;
             _hudFocusFill.fillAmount = Mathf.Clamp01(_game.Resource / 100f);
-            _hudFocusText.text = "Fokus " + _game.Resource + "/100   ·   Waffe +" + _game.WeaponBonus;
+            _hudFocusText.text = UiText.T("Fokus ") + _game.Resource + UiText.T("/100   ·   Waffe +") + CombatRules.UpgradePoints(_game.Progression);
             bool combatV2 = _game.CombatV2;
             if (_hudStaminaBack.activeSelf != combatV2) _hudStaminaBack.SetActive(combatV2);
             if (_hudDodge.activeSelf != combatV2) _hudDodge.SetActive(combatV2);
@@ -438,7 +460,7 @@ namespace AreArpg.UnityClient
             if (healShown)
             {
                 int cooldown = p.Healing.CooldownTicks;
-                string label = Application.isMobilePlatform ? "WUND-\nSCHLUSS" : "WUND-\nSCHLUSS\n(X)";
+                string label = Application.isMobilePlatform ? UiText.T("WUND-\nSCHLUSS") : UiText.T("WUND-\nSCHLUSS\n(X)");
                 _hudHealText.text = cooldown > 0 ? label + "\n" + Mathf.CeilToInt(cooldown / 10f) + " s" : label;
                 _hudHealFace.color = _game.CanCastWundschluss || _game.ActionKind == CombatActionKind.Cast ? Color.white : new Color(0.55f, 0.55f, 0.65f, 1f);
             }
@@ -454,8 +476,14 @@ namespace AreArpg.UnityClient
             // Show the latest event line only when it adds something beyond the objective itself.
             string message = _message ?? "";
             bool redundant = message.Length > 12 && objective.Contains(message.Substring(message.IndexOf(':') + 1).Trim().Split('.')[0]);
-            bool millNeedsClue = p.EntryAct == 3 && _game.AtWorldPassage && !_game.HungerForwardOpen;
-            _hudMessage.text = millNeedsClue ? "Alte Mühle: Erst den Verband am Wegzeichen untersuchen." : redundant ? "" : message;
+            string clue = MillClue ?? (redundant ? "" : message);
+            if (_hudMessage.text != clue)
+            {
+                _hudMessage.text = clue;
+                float reserved = clue.Length == 0 ? 0f : TrackerMessageHeight + 1f;
+                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
+                    l.QuestTrackerRect.height - 2f * TrackerInset - reserved);
+            }
             _hudMenuBadge.SetActive(p.UnspentMasteryPoints > BigInteger.Zero);
 
             bool campOpen = _game.CampPanelVisible;
@@ -463,14 +491,15 @@ namespace AreArpg.UnityClient
             if (campOpen)
             {
                 int missing = SocialLedger.CampCapacity - p.Social.CampProvisions;
-                _hudCampStock.text = "Maras Lager: " + p.Social.CampProvisions + "/" + SocialLedger.CampCapacity + "   Fehlbestand: " + missing;
-                _hudCampState.text = _game.CampSideTask;
+                _hudCampStock.text = string.Format(UiText.T("Maras Lager: {0}/{1}   Fehlbestand: {2}"),
+                    p.Social.CampProvisions, SocialLedger.CampCapacity, missing);
+                _hudCampState.text = PresentedCampTask(_game.CampSideTask);
                 bool canDonate = _game.CanDonateCampRation;
                 _hudDonate.color = canDonate ? new Color(0.32f, 0.27f, 0.18f, 1f) : new Color(0.20f, 0.19f, 0.17f, .75f);
-                _hudDonateLabel.text = canDonate ? DonationButtonLabel(Application.isMobilePlatform) :
-                    p.Social.CampProvisions >= SocialLedger.CampCapacity ? "LAGER VOLL" : "KEIN PROVIANT";
+                _hudDonateLabel.text = canDonate ? UiText.T(DonationButtonLabel(Application.isMobilePlatform)) :
+                    p.Social.CampProvisions >= SocialLedger.CampCapacity ? UiText.T("LAGER VOLL") : UiText.T("KEIN PROVIANT");
                 _hudTakeRation.SetActive(p.EntryAct == 2);
-                _hudTakeRationLabel.text = TakeRationArmed ? "ERNEUT TIPPEN" : Application.isMobilePlatform ? "ENTWENDEN" : "T: ENTWENDEN";
+                _hudTakeRationLabel.text = TakeRationArmed ? UiText.T("ERNEUT TIPPEN") : Application.isMobilePlatform ? UiText.T("ENTWENDEN") : UiText.T("T: ENTWENDEN");
             }
             _hudMastery.SetActive(p.UnspentMasteryPoints > BigInteger.Zero);
 
@@ -479,15 +508,15 @@ namespace AreArpg.UnityClient
             if (npc != null)
             {
                 NpcDisposition mood = npc.Mood;
-                string moodText = mood == NpcDisposition.Friendly ? "<color=#8FD16A>freundlich</color>" :
-                    mood == NpcDisposition.Wary ? "<color=#E8C25A>misstrauisch</color>" :
-                    mood == NpcDisposition.Hostile ? "<color=#E0472C>feindselig</color>" : "<color=#BBB2A2>neutral</color>";
-                string who = npc.Id == 0 ? "Ilyan  <size=12><color=#A88A5A>verarmter Pfadleser</color></size>" :
-                    npc.Id == 1 ? "Mara  <size=12><color=#A88A5A>Versorgerin</color></size>" : "Dorn  <size=12><color=#A88A5A>Wache</color></size>";
+                string moodText = mood == NpcDisposition.Friendly ? UiText.T("<color=#8FD16A>freundlich</color>") :
+                    mood == NpcDisposition.Wary ? UiText.T("<color=#E8C25A>misstrauisch</color>") :
+                    mood == NpcDisposition.Hostile ? UiText.T("<color=#E0472C>feindselig</color>") : UiText.T("<color=#BBB2A2>neutral</color>");
+                string who = npc.Id == 0 ? UiText.T("Ilyan  <size=12><color=#A88A5A>verarmter Pfadleser</color></size>") :
+                    npc.Id == 1 ? UiText.T("Mara  <size=12><color=#A88A5A>Versorgerin</color></size>") : UiText.T("Dorn  <size=12><color=#A88A5A>Wache</color></size>");
                 _hudNpcName.text = who + "   " + moodText;
-                _hudNpcLine1.text = "Gute Taten +" + npc.Memory.PositivePoints + "   ·   Übergriffe −" + npc.Memory.NegativePoints;
-                _hudNpcLine2.text = "Hunger " + npc.Memory.Hunger + "   ·   Erschöpfung " + npc.Memory.Fatigue +
-                    "   ·   Proviant " + p.Social.Provisions + "   ·   Münzen " + CoinDenominations.Format(p.Social.Coins);
+                _hudNpcLine1.text = UiText.T("Gute Taten +") + npc.Memory.PositivePoints + UiText.T("   ·   Übergriffe −") + npc.Memory.NegativePoints;
+                _hudNpcLine2.text = UiText.T("Hunger ") + npc.Memory.Hunger + UiText.T("   ·   Erschöpfung ") + npc.Memory.Fatigue +
+                    UiText.T("   ·   Proviant ") + p.Social.Provisions + UiText.T("   ·   Münzen ") + CoinDenominations.Format(p.Social.Coins);
             }
 
             for (int i = 0; i < 4; i++)
@@ -540,7 +569,7 @@ namespace AreArpg.UnityClient
         private void UpdateMinimap()
         {
             const float PerMetre = 3.6f, Radius = 70f;
-            float yaw = _cameraRig != null ? _cameraRig.Yaw : 0f;
+            float yaw = _cameraRig != null ? _cameraRig.ViewYaw : 0f;
             _hudMinimapDots.localEulerAngles = new Vector3(0f, 0f, yaw);
             float rim = _hudNorth.parent is RectTransform ring ? ring.rect.height * 0.5f - 9f : 73f;
             _hudNorth.anchoredPosition = new Vector2(-Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)) * rim;

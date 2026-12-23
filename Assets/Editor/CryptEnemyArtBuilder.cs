@@ -173,7 +173,7 @@ namespace AreArpg.EditorTools
             string key = Key(figure);
             var materials = new Dictionary<Skin, Material>();
             foreach (Skin skin in figure.Skins) materials[skin] = SkinMaterial(key + skin.Key, skin);
-            AnimatorController controller = Controller(figure, key,
+            AnimatorController controller = Controller(figure.MoveSpeed, figure.BlowSeconds, key,
                 EntryCombatArtBuilder.Clip(idle, key + "Idle", true), EntryCombatArtBuilder.Clip(move, key + "Move", true),
                 EntryCombatArtBuilder.Clip(attack, key + "Attack", false), EntryCombatArtBuilder.Clip(hit, key + "Hit", false),
                 EntryCombatArtBuilder.Clip(death, key + "Death", false));
@@ -301,7 +301,7 @@ namespace AreArpg.EditorTools
         /// enemy stands again. The attack state's own speed makes the blow land one second after its start at the
         /// multiplier 1, so the game only has to divide by the Core's windup (see EnemyClipPresentation).
         /// </summary>
-        private static AnimatorController Controller(Figure figure, string key, AnimationClip idleClip, AnimationClip moveClip,
+        internal static AnimatorController Controller(float moveSpeed, float blowSeconds, string key, AnimationClip idleClip, AnimationClip moveClip,
             AnimationClip attackClip, AnimationClip hitClip, AnimationClip deathClip)
         {
             string path = Output + key + ".controller";
@@ -316,9 +316,9 @@ namespace AreArpg.EditorTools
             controller.AddParameter(new AnimatorControllerParameter { name = "AttackSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
 
             AnimatorState idle = machine.AddState("Idle"); idle.motion = idleClip;
-            AnimatorState move = machine.AddState("Move"); move.motion = moveClip; move.speed = figure.MoveSpeed;
+            AnimatorState move = machine.AddState("Move"); move.motion = moveClip; move.speed = moveSpeed;
             AnimatorState attack = machine.AddState("Attack"); attack.motion = attackClip;
-            attack.speed = figure.BlowSeconds; attack.speedParameterActive = true; attack.speedParameter = "AttackSpeed";
+            attack.speed = blowSeconds; attack.speedParameterActive = true; attack.speedParameter = "AttackSpeed";
             AnimatorState hit = machine.AddState("Hit"); hit.motion = hitClip;
             AnimatorState death = machine.AddState("Death"); death.motion = deathClip;
             machine.defaultState = idle;
@@ -329,7 +329,7 @@ namespace AreArpg.EditorTools
             { transition.hasExitTime = false; transition.hasFixedDuration = true; transition.duration = .15f; }
 
             // After the blow and a short follow-through the enemy may walk on; standing, it plays the clip out.
-            float free = Mathf.Min(.9f, (figure.BlowSeconds + .25f) / attackClip.length);
+            float free = Mathf.Min(.9f, (blowSeconds + .25f) / attackClip.length);
             Leave(attack, move, free, true); Leave(attack, idle, .92f, false);
             Leave(hit, move, .6f, true); Leave(hit, idle, .85f, false);
 

@@ -24,7 +24,7 @@ namespace AreArpg.UnityClient
             }
             if (_game.Progression.Crafting.PotionCount(PotionType.Heal) < potionsBefore)
             {
-                _message = "Heiltrank getrunken: +" + Mathf.Max(0, _game.PlayerHealth - healthBefore) + " Lebenspunkte.";
+                _message = UiText.T("Heiltrank getrunken: +") + Mathf.Max(0, _game.PlayerHealth - healthBefore) + UiText.T(" Lebenspunkte.");
                 PresentFlask();
                 SaveCharacter(); // the flask is gone for good; the save must know
             }
@@ -90,7 +90,13 @@ namespace AreArpg.UnityClient
         private void PresentDodge(bool backstep)
         {
             if (!_entryProfile || _hero == null) return;
-            foreach (var rig in _heroMeleeAnimations) HcapHeroProjection.Bind(rig)?.AcceptDodge(_game.ActionSequence, backstep);
+            // Latch the accepted world direction before steering can change on a later tick.
+            string direction = backstep ? "backstep" :
+                HcapHeroProjection.RelativeDodge(_moveWorldX, _moveWorldZ, _game.FacingXbp, _game.FacingZbp);
+            var axis = new Vector3(_game.FacingXbp, 0, _game.FacingZbp);
+            var facing = axis.sqrMagnitude > 0 ? Quaternion.LookRotation(axis) : _hero.rotation;
+            foreach (var rig in _heroMeleeAnimations)
+                HcapHeroProjection.Bind(rig)?.AcceptDodge(_game.ActionSequence, direction, _hero, facing);
             EnsureCombatEffects();
             if (_shockwave != null)
             {

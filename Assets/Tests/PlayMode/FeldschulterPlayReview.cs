@@ -128,8 +128,10 @@ namespace AreArpg.PlayMode.Tests
             _runtime.enabled=false;
             var initialHero=Find("Wanderer").transform;
             var initialAvatar=FittedAnimator(initialHero);
+            var profile=Resources.Load<FieldPauldronBodyFit>("ARE/Visuals/FieldPauldronBodyFit");
+            Assert.IsTrue(profile && profile.Original && profile.WithoutLeftCap, "Real body fitting is required");
             var fittedSkin=initialAvatar.GetComponentsInChildren<SkinnedMeshRenderer>()
-                .Single(s=>s.sharedMesh && s.sharedMesh.name=="hero_GameMesh");
+                .Single(s=>s.sharedMesh == profile.Original);
             var originalSkin=fittedSkin.sharedMesh;var originalMaterials=fittedSkin.sharedMaterials;
             var originalBones=fittedSkin.bones;
             var game=Game; var gear=game.Progression.Equipment;
@@ -176,8 +178,19 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreNotSame(originalSkin,fittedSkin.sharedMesh,"Kauf-Schulter wird beim Tragen gewechselt");
             Assert.AreEqual(originalSkin.vertexCount,fittedSkin.sharedMesh.vertexCount);
             CollectionAssert.AreEqual(originalBones,fittedSkin.bones);CollectionAssert.AreEqual(originalMaterials,fittedSkin.sharedMaterials);
-            long omitted=(long)(originalSkin.GetIndexCount(0)-fittedSkin.sharedMesh.GetIndexCount(0))/3;
-            Assert.Greater(omitted,0);Assert.Less(omitted,originalSkin.GetIndexCount(0)/12);
+            Assert.AreSame(profile.WithoutLeftCap, fittedSkin.sharedMesh);
+            Assert.AreEqual(originalSkin.subMeshCount, fittedSkin.sharedMesh.subMeshCount);
+            long omitted = 0, indices = 0;
+            for (int sub = 0; sub < originalSkin.subMeshCount; sub++)
+            {
+                long before = originalSkin.GetIndexCount(sub), after = fittedSkin.sharedMesh.GetIndexCount(sub);
+                Assert.LessOrEqual(after, before);
+                if (originalSkin.name == "AshenAdventurer_GameMesh" && after != before)
+                    StringAssert.Contains("Outfit_Shirt", originalMaterials[sub].name);
+                omitted += (before - after) / 3;
+                indices += before;
+            }
+            Assert.Greater(omitted, 0); Assert.Less(omitted, indices / 12);
             part.gameObject.SetActive(false);
             Assert.AreSame(originalSkin,fittedSkin.sharedMesh,"Exakte ursprüngliche Projektion wiederhergestellt");
             part.gameObject.SetActive(true);
@@ -198,6 +211,13 @@ namespace AreArpg.PlayMode.Tests
                 a.SetFloat("MoveMagnitude",pose=="Move"?1:0);
                 a.Play("Base Layer."+pose,0,pose=="Idle"?.30f:pose=="Move"?.31f:.44f);
                 a.Update(1f/60f);
+                // Let the renderer finish skinning this pose before capturing the rigid armour.
+                // Otherwise Camera.Render can combine this frame's joint with last frame's shirt.
+                float speed = a.speed;
+                a.speed = 0f;
+                yield return null;
+                a.speed = speed;
+                a.Update(0f); // Re-evaluate the real state duration at playback speed without advancing the pose.
                 Assert.IsTrue(a.GetCurrentAnimatorStateInfo(0).IsName("Base Layer."+pose),pose);
                 var clip=a.runtimeAnimatorController.animationClips.First(c=>c.name==(pose=="Melee"?"EntryStrike":"Entry"+pose));
                 Assert.AreEqual(clip.length,a.GetCurrentAnimatorStateInfo(0).length,.055f,pose+" Bewegungsdauer");

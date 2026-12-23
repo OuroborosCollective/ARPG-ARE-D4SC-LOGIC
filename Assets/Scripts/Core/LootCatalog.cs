@@ -107,10 +107,9 @@ namespace AreArpg.Core
             if (depth != FinalCryptDepth) return false;
             if (flags == (FinalCryptFlag | BossFlag)) return enemyId == RattlerEnemyId && kind == 2;
             if (flags != FinalCryptFlag) return false;
-            // Either crypt revision: the fixed rooms of old runs or the room network of new runs (#223). Revision 3 adds
-            // only the empty burial vault to revision 2 and places the same creatures. The save reader still binds every
-            // receipt to a creature of the floor it was saved with.
-            for (int revision = 1; revision <= 2; revision++)
+            // Revision 4 retains every network spawn of 2 and 3, plus the Warlord. The floor
+            // reader also requires the killed creature to exist in that run's own revision.
+            foreach (int revision in new[] { CryptDungeonLayout.FixedRevision, CryptDungeonLayout.ReaverRevision })
             {
                 var layout = CryptDungeonLayout.Create(seed, FinalCryptDepth, revision);
                 for (int i = 0; i < layout.MonsterCount; i++)
@@ -186,9 +185,11 @@ namespace AreArpg.Core
             return true;
         }
 
-        /// <summary>The Aschbeter guarantees a weapon in the forecourt at depth one and never drops a supply bag.</summary>
+        /// <summary>The Aschbeter guarantees a weapon in the forecourt at depth one and never drops a supply bag; so does the
+        /// Skeleton Warrior in front of the Totenhain's mausoleum (2026-12-17, review of #492).</summary>
         internal static bool WeaponFlagsFit(int flags, int kind, int enemyId, BigInteger depth) =>
             (flags == GuaranteedFlag && kind == 2 && enemyId == ArenaSimulation.AschbeterLootId && depth.IsOne) ||
+            (flags == GuaranteedFlag && kind == 1 && enemyId == ArenaSimulation.TotenhainEliteLootId && depth.IsOne) ||
             FlagsFit(flags, kind, enemyId, depth);
 
         private static void RequireKill(BigInteger depth, int enemyId, int kind, BigInteger killOrdinal, int flags)
@@ -210,6 +211,15 @@ namespace AreArpg.Core
             unchecked { foreach (byte b in Encoding.UTF8.GetBytes(value)) { h ^= b; h *= 1099511628211UL; } }
             return h;
         }
+        // Thin only ordinary white equipment in live v2 combat. Keep the receipt reader, guaranteed drops,
+        // table RNG, supply bags and named rewards independent of this decision.
+        internal static bool KeepCombatDrop(LootItem item)
+        {
+            if (item == null || item.CatalogRevision < 2 || item.Flags != 0 || item.EnemyKind >= 2 ||
+                item.Rarity != ItemRarity.Normal) return true;
+            return (new DeterministicRng(item.StableHash ^ 0x44524F5032UL).Next64() & 1UL) == 0;
+        }
+
         /// <summary>Unbiased bounded selection from an explicit stream. Does not touch the combat PRNG.</summary>
         internal static uint Roll(DeterministicRng rng, uint bound)
         {

@@ -46,6 +46,24 @@ def grave_groups(path=FOOTPRINTS):
     return beds
 
 
+OWNER_PIECES = Path(__file__).resolve().with_name('totenhain_ownerstuecke.csv')
+
+
+def owner_blocks(path=OWNER_PIECES):
+    """(x, z, half along x, half along z) of the owner's pieces (owner order 2026-12-17), the wanderer's 0.42 m added.
+
+    One row per piece without a header: model, x, z, scale, yaw, block width along x, block depth along z (game metres).
+    OssuaryAuthoring.BuildOwnerPieces places the private models from the model rows; a row whose model is "-" only
+    blocks (the cemetery gate's two pillars), a row with no block size only places a model (the gate's picture).
+    """
+    blocks = []
+    with open(path, newline='') as source:
+        for model, x, z, scale, yaw, width, depth in csv.reader(source):
+            if float(width) > 0 and float(depth) > 0:
+                blocks.append((float(x), float(z), float(width) / 2 + .42, float(depth) / 2 + .42))
+    return blocks
+
+
 def height_mm(heights, x, z, min_x=-127500, min_z=-47500, base=-200):
     """CourtLayout.HeightMm of the extended grid: bilinear between the centres of the 500 mm height cells, edges clamped."""
     def sample(column, row):
@@ -65,6 +83,7 @@ def extend(grid):
     assert len(grid['walk']) == 474 and len(grid['heights'][0]) == 174 and report['cols'] == 348
     assert (report['min_x'], report['min_z'], report['height_base']) == (-43.5, -47.5, -.2)
     beds = grave_groups()
+    pieces = owner_blocks()
     heights = ['4' * WEST_HEIGHT_COLUMNS + line for line in grid['heights']]  # level 4: the garden's ground at 0 mm
     rows = []
     for row, encoded in enumerate(grid['walk']):
@@ -84,6 +103,9 @@ def extend(grid):
                 garden = not (grave or shrine or tree or any(abs(x - gx) < hx for gx, hx in nearby))
             # Only frees cells; a cell of the original bake is never blocked here. A cell on the raised corners of the old frame
             # (or lifted towards them by the bilinear heights) stays blocked.
+            # The owner's pieces stand on cells the garden or its gate would free; the gate's pillars narrow the gate.
+            if any(abs(x - px) < hx and abs(z - pz) < hz for px, pz, hx, hz in pieces):
+                garden = gate = False
             if (garden or gate) and abs(height_mm(heights, -127375 + col * 250, -47375 + row * 250)) <= MAX_STEP_MM:
                 cells[col] = '.'
         rows.append(''.join(str(len(list(g))) + k for k, g in itertools.groupby(cells)))

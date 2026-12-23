@@ -12,6 +12,7 @@ namespace AreArpg.Core
     {
         internal const string Name = "combat.health";
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+        internal int Format = 2;
         internal ulong Seed;
         internal int Player, Kills, NextLoot, PenitentLife;
         internal int[] EnemyHealth;
@@ -36,13 +37,15 @@ namespace AreArpg.Core
             string enemies = string.Join(",", EnemyHealth.Select(h => h.ToString(Inv)));
             string drops = string.Join("/", Drops.Select(d => FormattableString.Invariant(
                 $"{d.Id}:{d.Xmm}:{d.Zmm}:{d.WeaponBonus}:{(d.HasFieldPauldron ? 1 : 0)}:{d.Item?.Token() ?? "-"}")));
-            return FormattableString.Invariant($"1;{Seed:X16};{Area(p)};{Player};{Kills};{NextLoot};{PenitentLife};{enemies};{drops}");
+            return FormattableString.Invariant($"{Format};{Seed:X16};{Area(p)};{Player};{Kills};{NextLoot};{PenitentLife};{enemies};{drops}");
         }
 
-        /// <summary>A drop lies where its creature fell: inside the arena square, or on the borderland a wayside creature of the
-        /// road or the mill may stand on (it can fall just outside the square while the hero stays inside).</summary>
+        /// <summary>Retain the original arena and wayside bounds. Only the starting crypt also
+        /// has the stairs and two ossuary floors below the nave. Use the same walls as movement.</summary>
         private static bool DropCanLie(CharacterProgression p, BorderlandMaps borderland, long x, long z) =>
             Math.Abs(x) <= ArenaSimulation.ArenaLimitMm && Math.Abs(z) <= ArenaSimulation.ArenaLimitMm ||
+            p.EntryAct == 1 && p.UnlockedCryptDepth.IsOne && z < ArenaSimulation.OssuaryEntryZmm &&
+                ArenaSimulation.OssuaryCanStand(x, z) ||
             (p.EntryAct == 3 || p.EntryAct == 4) && ArenaSimulation.WaysideCanStand(p.EntryAct, p.Investigation.Approach, borderland, x, z);
 
         internal static bool TryRead(string value, CharacterProgression p, BorderlandMaps borderland, out CombatHealthCheckpoint checkpoint)
@@ -50,15 +53,15 @@ namespace AreArpg.Core
             checkpoint = null;
             if (value == null || p.CombatVersion < 2 || UsesExistingOwner(p)) return false;
             var f = value.Split(';');
-            if (f.Length != 9 || f[0] != "1" || f[2] != Area(p) ||
+            if (f.Length != 9 || (f[0] != "1" && f[0] != "2") || f[2] != Area(p) ||
                 !ulong.TryParse(f[1], NumberStyles.HexNumber, Inv, out var seed) ||
-                !Integer(f[3], out var hp) || hp < 0 || hp > CombatRules.MaximumHealth(p) ||
+                !Integer(f[3], out var hp) || hp < 0 || hp > (f[0] == "1" ? CombatRules.PreviousHealth(p, p.NachtvesperPiecesWorn) : CombatRules.MaximumHealth(p)) ||
                 !Integer(f[4], out var kills) || !Integer(f[5], out var next) || !Integer(f[6], out var penitent)) return false;
             bool hasPenitent = p.InCourt && !p.InKilnYard && !p.AschbeterFallen;
             if (hasPenitent ? penitent < 0 || penitent > 2 : penitent != -1) return false;
 
             var roster = new List<MonsterState>();
-            if (HasStaticRoster(p)) ArenaSimulation.AddCryptRoster(roster, p.UnlockedCryptDepth);
+            if (HasStaticRoster(p)) ArenaSimulation.AddJourneyRoster(roster, p.UnlockedCryptDepth, p);
             string[] enemies = f[7].Length == 0 ? Array.Empty<string>() : f[7].Split(',');
             if (enemies.Length != roster.Count) return false;
             int dead = 0;
@@ -74,11 +77,17 @@ namespace AreArpg.Core
                 combatants.Add(new MonsterState { Id = ArenaSimulation.AschbeterLootId, Kind = p.EntryAct == 2 ? 0 : 2, Health = 0 });
                 dead++;
             }
+            // The Skeleton Warrior of the Totenhain (2026-12-17) leaves his weapon once, like the Aschbeter.
+            if (p.InCourt && !p.InKilnYard && p.TotenhainEliteFallen)
+            {
+                combatants.Add(new MonsterState { Id = ArenaSimulation.TotenhainEliteLootId, Kind = 1, Health = 0 });
+                dead++;
+            }
             // The wayside groups of road and mill fall like roster creatures: their loot numbers and drops count too.
             foreach (var member in p.Wayside.Members)
                 if (member.IsDead) { combatants.Add(member); dead++; }
             if (kills < 0 || kills > p.LifetimeKills || next < 1 || next > dead + 1) return false;
-            var parsed = new CombatHealthCheckpoint { Seed = seed, Player = hp, PenitentLife = penitent,
+            var parsed = new CombatHealthCheckpoint { Format = f[0] == "1" ? 1 : 2, Seed = seed, Player = hp, PenitentLife = penitent,
                 Kills = kills, NextLoot = next, EnemyHealth = roster.Select(m => m.Health).ToArray() };
             var ordinals = new HashSet<BigInteger>(p.Items.Select(item => item.KillOrdinal));
             var sources = new HashSet<int>();
@@ -167,7 +176,7 @@ namespace AreArpg.Core
             var hp = Progression.LoadedHealth;
             if (hp == null) return true;
             if (hp.Seed != _runSeed || CombatHealthCheckpoint.HasStaticRoster(Progression) && hp.EnemyHealth.Length != Monsters.Count) return false;
-            PlayerHealth = hp.Player;
+            PlayerHealth = hp.Format == 1 ? CombatRules.ResumeHealth(Progression, hp.Player) : hp.Player;
             Kills = hp.Kills;
             _nextLootId = hp.NextLoot;
             if (hp.PenitentLife >= 0) Aschbeter.RestoreLife(hp.PenitentLife);

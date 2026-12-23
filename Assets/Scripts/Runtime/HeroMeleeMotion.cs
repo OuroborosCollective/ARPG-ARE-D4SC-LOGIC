@@ -65,6 +65,10 @@ namespace AreArpg.UnityClient
             Sword(.08f,.12f,.45f,5,29,-8,19)
         };
 
+        // A lower, staggered stance stays readable between blows without raising a block or moving the Core actor.
+        private static readonly Pose ReadySword = Sword(.32f,.21f,.31f,34,-32,-14,10);
+        private static readonly Pose ReadyShield = Shield(.36f,.15f,.23f,32,-21,12,9,new Vector3(-.25f,.19f,.32f));
+
         private readonly Animator _rig;
         private readonly Transform _hips, _socket;
         private readonly float _scale;
@@ -73,9 +77,16 @@ namespace AreArpg.UnityClient
         private int _stage;
         private ulong _sequence, _endTick;
         private bool _swing;
-        private float _weight;
+        private float _weight, _readyBlend, _swingFromReady;
         private bool _actionPose, _shieldFacesBack;
         private static readonly int MoveMagnitude = Animator.StringToHash("MoveMagnitude");
+
+        internal bool ActionPose => _actionPose && _weight > 0;
+        internal Quaternion ShieldFacing(float forward)
+        {
+            var shield = _rig.transform.rotation * Quaternion.Euler(-6f, Mathf.Lerp(-52f, -10f, forward), 5f);
+            return _shieldFacesBack ? shield * Quaternion.Euler(0f, 180f, 0f) : shield;
+        }
 
         internal void FitShield(Transform model)
         {
@@ -99,7 +110,9 @@ namespace AreArpg.UnityClient
 
         internal void Begin(ArenaSimulation w, int stage)
         {
-            _from = _pose; _form = StandingMeleeChain.Form(w.Progression.Equipment); _stage = stage;
+            var form = StandingMeleeChain.Form(w.Progression.Equipment);
+            _swingFromReady = form == _form ? _readyBlend : 0f;
+            _from = _pose; _form = form; _stage = stage;
             _sequence = w.ActionSequence; _endTick = w.CurrentTick + (ulong)w.CurrentActionTiming.Total;
             _swing = true;
         }
@@ -115,15 +128,31 @@ namespace AreArpg.UnityClient
         {
             var form = StandingMeleeChain.Form(w.Progression.Equipment);
             // Imported greatsword clips own both hands throughout their four-stroke chain.
-            if (!w.CombatV2 || w.GameOver || form == MeleeForm.None || form == MeleeForm.Greatsword) { _weight = 0; _swing = false; return; }
+            if (!w.CombatV2 || w.GameOver || form == MeleeForm.None || form == MeleeForm.Greatsword) { _weight = _readyBlend = 0; _swing = _actionPose = false; return; }
             if (paused) return;
-            if (_sequence != w.ActionSequence || form != _form) _swing = false;
+            bool changedForm = form != _form;
+            if (changedForm) _readyBlend = _swingFromReady = 0f;
+            if (_sequence != w.ActionSequence || changedForm) _swing = false;
             var state = _rig.GetCurrentAnimatorStateInfo(0);
             bool idle = !moving && w.ActionKind == CombatActionKind.None && state.IsName("Idle");
             bool striking = _swing && (w.ActionKind == CombatActionKind.Strike || w.ActionKind == CombatActionKind.HeavyStrike);
             bool hold = _swing && !moving && w.ActionKind == CombatActionKind.None && w.CurrentTick >= _endTick &&
                 w.CurrentTick - _endTick < StandingMeleeChain.HoldTicks;
-            _actionPose = striking || hold;
+            bool ready = idle && !hold && !w.GuardHeld && w.InCombat &&
+                w.PlayerXmm == w.PrevPlayerXmm && w.PlayerZmm == w.PrevPlayerZmm &&
+                (form == MeleeForm.Sword || form == MeleeForm.SwordShield);
+            // Let the planted feet and hips release over a quarter-second minimum. Very short
+            // hand windups are otherwise nearly over by the first rendered sample of the strike.
+            // Guard, dodge and locomotion keep their own poses.
+            if (striking && !moving)
+                _readyBlend = _swingFromReady *
+                    (1f - Mathf.SmoothStep(0f, 1f, (w.ActionTick + fraction) / Mathf.Max(2.5f, w.CurrentActionTiming.Startup * .65f)));
+            else
+                _readyBlend = idle && !hold && !changedForm && !w.GuardHeld &&
+                    (form == MeleeForm.Sword || form == MeleeForm.SwordShield)
+                    ? Mathf.MoveTowards(_readyBlend, ready ? 1f : 0f, Time.deltaTime * 6f) : 0f;
+            // Owning this pose also prevents the late ordinary HCAP idle from undoing the authored readiness.
+            _actionPose = striking || hold || _readyBlend > .001f;
             _weight = Mathf.MoveTowards(_weight, striking || hold || idle ? 1f : 0f, Time.deltaTime * 12f);
             _form = form;
             if (striking || hold)
@@ -150,7 +179,8 @@ namespace AreArpg.UnityClient
             {
                 var rest = form == MeleeForm.SwordShield ? new Pose(Rest.Right,new Vector3(-.30f,.02f,.13f),24,59,0,0) :
                     form == MeleeForm.GreatAxe ? Sword(.22f,.04f,.15f,-26,-47,5,0) : Rest;
-                _pose = Pose.Blend(_pose,rest,1f-Mathf.Exp(-10f*Time.deltaTime));
+                var desired = Pose.Blend(rest, form == MeleeForm.SwordShield ? ReadyShield : ReadySword, _readyBlend);
+                _pose = Pose.Blend(_pose,desired,1f-Mathf.Exp(-10f*Time.deltaTime));
             }
         }
 
@@ -168,12 +198,19 @@ namespace AreArpg.UnityClient
             foreach (var foot in Feet)
             {
                 var point = _rig.GetIKPosition(foot); var rotation = _rig.GetIKRotation(foot);
+                if (_readyBlend > 0f)
+                {
+                    float side = foot == AvatarIKGoal.LeftFoot ? -1f : 1f;
+                    // Keep the existing sole height. The left foot leads and the right takes up the rear.
+                    point += facing * (new Vector3(.045f*side, 0f, -.10f*side) * (_scale*_readyBlend));
+                }
                 _rig.SetIKPositionWeight(foot,_weight); _rig.SetIKRotationWeight(foot,_weight);
                 _rig.SetIKPosition(foot,point); _rig.SetIKRotation(foot,rotation);
             }
             _rig.bodyRotation = Quaternion.AngleAxis(_pose.Turn*_weight,frame.up) *
                 Quaternion.AngleAxis(_pose.Lean*_weight,frame.right) * _rig.bodyRotation;
-            _rig.bodyPosition += facing * new Vector3(-_pose.Turn*.001f,-Mathf.Abs(_pose.Lean)*.0018f,_pose.Lean*.0025f) * (_scale*_weight);
+            _rig.bodyPosition += facing * new Vector3(-_pose.Turn*.001f,-Mathf.Abs(_pose.Lean)*.0018f-.05f*_readyBlend,
+                _pose.Lean*.0025f) * (_scale*_weight);
             _rig.SetIKPositionWeight(AvatarIKGoal.RightHand,_weight);
             _rig.SetIKPositionWeight(AvatarIKGoal.LeftHand,_weight);
             _rig.SetIKPosition(AvatarIKGoal.RightHand,right);
@@ -181,8 +218,7 @@ namespace AreArpg.UnityClient
             if (_form == MeleeForm.SwordShield)
             {
                 float forward = Mathf.InverseLerp(.1f, .5f, _pose.Left.z);
-                Quaternion shield = facing * Quaternion.Euler(-6f, Mathf.Lerp(-52f, -10f, forward), 5f);
-                if (_shieldFacesBack) shield *= Quaternion.Euler(0f, 180f, 0f);
+                Quaternion shield = ShieldFacing(forward);
                 _rig.SetIKRotationWeight(AvatarIKGoal.LeftHand, _weight);
                 _rig.SetIKRotation(AvatarIKGoal.LeftHand, shield * leftBoneToGoal);
             }

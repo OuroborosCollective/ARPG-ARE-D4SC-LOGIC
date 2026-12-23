@@ -17,6 +17,15 @@ namespace AreArpg.PlayMode.Tests
     /// </summary>
     public sealed partial class EntryJourneyRuntimeTests
     {
+        // Project both ends of the teleport before the first rendered frame. The old
+        // interpolated view could get stuck inside distant scenery on llvmpipe (#309).
+        private void PlaceHunterObserver(long distanceMm)
+        {
+            SetWorldPosition(HunterEncounter.HunterX, HunterEncounter.HunterZ - distanceMm);
+            CallWorldInteraction("UpdatePresentation", 1f);
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+        }
+
         [UnityTest, Timeout(600000), Category("PrivateArt")]
         public IEnumerator HuntedHunterStandsVisiblyOnTheAschestrasse()
         {
@@ -32,8 +41,7 @@ namespace AreArpg.PlayMode.Tests
             p.Road.Bear.Xmm = HunterEncounter.HunterX + 2500; p.Road.Bear.Zmm = HunterEncounter.HunterZ;
             typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { world, "Jaeger in Gefahr" });
             // The hero comes up the road from the south, 7 m before the hunter, as the player did on the stream.
-            typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(Game, HunterEncounter.HunterX);
-            typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(Game, HunterEncounter.HunterZ - 7000);
+            PlaceHunterObserver(7000);
             Assert.AreEqual(3, p.EntryAct);
             Assert.Greater(p.Road.HunterHealth, 0);
             _runtime.enabled = true;
@@ -85,18 +93,13 @@ namespace AreArpg.PlayMode.Tests
             // The bear stands east of the hunter, so "he faces the bear" is not his resting direction (north) by chance.
             p.Road.Bear.Xmm = HunterEncounter.HunterX + 2500; p.Road.Bear.Zmm = HunterEncounter.HunterZ;
             typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { world, "Jaeger in Gefahr" });
-            typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(Game, HunterEncounter.HunterX);
-            typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(Game, HunterEncounter.HunterZ - 4000);
+            PlaceHunterObserver(4000);
             float clock = Time.captureDeltaTime;
             UseDeviceFrameClock();
             _runtime.enabled = true;
             try
             {
-                yield return null;
-                // The test puts the hero next to the hunter at once; a camera gliding in from far away has poses that cost
-                // minutes per frame on the server's software renderer (#309), so it starts behind the hero.
-                Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
-                for (int i = 0; i < 11; i++) yield return null;
+                for (int i = 0; i < 12; i++) yield return null;
                 var hunter = Find("ARE_Road_Hunter");
                 Assert.IsNotNull(hunter, "The road encounter builds its hunter");
                 var animator = hunter.GetComponentInChildren<Animator>();

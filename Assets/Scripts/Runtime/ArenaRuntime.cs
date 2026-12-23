@@ -51,6 +51,7 @@ namespace AreArpg.UnityClient
         // Read-only projection index; SocialLedger exclusively owns the stock.
         private readonly List<Transform> _campRationVisuals = new List<Transform>();
         private Light _sun;
+        private RiftPresentation _riftPresentation;
         private LineRenderer _bossWarning;
         private Material _bossWarningMaterial;
         private const float DaisZ = 12f;
@@ -141,16 +142,16 @@ namespace AreArpg.UnityClient
             _savedWeaponLevels = WeaponLevelSum(_game.Progression);
             _savedJewelryCount = _game.Progression.Jewelry.Count;
             if (_game.IsVillage)
-                _message = "Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung.";
+                _message = UiText.T("Aschengrenze: Lager, Wache und Nordpass. Deine Taten bleiben in Erinnerung.");
             if (_game.Progression.EntryAct == 1)
                 _message = CourtLore.Prologue;
             if (_game.Progression.EntryAct == 2)
-                _message = "AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich.";
-            if (_game.Progression.HungerStage > 0) _message = _game.HungerObjective;
+                _message = UiText.T("AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich.");
+            if (_game.Progression.HungerStage > 0) _message = _game.RiftFloor > 0 ? PresentedHungerObjective() : _game.HungerObjective;
             if (combatMoved)
             {
-                _message = "Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; " +
-                    "deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt.";
+                _message = UiText.T("Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; ") +
+                    UiText.T("deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt.");
                 SaveCharacter();
             }
             BuildWorld();
@@ -496,6 +497,7 @@ namespace AreArpg.UnityClient
         private void BuildChapterSceneryParts()
         {
             _worldSkyArea = int.MinValue; // Rebind replacement scenery even at the same saved tick.
+            _riftPresentation = null; // the outgoing floor belongs to _chapterScenery
             ClearRegionalWorld();
             foreach (Transform part in _chapterScenery)
                 if (part != null) Destroy(part.gameObject);
@@ -635,6 +637,11 @@ namespace AreArpg.UnityClient
                 new Vector3(3.5f, 1.4f, 24f), new Vector3(0.85f, 3.6f, 0.85f),
                 new Color(0.24f, 0.20f, 0.19f));
             BuildEmberRiftRim();
+            if (_game.RiftFloor > 0)
+            {
+                _riftPresentation = RiftPresentation.Build(_game.RiftFloor, EmberSurfaceHeight, Material);
+                _chapterScenery.Add(_riftPresentation.transform);
+            }
         }
 
         // The authored cylinder uses unit radius .5 and extends one unit above its centre.
@@ -1051,6 +1058,13 @@ namespace AreArpg.UnityClient
         /// <summary>Build a visual for one existing Core monster and register its movement animator.</summary>
         private void SpawnMonster(MonsterState monster)
         {
+            if (monster.Rift != RiftFoe.None && _riftPresentation != null)
+            {
+                var actor = _riftPresentation.Spawn(monster);
+                _monsterVisuals.Add(monster.Id, actor);
+                RegisterActorMotion(actor);
+                return;
+            }
             if (monster.Kind == 4 || monster.Kind == 5) return;
             PrimitiveType primitive = monster.Kind >= 2 ? PrimitiveType.Capsule : PrimitiveType.Sphere;
             Vector3 scale = monster.Kind >= 2 ? new Vector3(2.5f, 2.1f, 2.5f) :
@@ -1061,12 +1075,25 @@ namespace AreArpg.UnityClient
             Transform root = Shape(primitive, "Enemy_" + monster.Id,
                 new Vector3(monster.Xmm / 1000f, scale.y * 0.6f, monster.Zmm / 1000f), scale, color);
             _monsterVisuals.Add(monster.Id, root);
-            if (_game.InImmergruen && monster.Id >= ArenaSimulation.CityGuardFirstId && monster.Id < ArenaSimulation.CityGuardFirstId + ArenaSimulation.CityGuardCount &&
-                (PassiveArtVisuals.TryBindGrounded(root, "ImmergruenGuard", 0f) ||   // the owner's knight (10 December 2026)
-                 PassiveArtVisuals.TryBindGrounded(root, monster.Id % 2 == 0 ? "Guard1" : "Guard0", 0f))) { }   // the city watch (Torschluss)
-            else if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
-                PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
-            BindRoleArt(root, monster.Role);
+            // Only a named crypt actor owns the generic rig. Unnamed monsters of the same
+            // combat role keep their original bodies and equipment, including in older saves.
+            string reaver = _entryProfile && _game.InDungeon
+                ? monster.DefinitionId switch
+                {
+                    MonsterCatalog.GravebornRavager => "GravebornRavager",
+                    MonsterCatalog.SkullhornReaver => "SkullhornReaver",
+                    MonsterCatalog.DreadclawWarlord => "DreadclawWarlord",
+                    _ => null
+                } : null;
+            if (reaver == null || !PassiveArtVisuals.TryBindGrounded(root, reaver, 0f))
+            {
+                if (_game.InImmergruen && monster.Id >= ArenaSimulation.CityGuardFirstId && monster.Id < ArenaSimulation.CityGuardFirstId + ArenaSimulation.CityGuardCount &&
+                    (PassiveArtVisuals.TryBindGrounded(root, "ImmergruenGuard", 0f) ||   // the owner's knight (10 December 2026)
+                     PassiveArtVisuals.TryBindGrounded(root, monster.Id % 2 == 0 ? "Guard1" : "Guard0", 0f))) { }   // the city watch (Torschluss)
+                else if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
+                    PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
+                BindRoleArt(root, monster.Role);
+            }
             RegisterActorMotion(root);
             // The blockout crown marks the earlier stand-in only; a figure with clips of its own is the Ember Warden already.
             if (monster.Kind == 3 && EnemyClipsOf(monster.Id, root).Controllers.Length == 0)
@@ -1152,7 +1179,7 @@ namespace AreArpg.UnityClient
                     (npc.Id == 1 ? new Color(0.65f, 0.49f, 0.23f) : new Color(0.40f, 0.45f, 0.65f));
                 Transform visual = Shape(PrimitiveType.Capsule, "ARE_NPC_" + npc.Id,
                     new Vector3(npc.Xmm / 1000f, 1f, npc.Zmm / 1000f), new Vector3(0.8f, 1f, 0.8f), color);
-                if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(visual, "EntryNpc" + npc.Id, 0f))
+                if (!_entryProfile || !BindCampFigure(visual, npc))
                     PassiveArtVisuals.TryBindGrounded(visual, "Npc" + npc.Id, GroundHeight(npc.Xmm / 1000f, npc.Zmm / 1000f));
                 foreach (Animator animator in visual.GetComponentsInChildren<Animator>(true))
                 {
@@ -1350,7 +1377,7 @@ namespace AreArpg.UnityClient
             {
                 // A first tap only arms the theft; a second tap within three seconds confirms it.
                 if (TakeRationArmed) { _pendingTakeRation = true; _takeRationArmedUntil = -1f; }
-                else { _takeRationArmedUntil = Time.time + 3f; _message = "Wirklich eine Ration von Mara stehlen? Zum Bestätigen erneut tippen."; }
+                else { _takeRationArmedUntil = Time.time + 3f; _message = UiText.T("Wirklich eine Ration von Mara stehlen? Zum Bestätigen erneut tippen."); }
             }
             else if (control == ArenaHudControl.Pickup)
                 _pendingPickup = true;
@@ -1377,9 +1404,26 @@ namespace AreArpg.UnityClient
         {
             if (_storageFault) return;
             int refilled = _game.RestAtCheckpoint();
-            WriteCharacterCheckpoint(_game.Progression, _game.Progression.SaveString());
+            bool rift = _game.RiftFloor > 0;
+            string checkpoint = rift ? _game.SaveHealthCheckpoint() : _game.Progression.SaveString();
+            var progress = _game.Progression;
+            // A Rift restart heals the hero. Defeated actors and their unclaimed drops stay paired.
+            if (rift && !CharacterProgression.TryLoad(checkpoint, _journeyMaps, out progress))
+            {
+                _storageFault = true;
+                Debug.LogError("Invalid Glutklamm restart checkpoint. Previous save retained.");
+                return;
+            }
+            WriteCharacterCheckpoint(_game.Progression, checkpoint);
             if (_storageFault) return;
-            var next = new ArenaSimulation(DemoSeed, _game.Progression, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps);
+            var next = new ArenaSimulation(rift ? progress.HealthCheckpointSeedOr(DemoSeed) : DemoSeed,
+                progress, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps);
+            if (rift && !next.ResumeHealthCheckpoint())
+            {
+                _storageFault = true;
+                Debug.LogError("Glutklamm restart does not match the saved encounter.");
+                return;
+            }
             // Owner 7.12.: a following hunter re-enters beside the player (Core decides); the next checkpoint records it.
             bool rejoined = next.RejoinCompanionAfterRestart();
             var flask = next.Progression.Crafting;
@@ -1395,7 +1439,7 @@ namespace AreArpg.UnityClient
                 return;
             if (_game.LootOnGround)
             {
-                _message = "Deine Beute liegt noch hier. Sichere sie vor dem Durchgang.";
+                _message = UiText.T("Deine Beute liegt noch hier. Sichere sie vor dem Durchgang.");
                 return;
             }
             if (_game.AtNordwechsel && !_game.NordwechselOpen)
@@ -1408,6 +1452,7 @@ namespace AreArpg.UnityClient
             // Leaving Immergrün at Torschluss (walking out or sent out with the poor): the expelled's hint stays on screen.
             CommitPassage(next, _game.InImmergruen && _game.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && _game.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? (_game.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
+                next.RiftFloor > 0 ? PresentedRiftObjective(next) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
                 "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
@@ -1416,7 +1461,9 @@ namespace AreArpg.UnityClient
         private void CommitPassage(ArenaSimulation next, string message)
         {
             // Commit and read back the new checkpoint before changing the active world.
-            SaveCharacter(next.Progression);
+            if (next.RiftFloor > 0 || _game.RiftFloor > 0)
+                WriteCharacterCheckpoint(next.Progression, next.SaveHealthCheckpoint());
+            else SaveCharacter(next.Progression);
             if (_storageFault) return;
             InstallNewRun(next, message);
             _regionFade = 1f;
@@ -1484,7 +1531,7 @@ namespace AreArpg.UnityClient
             _message = pickedUp ? PickupMessage() : "Keine Beute in Reichweite.";
             if (!hadFieldPauldron && _game.Progression.Equipment.FieldPauldronOwned)
             {
-                _message = "Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.";
+                _message = UiText.T("Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.");
                 _selectedItem = _game.Progression.Items.Count;
                 _inventoryPage = _selectedItem / InventoryPageSize;
             }
@@ -1492,7 +1539,7 @@ namespace AreArpg.UnityClient
             {
                 // Aschenwacht's rare gear and the Nachtvesper ride on ordinary loot (owner 2026-11-26).
                 var found = _game.LastGearFind;
-                _message = "Unter der Beute: " + RegionalRelics.Name(found) + "! Anlegen kannst du es in der Tasche.";
+                _message = UiText.T("Unter der Beute: ") + RegionalRelics.Name(found) + UiText.T("! Anlegen kannst du es in der Tasche.");
                 int index = OwnedRegionalRelics().IndexOf(found);
                 _selectedItem = _game.Progression.Items.Count + (_game.Progression.Equipment.FieldPauldronOwned ? 1 : 0) + index;
                 _inventoryPage = _selectedItem / InventoryPageSize;
@@ -1632,7 +1679,7 @@ namespace AreArpg.UnityClient
                 if (_pendingFlask)
                 {
                     _pendingFlask = false;
-                    if (_game.DrinkPotion(PotionType.Heal)) _message = "Du setzt einen Heiltrank an …";
+                    if (_game.DrinkPotion(PotionType.Heal)) _message = UiText.T("Du setzt einen Heiltrank an …");
                     else _message = _game.Progression.Crafting.FlaskCharges == 0 ? HealingFlask.EmptyLabel : "Erst die laufende Bewegung beenden.";
                 }
                 if (_pendingHeal)
@@ -1659,6 +1706,7 @@ namespace AreArpg.UnityClient
                 long oldX = _game.PlayerXmm, oldZ = _game.PlayerZmm; int oldHealth = _game.PlayerHealth;
                 int potionsBefore = _game.Progression.Crafting.PotionCount(PotionType.Heal), blockedBefore = _game.BlockedAttacks;
                 bool guardBefore = _game.GuardRaised;
+                var combatBefore = CombatSnapshot.Of(_game);
                 for (int slot = 0; slot < _practiceBefore.Length; slot++) _practiceBefore[slot] = _game.Progression.PracticeLevel(slot);
                 long stepStart = BeginStepTiming();
                 _game.Step();
@@ -1668,6 +1716,7 @@ namespace AreArpg.UnityClient
                 int returned = _game.FlaskExcessConverted;
                 if (returned > 0) { _message = HealingFlask.ExcessReturnedLabel(returned); SaveCharacter(); }
                 if (_game.CombatV2) PresentCombatTick(oldHealth, potionsBefore - returned, blockedBefore, guardBefore);
+                if (_game.CombatV2) _atmosphere.ObserveCombat(_game, combatBefore);
                 _atmosphere.ObserveTick(_game, oldX, oldZ, oldHealth);
                 SaveWeaponLevelUps(); // a shield trains on incoming attacks inside the step
                 if ((_game.Progression.Road.Started || _game.Progression.Investigation.Active) && _game.CurrentTick % 10 == 0) SaveCharacter();
@@ -1712,6 +1761,7 @@ namespace AreArpg.UnityClient
             UpdateRegionalSources();
             UpdateKilnYard();
             UpdateAschbeter();
+            UpdateTotenhainWatch();
             UpdateSerachEmbers();
             UpdateMemorySnapshots();
             UpdatePerformanceProbes();
@@ -1787,6 +1837,14 @@ namespace AreArpg.UnityClient
                     windingWarden = enemy;
                 Transform visual;
                 if (!_monsterVisuals.TryGetValue(enemy.Id, out visual) || visual == null) continue;
+                if (enemy.Rift != RiftFoe.None && _riftPresentation != null &&
+                    _riftPresentation.Project(enemy, _game.RiftBossAwake, _atmosphere))
+                {
+                    // Same enemy and health, new skeleton. Rebind before movement, hit and death projections.
+                    _visualAnimators.Remove(visual);
+                    _enemyClips.Remove(enemy.Id);
+                    RegisterActorMotion(visual);
+                }
                 if (enemy.IsDead)
                 {
                     // A creature killed while it reels or lies dies from its own pose, not on top of the stance tilt.
@@ -1805,6 +1863,7 @@ namespace AreArpg.UnityClient
                     ApplyHitReaction(enemy.Id, visual);
                     ApplyStancePose(enemy, visual);
                     UpdateEnemyClips(enemy, visual);
+                    if (enemy.Rift != RiftFoe.None) RiftPresentation.FaceStrike(enemy, visual);
                 }
             }
             ProjectBossWarning(windingWarden);

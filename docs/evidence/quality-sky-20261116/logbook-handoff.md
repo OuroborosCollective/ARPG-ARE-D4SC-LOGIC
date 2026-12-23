@@ -1,5 +1,693 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f982aafcd47053b0128905adbb94046f9d03824092893caee433ee815a6d41a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c5f79df4b5f3e4447395a492be8bfcdac9d43e2bb06c581d094c3bb94bbce86 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eef729751e883beb4cb42a64ddb893d7c6f38ff971babdbcc3ae151c4300df33 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c98998393c5fa037ab2dff334619015686dec77fe43cf0fea0914bf4cc53c28 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d03f2c665664224b58127db62870e6ee94d1bb1ecfb02eb4eafc4b1b8e57a343 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:13eb9b72ff0941b15ccff1973f8a33a5d5779175fc56d4406094d86fb9a73422 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac6c9b9f360e3071d576e92ac6b76e1a73a5d693f9b76fbb8bed2053ce3328c9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9626ed60eb7cfecba6a5d41e7ea02e94357b9a419a0f1081dee006dd8ee003b6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b49d8165bbf97b7c68a9a6a185f95a836c5723c2dccc23de72e26b6110df5f00 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:61710f1c9f3f32a75358eac2fc6d19d522b816f18239680255ffbd18a00417bf -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a991957f28868b158775fbbb0dc6d218c9969f4e6a6bd1abbfaa05b81914a04 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b8c745be21d237af31348aa174ec7f4ecc8c86edfc886a5d1ad99d14869a4f6d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:53fd39a65539fa87a3e14392c5b4b989aaf73385a24c25d61c6241da33ac4336 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1935853d04d36eefaa3c425c9307579188612277bb727fa6d1efb9eab8b76848 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b33ae89c1fb5710972e7498801352140c2636aeb9d7dfba84512ec108535223 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fea8a8a7ac30e91b061691e04d64d26e7dd3b780f24ba49ae482e93edda1fba0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:664a8ff8c84a1d47813061e1c85d23bbc9d6be70bb10ccd52b7459d3688410ea -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1b7338901a19f98b86443b9607516c0234077ecdbcb8dad0cbf2635b34809a2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7d78eabf4ea7f4430e3062680b56bd17024847515b16785971c2ee421168d425 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ffc705b60b0256aa59c41c2bf40c16fbf88be88fe61b5d717149228d2f6e06e3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b06b2b2530cc9ae4c15af2b4f6a130d67dbe0d1a64a30ad786a4c6ce1ff0fcdd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:434979ca73c5cd3b073f8a3c542878be4fb7278a78b63868725cc29801a285a7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:34ea3c43b4113fc1f9efde8c21ab65ba449a27c51f011033c3498e86972d8d90 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ec717994d99f73c2cf09d1a0b01ab598d197b2ee681a6df052fefb99bee07a34 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f2c9cab4f0a691c33083ba3849a07fe222e6760f7ae976bb1c33b01cbb4f0fd5 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fc800bbe0a92f901e4bdebd72328b376b52e69d716169a2f3470c6bfa0ec1799 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75b9f6bfc7403fcee32a8114489396d7442593395247213088c3469386088321 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fdc7c4c6c0bcd89747fcedf1ad3d8ef3d39bc03b9e3fb8df75ece495a8f307cd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48d13661ccecce29560dbc6912807487f5089b5e9fbc8325ebee6537ca92695d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e76b4fc4c2cb30d1082b7019b0865074145dba15ffbc473127513f18a3f271e9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ddfcce2247b5098ad6c8066ae11ee14fdb2fdfcc63990f116fc4b6afb08cdd91 -->
+
+<a id="worldforge-embedded-image-bytes-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Bytebereiche eingebetteter glTF-Bilder
+
+Basis: `9b5b2c8e485cbc29b2401da2ce3ca3c617caab89`. Sieben synthetische Exporte mit ungültigem Pufferindex oder Bytebereich wurden vorher als `ready` gemeldet. Mit der Korrektur meldet der Worker sie als `failed` und veröffentlicht nichts. Ein gültiger, versetzter Bereich bis zum Pufferende bleibt zulässig. 11 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden unter Python 3.14.4.
+
+SHA-256: Skript `fab393d712ebe5aaa29df83bbc33c7fabbd531d64a5698172cdd08062d3c1916`, Test `03f1d18209a9462bb9558c26fa3de6101394023cd311c6c81fe84077577c8574`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `d0b3a3658c52ffa1a53e412d6e03580f5808cde807177b73c6051f288dbe9055`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b574780dc047c02e6bdcb12a33caae945859022d9dff3a2cb6b6fab139a4bb75 -->
+
+<a id="film-keyboard-focus-20261221"></a>
+
+### 2026-12-21 – Tastaturfokus der Filmchronik
+
+Basis: `32b5a1ad814510a09c2ed4a5b3f53360cb84e38f` (PR #776). Der Teststand `ad952c1d05200cf276f5c925e78f6f76d205cd00` prüft Submit, blockierte Hintergrundnavigation und die Wiederherstellung der Auswahl. [Unity-Gegenprobe ohne Fix](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50777546202); [Prüfungen mit Fix](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/782/checks). Die Sandbox hat den gepinnten Unity Editor nicht; der Gerätetest ist offen.
+
+SHA-256: `AshenFilmView.cs`: `c6f4def97d5b66542967e93b16ed865326e81d0fc487c6526be7c1e20fe9f760`; `FilmChronicle.cs`: `66f076013c60ddf13b05ac40fd93ff956b2b6cd92063a1c13d405d05d745c1f8`; `MenuPresentation.cs`: `d3849d454048bd1ee4192fda42532bdacb504b915930fa585191c9b8b8434cbf`; `AshenFilmChronicleTests.cs`: `f026403164bc863e451fb3d5a40432af0e418831653a9899e8bd06209877847a`. Die lokalen Neuro-Director-Berater für UI und Tests enthielten sich (Snapshot `1303a49d81639dbbb583c23fb7d5832f602335876bf0359599d02c189f844bd5`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 abgelehnt. PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<a id="worldforge-gltf-json-depth-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge meldet die JSON-Tiefengrenze bei glTF
+
+Basis: `55d7caeceb578aea807ff638186d191584a83878`. Unter Python 3.14.4 brach die Gegenprobe mit dem Python-Scanner der Standardbibliothek vor dem Fix mit `RecursionError` ab. Danach meldet der Worker `model.gltf` im Auftragsfehler und veröffentlicht keinen Export. 11 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `1a32480a9e80e543139dc5e4ab3386419915bae03a4c043ae3588ac490358e0c`, Test `abaa92b5eb66a546aca7c83c055055693b1ae9fda23a5eff1f781cd101072258`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `20ef5d8c95c0d9b07c07945896c5fc9ae6e41546545f302fc3a852c4fb90e881`); er führte keine Werkzeuge aus. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+<a id="worldforge-gltf-buffer-uri-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge meldet fehlende glTF-Pufferdateien
+
+Basis: `bf7bd146687ee5096956f4c7d585423bc9c55d45`. Python 3.14.4: Ein Puffer mit `bufferView` und fehlendem URI lieferte nur eine interne Schlüsselmeldung; mit explizitem `null` brach die Verarbeitung mit `TypeError` ab. Beide Fälle liefern jetzt einen glTF-Auftragsfehler ohne Veröffentlichung. 11/11 Warteschlangentests bestanden; eingebettete Bilder und dateibasierte Bilder bleiben zulässig.
+
+SHA-256: Skript `ad404968bc502ea08b21052337ee0d7a7a9d198bb330c97e2434fa9ff22aa91a`, Test `520d61259c60507a7c3629948510c3b5e6848b8fa7baa0115b5955675bed978e`. Die lokalen Director-Berater für Assets und Tests enthielten sich (Snapshot `26e34103579aa53ed8d69e3b38b399ed61cdb674bd3b18c0b31a31a0c26ba6f1`); keine Werkzeugausführung. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<a id="worldforge-gltf-structure-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge isoliert Exporte mit ungültiger glTF-Struktur
+
+Basis: `7ec5a8ea02c57c845b69584d0ffe0f881b181a33`, Python 3.14.4. Fünf synthetische Fälle warfen vorher unbehandelte `TypeError`- oder `AttributeError`-Ausnahmen. Der Worker führt diese Aufträge jetzt als `failed`, ohne die Ausgabe zu veröffentlichen. 11/11 Warteschlangentests bestanden.
+
+SHA-256: `scripts/forge/worldforge_blender.py`: `0ffc45dca77f3328f99359e3f84a8acec5d5005199ef974330c96b7000f64940`; `Tests/Preflight/test_worldforge_blender_queue.py`: `d8312b52217d7e99bc50da6265fa8f9e689da7dfeb289c340e386d508b760f93`. Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d69d316a5794c8fdddbec44ce5c60e4ca40f21c417a048a6e6b12cdcc074c951`); keine Werkzeugausführung. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+<a id="worldforge-worker-recovery-20261221"></a>
+
+### 2026-12-21 – WorldForge setzt unterbrochene Exporte trotz beschädigter Ausgabe fort
+
+Basis: `af1093fd6e12515a5152104ff4f352f1256c2e04`. Python 3.14.4: Der synthetische Wiederanlauftest blieb vorher im Status `damaged`. Jetzt erhält der Worker die beschädigte Ausgabe unter `damaged/`, räumt den Auftrag aus der Warteschlange und veröffentlicht das geprüfte Ergebnis als `ready`. 10/10 Warteschlangentests bestanden.
+
+SHA-256: `scripts/forge/worldforge_blender.py`: `fb814da4a74a3953d0c1d246111afbda8273b308c8b70442a6604a81ec01e9d7`; `Tests/Preflight/test_worldforge_blender_queue.py`: `33e24f5f1dc8feff99d4545c8c45326f14b7655389cfa45530754cb9b4cf8bd1`. Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `7129258bfec12bd2e4acbaf6349c337de1ddb86bbf7f5e60146d1a2fdb098211`); keine Werkzeugausführung. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch war mit dieser Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `76e67664e3aab735527e08bd37ef5a78d19b63ff`. Der Regressionstest meldete vorher `Unknown job ID` und einen stehengebliebenen Link. Nach der Korrektur: Status `damaged`, Link unter `damaged/`, unveränderte Quelle erneut in der Warteschlange. Python 3.14.4: 9/9 Warteschlangentests bestanden.
+
+SHA-256: Skript `0c59ef6b4db33a1d782f2129ff6ce28e3f6d41aa8a4cb0a8ec4044cca46256dc`, Test `9350a9fb6e642f31a8973fc46224cbe051b564216c5c0ab6f5ce0155bc939cfd`. Das lokale Director-Routing schlug Tests & Debugging und Tooling vor; es führte keine Werkzeuge aus. Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+### 2026-12-21 – WorldForge meldet ungültige Exportverzeichnisse
+
+Basis: `8a9b37bf84de14ca6a3a0bec543d4ac3079e5c42`. Die Gegenprobe erzeugt einen gültigen synthetischen Exportbeleg und fügt dann nacheinander drei unzulässige Einträge hinzu. Alle drei ergaben auf der Basis `ready`, nach der Korrektur `damaged`. Nach dem Entfernen der Einträge meldet derselbe Export wieder `ready`. Python 3.14.4: 8/8 Warteschlangentests bestanden.
+
+SHA-256: Skript `da89a19a9ff07afcea805cabd55fc47b23ca0471c97df0fa50f084ad310c962d`, Regressionstest `81f9320b0c608a5503f78ea1124293fb2f0d0f0fd361af1dd60e6aaeaa555686`. Die lokalen Neuro-Director-Berater für Assets & Import, Tests und Tooling enthielten sich (Snapshot `586562b7458a33d6a55f2b93d5c2e6f959f486f719f4f4a9167428ca65d50345`). Kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch verweigert der GitHub-Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Quelldateien bei der Release-Prüfung
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Release-Vorbereitung bricht mit Pfadangabe ab, wenn eine Compile-Quelldatei im Checkout ein symbolischer Link ist. Die Gegenprobe akzeptierte den Link vorher; nach der Korrektur bestanden alle 16 Vorbereitungstests.
+
+Basis: `2e7f09f774607445f468bb49774568182dc64dc5`. SHA-256: Skript `21eaef9ccba8ddd68ac2ac400d51ec5fd25590a451138e049043caf4fd9c884f`, Test `33e2090aaaf2c476c5ee1a6a4dc9d220768feeb068ba7d3769ca0ba6180962f7`. Python 3.14.4. Die lokalen Director-Berater für Tests, Android & Release sowie Tooling enthielten sich; keine Werkzeugausführung. Kein Unity- oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+### 2026-12-20 – Verlinkte Pfade bei der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Vorbereitung der isolierten Unity-Prüfung weist symbolische Links auf ihren Zielpfaden vor dem Kopieren zurück. Der Regressionstest zeigte vier Fälle, in denen die Basis den Link akzeptierte.
+
+Basis: `cddea4451bc8e680c168ca2661e1eb7b8c938526`; SHA-256: Skript `458aee763cf5e998ad24af12986e68cb2dfac1afee4c4e049de42cc94a709d12`, Test `0aca3ce894f75f7ea5c5496aee8effe19263e9d8e3ec0284acd28c0ed1e2ddb6`. Python 3.14.4. Der lokale Director schlug Tests & Debugging und Android & Release vor, ohne Werkzeuge auszuführen. Kein Unity-Build und kein Gerätetest. Das private Logbuch war für die Integration nicht zugänglich; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlende Quellen für die Release-Prüfung
+
+Basis: `2293e7b65d478679774adcf392691da8cf9655d7`. SHA-256: Skript `da62fefed410e4ec0f28406214344c8df91b612e4d2bf7b40c911f0fe2ab34ba`, Test `5d1f465e7d33eb4648f751c91c25ee2ca511c3e64d195e3ec36503f7c6abbb23`. Python 3.14.4: Auf der Basis meldete die CLI in beiden synthetischen Fällen fälschlich Erfolg. Der Director schlug Tools & MCP sowie Android & Release vor; keine Werkzeugausführung durch den Director. Kein Unity-Build und kein Gerätetest. Das private Evidenzlogbuch war für diese Integration nicht zugänglich; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+### 2026-12-20 – Ordner anstelle einer Release-Prüfquelle
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `fc9369bc4b5ac7a3893201f3a74f336253978be5`. SHA-256: Skript `90f8063c9791ffdcffad0e6053ec1b707585b55962cd0ae55c650a1e8900b956`, Test `6129b0eaa7dc69f1158cb455c3550fcdefc786bcc53dc95f08273128d54d3ed8`. Die Gegenprobe unter Python 3.14.4 löste auf der Basis einen `IsADirectoryError` aus. Der lokale Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity- oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+### 2026-12-20 – Blockierte Ordner im Release-Prüfprojekt
+
+Basis: `10da6005f6ef7cdd8e45de66b04a615b78f74cd3`. SHA-256: Skript `97d89549e28df98d9ffee3298383afcd0178df09a1701c54dfb1a923210c53c0`, Test `b17d95029114524091ef38557d39f113426584465c0e45faa0b94088c78fed65`. Python 3.14.4: Die Gegenprobe hinterließ auf der Basis vier Prüfquellen, bevor sie mit `NotADirectoryError` abbrach. Der neue Test verlangt einen Abbruch mit Pfadangabe vor dem Kopieren. Das Director-Routing schlug Tooling und Android & Release vor, ohne Tools auszuführen. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `7bc684d71546f412aee8fc3394d14a93ac9121c3`. SHA-256: Vorbereitung `9076ee740a0ed229c244f1a02e4394f9b0b7336ed28733a445ce0958334b1a86`, Regressionstest `aa671dda487994670490141f78e13bf8ebe0d19e1fe5c33d9d44e85d1ade1dd2`. Python 3.14.4: Der neue Test zeigte vor der Änderung abweichende Zeitstempel. Der lokale Director schlug Tooling und Android & Release vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf, keine Importzeit gemessen. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-20 – Saubere Quellen im isolierten Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `bf32a0a560a88b8eedcbd4fc1cadcc0f5f016104`. SHA-256: Vorbereitung `402449f1d2153b896e8fbbf8a818a88a62c29caa842ae7452e65576c6c5ce697`, Regressionstest `cebe3a3a6bb129c88e97f72422c93ffa8d015a7bc576e4c5f460a5f5d7257b92`. Unter Python 3.14.4 wurden drei veraltete Dateien auf der Basis akzeptiert und nach dem Fix abgewiesen. Die saubere Wiederholung erhält Metadaten und meldet dieselben Quelldateien. Tooling und Android & Release enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-20 – Zusätzliche Metadaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `c3078af1d37025a67e81d0850061914a5e54d167`. SHA-256: Vergleich `93ed88384abd1b9bb0903a3cf395c425b2d013f63401cbf95d11153d35bd88d2`; Regressionstest `c612f04e8b920a621c8d7bc6430612cf18d0de28a8bde5dcb0a3909e728ba1ef`. Der neue Duplikattest war auf der Basis rot und danach bestanden 56 Offline-Tests (Python 3.14.4, Pillow 13.0.0). Das lokale Director-Routing schlug Kamera sowie Tests & Debugging vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit den PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-20 – Umformatierte Duplikate im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `594199d6fefe3b554463e2b16abc8412d66b78fd`. SHA-256: Vergleich `d0fa4836ce82ce600ce9eb39cafce483a926386e1490780a84decf33164f89cc`; Regressionstest `d49eace4fc577d35249da0bb27a497b4ae3f30488abb5c1eccac05c49eb60e48`. Synthetische Gegenprobe vor der Korrektur rot; danach 55 Offline-Tests grün (Python 3.14.4, Pillow 13.0.0). Der lokale Director schlug Tests & Debugging sowie Kamera vor, ohne Tools auszuführen. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Lichtdaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `75036913bd490572eafe28f08f4d96f2a55b3275`. SHA-256: Skript `f668be48b628e37634c2191dd0b705650a9dc49d10ca230854b233960cbc4cee`, Test `edbf1e45c13957cba7f6c02970cebbabe3061afcdfda8bf7ab4bfd8a73c9ade4`. Sechs synthetische Gegenproben wurden auf der Basis akzeptiert und nach dem Fix abgelehnt; acht Offline-Tests bestanden. Die lokalen Director-Fachbereiche Tests & Debugging, Licht und Kamera enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Widersprüchliche ZIP-Kopfdaten im APK-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `bd82082fc1e513733392206f07005cead5fd2c42`. SHA-256: Skript `1ee4fefd49177122bb13c518b94fc8c249519504f1c9d1025fe52af9eed89668`, Regressionstest `e972b8cf565a154c563d7807cf80f2c930f2cac457f8d485d1b43edf4da8c1b6`. Drei synthetische ZIPs erhielten auf der Basis fälschlich einen Prüfbeleg; der Regressionstest bestätigt ihre Ablehnung und akzeptiert gültige Archive mit und ohne Data Descriptor. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Zeichensatz für Unity-Paketnamen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `dafbc03e14d38a259f0af93c2ace12ff47946f4f`. Der neue Regressionstest ließ vor dem Fix sechs ungültige Namen passieren und prüft auch zwei gültige Referenzen. Der statische Projektcheck bestand. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich.
+
+SHA-256: Skript `1c156cbf5780cde5f7bf9332c53a1376606448f3b503234a65d0d54f16849190`, Test `7d5823de3c2ea7c1256c9675269860f9aed878589859f82d6268ac44ff70ac55`. Kein Unity-Build oder Gerätelauf. Die Integration kann das private Logbuch nicht lesen (HTTP 403). Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Leere Paketnamen im Unity-Vorabcheck (#312)
+
+Basis: `d120e7be3cf22433064bfbd08408a69150c4b441`. Der neue Regressionstest schlug vor dem Fix in beiden Fällen fehl und bestand danach; der statische Vorabcheck der Arbeitskopie bestand. Die lokale Director-Route wählte Tests & Debugging sowie Android & Release als Kandidaten, ohne Tools auszuführen.
+
+SHA-256: Skript `d815afdcd23bd75ae47986ecb951dcef343777b52629162864134dff73422e18`, Test `4d9267ac4d728924e9655ca9090bb3c06a7b26142bc1de8a2c5d24df11d3b48d`. Die Integration kann das private Logbuch nicht lesen (HTTP 403). Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – ZIP-Eintragsnamen im Android-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `784b986276e70fd3669845be1282b8b14afc14a1`. Eine synthetische APK mit einem ungültigen Originalnamen für die primäre DEX-Datei erhielt zuvor einen Prüfbeleg. Der Regressionstest bestätigt nun die Ablehnung. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest.
+
+SHA-256: Skript `6f6a5fdefa2b52ea107e5c255edaef7209cd7b368411370814787a6871a5b25e`, Test `56efed0454f846a8c8fe6f05a5a15ac4e8ba5f6111349a035dd69a112753aea8`. Das private Evidenz-Logbuch ist für die Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – YAML-Dokumentgrenzen im Unity-Vorabcheck (#312)
+
+Basis: `cabe37952adf1ea31df16cd337b38fd8b5ce20c2`. Drei ungültige Varianten waren auf der Basis rot und werden jetzt abgewiesen; ein explizit begrenztes Einzeldokument blieb gültig. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf.
+
+SHA-256: Skript `dcfacb4f24f5492e7367932c4987a96755681a1bda7ca748c71bf83d822347dc`, Test `c3d92dc6c40106a072b137a5e70375c5faba87a02921e2fb0e6c4000da2eaef4`. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit den PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Einrückung im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `65bb2d6ce8516aa85a08bd56332e02bf03541871`. Zwei Gegenproben lieferten vor dem Fix fälschlich eine leere Diagnoseliste. Der statische Preflight des unveränderten Projektworkflows besteht. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director.
+
+SHA-256: Skript `08f2161d2e1529496dfa3113ae71e28cd897cdd329c87aaf872d37dcb08ab665`, Test `4c24fd8966b709361da4accae1e9d12f9dd04154accf0a83dec3d3755b112c12`. Kein Unity-Build und kein Gerätelauf. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – PR-Filter im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der statische Vorabcheck verlangt einen PlayMode-PR-Trigger ohne Ereignisfilter. Drei Gegenproben mit Branch-, Pfad- und Aktivitätsfiltern wurden zuvor fälschlich akzeptiert; alle 46 Vertragstests und der Projektcheck bestehen nach der Korrektur. Die erlaubte Entscheidung, Unity bei irrelevanten Änderungen zu überspringen, bleibt beim Klassifikator des Basisbranches.
+
+- Basis: `396c9f49c15c715cf3ad02512597d6fde4239b58`. 331 Preflight-Tests ausgeführt, davon einer laut Suite übersprungen; kein APK- oder Gerätelauf. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich.
+- SHA-256: Skript `ff8e401a55d4f903d9a0710a453a8338fb13d2278a7c9364ca55892c96e5fb6a`, Test `16f5a9d9198b3dc1e93ccb21380d38d1ef1faf1ed05f91e26ed0bf3b92652720`.
+- Das private Evidenz-Logbuch ist für die Integration nicht zugänglich. Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Doppelte Trigger-Schlüssel im Unity-Vorabcheck (#312)
+
+Der statische Unity-Vorabcheck verlangt genau einen `on`-Schlüssel und darin genau einen direkten `pull_request`-Eintrag. Drei doppelte Schlüsselkonfigurationen wurden auf der Basis akzeptiert; der korrigierte Check weist sie zurück. Die unveränderte Projektkonfiguration besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis: `b0af6f49b612a8ddd246c4fbffbec413fb448b55`. Die Gegenproben prüfen einen zweiten `on`-Schlüssel vor und nach dem Ereignisblock sowie ein zweites direktes `pull_request`. Statischer Projektcheck erfolgreich; kein lokaler Unity- oder Gerätelauf.
+- Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Nachweis übernehmen.
+
+### 2026-12-19 – PR-Trigger im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `4e7db9238a18fa25f3202abc3252df0a45e0d759`. Zwei synthetische Workflows ohne PR-Trigger wurden vom alten Vorabcheck akzeptiert. Der neue Check prüft direkte Einträge im `on:`-Block. Der statische Projektcheck bestand. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch ist für die Integration gesperrt; bei autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen.
+
+### 2026-12-19 – Editor-Revision im Unity-Vorabcheck (#312)
+
+Basis: `a540fbf43e15885086d3e8bfcf2eacdd1fe5cf54`. Fünf rote CLI-Gegenproben für fehlende, falsche, widersprüchliche, auskommentierte und doppelte Revisionsfelder. Alle 42 Vertragstests und der statische Projektcheck bestanden unter Python 3.14.4. Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Die Integration hat keinen Zugriff auf das private Evidenz-Logbuch; bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+SHA-256: Skript `17aafe173ba3154ac073f22fcab4b269aa81e42423df5afffa6cedbab0e778e3`, Test `448c62b47e95ed8f7c8782ada65c95a788c00d262a21391658622ff02f8419ed`.
+
+<!-- coderabbit-ai-generated-section:v1:b58e22ec5f7b0b773bc1a779ddde66b01eecfd61b9dae20a43dc0f50deaf96ca -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Leere Unity-Pflichtdateien im Vorabcheck (#312)
+
+Basis: `8d08db0b9d288145be09a4d598245cf1362e1432`. Ein synthetisches Unity-Projekt mit leerer Simulation, Runtime-Datei aus Leerraum und Boot-Testdatei mit nur BOM und Zeilenumbruch meldete fälschlich PASS. Der CLI-Regressionstest bestätigt jetzt Exit 1 mit allen drei Pfaden; alle 41 Vertragstests bestanden unter Python 3.14.4. Die Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `0e6dfcff585c4a6804a8b30b2c409c219c570b55a36173c2940c941d893949a2`, Test `ff050ae90edd3b7abf7c4239ddac9813f021bf0854933f076a9cfeef294790db`.
+
+### 2026-12-19 – ZIP-Lesefehler im APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `7f357b56e5bfd20d89eb58e0b48d020d57b839c3`. Ein beschädigter BZIP2-Eintrag in einer synthetischen APK lieferte zunächst nur „Invalid data stream“. Die CLI-Gegenprobe meldet nun den ZIP-Pfad und erzeugt weiterhin keinen Beleg. Der statische Unity-Projektcheck bestand. Die Director-Fachbereiche Tests und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch ist für die Integration gesperrt (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit den PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `6d537093799bd1593463599c1a431ae84c50ae08124d23c7266a93cb091a96d5`, Test `639643bee8ea520ae9696851b0937805d92460c2103c39d41557a59d44c54da1`.
+
+### 2026-12-18 – Lesefehler im Unity-Vorabcheck (#312)
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+Basis: `1e5abb1891eff0bbb6a9f25399a5bb874918921e`. Bei verweigertem Metadatenzugriff meldete der Vorabcheck unter Python 3.14.4 die Datei als fehlend; beim Lesen brach er mit einem Traceback ab. Beide Fälle liefern nun die eigene I/O-Diagnose. Die CLI-Gegenprobe mit Lesemodus 000 bestätigte Exit 1 und leeres stderr. Der reguläre statische Preflight blieb grün. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Logbuch verweigerte der Integration den Zugriff (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR- und CI-Belegen übernehmen.
+
+### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)
+
+Basis: `990382d50484b9e95ebde09129904c7a8719455b`. Die CLI-Gegenprobe mit 200.000 Array-Ebenen zeigte unter Python 3.14.4 zunächst einen `RecursionError` und bestand nach dem Fix. Der unveränderte Projekt-Preflight blieb grün. Tests & Debugging und Android & Release enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch meldet HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `282eb960ab7d9ab6f2449cb2664d8367d760156989e6679c9242b793c5b51876`, Test `c042fc4acd9719eb069dc6d9dc083d9cd1604da794f90372a19e00266cd12bc3`.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `973cf3431e7de208dc4c7b60e004ef6923780fb6`. Zwei Gegenproben waren unter Python 3.14.4 vor dem Fix rot (Schlüssel und Wert). Danach meldet der Projektcheck das gleiche Diagnoseformat wie für andere ungültige Manifeste. Kein Unity-Build und kein Gerätetest. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch ist für die Integration gesperrt (HTTP 403); nach autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+```text
+94f9bbeee744e17748bc02957e01dcedce28e92e4f1232b44061852b87fbf843  scripts/ci/unity_contract.py
+c3c90b7a3e83cd35dbc9001d17fce8f6869d4e5a2ceece3e7530cd46ea824455  Tests/Preflight/test_unity_contract.py
+```
+
+<!-- coderabbit-ai-generated-section:v1:835d0b0fdb039e890d2d33c779478d85080902e84515a157982761c9bf106073 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b50f121ad651c900c0df191d2ebc7d36f6ff34abeb62714d042181411186338 -->
+
+<!-- coderabbit-ai-generated-section:v1:52609cc8886f60c6fdbe3085a916f392171143428290b70a3ddc017dd2d4dc9e -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fbb740a2230e405f7b0ac66f22de0505f6ed64be4157e69c55e74743f014767a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ca9cb7f3ba223e173d3c935990c10b7e60c2b87bc6ec5f74b648dfa9d535178b -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b7819a77f08977c4f094d1f26c2def510e50a2c7443ad77ce9f827502716bfcc -->
+
+### 2026-12-18 – Ausgetauschte APK bei der Belegerstellung (#312)
+
+- Basis: `e98fc72d1815a5b486efa0feb2370e6713fce609`. Ein Austausch durch Nicht-ZIP-Bytes unmittelbar nach der ZIP-Prüfung erzeugte zuvor einen Beleg. Danach brach derselbe Test mit einer eindeutigen Meldung ohne Beleg ab; die 19 Tests des Vertragsmoduls und der statische Preflight bestanden unter Python 3.14.4. Kein Unity-Build und kein Gerätetest.
+- SHA-256: Skript `4efae551592b2a613d0f9e4942613d5817d070059c037566494ab4cea7a2bde4`, Test `15ab52695125b8056669598ae9323251f05e425e2a5dd969a5839e06d9975197`. Die lokalen Director-Fachbereiche Android & Release sowie Tests & Debugging enthielten sich. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Speicherbedarf beim Android-APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis: `01e80ae32a22710748ed1fde2465882563538983`. Der APK-Beleg berechnet die unveränderte SHA-256-Prüfsumme in Blöcken. Der Regressionstest mit einem synthetischen 12-MiB-APK scheiterte vor dem Fix bei 12.628.514 Byte und bestand danach mit 2.278.868 Byte Python-Allokationen unter Python 3.14.4. Prüfsumme und Größe wurden abgeglichen; kein Unity-Build oder Gerätetest.
+- SHA-256: Skript `bf335151793367547520cbc43915a84d2e0da30c988b80795491b4a716b408db`, Test `f840c552b9bc88a744e67dad434b971c4a75a41c9a9e771d9a7da03ce9ad5679`. Die lokalen Director-Fachbereiche Android & Release und Tests & Debugging enthielten sich. Das private Logbuch meldet HTTP 403; diesen Nachtrag bei autorisiertem Zugriff zusammen mit PR, CI und Merge übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-API-Antworten (#312)
+
+- Basis: `c92d07ebfee851adef2eea047594dbb4e2822520`. Vier Gegenproben (Schlüssel und Werte in Bundle- und Track-Antworten) erzeugten vor dem Fix fälschlich einen Erfolgsbeleg. Danach liefern sie Exit 1 ohne Beleg; ein Fehler in der Bundle-Antwort unterbindet die Track-Abfrage. Eine gültige Unicode-Paarung bleibt lesbar. 52 Play-Readback-Tests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4.
+- SHA-256: Skript `6208d0d8b07d2b02d2e47a240707c41bce6ce79ef43a46904f183dea1c5eab24`, Tests `4bc2dcdab6fce6d951d07d723dbb33902bebd092f0cba8aeefc422215db87896`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Live-Aufruf, Unity- oder Gerätetest. Der private Logbuchzugriff ist für die Integration gesperrt (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff zusammen mit PR, CI und Merge übernehmen.
+
+### 2026-12-18 – Ungültige Kodierung in archivierten Play-Belegen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis: `2d1f29acd28a1d43bf74e6e3544b90a078a0bbe0`. Ein ungültig kodiertes Surrogat in den Metadaten führte sowohl im Build- als auch im Publisher-Beleg zu Exit 0 mit Erfolgsbeleg. Der CLI-Regressionstest erwartet Exit 1 mit Quellendiagnose und leerem stdout. Die Gegenprobe deckt gültige UTF-8-, UTF-16- und UTF-32-Belege mit Unicode-Metadaten ab. SHA-256: Skript `53a4d04deab7f4d03fb89fc7e9700632db73d46c7460ca7665050bdc00965d8f`, Tests `e6699ca7d1a944f10441145648fbc17da0c5391742acd5e8989f25dd234f8994`. Kein Live-Play-, Unity- oder Gerätetest.
+- Die lokalen Fachbereiche Android & Release, Tests & Debugging sowie Tools & MCP enthielten sich. Zugriff auf das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – HTTP 202 im Play-Readback (#312)
+
+- Basis: `85d555ca70db10382b8899973e8a0e1984fcd51a`. Zwei Regressionen (HTTP 202 mit passenden JSON-Daten bei Bundle bzw. Track) erzeugten vor dem Fix einen Erfolgsbeleg. Danach liefern beide Exitcode 1 ohne Beleg; bei einem Fehler der Bundle-Abfrage unterbleibt auch die Track-Abfrage. Python 3.14.4, simulierte Antworten; kein Live-Aufruf, Unity- oder Gerätetest.
+- SHA-256: Skript `1addac01b790b3fb76874528c948e6872da8a27de0893fd458190bd18493da3f`, Testdatei `9c709d4325ae33755db72cb91a1ee133b8133cf3dce6f55eb1bef39bd42b483c`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch verweigerte der Integration den Zugriff (HTTP 403); bei autorisiertem Zugang diesen Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Ungültiger PEM-Schlüssel im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis: `4c6f0f0a645bef429854b825ba82b6d112fd1228`. Der Regressionstest für einen Signaturfehler war vor dem Fix rot. Mit Google Auth 2.63.7 und cryptography 51.0.1 meldet ein ungültiger synthetischer PEM-Schlüssel jetzt den vorhandenen Auth-Fehler ohne Bibliotheksdetails, Netzwerkzugriff oder Erfolgsbeleg. Ein gültiger synthetischer Schlüssel lieferte weiterhin einen Nachweis mit zwei simulierten GETs. Kein Live-Aufruf bei Play und kein Gerätetest.
+- SHA-256: Skript `b0dfa3f97c6f257227c2fc8a3fbdddf2e10cedc48a6de202e3fee5343a58667e`, Regression `9f1119d1931e4e10b5970935c1ca855798f1f92cac5542cf56bfc28047d64d2a`. Die lokalen Fachbereiche Android & Release sowie Tests & Debugging enthielten sich. Der Zugriff auf das private Evidenz-Logbuch ist für diese Integration gesperrt; diesen Nachtrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:71048badb351be96c393d318f0fe1192313aeb19af84da0729b0d182df007244 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fcb6eb2998c542c379ef4d4693438607aa0906345d82fb506069ae574c674de7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df43efea8759887064430a6ff1137d2f832e6f41363ad23a378c89b66d5bcdaa -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a0d02e34bbd02e7b5eef260af01a11c97ce35a483b2c3f0109e3184590bcea1 -->
+
+### 2026-12-18 – Mehrdeutiges Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis: `39b9e836afe4dd6389ff307009d2d113624c680e`. Zwei Gegenproben (doppeltes Feld und `NaN`) gaben mit simuliertem Transport einen Erfolgsbeleg aus. Nach dem Fix: Exit 1, keine Anfrage und kein Beleg. Alle 41 Readback-Tests unter Python 3.14.4 und der statische Unity-/Android-Vertrag bestanden. Skript-SHA-256: `8766d9651f326b37e3c3b69dd3e4caaeec478327afa25418b3afdb4686e9cf81`; Test-SHA-256: `3890a319acecb0a686b8f75bbdc6119d449f5ec9f90ddcca7d7ae7180a86b6a0`. Kein Live-Play-, Unity- oder Gerätetest.
+- Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Logbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Beleg übernehmen.
+
+### 2026-12-18 – Dienstkonto-JSON mit falschem Wurzeltyp im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis `853cec73c18b6c1f8faab768ee093957a8ba33c7`. Fünf Gegenproben (Nullwert, Liste, Zahl, Text und Boolean) reproduzierten mit Google Auth 2.63.7 einen AttributeError. Nach dem Fix liefern alle fünf eine Diagnose ohne Traceback; ein synthetisches Konto mit gültigem Schlüssel behält den Scope und beide Lesezugriffe mit simuliertem Transport. Python 3.14.4, Requests 2.34.2; kein Live-Aufruf bei Play und kein Gerätetest.
+- Tests & Debugging sowie Android & Release enthielten sich. Das lokale Director-Routing empfahl Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugang den Nachtrag mit PR- und CI-Beleg übernehmen.
+
+### 2026-12-18 – Widersprüchliche Bundle-Prüfsummen im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis `a4d04883e3fd48bd0c2464e97a498045eb73116a`; SHA-256 für Skript `619cc4eb4246426c50899c025e57c49f2655490ef8e0ed0fe8be3ae22ec1eadc` und Tests `a6fda4f1ea0ca4fc97b8dee7f60f87a0e11ceaf4c74f2a663513e270d960cbc5`. Zwei Reihenfolgen widersprüchlicher Bundle-Zeilen lieferten vor dem Fix einen Erfolgsnachweis; danach Exit 1 vor der Track-Abfrage. Alle 40 Readback-Tests bestanden unter Python 3.14.4. Kein Live-Aufruf bei Play, Unity- oder Gerätetest.
+- Tests & Debugging sowie Android & Release enthielten sich; die lokale Route empfahl Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Fehlerhaftes Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis `cd4f846e08dfc7462239915f176dd9cc99fb3566`; SHA-256 für Skript `a988ea4b6b6d5448a06924289a5f12c36f0d18ebbc1ae8d998eb2a08220d531b` und Tests `43c6b4a577bcab6ad94c4ace7fd1dbada624dae451c869807479bf166d48293e`. Ungültige JSON-Syntax und ungültiges UTF-8 gaben generische Meldungen aus; ein simuliertes Decoder-Rekursionslimit löste einen Traceback aus. Unter Python 3.14.4 melden alle drei Fälle jetzt Exit 1 ohne Pfad, Traceback, Anfrage oder Erfolgsnachweis. Der statische Unity-/Android-Vertrag ist grün. Kein Live-Test mit Google Play, Unity oder auf einem Gerät.
+- Tests & Debugging sowie Android & Release enthielten sich. Das lokale Director-Routing empfiehlt Regressionstest und Nachweisprüfung. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated-section:v1:55a9d42448695423713cc466758d04b4953f956f3277fe5b7cab8347937164af -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Nicht lesbare Dienstkontodatei im Play-Readback (#312)
+
+- Basis `143e3054a98e749f101f466859a68702c8b13769`; SHA-256: Skript `c24be5904e18e9a11b422346004cf9e7b510139d29f78ab43f9052463c88ae99`, Tests `44d8d0a2f896d4ad74c6d97599113353f22f34f2031b07e73f57bf8ad30570a5`. Zwei Gegenproben gaben zuvor den lokalen Pfad aus (fehlende Datei bzw. Verzeichnis). Danach liefern beide Exit 1 ohne Pfad, Netzwerkaufruf oder Erfolgsnachweis. Unter Python 3.14.4 bestanden alle 37 Readback-Tests. Kein Live-Test bei Google Play, in Unity oder auf dem Gerät.
+- Der lokale Director empfahl TDD und Nachweisprüfung; Tests & Debugging sowie Android & Release enthielten sich. Das private Evidenz-Logbuch blieb für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag zusammen mit den PR- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated-section:v1:ce378588ada760f1251300e47f8b0ee2b0f399a383eb45602606683e2b9e1656 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Nicht lesbare Eingaben im Play-Readback (#312)
+
+- Basis `0a19056c896256b02a7d631684c6018c792f5b8c`. Je ein fehlender Pfad und ein Verzeichnis für AAB, Build-Beleg und Publisher-Beleg reproduzierten die generische I/O-Diagnose. Danach meldeten alle sechs Fälle den betroffenen Eingang ohne Pfad und ohne Erfolgsnachweis (Exit 1); alle 36 Readback-Tests, 278 Preflight-Fälle (ein bestehender Skip) und der statische Unity-/Android-Vertrag unter Python 3.14.4 bestanden. SHA-256: Skript `3ad640ec3c0ed0ca842d3e86e9db5e057f8e451e546dd541cb67650e18c4e933`, Tests `fa3819fd712223e56c9ae5d12e8bbe0432fdb90aefdecb209e6f07c94fdda7d9`. Kein Play-Aufruf, Unity- oder Gerätelauf.
+- Android & Release sowie Tests & Debugging enthielten sich; das lokale Routing empfahl TDD und Nachweisprüfung. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Quelle ungültiger JSON-Daten im Play-Readback (#312)
+
+- Basis `998a1614e670ec4804c4ed93df990ae9f9be28e5`. Vier Gegenproben zeigten dieselbe generische Syntaxdiagnose für verschiedene Quellen. Nach dem Fix: 35 Readback-Tests und 277 Preflight-Fälle (ein bestehender Skip) unter Python 3.14.4 sowie der statische Unity-/Android-Vertrag. Kein Live-Aufruf, Editor- oder Gerätetest.
+- SHA-256: Skript `40f7c7e22c959531380f4d3ad1d103e99b3057503c0899a5dba518ca3a88eb55`, Tests `ee8870138044390db03dd16ed9ab52eb96c65fa9efcd2be695f567ac14446aaf`. Director Android & Release sowie Tests & Debugging enthielten sich; lokales Routing empfahl TDD und Nachweisprüfung. Das private Logbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige Build-Prüfsummen im Play-Readback (#312)
+
+- Basis `7352cc57c39787fa2b28feb788190bebce84d587`. Sechs Gegenproben mit ungültigen Build-Prüfsummen trafen zuerst auf den Dateizugriff (Exit 1). Nach der Korrektur liefern alle sechs die Felddiagnose ohne Erfolgsnachweis; alle 33 Readback-Tests bestanden unter Python 3.14.4. SHA-256: Skript `a7386dbffd6264e56d7737db31dee86f2739d679f6444dda82bdeac7e80e358e`, Tests `ddc72cde0bcd1b895eb47330ab5f40b4958a58288441d82fc95b330459d4c011`. Kein Unity-Editor, Gerätetest oder Live-Aufruf bei Google Play.
+- Android & Release sowie Tests & Debugging enthielten sich; das lokale Routing empfahl einen Regressionstest. GitHub verweigert der Integration Zugriff auf das private Logbuch (HTTP 403). Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unvollständige Play-Build-Belege (#312)
+
+- Basis `18917884d6e2c9b7af298af0cef36e24481ba3ca`. SHA-256: Skript `8a1c43f81dea7480a0731eb79183cbda994553f05aec7ad12e29cab03a06ac72`, Tests `81cc5525b6a04cc841607fafc6f0c76f34332de5b08c76c4e0d5b98df59215c5`. 13 Gegenproben reproduzierten die unklare Diagnose; danach bestanden alle 32 Readback-Tests unter Python 3.14.4 und der statische Unity-/Android-Vertrag. Keine Ausführung von Unity, Gerätetests oder Live-Aufrufe bei Google Play.
+- Android & Release sowie Tests & Debugging enthielten sich; das lokale Routing empfahl TDD und Nachweisprüfung. GitHub verweigert der Integration den Zugriff auf das private Evidenz-Logbuch (HTTP 403). Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unvollständige Play-Publisher-Belege (#312)
+
+- Basis `71114c863ad155b3504bf456c28bd3db8f2d3bd8`. Vier fehlende Identitätsfelder sowie null, Liste und String als Belegwurzel reproduzierten Python-Fehlermeldungen. Alle sieben liefern jetzt die bestehende Belegdiagnose mit Exitcode 1 ohne Erfolgsnachweis. SHA-256: Readback `566a6fb4808a4706b7c7bbc913ba2e5ff81a18f00f256050dfdb4499ce549d9b`, Tests `da4fde5b1a9504fc98a688779407be1fade696135181131cf0703a6f7b0bb760`.
+- Lokal: 29 Play-Readback-Tests, 271 Preflight-Fälle (ein bestehender Skip) und der statische Unity-/Android-Vertrag. Die Fachabteilungen Android & Release sowie Tests & Debugging enthielten sich; das Routing empfahl TDD und Nachweisprüfung. Kein Live-Aufruf, Unity- oder Gerätetest.
+- Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Beleg übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
+
+- Basis `0611412f896ac6508434cd147741bddcf3218bd8`. Zwei Gegenproben für Liste und Objekt reproduzierten eine Python-Hashingdiagnose. Die Review auf `e2f03af1b8cd13c7d2f5a10b4158a7867c4cf01c` fand eine unklare Diagnose bei fehlendem Status; zwei weitere Gegenproben bestätigten sie. Alle vier Fälle melden nun einen Belegfehler mit Exitcode 1 und ohne Erfolgsnachweis. Alle 27 Readback-Tests unter CPython 3.14.4 und der statische Unity-/Android-Vertrag bestanden. SHA-256: Skript `426f136122168dff5d511e5f47678377c5cfd0f39db85dbdbc40382cc0436e31`, Tests `25e43889e66c5c748cd10e31b055604f7f50c4c1d1d34e2f8504df2bada693f5`.
+- Der lokale Core-Lauf bestand mit 33.678 Assertions; die Review-Korrektur berührt keine Core-Eingaben. Android & Release sowie Tests & Debugging enthielten sich; das Routing empfahl TDD und unabhängige Nachweisprüfung. Kein Live-Aufruf von Google Play und kein Gerätetest. Das private Evidenz-Logbuch verweigert dieser Integration den Zugriff (HTTP 403); bei autorisiertem Zugang diesen Nachtrag mit PR und Merge-Beleg übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Fehlende Dienstkonto-Konfiguration im Play-Readback (#312)
+
+- Basis `791ef10a3f1e2b0f0d634c0489727bc9183f099e`. Fehlende und leere Konfiguration reproduzierten mit simuliertem Transport zwei unklare Diagnosen. Nach dem Fix: beide Fälle ohne Play-Anfrage oder Erfolgsnachweis; 25 Readback-Tests und statischer Unity-/Android-Vertrag grün. Kein Live-Aufruf oder Gerätetest. Readback-SHA-256 `3c5e65dca26de2ac5660985e5ddfdc83c59d685b67babe3067f94b492574acf7`, Test-SHA-256 `39b8dd68ff4aa914ad0c173b91e8c4a2798006d1482641f573a01da278ee4a9b`.
+- Lokales Director-Routing: Android & Release, Tests & Debugging, TDD und unabhängige Nachweisprüfung. Externe Beratung blieb unverifiziert. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugang diesen Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Fehlende Bibliotheken im Play-Readback (#312)
+
+- Basis `b1caa3a69ed4dbe193232321315ea59977c3afef`; SHA-256 für Readback und Tests: `b9d7523731056d92e075ea9980238cfde14e2873521fbba17a13e3727d25965b` und `5f924efa0f86740f987e7244e5ca64a9e7d34ae26b5a086ad87af64a278121b9`. Ein isolierter Python-3.14-Prozess reproduzierte den Traceback ohne optionale Bibliotheken. Nach dem Fix: 24 Readback-Tests und 266 Preflight-Fälle (ein bestehender Skip), statischer Unity-/Android-Vertrag grün. Kein Google-Play-Aufruf, Unity- oder Gerätetest.
+- Das lokale Director-Routing empfahl Android & Release sowie Diagnose und TDD. Externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch ist für die Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugang diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Tief verschachteltes JSON im Play-Readback (#312)
+
+- Basis `9906282a1441fd61c9edb6e48bd7bc349a6c9228`. SHA-256: Skript `0fa56dc4269b738f5001ee6bb862e50696582225395b5f23be31a014524e0c6c`, Tests `4a9c954cfdcf683382ef43169c3268597fa7d4a11d40fbba7c94990c08b3d256`. CPython 3.11.16 reproduzierte den unbehandelten Decoderfehler in zwei archivierten Belegen und zwei simulierten Edit-Antworten. Nach dem Fix bestanden alle 23 Readback-Tests; keine Play-Anfragen oder Gerätetests.
+- Lokales Director-Routing: Android & Release, Tests & Debugging sowie Tools & MCP; externe Beratung nicht verifiziert. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Netzwerkfehler im Play-Readback (#312)
+
+- Basis `52999709afd4749e19aa3f368dc516631f619796`. SHA-256: Readback `46527d6cfc78dc2e41c3bdfdb608291d57292a81ca24325a563cb854ff3b7aa9`, Tests `129613e4f4fdd350f969b7148c5ee17acb04c88b9ce1676bca3f12fa2f756fea`. Zwei simulierte Verbindungsfehler gaben die Edit-URL aus; nach dem Fix bleibt die Standardausgabe leer und die Diagnose nennt nur den fehlgeschlagenen Schritt. 21 Readback-Tests und 263 Preflight-Fälle (ein bestehender Skip); statischer Unity-/Android-Vertrag grün.
+- Lokales Director-Routing: Android & Release, Fehlerdiagnose und TDD. Externe Beratung blieb unverifiziert. Kein Live-Aufruf und kein Unity- oder Gerätetest. GitHub verweigerte den Zugriff auf das private Evidenz-Logbuch; bei autorisiertem Zugriff diesen Nachtrag mit CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:25c6d9d43ec05f3951f3ecd8575bbeda2e40e11477f147159309ec49ffbabff6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af82f30dae883fbd24fc4c85ba294e78100bc2d42ff8fd4981ae0aea038a559e -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39b4e51725fe28a9956bfdb7904d4fd1a1703d4139a73df6ebc2f944b79bc351 -->
+
+### 2026-12-18 – Authentifizierungsfehler im Play-Readback (#312)
+
+- Basis `0f7585a87db20a178736bba177106cce86bcdddf`. SHA-256: Readback `58ffc6660a0d5d3ea108d6267931e932a248582f1d5c7ff2e4bb07126276dbf0`, Tests `95f42466f02889e9b6dbd08fe90e259e65cb48e53c8240dc7f724e0f7b7a78ed`.
+- Drei simulierte Fehler beim Laden der Zugangsdaten und bei den beiden GET-Anfragen entkamen der CLI als Ausnahmen. Nach dem Fix: Exitcode 1, leerer Standardausgabestrom und feste Fehlerdiagnose; 18 Readback-Tests grün. Kein Live-Aufruf, Unity- oder Gerätetest.
+- Das lokale Director-Routing schlug Tools & MCP, Tests & Debugging sowie Android & Release vor; die Engineering-Route empfahl TDD und Evidence Readback. Externe Beratung blieb unverifiziert. Das private Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Play-Readback
+
+- Basis `1fe228ea33841cca80104451254b14b4a77ccbfc`; SHA-256 von Readback und Tests: `3ebbad661933e9a2ca2638d0b22ba46a63955f878550364367d39ee755b420a4` und `c68b85a7e7879a28a7f7e640a6aaadb14c79a57a9714d20f6c7bdbbf90453a90`.
+- Zwölf Fälle mit `NaN`, `Infinity` und `-Infinity` erzeugten auf der Basis einen Erfolgsnachweis. Nach dem Fix: 17 Readback-Tests grün. Die Edit-Tests verwenden simulierte GET-Antworten; kein Play-Aufruf oder Gerätetest.
+- Das lokale Director-Routing empfahl TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+### 2026-12-18 – Doppelte Felder in Play-Antworten
+
+- Basis `806a138a71ae1274acd016bb17c02dde62261d56`; SHA-256 von Readback und Tests: `6fbc2ff285f430dc8351e6cc777acb2af16a71194c5ca7190ce957a2d0ef6378` und `8ab5997e5d45a3492b5a97184a5edb0c129220ac125f01a5bfcff88d3b1d865c`.
+- Doppelte Angaben zur Bundle-Version oder zum Track erzeugten auf der Basis einen falschen Erfolgsnachweis. Nach dem Fix: 15 Readback-Tests bestanden; 257 Preflight-Fälle mit einem bestehenden Skip; statischer Unity-/Android-Vertrag grün.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und Nachweisprüfung. Die Tests nutzten lokale Daten mit simuliertem Transport. Google Play, Unity und Geräte wurden lokal nicht ausgeführt. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Doppelte JSON-Felder im Play-Readback
+
+- Archivierte Build- und Publisher-Belege mit mehrfach vergebenen JSON-Feldern werden ohne Nachweis abgewiesen. Zwei Gegenproben reproduzierten den Fehler; alle 14 gezielten Tests bestanden.
+- Basis `f16a4a835576ef4e06d96bba215d495dc6f1965c`. SHA-256 der geprüften Datei und der Tests: `e53983d343ce28889f4bded5c67c84caaa1eca630beec55cd3b4309e6bd3d3b4`, `10fe96e3ff16a7f04d337f76d54357e0a2ad3858cf6bcaffc1b7310f3c63c0b3`. Eine widersprüchliche Version und ein widersprüchlicher Track erzeugten auf der Basis je einen gültig aussehenden Nachweis.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung. Der Test verwendet lokale Belege und simulierten Transport; Google Play, Unity und Geräte wurden nicht ausgeführt.
+- Das private Evidenz-Logbuch meldet HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8aa97ad6d9319bc3a3497fdda449d1ec9432f89b8641dce1b04200c1b9f0b210 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:191caaf2283c1a5d3c125b114b6bd3a9cf4eb824dbb015aaabadfe8daa45cc29 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:270837f80cefba3fbcc569073784e7d2be6229de9009090b02719021ef4b8a41 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:748996fb9cfa8a16ed03cadc9dbaa26ceaa9760f8c2693caa509095e80e3dbac -->
+
+### 2026-12-18 – Fehlerstruktur im Play-Readback
+
+- Basis `e61ad81f5ad1a7f0e4b356aa119ebedda5536bc7`; SHA-256 der geprüften Scriptdatei `1eaab740fa902adfedd5686a49d7f2c7bc18c47e5b9157ff216dd212e6df8b72`, Testdatei `db45c28b1b6e3641b2957cb53954ad54c66a579ae96f074580576a19033a5843`. Acht Gegenproben für Bundle- und Track-Antworten waren vor dem Fix rot. Der gezielte Lauf bestand danach alle 13 Tests mit simuliertem Transport.
+- Lokales Director-Routing für Tests, Android und Tools empfahl Diagnose, TDD und unabhängige Nachweisprüfung. Kein externer Director, kein Aufruf von Google Play und kein Gerätetest. Das private Logbuch meldete HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR und CI-Nachweis übernehmen.
+
+### 2026-12-18 – Fehlerhafte Bundle-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Fix `83a5ae66ef3860be239e4a03fd2b3c2359e5de62` auf Basis `224ae6a530c8888a8b7482bab34f0fc806a511c3`: Drei fehlerhafte Zeilen brachen den Readback vor dem gültigen Bundle ab. Die Gegenproben sind grün. Ohne Zeile mit passender Prüfsumme und Version endet der Readback ohne Nachweis und ohne Track-Abfrage.
+- Statischer Unity-/Android-Vertrag grün. Die Transporttests nutzten simulierte Antworten. Kein Aufruf von Google Play, kein Upload oder Gerätetest.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung. Externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+### 2026-12-18 – Ungültige Release-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Fix-Commit `82297f8e859d39cc10663edc93cc327597a22419`, Basis `cc474471a07c82e0205b7c952e2be0ce26a3fa99`. Vier Gegenproben reproduzierten den Abbruch vor einem gültigen Treffer; ohne gültigen Eintrag gibt das Skript weiterhin keinen Nachweis aus.
+- Zehn Readback-Tests und 252 Preflights (ein bestehender Skip); der statische Unity-/Android-Vertrag bestand. Nachgestellte HTTP-Antworten bestätigen weiterhin genau zwei GET-Aufrufe. Google Play, Unity und Gerät wurden für diesen Fix lokal nicht ausgeführt.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR- und Merge-Nachweis übernehmen.
+
+### 2026-12-18 – Vollständige Versionsliste im Play-Readback
+
+- Basis `436ca7e45d7955fe637422518411dda44ac240a2`; Git-Blobs: Readback `c3c96695c160e26fcdf6bad4b8a7b6d92c4a93a0`, Tests `cdd4d23318ecfde651eb64e8c19bb9772ecb15a7`. Sechs ungültige Listen bestätigten zuvor die Zielversion; der Readback prüft jetzt jeden Versionscode. Eine gültige Liste mit beibehaltener älterer Version bleibt zulässig. Die acht Readback-Tests bestätigen auch, dass der nachgestellte Transport nur zwei GET-Aufrufe ausführt.
+- Das lokale Director-Routing nannte Tools & MCP, Tests & Debugging sowie Android & Release. Keine externe Director-Beratung und kein echter Play-Aufruf oder Gerätetest. Das private Logbuch ist für diese Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff den Eintrag samt CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Exakter Versionsabgleich im Google-Play-Readback
+
+- Basis `7aae9028d5f3f0b25f23e092a04c98e48357e772`; Git-Blobs nach dem Fix: Readback `2dabf2e0ce5b8cc2be93a81423f32e71a1b6271a`, Regressionstest `c127a51f47cd926db5f3638afd7c143ad746c95f`.
+- Drei ungültige JSON-Formen bestätigten zuvor fälschlich die Version 7. Der Fix verlangt, dass die gesuchte Versionszeichenfolge als Listeneintrag vorliegt. Sieben Readback-Tests bestanden; der Preflight meldete 249 Fälle mit einem bestehenden Skip. Der statische Unity/Android-Vertrag bestand. Der nachgestellte Transport bestätigt zwei GET-Aufrufe; kein echter Play-Aufruf, Upload oder Gerätetest.
+- Lokales Director-Routing empfahl TDD und unabhängige Nachweisprüfung; externe Beratung bleibt unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR- und Merge-Nachweis übernehmen.
+
 <!-- coderabbit-ai-generated-section:v1:b6d183101161af0a0254738e1941a53ce41b3405f15f8804288a97c2256eaa58 -->
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -134,7 +822,282 @@
 
 <!-- coderabbit-ai-generated-section:v1:f654d4174cbe36e9a824c0ee55b16f6b88f1446b399734b63e17eeadbb722ea0 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1ae1830e940d6f10c55cea1f9514c4200e286cb11b98737114d3de636bbaa550 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2564447aff429f9f2170397f8dbdce18339d3e25a930b513a61bd793eaa4fa6e -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a54730b90e7141d7203a03cefedf6ef1fc043a11f230fca4f9be0c26dbe51d9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f9f0e3b54ea0138fa5e532c2554722eb19bc2bd6572ed72660535a7bfeef246a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9f52a9d9ba8aa283cdfeb006258a704b22e5afdb126a2c70af0ed0fe604126d7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3fc82ecf57f1b768fcd6d418b3511b9fa22e3b54cc88dc482c2357910f7b4c05 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2dbf148a03857ffb197b5582ebe408410d31a0f2c02d2061c2734c2d270c640b -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6ffc712dd565c4cce164ad652385cb77e78009690c1c32a91ac00341f9d7591 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b4c58a16d5907ac10a29af7953053d4462c83f4bb585ec47e00f0a68d4b8fa27 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:344fb9821bda38a058a7ca8741ec6d32ccc71e9e7b9e6486eaa83287d1e2a5ab -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6dbf324216d8fb456ec67dfb1db8c7a9cfa8826783b1c0360d14d3cda9cb6836 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7ab994a1aed8bf0f20156fc170cce92ebb7a68bd7d1b733b56ac4d7ff3bc32c5 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7bb1dfda7c6686ac64491a50092235e74159a90fb8e7b0f8c8b9b3fbad17cdb7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb352c731d8fae1dabfdb8d9ffc9ceb8fd84ef0367056f6c31b445a94bf668bf -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:67c68a83cafe67e9e66cd0627792c14867d5c034972cf8692049bb4608d7c22d -->
+
 # Ashen Crypt evidence logbook handoff
+
+<a id="held-griff-326-20261222"></a>
+### 2026-12-22 – Adventurer und HCAP (#326, PR #832)
+
+Die Änderung auf `a5342bf33ce54a779a070fdee845a4d3fef34b2f` lässt Core, 100-ms-Takt, Ausdauerkosten und Speicherformat unverändert. `ARE ARPG → Animation → Bake Adventurer grip clips` überträgt 42 Griffbewegungen und elf Ausweichclips zwischen den privaten Humanoid-Avataren. Das Android-Bundle setzt einen gültigen Index, das Zielmodell und alle 53 bewegten Clips voraus. Die ursprüngliche Rohprojektion bleibt ausgeschaltet. Seitliche und rückwärtige Rollen verwenden die jeweilige Richtungsaufnahme für Beine und Becken und mischen im Oberkörper 30 % der lastabhängigen Rolle bei.
+
+Vor der Integration fehlten im PlayMode Schwert-Stand und Rechtsrolle. Die native Sitzphase unterschritt danach die Bodengrenze. Pallisade mit privater Grafik und lokalen Abweichungen zur PR-Basis prüfte anschließend alle vier Lasten mit je fünf Richtungsfällen. Die niedrigste Hüfte lag bei 459 mm, die maximale gemessene Fußeinsenkung bei 0 mm. XML-SHA-256 `71e0ceae265f9a0a95267f7a657bcfe395f255f0e87036467d4cf0ba4ce9ee3d`. Die 34.788 Core-Prüfungen liefen getrennt auf den archivierten PR-Quellen. GitHub [core](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50930567862) und [guard](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50930567867) bestanden für diesen Code. Pallisade erfasste beim Gehen unter variabler Bildrate zunächst nur zwei Fußwechsel. Die erweiterte Prüfung auf `28d589e7b3c771617aeff5eb0a2960f24c0c92d9` stellt alle Phasen auf 60 Hz und erfasst fünf Wechsel in 150 Bildern auf 15,5 m. Die Grenze bleibt bei drei. Schwertgriff, Wiederladen, Folgerolle, Abwehrtreffer und Kombo sowie der Vergleich mit den eigenen Clips bestanden. Die drei erneut ausgeführten Tests waren grün, XML-SHA-256 `3da4809c61b06360e35b0f81683ac43ba1e136865d88f124814e50bb3f23fc94`. Die [Unity-CI der Laufzeitänderung](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50930567892) bestand mit 331 grünen und 139 übersprungenen Tests.
+
+Dieser Stand belegt weder einen Android-Build noch eine Auslieferung oder einen Gerätetest. Die getrennten Laufprotokolle und der Testumfang stehen im privaten Projektlogbuch unter `20261222-326-adventurer`.
+
+### 2026-12-21 – Fehlendes Forge-Staging-Ziel überspringt Unterordnerprüfung (#339)
+
+Basis: `a459972e81dc9524dc5ad08553bdf613f993c390`. Skript-SHA-256: `9eb327de1ab2ae1638fa269008e46be0b6c0d2e3b50acdd8e5b7fa027c2f59f8`. Python 3.14.4, tmpfs: 40 abwechselnde Messungen je Variante mit 421 geplanten Ordnern, Median 2.607,40 → 2,77 µs bei fehlendem Ziel. Sechs Gegenproben lieferten identische Ergebnisse, inklusive Dateien und defekter Symlinks an Ziel- und Unterordnerpfaden. 99 Vorbereitungstests auf tmpfs und der statische Unity/Android-Vertrag bestanden. Der erste Testlauf auf OverlayFS meldete veraltete Dateihandles. Android & Release, Tests und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf; der getrennte Unity-Importordner bleibt offen. Das private Evidenzlogbuch ist für diese GitHub-Integration nicht zugänglich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
+
+Basis: `a5f8bdd8a8ce12e27d272d39476f2a02654d7f38`. Skript-SHA-256: `b83e413614bf6e7f772ef1467f7ecb334bfba78b987671c8c81dfec4a45c892c`. Python 3.14.4: Dieselbe sortierte Prüfliste in fünf Fällen (Checkout, leerer Plan, nur Wurzel, verschachtelte Ordner, 5.000 synthetische Eingaben); Median über 24 Messungen je Variante: 91,562 → 0,710 ms nur für die Erstellung der Ordnerliste. Statischer Unity/Android-Vertrag bestanden. Der lokale Director enthielt sich in Android & Release, Accelerator & Cache und Tooling. Kein Unity-, APK- oder Gerätelauf; der getrennte Unity-Importordner aus #339 bleibt offen. Das private Evidenzlogbuch antwortete mit HTTP 403.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verwaiste Assembly-Verweise im Release-Prüfprojekt
+
+Basis: `b291d0583743caa7457f3f3204ec2ffe2dbb5259`. SHA-256: Skript `8dab6789687cd0c06fb88f2888a4f466698bb3a5e930be3829d3dbbe11139ebf`, Regressionstest `c629596bbcfcab00b715b46e1a59518aef0bb6c79c781932364163d12e17acfc`. Unter Python 3.14.4 meldete die unveränderte CLI bei einem verwaisten Assembly-Verweis fälschlich Erfolg. Mit der Änderung bestehen alle 17 Vorbereitungstests. Tests & Debugging, Android & Release und Tooling enthielten sich im lokalen Director; keine Werkzeugausführung. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4962e9644b0d804a9db76764e25010d88f137ec1c1ef1b6140dd46b49af807ce -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c22504ae9dcfa1c9974c770515cb8021c560f43badac5d92835b904e893e9df -->
+
+### 2026-12-20 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich meldet fehlerhafte Prüfsummenfelder im gebundenen Manifest vor dem ersten PNG-Zugriff. Die drei Testfälle lieferten auf der Basis einen Dateifehler; alle 52 Offline-Tests bestanden nach der Änderung. Der Vergleich der tatsächlichen Bildprüfsummen bleibt Pflicht.
+
+Basis: `4eabeefe6ddcce4c676d66d0619271e84c21176e`. SHA-256: Vergleich `28055e1c8759cbfa843734bf86592c6d7c846157853e883a3f5724e9107525ca`, Test `8abdf29cc960dd263ef85fa1b8cbe752ec02f7980c08b391ebb1928878079383`. Der lokale Director wählte Tests & Debugging, Lighting & Atmosphere und Camera & Input als Beratungskandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit CI- und Merge-Belegen übernehmen.
+
+### 2026-12-20 – Obergrenze im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `b2ec1ee818e95ca1e0452ce8fccb2ac1be984369`. Die neue Gegenprobe erreichte vorher den PNG-Zugriff; alle 51 Offline-Tests bestanden nach der Änderung. Tests & Debugging, Licht und Kamera enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch antwortete mit HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Vergleich `ecb074b5fa3f25f1133f14a33ba541c4c889d619ef6cf1a674905823607e9369`, Test `9bb5c4aa0856de04a7f9fbc2c9d25de9cad58c7549eaeb20511e2aff4d6fda7d`.
+
+### 2026-12-19 – Spielkamerabild im regionalen Vergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `1fd09d828b83d561fd516376573a19d3794b1b34`. Der Vergleich dekodiert alle drei Ansichten, behält aber nur Detail und Bestand für die Pixelmessung. Alle 45 Offline-Tests bestanden (Python 3.14.4, Pillow 13.0.0). Die lokale Director-Route wählte Kamera & Input und Tests & Debugging; es wurden keine Beratungstools ausgeführt. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch war nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `f88a1b07db1822cd9765d2cffbc97161bac8b431748ff4e1a0f764785309183e`, Test `e0645bc6bc1c887fbd25a63026fd9a00b0af916255229cfd25027fd0fb549b47`.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e527b8aecc3fd63e84ff5b1204aa19453eee1485ffd7fcea87a9b28326f4c693 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8baebd93fedd1852c682d8f3e222762e58ef65f2e77ac02c3870c5703d9e52e3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51091b22d53c00825a8330718c1e586a5296cf7ed50e7b59279f6ba870bb6301 -->
+
+### 2026-12-19 – Doppelte Manifestfelder im regionalen Kameravergleich (#312)
+
+Basis: `18b94c283476f7374bbc4f6c14099bf1bd2939fa`. Gegenproben mit doppeltem `sourceIdentity` bzw. verschachteltem `sunEnabled` erzeugten vorher trotz widersprüchlicher Werte einen Bericht. Nach dem Fix werden beide abgelehnt; 13 Offline-Tests bestanden (Python 3.14.4, Pillow 13.0.0). Der lokale Director wählte Kamera & Input und Tests & Debugging als Kandidaten aus und führte keine Beratungstools aus. Kein nativer Unity- oder Gerätelauf. Logbuchzugriff per Integration: HTTP 403; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `ba2ca9dcde537144b5ca0aedd3e68c28a54a16587756fc972b1b271ec1dce155`, Test `9d16be990918d2f061dae4a5d5704eaf728247b14840cd5f268680f880d4df26`.
+
+### 2026-12-19 – RGB24 im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `06feec0f6f7c7189d0259880dd9bfb86498c307c`. Ein synthetisches 16-Bit-RGB-PNG mit konsistentem Manifest und Testmarker erzeugte vor dem Fix einen Bericht. Nach dem Fix wird es ohne Bericht abgelehnt. Alle 12 Offline-Vergleichstests bestanden mit Python 3.14.4 und Pillow 13.0.0. Die lokalen Director-Fachbereiche Kamera und Tests enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `9658d385de0a01b2ff6f0afb55137b02bcc8c6cc6249538e5cfb8a99ad037be2`, Test `ee5418cc79fe846f1b851ce1ea0b79545356a072e136950245d67625eceb7f99`.
+
+### 2026-12-19 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `dff5787aed8845956cfa1fd8fd1fef57817cadcc`. Ein synthetisches PNG mit beschädigter IDAT-Prüfsumme erhielt zuvor einen Vergleichsbericht. Jetzt wird es ohne Bericht abgelehnt. Alle 11 Offline-Vergleichstests bestanden mit Python 3.14.4 und Pillow 13.0.0. Die lokalen Director-Fachbereiche Kamera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `863e5c1547d2ab7713767f8d11f59461cd645c1d653d26924f53ac1add28ac9d`, Test `7554e07d3993daff9e288013443b32c947146153182cedc4e8a9830930100d90`.
+
+### 2026-12-19 – Einzelbildformat im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `6bf44fc3ee75534f8937f6ce42dbdde74016e209`. Zwei synthetische APNGs (mit und ohne separates Standardbild) erhielten zuvor einen Vergleichsbericht; nach der Korrektur weist der Offline-Vergleicher beide ab. Alle 10 Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. Kamera & Input sowie Tests & Debugging enthielten sich im lokalen Neuro Director. Kein nativer Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `160be8732d851c7777dd4601378f1b4a598d11dde8e6a4abaf41ee8c1fa0a8ed`, Test `0fd1dcf66d5b10dfc50d2bf3b2da051f04cad1927249a35f83b6dafc9f6faa3c`.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Positionsdaten im regionalen Kameravergleich (#312)
+
+Basis: `008e1360571d95cc777f3cb71af1869ca1ddf597`. Sechs synthetische Gegenproben blieben auf der Basis ohne erwarteten Fehler. Nach der Korrektur waren alle neun Vergleichstests grün (Python 3.14.4, Pillow 13.0.0). Kamera & Input sowie Tests & Debugging enthielten sich im lokalen Neuro Director. Die Feldtypen sind im Unity-Erzeuger `RegionalJourneyReview.cs` deklariert. Kein nativer Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: `compare_region_captures.py` `29717dcc8c60bef17065dc4c8f38fc66cf86b9c05d4aa4737d4d30c9a1bbda4f`, `test_compare_region_captures.py` `eef93fee66f7fdff51a4b4c8e8f674e557bb7216bde2510a96b1e7a4f0856cee`.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Kontrollmessung bei regionalen Kameraaufnahmen
+
+Basis: `98ed288d0302f2b95010cd4b36bc4ae3d923fe95`. Fünf synthetische Gegenproben wiesen fehlende Prüfungen auf; nach dem Fix bestanden alle sieben Vergleichstests und 13 Guard-Unit-Tests. Der lokale Neuro Director wählte Kamera & Input sowie Tests & Debugging als Kandidaten aus; er führte keine Tools aus.
+
+SHA-256: Skript `97202f33abff97055eb138d0a3a5e2247af8baa4259d9a39016cea35053dd0cb`, Vergleichstests `a4f5b0fb3f957d219a69a8fcb3930dc43d3681a7a4931afe1388ce2fb4af8be8`. Die Kontrollaufnahme wird im Unity-Test gemessen; der Offline-Check bewertet nur ihren protokollierten Zählwert. Kein nativer Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Doppelte Kameraaufnahme im Regionalvergleich
+
+Basis: `4d69c179c4f114653d60ddf98e8654f2fb145326`. Eine erneut gespeicherte NUnit-XML änderte die Dateibytes und ließ dieselbe Aufnahme den Duplikatcheck passieren. Die Gegenprobe reproduziert den Fehler; nach dem Fix bestanden alle fünf Vergleichstests mit synthetischen Aufnahmen und 13 Guard-Unit-Tests. Die lokale Director-Abteilung Tests & Debugging enthielt sich.
+
+SHA-256: Skript `f12c096e3304bbafe201aa8134d08e384e9990c2049c1cdd9372f07c905abc78`, Regressionstest `bda91118b4c392a604353b305e350beb573f27ea657db1d22535d4598f001733`. Kein nativer Unity- oder Gerätelauf. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Eintrag mit PR- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c0802448a378ad856e306e233d7e7a084803a640f06ca96a4c0e3a35b067c6fd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Doppelte Ereignisse im Unity-Vorabcheck (#312)
+
+Basis: `721edad01ee528428923fa3db84212d8214bd087`. Drei Gegenproben wurden auf der Basis fälschlich akzeptiert und bestehen nach dem Fix. 51 Vertragstests und statischer Projektcheck grün. Tests & Debugging, Android & Release sowie Tooling enthielten sich im lokalen Director. Kein APK- oder Gerätelauf. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+SHA-256: Skript `9db423fb1aa8c9da62846fe327445f986c4812098e4f40ace1da24f7daf22d3d`, Regressionstest `d16e121faad4acef382762b9ec0f5f8090cfdd0fc586b5b38a9341a7bbbd0409`.
+
+### 2026-12-19 – Tab-Einrückung im Unity-Vorabcheck (#312)
+
+Basis: `ba4c086c955fea1964594e4fe4dc340eb3bb268d`. Zwei Gegenproben waren ohne Fix rot und bestehen nachher. Python 3.14.4: 333 Preflight-Tests bestanden, einer übersprungen; statischer Projektcheck bestanden. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege übernehmen.
+
+SHA-256: Skript `66b293095b5b1e0c2c9222bc8af5a793b5c7b0205ac5d39d915560f290a6dba0`, Regressionstest `80b81ae0661aee3d8e2275a94a933b2689259d88d95c67f5e1a13270d3490006`.
+
+### 2026-12-19 – YAML-Trennzeichen im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck erkennt einen Kommentar am Ereignisschlüssel `on` nur mit Leerraum nach dem Doppelpunkt. Drei Schreibweisen ohne Trennzeichen wurden auf Basis `ae14178e1982b4dd18f44110d09af6a7117c18d9` fälschlich akzeptiert. Die Gegenproben weisen sie nach der Korrektur zurück und prüfen dieselben Schreibweisen mit gültigem Trennzeichen. Der unveränderte Projektcheck besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Unity, APK und Gerät wurden nicht geprüft. Issue #312 bleibt für den Rundgang und den Gerätetest offen. Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit den PR- und Merge-Belegen übernehmen.
+
+```text
+147f98a08345ef27a5626a1443997142ce537a0b9ab767d6ee901ee499c8c387  scripts/ci/unity_contract.py
+b8d09bfbb82a20bfa598f40413ece809ae23a55f6b925adfab5cf8255707b539  Tests/Preflight/test_unity_contract.py
+```
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Leere UTF-8-Logsegmente (#312)
+
+- Basis `92f16dd5624db9c8c3a7b7be6c38019f2c2acb18`, Validator-SHA256 vor der Änderung `908a57244115f03b1b7a223a2dedddfd3faf3c142e2a375082fac57c00cc9f74`, nachher `a2750dbb5a59438a89872c6e67a68a299044c23b621fdcf3c3f0c9d381c2744e`. Drei leere Logs mit UTF-8-Dateimarkierungen wurden auf dem GameCI-Erfolgspfad fälschlich akzeptiert. Auf dem Fehlerpfad werden sie jetzt direkt als leere Logs gemeldet. Ein eigenständiger Unity-Erfolgsmarker bleibt gültig.
+- Replay des lizenzierten [CI-Laufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) auf `a5ae27823a4ed5fb045cb5d9b89172700924c881`: in beiden GameCI-Pfaden unverändert 302 bestanden und 129 übersprungen. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Kein lokaler Unity- oder Gerätelauf.
+- Der lokale Director empfahl Fehlerdiagnose, TDD und getrennte Nachweisprüfung; externe Beratung wurde nicht verifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Nachtrag samt PR- und CI-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Verkettete PlayMode-Logmeldungen (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a2177a5674258b592878f5c1551fb0c19eddeefa5efee49a338e5b772fb4c34c -->
+
+- Basis `24d6f77d12e495d5d133938c14d8c91d1af3dd7a`, Validator-SHA256 vor der Änderung `68a172ef3dbcf05ae8d506fc264fec3c664bc1fa3eb3f16c8fed32d6c0a4fc66`. 24 Gegenproben wurden vorher fälschlich akzeptiert und werden jetzt abgelehnt. Eine beiläufige Erwähnung im Nachrichtentext bleibt zulässig. Der physische Erfolgsmarker bleibt Voraussetzung für die Ausnahme bei GameCI-Aufräumfehlern. Das PR-Review führte zu sechs zusätzlichen Gegenproben für angehängte UTF-8-Segmente mit eigener BOM.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- Replay des lizenzierten [CI-Laufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) auf `a5ae27823a4ed5fb045cb5d9b89172700924c881`: vorher und nachher 302 bestanden und 129 übersprungen, auf beiden GameCI-Pfaden. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Unity- oder Gerätelauf.
+- Lokales Director-Routing: Tests & Debugging, Regressionstest und Nachweisprüfung; externe Beratung unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Horizontaler Unicode-Leerraum im PlayMode-Fehlerurteil (#312)
+
+- Basis `8b8981336bf7d950ab47019b77bbd49edddd312b`, ursprünglicher Validator-SHA256 `63724ad1cf9d23f5a346f6a27de7030e7968396a2f12d5285169dde581ec6c08`. Vier Gegenproben waren auf der Basis fälschlich grün; nach der Reparatur werden alle abgelehnt. Logische Zeilen bleiben getrennt und der physische Erfolgsmarker bleibt unverändert.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay vor und nach der Änderung 302 bestandene und 129 übersprungene Tests für beide GameCI-Ausgänge. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Editor- oder Gerätelauf.
+- Das lokale Director-Routing empfahl Diagnose, TDD und unabhängige Nachweisprüfung; externe Beratung ist unverifiziert. Der Zugriff auf das private Evidenz-Logbuch scheiterte mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Widersprüchliches PlayMode-Urteil (#312)
+
+- Basis `02f0a5154d457a693f19bfac72d85076aeb2ea45`; Validator-SHA256 `63724ad1cf9d23f5a346f6a27de7030e7968396a2f12d5285169dde581ec6c08`. Vier synthetische Gegenproben wurden zuvor falsch akzeptiert. Nach dem Fix werden sie abgelehnt. 228 Preflight-Tests bestanden, einer bleibt übersprungen; der statische Unity-/Android-Vertrag bestand.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) auf `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay für beide GameCI-Ausgänge dieselbe Ausgabe wie die Basis (302 bestanden, 129 übersprungen). Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Unity- oder Gerätelauf.
+- Das lokale Director-Routing empfahl Fehlerdiagnose, TDD und separate Nachweisprüfung; externe Beratung ist unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Optimierung der PlayMode-Logprüfung (#312)
+
+- Basis `b0aaa465c52e63234e98b07a616db98888ed2921`, Validator SHA-256 `6e14902f3eb701a442c5be07bfd061d78a93a4cb84011981d387aa2d08c55a49`. Der lokale Director verwies auf Tests & Debugging; externe Beratung unverifiziert.
+- Referenzlauf [50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`; Log-SHA-256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Vorher und nachher 302 bestanden und 129 übersprungen, auch bei GameCI-Ausgang failure. 56 synthetische Gegenproben blieben unverändert. Median der lokalen Validator-Laufzeit bei zehn abwechselnden Messgruppen zu je 20 Aufrufen: 16,35 → 14,06 ms. Kein lokaler Unity- oder Gerätelauf.
+- GitHub verweigert der Repository-Integration den Zugriff auf das private Evidenz-Logbuch. Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Relative Git-Diffs bei der Unity-Laufentscheidung (#312)
+
+- Basis `1a678d78a9a89ea67a24efda872177e5141bccc9`, Selektor-Blob `fcbb00720f21ba18909f7764f00202f01a764ea8`. Ein Git-Test aus einem Unterverzeichnis zeigte, dass `diff.relative=true` ein geändertes Asset ausblendet. Mit `--no-relative` berücksichtigt der Selektor beide geänderten Pfade und fordert PlayMode an. Die Workflows und ihre Prüfschwellen bleiben unverändert.
+- 221 Preflight-Tests bestanden, einer bleibt übersprungen; statischer Unity-/Android-Vertrag bestanden. Der lokale Director verwies auf Diagnose, TDD und unabhängige Nachweisprüfung. Externe Beratung wurde nicht verifiziert.
+- GitHub verweigert der Integration den Zugriff auf das private Evidenz-Logbuch (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR- und Merge-Nachweis dort übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Aktuelles Evidenz-Logbuch (17.12.2026)
 
@@ -2337,3 +3300,3108 @@ This update supersedes the earlier local/uncommitted status for the Issue #334 r
 - Basis `4d4f7ee51ddb03bddb37b4494ec81ebc7058e337`, Szenenskript-Blob `2c9e01b53e6734eb4c3590c1ab584ecdbc42d4c5`, Test-Blob `61c61e6a8b3f7db0c13af0e05ab1290baaa21891`. Ein vollständig übersprungener Lauf mit `NotRunnable` lieferte Exit 0; jetzt liefert er Exit 1 und behält den XML-Nachweis. `Ignored` bleibt ungeprüft.
 - 194 Preflights bestanden, ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Replay von [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012), Berichtsquelle `a611cda9886537a87ccf2dedd68f95da4eeac7b2`, XML-SHA-256 `55569859ce8f33b9c1393f4ccf4419dc0336edb47b56e4105b162ca8ead60c0a`: Bericht und Konsolenausgabe bytegleich, zehn Szenen, Status `unverified`.
 - Lokales Director-Routing: Tests & Debugging. Externe Beratung und Gerätetest nicht verifiziert. Zugriff auf das private Evidenz-Repository: HTTP 403. Diesen Nachtrag bei autorisiertem Zugriff mit PR-, Merge- und CI-Nachweisen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Dateityp der PlayMode-Artefakte (#312)
+
+- Basis `a9f8bab50e3b5b238e38f5cde11509f00b8032c5`: Links auf NUnit-XML oder Log aus einem anderen Versuch konnten als Nachweis gelten. Beide Auswertungen verlangen reguläre Dateien; der Szenenbericht behält seine JSON-Fehlerdiagnose.
+- Fünf Gegenproben rot → grün; 196 Preflight-Tests bestanden, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden. [Referenzlauf 49976127012](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49976127012): Beide Validatorpfade unverändert; Szenenbericht bytegleich (zehn Szenen, `unverified`).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bc61450ba392f48b51d89c756e76d0ea5dfd6860cb7466e550c24d56bd3b8d13 -->
+
+- Director-Routing: Tests & Debugging. Externe Beratung und Gerätetest nicht verifiziert. Das private Evidenz-Repository ist aus dieser Sitzung nicht zugänglich (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge und CI-Checks übernehmen.
+
+### 2026-12-17 – Verlinkte PlayMode-Versuchsordner (#312)
+
+- Basis `8c0a651f30ec7261444f3d73859b6605fd7c5bcf`. Ein symbolischer Link auf den vorherigen Versuch lieferte in beiden Prüfern Exit 0. Jetzt lehnen beide den verlinkten Ordner ab; der Validator schreibt seine Fehlerdatei nicht durch den Link.
+- Zwei Regressionstests rot → grün. 199 Python-Preflight-Tests (ein bestehender Skip); statischer Unity-/Android-Vertrag bestanden. Replay von [Lauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Quelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`, XML-SHA-256 `acc27af67dfc4fe4f088c1431732f3206ac52c258278e62dcf636d80e3105cd9`: Alt und Neu liefern bytegleiche Ausgaben; der veröffentlichte Bericht stimmt nach Ausblenden der lokalen Dateipfade überein. Zehn Szenenprüfungen; der Bericht bleibt `unverified`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f174d13216a23994c1832301fcf9f9010eea8d3cc892126db5034b587739efb7 -->
+
+- Der lokale Director verwies auf Tests & Debugging. Externe Beratung und Gerätetest wurden nicht ausgeführt. Privates Logbuch: HTTP 403; Nachtrag bei autorisiertem Zugriff um PR, Merge und CI ergänzen.
+
+### 2026-12-17 – Schnellere NUnit-Szenenauswertung (#312)
+
+- Basis `f64cefe83a9d0dd83eaff2b595bfdbada822b4aa`. Der Szenenbericht liest Diagnose-Namen nur bei Fehlern und zerlegt die bereits geprüften Ergebniswerte einzelner Testfälle nicht erneut. Fehlerlabels an Testfällen, Suiten und am Lauf werden weiterhin geprüft.
+- [Referenzlauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Berichtsquelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`: Baseline und Kandidat lieferten bytegleiche Konsolenausgaben und JSON-Berichte. Zehn Szenenprüfungen, Status `unverified`. Python 3.14.4, zehn Vergleichspaare mit 100.000 zusätzlichen Testfällen: Median 0,7073 s → 0,6782 s (4,1 %); bytegleiche Ausgaben.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d3d57e8e29c8e7a1c4739c3fcf0033a2afce77f524f30a71b4414704d87567a -->
+
+- Core: 33.652 Assertions. Preflight: 199 Tests, ein bestehender Skip. Statischer Unity-/Android-Vertrag bestanden. Lokale Director-Route: Tests & Debugging und unabhängige Nachweisprüfung. Kein lokaler Unity- oder Gerätelauf. Privates Evidenz-Repository: HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR-, Merge- und CI-Nachweisen übernehmen.
+
+### 2026-12-17 – Weniger Arbeit je NUnit-Testfall (#312)
+
+- Basis `3c3e2e64649def49bc73bc8613ada4a51149f821`, Szenenskript-Blob `643521560c258c87e3ea1d952e13991e1b4dc777`. Leere Fixture-Identitäten brauchen keinen Zuordnungseintrag; die Regeln für Namen, Fixture-Konflikte und Status bleiben erhalten.
+- [Lizenzierter Referenzlauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Berichtsquelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`, XML-SHA-256 `acc27af67dfc4fe4f088c1431732f3206ac52c258278e62dcf636d80e3105cd9`: JSON und Konsolenausgabe bytegleich; zehn Szenenprüfungen, Status `unverified`. Der veröffentlichte Bericht stimmt nach Normalisierung der Dateipfade überein.
+- Python 3.14.4, zwölf abwechselnde Messpaare mit 100.000 zusätzlichen Testfällen: mediane CPU-Zeit 0,4756 s → 0,4152 s (12,7 %); keine Messung der CI-Laufzeit. 199 Preflights (ein bestehender Skip) und statischer Unity-/Android-Vertrag grün.
+- Director routete lokal an Tests & Debugging und Nachweisprüfung; externe Beratung und Gerätetest bleiben unbestätigt. Zugriff auf das private Logbuch: HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR, Merge und CI übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Kampfgeräusche aus dem Owner-Waffenpaket
+
+### 2026-12-17 – Unity-Lauf nur bei Unity-relevanten PRs (Owner-Entscheidung A)
+
+- Anlass: Der Owner fragte, ob jeder kleine Fix eine Stunde auf den Pflichtlauf warten muss. Messung: 22 Unity-Läufe seit 15.12., Median 12 min (9–35); die Stunde ist die Warteschlange vor der einen Personal-Lizenz.
+- Änderung: Job `changes` stuft den PR mit main's `scripts/ci/unity_relevant.py` ein (git show vom Basis-SHA, nie die PR-Kopie). `unity-playmode` läuft, außer die Einstufung war erfolgreich und fand nichts Unity-Relevantes; ein übersprungener Job zählt bei GitHub als bestandene Pflichtprüfung. Die Lizenz-Concurrency sitzt jetzt am Unity-Job. Ein Lauf, dessen PR inzwischen einen neueren Kopf hat, bricht sich vor dem Unity-Schritt selbst ab (`actions: write`); der Kopf wird bis zu dreimal abgefragt und nur als volle Commit-SHA angenommen, ohne Antwort wird getestet.
+- Immer Unity: `Assets/`, `Packages/`, `ProjectSettings/`, dieser Workflow, `validate_unity_playmode.py`, `scripts/events/`, `Tests/CoreVerification/Fixtures/` (PlayMode liest sie zur Laufzeit, Review #478), der Klassifizierer selbst und jede unbekannte Datei.
+- Nachweis: `Tests/Preflight/test_unity_relevant.py` 11 Tests (rot: Modul fehlte; Fixture-Fall rot vor der Review-Korrektur), vier Vertragstests in `test_unity_contract.py` (rot vor der Workflow-Änderung), Preflights 208 grün. Der eigene Lauf dieses PRs prüft die neue Workflow-Datei.
+
+### 2026-12-17 – Owner-Paket 1 im Totenhain
+
+- Owner-Entscheidungen 12-17: Reihenfolge „Paket 1 + 2: Totenhain mit seinen Untoten“, Budget anheben (statt Gräber tauschen/Pflanzen ausdünnen), Platzplan „passt“ (Bild im Evidenz-Logbuch `evidenz/20261217-totenhain/plan-vorschlag.jpg`). Das Engelsmonument stand hinter dem 8 m hohen Schrein unsichtbar: Owner wählte „Beides“ – Monument neben den Schrein (x −98), die zwei Engelchen allein (vom Bogen abgetrennt, 4.198 Dreiecke) als Altarfigur in der Kinderkapelle, ohne neue Sperrfläche (Serachs Glut in der Kapelle bleibt erreichbar).
+- Modelle auf dem VPS reduziert (Blender: Punkte verschweißen, Decimate, Normal-Map vom Original gebacken, Karten 2048/Android 1024): Gargoyle 1,64 Mio. → 8.000 Dreiecke sichtgleich. Meshy trennt Meshes an UV-Nähten; ohne Verschweißen blieb das Tor bei 16.600 statt 12.000.
+- Core: `totenhain_ownerstuecke.csv` (Modell, x, z, Maßstab, Gier, Sperrbreite, Sperrtiefe); das Tor sperrt nur seine Pfeiler, der Durchgang bleibt 2,5 m. `CourtLayout.cs` vorher bytegleich nachgebaut, danach 2.264 Zellen weniger im Totenhain, 0 im alten Hof.
+- Nachweis: Core rot → grün (33828); EditMode `AschenwachtCourtArtTests` nativ 3/3 (15 Stücke auf ihren Grundrissen, Hof 1.494.019 ≤ 1.500.000 Dreiecke); PlayMode Totenhain 1/1, Ossarium 2/2, Aschenwacht 3/5 (rot nur #331 Gehwegplatte, übersprungen 1). Budget 1,5 Mio. ohne Gerätemessung. Meshy-Riesenmeshes stoppen beim Reduzieren früh (Tor 16.106, Mausoleum 31.205, Kreuz 13.046 statt 12/15/5 Tsd.), dafür Laternen 1.500 und Gräber 4.500.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:27ae4f54230a872cf4d7efe034dd62fd86ba32dbf769220a3806a39c086fb572 -->
+
+- Owner-Auftrag: das gekaufte Waffen-Soundpaket (Unity-Cloud-Sammlung „Music 4 Games Rpg/Fight weapons set new“) einbauen. 102 WAV geladen, 52 Clips (13 Schlüssel × 4 Takes) mono 44,1 kHz, RMS −18 dB, Spitze −1 dB, privat unter `Assets/PrivateArt/AshenAudio`; Bibliothek im Haupteditor neu gebaut.
+- Code: `AshenAtmosphere` wählt Schwung- und Trefferklang nach Waffe und Ziel, `ObserveCombat` vergleicht die Kampfzähler vor und nach dem Tick; Core-Zähler `CombatActions.GuardBreaks` (nicht gehasht, nicht gespeichert).
+- Review per Workflow: 17 bestätigte Befunde (7 verschiedene) behoben, u. a. Rolle klang nie, Bär- und Klapperschlag auf Begleiter wurden als Heldenschlag angekündigt, falscher Deckungsbruch.
+- Nachweis: Core rot → grün (33828); PlayMode nativ rot 3/8 → grün 8/8; Kampf 21/21, Jäger 5/5. Zwei Tests zählen die Tonquellen (`MovementAndCombatUseRealMediaWithoutAllocatingSources`, `StorySpeechPlaysOnlyAfterAcceptedContactAndStopsOnTravel`): 12 → 13 durch die gewollte Ausholstimme, beide nativ grün. Gesamtlauf der Hauptklasse nativ 253 Tests: 238 grün, 11 übersprungen, rot nur #345 (alte Krypta, Zeitlimit) und #331 (Gehwegplatte) neben den zwei angepassten Zählern. Gerätetest offen.
+
+### 2026-12-17 – NUnit-Namensprüfung ohne erneuten ID-Durchlauf (#312)
+
+- Basis `f22f7ceec6ae2c71befb34923f42909f67a3be2f`, Szenenskript-Blob `eb9b71eb`. Der erste Durchlauf sammelt NUnit-Testfälle ohne nutzbare ID. Die spätere Prüfung auf doppelte vollständige Namen behält ihre Reihenfolge und Diagnosen.
+- Im [lizenzierten Referenzlauf 50003232765](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50003232765), Quelle `5c8f6911ba2bc2b194e3bf5e1a10ddf9e10ead9c`, XML-SHA-256 `acc27af67dfc4fe4f088c1431732f3206ac52c258278e62dcf636d80e3105cd9`, blieben Bericht und Konsolenausgaben bytegleich. Zehn Szenenprüfungen; der Bericht bleibt `unverified`. Der veröffentlichte Bericht stimmt nach Ausblenden der lokalen XML-Pfade überein.
+- Python 3.14.4: zwölf abwechselnde Messpaare mit 100.000 zusätzlichen Testfällen mit ID, identische Ausgaben; mediane CPU-Zeit 0,6641 s → 0,6329 s. Keine Messung der CI-Laufzeit.
+- Der lokale Director verwies auf Tests und unabhängige Nachweisprüfung. Externe Beratung und Gerätetest sind unbestätigt. Das private Logbuch lieferte HTTP 403; diesen Nachtrag bei autorisiertem Zugriff mit PR, Merge-Commit und CI-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+### 2026-12-17 – Englische Menüs (Owner: „Erst nur Menüs“, Namen bleiben deutsch)
+
+- Anlass: Ein Tester fragte nach Englisch. Owner-Wahl: erst Menüs, Knöpfe, Hinweise, Optionen und Store-Seite; Story später; Eigennamen (Aschengrenze, Aschenzoll, Aschestraße, Kinderkapelle, Alte Mühle, Serach …) bleiben deutsch.
+- Umsetzung: `Assets/Scripts/Runtime/UiText.cs` (`T`, `English`, `SetEnglish`, `TitleCase`, `Parse`), Tabelle `Assets/Resources/UiText.en.txt` (Deutsch<TAB>Englisch, `\n` = Zeilenumbruch). Rund 300 Texte in Menü, WERTE, FÄHIGKEITEN, BEGLEITER, HUD, Weltknöpfen, Fehlerbericht und Laufzeit-Hinweisen eingepackt (Werkzeug `/srv/ashen-source/tools/wrap_uitext.py`). Statische Beschriftungsfelder (`MenuTitles`, `SkillLabels` …) werden beim Zeichnen übersetzt, nie im Initialisierer.
+- Glossar: Stufe = Level, Tasche = Bag, Werte = Stats, Wundschluss = Mend, Macht/Vitalität/Entschlossenheit = Might/Vitality/Resolve, KLINGE/WUCHT/SCHUTZ/RUIN = BLADE/CRUSH/GUARD/RUIN, „Sprache“ (Lautstärke) = Voice.
+- Bleibt deutsch (nächste Stufe): Dialoge und Antworten, Chronik/Spuren, Gegenstands- und Reliktnamen, Ziele und Meldungen aus dem Core (`KilnYard.Objective`, `CourtLore` …), `HungerJourneyPresentation`.
+- Nachweis: Preflight rot → grün 5/5; Kompilierprüfung ucc 0 Fehler (Core, Runtime, EditMode, PlayMode); EditMode `UiTextTests` 4/4 und PlayMode Sprachschalter 1/1 nativ im Haupteditor; Regressionsläufe Menü/HUD/Begleiter siehe PR.
+- Nicht geprüft: Gerät (Systemsprache als Start, Textbreite auf 6"-Handy). Store: de-DE und en-US sind seit 12-10 live; Vorschlag an den Owner, „Ash Road“ → „Aschestraße“ und einen Satz zu „Menüs englisch, Geschichte vorerst deutsch“ zu ergänzen – nur nach seinem OK.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9f0fbdd61ecc0f8e20499b20d07c5cf18755053943e614eb18335ffd88b5f31f -->
+
+### 2026-12-17 – Kurze NUnit-Namen erst bei Bedarf lesen (#312)
+
+- Basis `f0d3723dfcb05e064b98d7c32c547ab17bbf8b39`, Szenenskript-Blob `0ac3096f545a5fee79b3ae8504037f217aa0d02f`. Bei der Szenenauswahl werden kurze Namen erst für ein Ergebnis oder einen möglichen Konflikt gelesen. Bei der allgemeinen Identitätsprüfung können kurze Namen weiterhin als Ersatz dienen, wenn eine ID fehlt. Reihenfolge und Inhalt der Diagnosen bleiben erhalten.
+- Der [lizenzierte Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `eafc9e29b3521c541c47284026ddb0993fb870e9`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: Die lokale Wiederholung liefert bytegleiche Berichte und Ausgaben (zehn Szenenprüfungen, Status `unverified`). Auch die synthetische Gegenprobe mit 100.000 Zusatzfällen liefert identische Ausgaben. Das misst keine Verkürzung der Unity-CI.
+- 199 Preflight-Tests liefen, davon ein bestehender Skip; statischer Unity-/Android-Vertrag bestanden. Das lokale Director-Routing verwies auf Performance und Nachweisprüfung. Kein lokaler Unity- oder Gerätelauf. Das private Logbuch ist mit HTTP 403 gesperrt; diesen Nachtrag bei autorisiertem Zugriff mit PR- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+### 2026-12-17 – Play 1.0.12 und Owner-Paket 2: Untote im Totenhain
+
+- Play 1.0.12 (versionCode 30286873, main 3a8c9a8b, englische Menüs + Totenhain-Paket 1 + Kampfgeräusche) auf Internal und Alpha, Readback beide `completed`; Production/Beta unberührt. Englische Store-Seite (en-US) nach Owner-OK angepasst: „Aschestraße“ statt „Ash Road“ und der Satz „Menus and controls are in English and German; the story is in German for now.“ (Readback).
+- Owner-Paket 2: Rusted Revenant und Skeleton Warrior auf dem VPS gerigt (`/srv/ashen-source/rigging/rig_humanoid.py`, je 12.000 Dreiecke, Normal-Map vom Original), private Prefabs `MeshyRustedRevenant`/`MeshySkeletonWarrior` (Humanoid gültig, 22 Knochen; Clips von Ashen/Abyssal/Rustbound; Skelett mit `Weapons/sword.bone`). Der bandagierte Untote mit Glockenschild ist verworfen (Owner: „ganz weg“).
+- Platzierung (Owner: „Neu im Totenhain“): Wiedergänger bei (−75,−10), (−84,−20), (−100,−20) m, mindestens 19 m von Gedenkgrab, Nordgrab und offenem Grab; Skelettkrieger bei (−113,3) vor der Mausoleumstür.
+- Werte (Wolfram, Einstiegsheld 1200 LP, 133/120 Schaden je Treffer, 0,8 s): Wiedergänger fällt nach 3 Treffern, kostet allein ~90 LP, drei zugleich ~530; Elite 13 Treffer, hält 8 Hiebe aus, ~570 LP ohne Ausweichen.
+- Nicht in `Monsters` (Hof-Regeln „nothing fights here“, Akt-1-Ausgang, Gesundheits-Checkpoint, NPC-Schmiede bleiben unberührt); Anschluss wie beim Aschbeter: Platzierung, Takt, Zielwahl (alt und v2), Kampfstatus, Laternenrast, Checkpoint-Quelle, Welt-Hash.
+- Review (Codex, #492), je rot → grün: Garantie-Waffe der Elite ab Beute-Revision 2 von `LootCatalog.WeaponFlagsFit` zugelassen (sonst Spielstand unlesbar), Ruinensturm trifft alle Wache-Mitglieder im Radius, Zielpunkt im Welt-Hash.
+- Nachweis: Core rot (`totenhain-watch-three-revenants-and-the-skeleton-warrior`) → grün, 33833 → 33849 (+16; Garantie-Waffe in Beute-Revision 2 bis 4 geprüft); PlayMode `TheTotenhainShowsItsUndeadWindingUpAndFalling` und Hof-Regression siehe PR.
+- Nicht geprüft: Gerät (Bildrate mit vier weiteren Figuren im Totenhain), Kampfgefühl durch den Owner.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Nullzähler im NUnit-Szenenbericht (#312)
+
+- Basis: `3d78c80bd27c1b851ab24bd68d77447481df0148`. Der Szenenbericht prüft andere Schreibweisen und Fehlerwerte wie bisher. Der lokale Director verwies auf Tests & Debugging sowie Tools & MCP; externe Beratung ist nicht verifiziert.
+- Gegenprobe am [Unity-Artefakt 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quellrevision `503ae92636b41b3de1983dd8c733c9401245d197`: 205 → 123 Aufrufe der Zahlenprüfung; JSON SHA-256 unverändert (`f3b8717840fd27e0f4c61cbc823e6d6a1c9c5268c7a5dbb089bd6badd3f8c3d7`). Acht private Szenenchecks im Referenzartefakt bleiben ungeprüft; kein neuer Unity- oder Gerätelauf.
+- Der Eintrag im privaten Evidenz-Logbuch bleibt offen: GitHub verweigert der Repository-Integration den Zugriff (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Git-Pfade für die Unity-Laufentscheidung unverändert lesen
+
+- Basis: `3a8c9a8b5dc254a0d61b255a134612bedaa6ae6a`, neuer Selektor-Blob `179e244110f5de1005f1efbf11b3785a09b4d4a9`. Reale Git-Diffs reproduzierten drei falsche Entscheidungen: Unicode und Zeilenumbruch in Dokumentationspfaden sowie ein führendes Leerzeichen vor einem unbekannten Verzeichnis. Die NUL-Ausgabe erhält Pfade und Verzeichnisgrenzen; Assets und unbekannte Pfade lösen weiterhin Unity aus.
+- Fünf Pfadfälle bestanden, 219 Preflights bestanden (ein bestehender Skip), statischer Unity-/Android-Vertrag bestanden. Der lokale Director ordnete die Aufgabe Tests & Debugging zu und empfahl, CI-Ergebnisse unabhängig zu prüfen. Kein lokaler Unity- oder Gerätelauf; der PR nutzt weiterhin den Selektor vom Basiscommit.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:14fd9ac82c119864337d6033cfc591f00c27674c0e26bbed2672a0ec821b167b -->
+
+- Das private Evidenz-Logbuch ist für diese Repository-Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit CI- und Merge-Nachweisen übernehmen.
+
+### 2026-12-17 – Nullzähler im PlayMode-Validator (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:687c1a69652b4e9f23f24aaaa8634fcb1e241d45be8314448b41427a3d8aa4fa -->
+
+- Basis `071c9e0148c5a92bf293143f1b1a3f3f07f0c8c8`, Validator-Blob `f89d7f409f917053c9462799897ae610eb15c174`. Fehlende und exakt als `0` gemeldete Suite-Zähler überspringen die Zahlenprüfung. Alle anderen Werte durchlaufen die bisherige Prüfung. Das lokale Director-Routing verwies auf Tests & Debugging und Tools & MCP; externe Beratung ist nicht verifiziert.
+- Replay des [Unity-Artefakts 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 205 → 125 Aufrufe der Zahlenprüfung je GameCI-Ausgang; 294 bestanden, 128 übersprungen, 0 Fehler. In 22 Gegenproben blieben auch Annahme und Fehlerdiagnosen unverändert. Preflight: 219 bestanden, ein bestehender Skip. Kein Gerätetest.
+- Der private Logbucheintrag ist offen (GitHub HTTP 403 für diese Integration). Bei autorisiertem Zugriff zusammen mit PR- und Merge-Nachweis übernehmen.
+
+### 2026-12-17 – NUnit-Suite-Zähler direkt vergleichen (#312)
+
+- Basis `509e22399c52409dcbb84be507919cc51e091d4a`; SHA-256 des geänderten Validators: `53920e68e89b976fa1399f9c0b3026a8ce3048ce56caf3e333c2dc3ccea62886`. Tests & Debugging wurde durch den lokalen Director vorgeschlagen; externe Beratung bleibt unverifiziert.
+- [Lizenzierter Referenzlauf 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474), Quelle `503ae92636b41b3de1983dd8c733c9401245d197`, XML-SHA-256 `21c60cce7139ec094e09cd77235dc4c9ee017915b9e53540a96fef91a3d0f6d4`: 125 → 5 Aufrufe der Zahlenprüfung je GameCI-Ausgang bei identischem Bericht (294 bestanden, 128 übersprungen, 0 Fehler). In 36 Gegenproben blieben Annahme und Fehlerdiagnosen unverändert. Lokaler Mikrobenchmark nur für die Suite-Aggregation: Median 114,0 → 106,6 µs pro Artefakt, keine Messung der gesamten CI-Dauer.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:72ff1801bebf4cec16e0a1fe5edf7c61b797b697c53d633c69fa1785b26689d1 -->
+
+- 219 Preflights bestanden (ein vorhandener Skip); statischer Unity-/Android-Vertrag bestanden. Kein lokaler Unity- oder Gerätelauf. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt CI- und Merge-Nachweis übernehmen.
+
+### 2026-12-17 – Unity-Abbruch mit angehängtem Logtext (#312)
+
+- Basis `bfedead2d2eb2b603714d025aec7d047c174a1ca`, Validator-Blob `48b579749c388156a27982041b51a82358b16fa7`. Der lokale Director schlug TDD und unabhängige Nachweisprüfung vor; externe Beratung ist unverifiziert.
+- Die neue Gegenprobe reproduzierte falsche Freigaben auf beiden GameCI-Pfaden. Nach dem Fix: 220 Preflights bestanden, ein bestehender Skip, statischer Unity-/Android-Vertrag bestanden.
+- Replay des [lizenzierten Referenzlaufs 49818374474](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/49818374474) (`503ae92636b41b3de1983dd8c733c9401245d197`): Auf beiden Pfaden unverändert 294 bestanden, 128 übersprungen, keine Fehler. Kein Gerätetest.
+- Abruf des privaten Logbuchs mit HTTP 403 verweigert. Bei autorisiertem Zugriff diesen Eintrag mit PR- und Merge-Nachweis nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4c1a3a79c9f8d65b4ee6b62c850fca255bec127685f5ab12509a99177836dad0 -->
+
+### 2026-12-17 – Anonyme NUnit-Fixtures im Szenenbericht (#312)
+
+- Basis `8ba3cd3c4a1889fd85bf3d9346e015e6136365f8`, Szenenskript-Blob `b7f987666a341c62ff98855105450c5ac6ea691c`. Der neue Verhaltenstest reproduzierte eine falsche Freigabe bei widersprüchlicher äußerer Fixture. Eine anonyme innere Fixture übernimmt nun die bekannte Identität; eine benannte innere Fixture bleibt maßgeblich.
+- 222 Preflight-Tests bestanden, einer bleibt übersprungen; statischer Unity-/Android-Vertrag bestanden. Replay von [Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) mit XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: Bericht und Konsolenausgabe sind bytegleich. Zehn Szenenprüfungen, Status `unverified`. Kein neuer lokaler Unity- oder Gerätelauf.
+- Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung; externe Beratung ist unverifiziert. Das private Evidenz-Logbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag samt PR- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – NUnit-Szenenzähler direkt vergleichen (#312)
+
+- Basis `839608cabcebf383e02cd3b273f47f17b414cee8`, Szenenskript-Blob `c7e6003470ebc572c8968e50525d114a0f85a1c3`. Andere Schreibweisen und Abweichungen werden weiterhin vollständig geprüft. Der lokale Director empfahl verhaltensbezogene Tests und eine unabhängige Nachweisprüfung; externe Beratung ist unverifiziert.
+- Replay des [lizenzierten Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: 126 → 0 Aufrufe der Zahlenprüfung bei bytegleichem Bericht und gleicher Konsolenausgabe. 18 Varianten lieferten identische Ergebnisse und Diagnosen. Keine Messung der Dauer des gesamten Workflows.
+- Kein lokaler Unity- oder Gerätelauf. GitHub verweigert der Repository-Integration das private Evidenz-Logbuch. Bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Eindeutige Git-Merge-Basis für Unity-CI (#312)
+
+- Basis `46c75a3605b949d33b80c04d950d299b830cee20`, Selektor-Blob `845b92e5b07594fd3bdd34864bf061418e2daf7f`, Test-Blob `71e32c7a2afbf81a738e8bbc3b9e913865e8030c`. Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung; externe Beratung bleibt unverifiziert.
+- In einer temporären Git-Historie mit zwei gleichwertigen Merge-Basen meldete der alte Selektor `unity=false`. Mit `git diff --merge-base` führt die mehrdeutige Basis über den vorhandenen Fehlerpfad zu `unity=true`. Alle 14 Auswahltests bestanden, einschließlich der Fälle für eindeutige und fehlende Basen. Kein lokaler Unity- oder Gerätelauf.
+- Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich. Bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Nachweis übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b815375938498611dcd3ea0c741a995b8b294c3b32264be3c2f4b030fa829451 -->
+
+### 2026-12-17 – NUnit-Zusammenfassungsnamen erst bei Diagnosen lesen (#312)
+
+- Basis `0a1ad632239eb33757b3610217890f4e20c308d3`; Validator-SHA-256 `552182a3f92bf171f56554412e63c70a8026a7368049bc2c93a6fa706dcffceb`. Der lokale Director verwies auf Tests & Debugging und unabhängige Nachweisprüfung. Externe Beratung ist unverifiziert.
+- Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quellrevision `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: auf beiden GameCI-Pfaden weiterhin 302 bestanden und 129 übersprungen, ohne Fehler oder unklare Ergebnisse. Auf jedem Pfad 43 → 0 Namensabfragen auf Zusammenfassungen; 28 Gegenproben mit identischen Ergebnissen und Diagnosen. Preflight: 224 Tests, ein bestehender Skip.
+- Der Referenzlauf belegt den Validator-Replay. Ein neuer lokaler Unity- oder Gerätelauf fand nicht statt. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c92276abfe71136a873f80ef981c8f0a03c49a638c060ea99541a0da8b31b6fa -->
+
+<!-- coderabbit-ai-generated-section:v1:769d9097882809c33685469dbe9deab338dcc55bfdde4592b1deb9f1bc3cae1c -->
+
+### 2026-12-17 – NUnit-Zusammenfassungsnamen im Szenenbericht (#312)
+
+- Basis `a120fde8124bd05715cf71ce8c1f42e7f0ca44f5`, SHA-256 des Szenenskripts `b32c127f70c60e6a60e766af340e3cd81f75b53c97919bb6d4be58ad4715766d`. Auf dem Erfolgspfad entfallen die Namensabfragen für 42 Zusammenfassungen. Lokales Director-Routing: Accelerator & Cache sowie Tests & Debugging; externe Beratung unverifiziert.
+- Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML-SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: bytegleicher Szenenbericht, identische Konsolenausgabe, 54 Gegenproben mit gleicher Entscheidung und Diagnose. Der Referenzbericht enthält weiterhin ungeprüfte Szenenchecks mit privater Kunst. Kein lokaler Unity- oder Gerätelauf.
+- Das private Evidenz-Logbuch verweigert dieser Integration den Zugriff (HTTP 403). Bei autorisiertem Zugang den Eintrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Unity-Fehlermeldungen nach Unicode-Zeilentrennern (#312)
+
+- Ausgangsrevision `6920b06cbc09deeb1348a5c873021953588c2315`; Validator SHA-256 `c39ded31f1f13c4785eb461da4ebb6408fd9f2a9f1f89c64ce0941b93e72b269`. Das lokale Neuro-Director-Routing verwies auf Tests & Debugging; externe Beratung wurde nicht ausgeführt.
+- Ein neuer Test reproduzierte zwölf falsch grüne Fälle: Batchmode-Abbruch oder Exitcode 2 nach NEL, Zeilen- oder Absatztrenner, auf beiden GameCI-Pfaden. Nach dem Fix bestanden 59 Validatortests; ein Unicode-Trenner allein macht eine eingebettete Erfolgsmeldung weiterhin nicht zum Cleanup-Nachweis.
+- Beim Replay des [Unity-Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) an `a5ae27823a4ed5fb045cb5d9b89172700924c881` lieferten Basis und Fix beide 302 bestandene Tests und 129 Skips. Kein neuer lokaler Unity- oder Gerätelauf.
+- Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugang diesen Nachtrag zusammen mit PR- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e8ddab1509c1f6c62fef322ed67a23495575b7272f9bb4615828cf2f5e98b133 -->
+
+### 2026-12-17 – Eigenständige Erfolgsmeldung für den GameCI-Cleanup-Nachweis (#312)
+
+- Basis `74352f005346cab2f46ca8f823d4ed5427c3a428`; Validator-SHA-256 `2c7f1a895173ab417b7c2a54b783eaa13d7e6c52755ff823f96b164d625e8543`. Das lokale Director-Routing verwies auf Tests, Regression und unabhängige Nachweisprüfung.
+- Je acht führende und nachgestellte eingebettete Zeilentrenner wurden zuvor fälschlich als Cleanup-Nachweis akzeptiert. Alle 16 Fälle sind nach dem Fix grün. Reguläres CRLF, Leerzeichen und Tabs bleiben erlaubt; bei bereits erfolgreichem GameCI bleibt dieselbe NUnit-Ausgabe gültig.
+- Der [Unity-Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay auf beiden GameCI-Pfaden dieselbe Ausgabe wie die Basis: 302 bestanden, 129 übersprungen. Lokal: 61 Validatortests, 228 Preflights mit einem bestehenden Skip, statischer Unity-/Android-Vertrag grün. Kein neuer lokaler Unity- oder Gerätelauf.
+- Der Zugriff auf das private Evidenz-Logbuch wurde mit HTTP 403 verweigert. Bei autorisiertem Zugang den Nachtrag mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:92fbf426bed48b2781266ed5a83dc4e501d6b3f3a9822d3734ff9ef4a04d9141 -->
+
+### 2026-12-17 – Unity-Fehler mit eingebetteter UTF-8-Dateimarkierung (#312)
+
+- Basis `6a65f285f9cedae52d533e3560614ff32eef510f`, Validator SHA-256 `b05713a5a43f5e99e4f3fec0e947b77550bbda2d2d818907d09e6a5cb4faccd1`. Der lokale Neuro Director empfahl TDD und eine unabhängige Nachweisprüfung; externe Beratung wurde nicht ausgeführt.
+- Auf der Basis fehlte die erwartete Fehlerdiagnose in zwölf Fällen: drei Unity-Fehlermeldungen, zwei Zeilenanfänge, beide GameCI-Ausgänge. Eine UTF-8-Dateimarkierung mitten in einer Zeile gilt weiterhin weder als Zeilentrenner noch als erfolgreicher Cleanup-Nachweis.
+- Replay des [lizenzierten Unity-Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML SHA-256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: auf beiden GameCI-Pfaden bytegleiche Ausgabe mit 302 bestandenen Tests, 129 Skips und null Fehlern. Kein lokaler Unity- oder Gerätelauf.
+- GitHub verweigerte dieser Integration den Zugriff auf das private Logbuch. Diesen Eintrag bei autorisiertem Zugang mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9b1887009e22816132e4b8dfdabf70e091781dcdf27766057b684fbaa525fd2a -->
+
+### 2026-12-17 – Widersprüchliche NUnit-Assertions (#312)
+
+- Basis `a0f64d6e6c595893e316d01b3461f0a4a84f52fd`. Neun Gegenproben wechselten von rot zu grün. Beide unabhängigen XML-Auswertungen lehnen Failed, Error und Inconclusive in NUnit-Assertions ab; Warning bleibt zulässig.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert beim Replay auf beiden GameCI-Pfaden unverändert 302 bestandene und 129 übersprungene Tests; der Szenenbericht blieb bytegleich. Log-SHA256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Editor- oder Gerätelauf.
+- Der lokale Director verwies auf Fehlerdiagnose, TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugriff den Nachtrag mit dem PR, der CI und dem tatsächlichen Merge-Stand übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Fehlgeschlagene Assertions außerhalb des NUnit-Containers (#312)
+
+- Ausgangsrevision `3bf69ab532af72af920924bf891ace8e53172bbc`. Beide Auswertungen prüfen nun explizite Assertion-Urteile beim Durchlaufen des XML-Baums. Neun Gegenproben reproduzierten zuvor fälschlich grüne Ergebnisse. Gültige Warnungen bleiben zulässig.
+- Replay des [lizenzierten Referenzlaufs 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`, XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`: beide GameCI-Pfade liefern unverändert 302 bestandene und 129 übersprungene Tests. Basis und Fix lieferten bytegleiche Szenenberichte. Kein lokaler Unity- oder Gerätelauf.
+- Der lokale Director empfahl Fehlerdiagnose, TDD und unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. Das private Logbuch verweigerte dieser Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Fehlende und ungültige NUnit-Assertion-Urteile (#312)
+
+- Basis `f5df263356b4920c80b365769915c181466f74fc`. Zwölf Gegenproben waren auf der Basis fälschlich grün. Beide Auswertungen lehnen fehlende, leere oder unbekannte Assertion-Urteile ab. `Passed` und `Warning` bleiben gültig.
+- Der lizenzierte [Referenzlauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328) von `a5ae27823a4ed5fb045cb5d9b89172700924c881` liefert in beiden GameCI-Pfaden unverändert 302 bestandene und 129 übersprungene Tests. Der Szenenbericht blieb bytegleich. XML-SHA256 `9c0f6ea0b590df916703e0d7c6e3fc755b27b5447f07c551a8775c06a619ea23`. Das Replay ist kein neuer Unity- oder Gerätelauf.
+- Das lokale Director-Routing empfahl TDD und eine unabhängige Nachweisprüfung; externe Beratung blieb unverifiziert. GitHub verweigerte der Integration das private Logbuch (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR- und CI-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Ausgeblendete Submodul-Änderung im PlayMode-Klassifizierer (#312)
+
+- Basis `a3f1d17372d05efa8812970dfe5e3d9c54aaddc5`: Ein Git-Testrepository änderte den Submodul-Zeiger unter `Assets/Shared` und eine README. Bei `ignore=all` meldete der Klassifizierer davor nur die README und `unity=false`. Mit `--ignore-submodules=none` meldet er beide Pfade und `unity=true`. Alle 15 Klassifizierertests und der statische Unity-/Android-Vertrag sind grün. Auf der Basis existieren keine eingecheckten Submodule.
+- Der lokale Neuro Director ordnete den Fix den Bereichen Tools & MCP sowie Tests & Debugging zu und empfahl Fehlerdiagnose und TDD; externe Beratung wurde nicht ausgeführt.
+- Kein lokaler Unity- oder Gerätelauf. Das private Evidenz-Logbuch war für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Eigene Heldenclips im Szenenbericht (#312 / #503)
+
+- Basis `f78d5f8a927c28cd69ae1e68be379d85d03e6343`. Der Szenenbericht erwartet den bereits integrierten Test `StrikeGuardAndDodgeShowTheHerosOwnClipsWithoutForeignCaptures`. Ältere Artefakte ohne diesen Fall gelten als unvollständig. Ein Skip bleibt unverifiziert.
+- Replay aus [Unity-Lauf 50167206752](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50167206752), PR-Head `44107a0608c68f3fe475611013da33532b04ccba`, XML-SHA256 `04ae3a1fe343c4d44a74385ec3ac1fa6005ac43366b5a3f37bb696d91b1db46c`: elf ausgewählte Fälle; der neue Eintrag ist wegen fehlender privater Helden-Assets übersprungen. Bild- und Gerätenachweis bleiben offen.
+- Das lokale Director-Routing verwies auf Tools & MCP, Tests & Debugging und Animation & Rigging. Externe Beratung wurde nicht ausgeführt. Das private Evidenz-Logbuch ist für diese Integration nicht zugänglich (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit dem PR- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Mehrere UTF-8-Dateimarkierungen im PlayMode-Log (#312)
+
+- Basis: `2465a4c004022b34b561a3070c02970aaa7346ed`. 18 Gegenproben decken Batchmode-Abbruch, Exitcode 2 und Exitcode 0 mit explizitem Fehlerurteil ab. Der Validator wertet diese Meldungen auch hinter mehreren Dateimarkierungen aus. Für die Ausnahme bei der GameCI-Lizenzbereinigung bleibt eine eigenständige Erfolgszeile erforderlich.
+- Replay von [Unity-Lauf 50030630328](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/50030630328), Quelle `a5ae27823a4ed5fb045cb5d9b89172700924c881`: bei beiden GameCI-Ausgängen bytegleiche Ausgabe (302 bestanden, 129 übersprungen); Log-SHA-256 `b82bcdc59fdc87b03a63012e8acf9fff0e4cf76f9e6f487cf69d8fabf789ab49`. Lokal bestanden die Preflights (246 Tests, ein bestehender Skip) sowie der statische Unity-/Android-Vertrag. Das Replay ist kein neuer Unity- oder Gerätetest.
+- Der lokale Neuro Director ordnete den Fix den Bereichen Test und Nachweisprüfung zu; externe Beratung blieb unverifiziert. Das private Evidenz-Logbuch war für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit dem PR- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – HTTP-Fehler im Play-Readback (#312)
+
+- Basis `3075188c96a5bc1d041f067e460aebfc54be5204`; SHA-256: Readback `771ac6395058d6e19be636f8e609f237a6d2a9e36764bc2d499981bc7ba6ceb1`, Tests `768c2d661a74ee9670982c6f52122d53b525c1ae82d0e2ead67bc89a0059fc0b`.
+- HTTP 404 beim Bundle-Abruf und HTTP 503 beim Track-Abruf gaben zuvor die Edit-URL aus. Beide Gegenproben sind grün: Exitcode 1, kein Nachweis und eine Diagnose mit Schritt und Statuscode. Alle 19 Readback-Tests sowie 261 Preflight-Fälle mit einem bestehenden Skip und der statische Unity-/Android-Vertrag sind geprüft. Kein Live-Aufruf, Editor- oder Gerätetest.
+- Der lokale Director ordnete die Aufgabe Tests sowie Android & Release zu. Die lokalen Fachberater für diese Bereiche und Tools enthielten sich zu #312; externe Beratung blieb unverifiziert. Das private Logbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugang diesen Nachtrag mit PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Weiterleitungen im Play-Readback (#312)
+
+- Basis `a888ac5ede835d702218aea5d38449bce50e54ea`; SHA-256: Skript `15bbd510046cab8f113af87a2c6f7e45bf3f8beb58496dd77074f5b22c2f1e60`, Regression `cd15f554023c0b7de661573aae6909c368dc47ef5340e6a10eaef79a7afee432`.
+- Vier simulierte 302-/304-Fälle gaben zuvor einen falschen Nachweis aus. Nach dem Fix: Exitcode 1 ohne Nachweis, Diagnose mit Schritt und Status; 20 Readback-Tests und 262 Preflight-Fälle (ein bestehender Skip), statischer Unity-/Android-Vertrag grün. Kein Live-Aufruf von Google Play, kein Unity-Editor- oder Gerätetest.
+- Lokales Director-Routing empfahl TDD und Nachweisprüfung. Die lokalen Fachberater für Android & Release, Tests sowie Tools enthielten sich zu #312. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Nachweis übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Schlüsseltyp im Play-Readback (#312)
+
+- Basis: `ead6df02c735813cbb0e01a680e1740113a148fc`. Fünf falsch typisierte Schlüssel erzeugten mit dem simulierten Auth-Adapter einen Readback; nach der Änderung brechen sie mit der etablierten Auth-Diagnose und ohne Play-Abfrage ab. Alle 42 Readback-Tests bestanden. Die Gegenprobe mit Google Auth 2.63.7 und 2.40.3 bestätigte die bereits vor dem Fix bestehende Ablehnung mit diesen Versionen; ein gültiger synthetischer PEM-Schlüssel funktionierte weiterhin mit zwei simulierten GETs. Kein Live-Aufruf und kein Gerätetest.
+- SHA-256: Skript `1e88223f5ce25712508aba7a7c9ac2755dca78c484b1d44b95891a0084502154`, Test `19b46beebb2e561a0ce58a758e50d571e0b204456d29dca8e79b0e1e24b9a8be`. Tests & Debugging, Android & Release und Tools enthielten sich lokal; das Routing empfahl Regressionstest und Nachweisprüfung. Das private Logbuch ist derzeit nicht zugänglich (HTTP 403). Diesen Nachtrag mit PR-, Prüf- und Merge-Beleg bei autorisiertem Zugriff übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aeb686121643762f8d35e5dbf675f795326e0c6132a1c41f3e9681becb675f87 -->
+
+### 2026-12-18 – Teilantworten im Play-Readback (#312)
+
+- Basis: `1ac37e9cce048ddad383a7ef2356e01d2e3a2309`. Beide simulierten GETs lieferten vor dem Fix mit HTTP 206 einen Erfolgsbeleg; jetzt Exit 1 mit Schritt und Status, ohne Beleg. Alle 43 Play-Readback-Tests unter Python 3.14.4 bestanden. Script-SHA-256: `ada96ba99428e2493b8b9f5e9c0965196754f9a15266860ee2956aa16133b2ba`; Test-SHA-256: `50161c48af2d15f128d1e34b6407f0c139099d502e204d0fa1151b796e869af5`. Kein Live-Aufruf bei Play und kein Gerätetest.
+- Das lokale Director-Routing empfahl Regression und Nachweisprüfung; Android & Release, Tests & Debugging und Tools enthielten sich. Das private Evidenz-Logbuch meldete HTTP 403. Bei autorisiertem Zugang den Nachtrag zusammen mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:086b63ce632346d17d1a46544bfda02aa1462f6d28e1b6f987a93450f117f92f -->
+
+### 2026-12-18 – Vollständiger HTTP-Abruf im Play-Readback (#312)
+
+- Basis: `dbc57f73e670dae5952344577c7f97c762d28a0c`. HTTP 201 und 203 lieferten vorher bei beiden GET-Endpunkten mit passendem JSON einen Erfolgsbeleg. Jetzt brechen beide Endpunkte mit Schritt und HTTP-Status ab; nach einem Fehler beim Bundle folgt keine Track-Abfrage. Der Lesepfad mit HTTP 200 und der Offline-Beleg bleiben von den bestehenden Tests abgedeckt.
+- Python 3.14.4: 45 Readback-Tests, 287 Preflight-Fälle (ein bestehender Skip) und statischer Unity-/Android-Vertrag. SHA-256: Skript `7bf18815758c635bedb918868ef86142d0bbed81812e3c734158d8cfdad01803`, Regression `195c36e0bb6c15b3da885430f08d0a9a427aaea3fd275d1f3c34707d8ed4693b`. Kein Live-Aufruf bei Play und kein Unity- oder Gerätetest.
+- Das lokale Director-Routing empfahl Regressionstest und Nachweisprüfung. Tests & Debugging, Android & Release sowie Tools enthielten sich. Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – UTF-8 im Play-Readback (#312)
+
+- Basis: `290e08d33ea2f41b31bd00d3d7ca742689cdb94e`. Beide GETs lieferten auf der Basis mit beschädigtem UTF-8 einen Erfolgsbeleg. Der Fix dekodiert die Antwort vor der JSON-Prüfung strikt als UTF-8 und toleriert eine optionale Dateimarkierung. Beide Gegenproben brechen jetzt mit Exitcode 1 und ohne Beleg ab.
+- Python 3.14.4: 289 Preflight-Fälle, ein bestehender Skip; statischer Unity-/Android-Vertrag grün. Gegenprobe mit Requests 2.34.2 und simuliertem Transport bestätigt Ablehnung und gültigen UTF-8-Pfad; kein Live-Aufruf, kein Unity-Editor- oder Gerätetest. SHA-256: Skript `f6a2e47393d73d79fb17a02e4b94b98d30f310ccc4f7b5d421d48f79503e53f0`, Tests `acb3e2cea3593573141dcc4006f9d38011a0271e223ceb406ebf5d90618d3497`.
+- Lokales Director-Routing: Regressionstest und Nachweisprüfung; lokaler Council konsultiert. Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403). Diesen Nachtrag bei autorisiertem Zugang zusammen mit PR-, CI- und Merge-Nachweisen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Escape-Sequenzen in archivierten Play-Belegen (#312)
+
+- Lokaler Nachweis: Unpaarige Unicode-Surrogate in Schlüsseln und verschachtelten Werten führen in beiden Archivbelegtypen zum Abbruch ohne Erfolgsbeleg. Gültige Paare und bisherige Dateikodierungen bleiben lesbar. Ausgangsrevision und Dateiprüfsummen stehen im zugehörigen Memory-Eintrag.
+- Nächster Schritt: PR-, CI- und Merge-Beleg mit dem privaten Logbuch nachtragen, sobald es für die Integration zugänglich ist (derzeit HTTP 403). Der Live- und Gerätenachweis für #312 bleibt offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:460aa71fb03b669e7958e4fd8dbb5bd37d9a6029e48e8b6b0685e1115b2db33c -->
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-Dienstkontodateien (#312)
+
+- Basis: `d2f0becd40d474b16511dd1c44c2930e57982444`. Mit simuliertem Transport erzeugten unpaarige Surrogate in einem verschachtelten Schlüssel oder Textwert zuvor einen Erfolgsbeleg. Jetzt: Exit 1, keine Anfrage, kein Beleg; gültige Unicode-Paare bleiben lesbar. Alle 53 Play-Readback-Tests bestanden unter Python 3.14.4.
+- SHA-256: Skript `c318d4f9df31753d9b600781248c7c79ee6cd8a861c42965bd6aa8863a51e4fc`, Tests `911d52858e6f0387d2a35128b38203f54be5121970900d5a7372482993258d40`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Live-Aufruf, Unity- oder Gerätetest. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Commit-ID im PlayMode-Szenennachweis (#312)
+
+- Fehlt `SOURCE_SHA` oder ist die Commit-ID ungültig, schreibt der Szenennachweis einen Fehlerbericht statt eines Erfolgsbelegs oder Tracebacks. Alle fünf Regressionen waren vor dem Fix rot; danach bestanden alle 61 Szenenprüfungen.
+
+- Basis: `aa904f7df812bffa82654d744c04f0e436dee8c2`. Python 3.14.4; der statische Unity-/Android-Vertrag ist grün. Der lokale Director (Tests & Debugging, Android & Release und Tools) enthielt sich. Der Test verwendet synthetisches NUnit-XML; kein neuer Lauf in Unity oder auf einem Gerät. Der Zugriff auf das private Logbuch ist gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82b02d29f99741f6bf55d734c29f96223b511bed1f93083f7df5f47579b0873d -->
+
+- SHA-256: `scripts/events/scene.py`: `c7ba6ed268c4c41879b58561f9b8b96059c0911109dea4b144122165315f2c0e`; `Tests/Preflight/test_scene_readback.py`: `59d01983c05b6efbdf021deed9172075ad1be99cb018d3567b17ac37f95712ac`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb0d195aa6d1a325f3c2d04a25178bfec55b6c03485075397ce3c2bf5577bc16 -->
+
+### 2026-12-18 – Laufkennung im Android-APK-Beleg (#312)
+
+- Basis: `aaa067668311f89b5563df7c77bbb1aa04f1d11f`. Der Regressionstest war für Null, eine führende Null und zwei Unicode-Ziffern rot. Die Eingabe wird jetzt vor APK-I/O abgewiesen; das bestehende synthetische ZIP-Fixture bestätigt den Beleg mit regulärer ID. Die APK-Signatur, Installation und Laufzeit bleiben ungeprüft. SHA-256: Skript `023ff6716c9ba1bbb3ef7814da377aa3fd72912a2c24f677a067085dd4ca23bb`, Tests `b41c984134537480c738128df6f7ecdbc2fd7679456cd84c05e1a4bbf026e132`. Die lokalen Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich; der Vertrag wurde gegen den bestehenden Szenennachweis und den Android-Workflow geprüft.
+- Das private Evidenz-Logbuch ist für diese Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Nachtrag mit PR- und CI-Belegen übernehmen.
+
+### 2026-12-18 – Laufkennung im PlayMode-Szenennachweis (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis: `2631f2763647c536143365a8cb9f1d841d647c3c`. 14 synthetische Gegenproben waren vor dem Fix rot; alle 63 Szenentests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4. Ein gültiger Wiederholungslauf behält seine Kennungen als Strings. Kein Unity- oder Gerätelauf.
+- Der lokale Director benannte Tests & Debugging, Android & Release und Tools & MCP als zuständige Fachbereiche (nur Empfehlung, kein Laufzeitbeleg). Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR, CI und Merge übernehmen.
+- SHA-256: `scripts/events/scene.py`: `69d12e8cdf44a2cc79d8a4d1d07b0f24e3f467b4dfcb142db811ee11e3087685`; `Tests/Preflight/test_scene_readback.py`: `7fde7a9ece83a0ea9addc3314de02a2fad10aa3788541b1cd8b44e4bd86e3086`.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6b9ea5c4604db19a17db7e354bdf9ba1365e2e66811d6d7a819df69239ac2ba2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b4c6de6b4a0c7aadd498219ee93818c142bcb774205e81780978b5fc1d2f1106 -->
+
+### 2026-12-18 – Doppelte ZIP-Einträge im Android-APK-Beleg (#312)
+
+- Basis: `9d7cf9371dce4074e65d06140a8f408ecab1cba2`. Ein synthetisches ZIP mit zwei nichtleeren Manifest-Einträgen wurde vor dem Fix akzeptiert und wird jetzt ohne Beleg abgewiesen. Sieben APK-Belegtests bestanden unter Python 3.14.4. SHA-256: Validator `ce7dd42671f1a7f3cc696e561ad2acd65fa8ad7dceae516b29d9260effc19b43`, Testdatei `f24df066eef6ddc9830edefa25672246a79f6b018acc764e4872a3b0d44c0a86`.
+- Signatur, Installation und Laufzeit bleiben ungeprüft. Das private Logbuch ist für die Integration gesperrt (HTTP 403); Nachtrag mit PR, CI und Merge bei autorisiertem Zugriff.
+
+### 2026-12-18 – Leere Pflichtbestandteile im Android-APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Basis: `8662fb8abd277ce255b68f7b21b176c33a063c82`. Je ein leeres Manifest, DEX, `libil2cpp.so` oder `libunity.so` erzeugte zuvor einen Beleg. Die vier synthetischen Fälle werden jetzt vor dem Schreiben des Belegs abgewiesen; das bestehende nichtleere Fixture bleibt gültig. Sechs Belegtests bestanden unter Python 3.14.4. SHA-256: Skript `ad9bd08595099dd12d77b43c870531c65c1f4292e04dd86af30fe2797647ebe9`, Tests `40d267a45013a819928228cad0a60e81d0ec189e22ac3278b096ab45bac3f19a`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0972c624c2549952277695f30b11f5c4494b5aff3079bd8762b8f994b5a23200 -->
+
+- Das lokale Director-Routing benannte Tests & Debugging und Android & Release. Das private Logbuch ist für die Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diesen Eintrag mit PR und CI nachtragen. Die Prüfung belegt weder einen Unity-Build noch Signatur, Installation oder Laufzeit.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – APK-Eingabe beim Schreiben des Android-Belegs schützen (#312)
+
+- Basis: `11682014374568da1b16339694e033aa7f9d1f10`. Drei synthetische Fälle (identischer Pfad, Symlink und Hardlink) überschrieben vor dem Fix die APK. Danach liefert der Generator in allen drei Fällen eine Diagnose und lässt das Archiv unverändert. Alle acht Belegtests und der statische Unity-/Android-Vertrag bestanden unter Python 3.14.4.
+- SHA-256: Validator `e84fd180a21a83a9b4114dc2fddefcdc3d94dfd4fc411f6a25218a6d9da1fc8e`, Testdatei `002584b1c67257227063f9b66921e3356e99a4c2725a895f662397e0242bacff`. Der lokale Director enthielt sich in den Bereichen Tests, Android und Werkzeuge. Kein Nachweis für Unity-Build, Signatur, Installation oder Laufzeit. Das private Evidenz-Logbuch verweigerte den Zugriff (HTTP 403); bei Freigabe den Nachtrag mit PR, CI und Merge übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Preflight prüft Pflichtdateien zuerst (#312)
+
+- Basis: `469fd8d54832093ad373f5abb8860d5e785a7890`. Ein synthetisches ZIP ohne Manifest öffnete vor dem Fix einen ZIP-Eintrag. Danach werden keine Inhalte gelesen; ein ZIP mit allen Pflichtdateien und geändertem Inhalt wird weiterhin per CRC abgelehnt. Alle 21 Tests des Vertragsmoduls und der statische Preflight bestanden unter Python 3.14.4.
+- SHA-256: Skript `e6040315630eb1e993311dbb97558b8b54c224070b8eaf79d49a60f610be000c`, Test `15deb70bf62df222cde5a0fd09c79e1db5268be79ae1e0f16904d26d86e833b8`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Unity, Signatur und Gerät bleiben ungeprüft. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Beleg in einem Schritt veröffentlichen (#312)
+
+- Basis: `1782740e52422d7fbd937549776c4ede37e8f0af`. Die synthetische APK wurde durch einen nach der Prüfung angelegten Symlink überschrieben. Die Gegenprobe bestätigt jetzt unveränderte APK-Bytes, korrekte SHA-256 und gültiges Beleg-JSON. 22 Vertragstests und statischer Unity-/Android-Preflight bestanden unter Python 3.14.4. Kein Unity-Build, Signatur- oder Gerätetest.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:76cfc073bab246f7bf05de9a1555ea6c13f07c3c65674a29c94c2f288a5d2b4e -->
+
+- SHA-256: Generator `9db2b983cdfca2bdabae78c9ff9d6f33bb025be716a19feb7858d3b332d0cba1`, Testdatei `c3e09ed81d95adfd731f2a07cfd417d5df3be9d1537d090e3afb981f95605688`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert den Zugriff (HTTP 403); den Eintrag nach Freigabe zusammen mit PR und CI nachtragen.
+
+### 2026-12-18 – Primäre DEX im Android-APK-Beleg (#312)
+
+- Basis: `8c2fe484150ace6a689dacd96a98c1fc3c5b5163`. Zwei synthetische APKs mit sekundärer DEX, aber ohne nichtleere primäre DEX, erhielten vor der Korrektur einen Beleg. Jetzt werden beide abgewiesen; mit beiden DEX-Dateien stimmen JSON und APK-Prüfsumme. 23 Vertragstests und statischer Preflight unter Python 3.14.4 bestanden.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:549741050c6c3983b5dfe4c570327090a352d4b78c34811ee2dce5b6d8cca7de -->
+
+- SHA-256: Generator `21c5994c787b7e710b3e8422149ba5a433d292f433f9de35604b577df1c7b721`, Tests `df46d616e1d48aff7ab8f2c4d1fe3bd4d1d7b57f8c68ed7893c9ca1297fd28a0`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Unity-Build, Signatur und Gerät nicht geprüft. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); den Nachtrag nach Freigabe mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:974cc0f886fc6aeaa4506e6ac7e74da667b97316e9c0f7042ba033518029ea59 -->
+
+### 2026-12-18 – CLI-Diagnose für Android-APK-Belege (#312)
+
+- Basis: `8274a66e18c194e2a85e48410fec295db6c19339`. Ein synthetisches Nicht-ZIP mit mehr als 1 KiB reproduzierte einen Traceback im CLI-Aufruf. Der Regressionstest prüft Exit 1, eine einzelne Zeile auf stderr, leeres stdout und keinen Beleg.
+- SHA-256: Skript `380c96da3e30a56846407971fdc92a29fda69370a6dfba410517e73969b29e14`, Test `5f26f74d663a3f8c01bf44f587de320f39b726416afb5f991349efd746b3b56f`. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Kein Unity-Build, Signatur- oder Gerätetest. Das private Logbuch verweigert dieser Integration den Zugriff (HTTP 403); den Nachtrag nach Freigabe mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4110c1fff612b512e0ce0c253691c83983ac038844cb02e370e2b8b1cd154fbe -->
+
+### 2026-12-18 – Beschädigte DEFLATE-Daten im Android-APK-Beleg (#312)
+
+- Basis: `ebc8693ef1aeea226d5cffd208b53364057c3944`. Der CLI-Test mit synthetischer APK reproduzierte einen Traceback. Nach dem Fix: Exit 1, eine Fehlerzeile, kein stdout, kein neuer Beleg. 25 Vertragstests, 13 Guard-Tests und statischer Preflight bestanden unter Python 3.14.4. SHA-256: Skript `65ab8722574fc2c51026670ae8c9b273021af2149f8cdd3ff2822d4ac8c3851b`, Test `e3031bd9a7f6b1fb0f6c32bb26e12d91a3df1f08efa940c3c91b34d0225338c2`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity-Build, keine Signatur- und keine Geräteprüfung. Das private Logbuch verweigert weiterhin den Zugriff (HTTP 403); nach Freigabe den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e97764a539dbf3d97185a02284cadff8966f8fb0de5e75fb8c52c767a4ddd7a4 -->
+
+### 2026-12-18 – Nicht unterstützte ZIP-Kompression im Android-APK-Beleg (#312)
+
+- Basis: `2cf15a23cf5bfe1b3a2ebdda61a04a7d2005e676`. Ein synthetisches APK mit einer vom ZIP-Leser nicht unterstützten Kompressionsmethode erzeugte im CLI-Test einen Traceback. Der Regressionstest prüft danach Exit 1, genau eine Fehlerzeile, leeres stdout und keinen Beleg. SHA-256: Skript `a2b0732cadab1051658fb029b3942d9110529ffab6bfd8183ff5ca908ed13a83`, Tests `92d9b7fe86b3ce07c8a173b2ee7d1660ee3a1f418b05119fc5c6868b70d96483`.
+- Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build, keine Signatur- oder Geräteprüfung. Das private Evidenz-Logbuch meldet HTTP 403; bei Freigabe diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Verschlüsselte ZIP-Einträge im Android-APK-Beleg (#312)
+
+- Der synthetische CLI-Regressionstest reproduzierte einen Python-Traceback bei einem ZIP-Eintrag mit gesetztem Verschlüsselungsflag. Die statische Prüfung weist solche APKs jetzt mit Exit 1 und einer klaren Meldung ab; sie gibt keinen Beleg aus.
+
+- Basis: `6ac314e737995d66c3eae586c056540b511ab2ef`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Kein Unity-Build, keine Signatur- oder Geräteprüfung. Der Zugriff auf das private Logbuch wurde der Integration verweigert; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+- SHA-256:
+
+```text
+e2c4403fed7b1d3c79daf47afe902e743e5929c489e251be72ea69dd74daf274  scripts/ci/unity_contract.py
+0984d80f0870d01a46afa9bf519cbcffa12c81407b04cb664f3fcbd2bbc9e1f2  Tests/Preflight/test_unity_contract.py
+```
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Beschädigte LZMA-Daten im Android-APK-Beleg (#312)
+
+- Basis: `dbb4a7fa6ae14862a37a71a76e361a33553a2651`. Ein synthetisches ZIP mit ungültigen LZMA-Eigenschaften erzeugte unter Python 3.14.4 einen Traceback. Der Regressionstest prüft jetzt die Diagnose, Exitcode 1, leeres stdout und das Fehlen des Belegs.
+- SHA-256: Skript `7aa0c231508f2bc18f90a8a06047428ab92c9ba4896a94db19b9ea19c74f7130`, Tests `fe0b50763ec92209549b9143090aeeb0cedd79cb74a5711948a3538666c09271`. Der lokale Director ordnete den Fix Tests & Debugging und Android & Release zu.
+- Kein Unity-Build oder Geräte-Rundgang. Zugriff auf das private Evidenz-Logbuch verweigert (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Größenabweichung in Android-APK-Belegen (#312)
+
+- Basis: `f39811c844b97dea1b4924b9f13f999e96c12d44`. Eine synthetische `classes.dex` lieferte sieben Bytes bei deklarierten acht und gültiger CRC. Vorher entstand ein Beleg; nachher wird der Eintrag mit Namensangabe abgewiesen. 29 Vertragstests und der statische Preflight bestanden unter Python 3.14.4; die gesamte Preflight-Suite meldete 314 Tests mit einem Skip.
+- SHA-256: Skript `db6802b45c92fa0562d114ce8cc73f300ca3bd6d391d18dd5dffcfb0b166becd`, Test `5e59e9ab10a5855928359cf2d6eda0c860c516e449bfa34fb4b2c82cb5842d64`. Die lokalen Director-Fachbereiche Tests und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unity-Paketmanifest im CI-Preflight (#312)
+
+- Basis: `600a03189eff87e8f74a6df31ee436079e71afd9`. Fünf rote CLI-Gegenproben wurden grün; 30 Vertragstests und der Projekt-Preflight bestanden mit Python 3.14.4. Die Fachbereiche Tests & Debugging und Android & Release enthielten sich im lokalen Director. Unity-Build und Gerätetest wurden nicht ausgeführt.
+- Das private Logbuch antwortet für die Integration mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+```text
+5c62bef6aeb88d7c5bf7480607e74a6710656ed4f80a3d8239e9f60807dd34a0  scripts/ci/unity_contract.py
+81eca0a98e416a2c2b8c24a0932972d57ffcfd2a437adc6dda13e0392a33c124  Tests/Preflight/test_unity_contract.py
+```
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9b284c0e684d2d4a3949608e5fa75fdfd22c5dc802e19201fd5d59db0c40bb3 -->
+
+### 2026-12-18 – Paketangaben im Unity-Preflight (#312)
+
+- Basis: `d68d794e783b83d0fd88324641b35b21c3e71a0a`. Fünf ungültige Paketangaben bestanden den statischen Vorabcheck fälschlich. Er verlangt jetzt nicht leere Zeichenketten; ein lokaler Dateiverweis besteht weiterhin. Alle 32 Tests des Vertragsmoduls und der statische Projekt-Preflight sind grün. Regelfälle: null, Zahl, leere oder weiße Zeichenkette und Objekt. Python 3.14.4. Kein Unity-Build und kein Gerätetest.
+- Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen.
+
+```text
+41affc63ee4bd653be1846aaca44a5983c00ac52ed9a7a2be7a127efaeb809a7  scripts/ci/unity_contract.py
+9e675659cb6882c4aa1a166d55d67aff99699a193c1f5a04c7a81f62e91ff185  Tests/Preflight/test_unity_contract.py
+```
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Exakter Unity-Editor-Pin im Preflight (#312)
+
+- Basis: `b4714cb382cc5ec258bdd5c0583c24d0b2258865`. `6000.6.8f10`, die gepinnte Version im Kommentar und zwei aktive Versionsfelder bestanden zuvor fälschlich. Alle drei Gegenproben und der gültige Versionspin bestanden nach dem Fix unter Python 3.14.4. Kein Unity-Build und kein Gerätetest.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1569c109e935ad2e89e26d6faf83dc82c6a149bf3641cb38d1518f1bd9921ea -->
+
+- SHA-256: Skript `46c142db782cd25e63027eeded26cdcc93f11537588eeea20ab1f2d0f795f39f`, Test `1ef39c0df29858fe34b66d3e18c80287709bd75384edbdd2b736764af21ee250`. Tests & Debugging und Android & Release enthielten sich im lokalen Director. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); nach autorisiertem Zugriff PR-, CI- und Merge-Belege ergänzen. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:94c7a84214afb352d7f8a0cc04efefc914aa4b1744b6e851b47c1bc24a156b8f -->
+
+Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3f1eb5db553e798211ca28a6be40e9ddd7ed88e5d8a6731a61fcf01622c926a4 -->
+
+### 2026-12-18 – Doppelte Manifest-Schlüssel im Unity-Preflight (#312)
+
+- Basis: `b320ff59454d41f76f3c8070093d2229697302ca`. Zwei Gegenproben (doppeltes `dependencies`-Feld und doppelte Paketangabe) bestanden auf der Basis fälschlich. Nach dem Fix bestehen alle 35 Vertragsmodultests und der statische Projektcheck (Python 3.14.4). Keine Unity- oder Geräteausführung.
+- Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich. Der Zugriff auf das private Evidenz-Logbuch wurde mit HTTP 403 abgewiesen. Bei autorisiertem Zugriff diesen Eintrag samt PR, CI und Merge übernehmen.
+
+```text
+2f6f554a7e4252c123f7711f1264ee8170cdb544ec7809b05332388393e88f3b  scripts/ci/unity_contract.py
+089693bc149bd31f33207a13f3d3f3573d3a72452959c11bacfb5b2cd3d299e7  Tests/Preflight/test_unity_contract.py
+```
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Unity-Preflight (#312)
+
+- Basis: `faeee6986ebd4f650f15e93c7909988530f83f83`. Der statische Preflight weist die drei nicht in JSON erlaubten Zahlenliterale im Paketmanifest ab. Drei Gegenproben waren vorher rot; alle 36 Vertragstests und der Projekt-Preflight bestanden mit Python 3.14.4. Normale JSON-Zahlen bleiben lesbar. Kein Unity-Build, keine Geräteprüfung.
+- Die Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Das private Evidenz-Logbuch meldet HTTP 403; bei Freigabe diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+```text
+fc5b28336d2a787c548d106b857ed81771f51731b833f5f93e0d5b26f9c5660b  scripts/ci/unity_contract.py
+373b8828f1d99cbd49078e13d0f7bfab6b9a340c34e05724170e4ebdee61da8b  Tests/Preflight/test_unity_contract.py
+```
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ereignisliste im statischen Unity-Vorabcheck (#312)
+
+Der Unity-Vorabcheck akzeptierte eine Liste statt eines Ereignisschlüssels sowie einen Schlüssel ohne Doppelpunkt. Beide Gegenproben werden jetzt abgewiesen; alle 50 Vertragstests und der statische Projektcheck bestanden.
+
+Basis: `7b21a508ac50fe556f0ea4b0810e261f61a98812`. SHA-256: Skript `07d3688ea1cfe853a69d680ca859319b261c6df958b19165284bd08b2d3b0fd3`, Regressionstest `d23268cab99dfced039fc9ec96009b2cba75f1c4a879cacf20be9e86f8ffb8c3`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Beleg übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e9b418c31f5d7ec671672086d3ed55df3fd909f7a1ff25f894a89384dd4fd8a3 -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Paketverweisen (#312)
+
+Basis: `3d841ddf0faa2620fb8034916145bb38ac0ff454`. Zwei fehlerhafte Referenzen waren vor dem Fix rot; danach bestanden die Preflight-Suite (341 Tests, davon einer übersprungen) und der statische Projektcheck. Die lokalen Fachbereiche Tests & Debugging und Android & Release enthielten sich.
+
+SHA-256: Skript `9e9ec122886abf93c0fdd00abd6fc2e479b085f51b344f299f51a089a180115c`, Test `fc112c86d156e6d4f90116f7a341d349a6cc47d6ed354b546ae710a49357ceb2`. Kein Unity-Build oder Gerätelauf. Das private Logbuch ist für die Integration gesperrt (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – ZIP-Kompressionsmethode im APK-Prüfbeleg (#312)
+
+Basis: `c0f1d5a1d920e00650b23a2622ec22792ffda12b`. Der Regressionstest bestätigte zuerst, dass ein APK mit abweichender Kompressionsmethode im lokalen Header einen Prüfbeleg erhielt. Nach dem Fix erhält nur die konsistente Testdatei einen Beleg; der statische Projektcheck besteht. SHA-256: Skript `c6bb91e5bced8823de93e8510f003c275dc567b64921a0f80cfb162acc6a1f88`, Test `c0a8a210bb2f91ee97d0597f9e88f1dc470d842a55133d47d32c44f4dc0223e4`. Die lokalen Director-Fachbereiche Tests & Debugging, Android & Release und Tooling enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Verschlüsselungsflag im APK-Prüfbeleg (#312)
+
+Basis: `d0d410b161aee8ff952660f9373637e3f218dc36`. Der Regressionstest zeigte auf der Basis, dass ein APK trotz Verschlüsselungsflag im lokalen Header einen Prüfbeleg erhielt. Mit dem Fix wird es abgewiesen, während die unveränderte Testdatei einen Beleg erhält. SHA-256: Skript `3fc4fa61fef537d9247cabeb2484bce10dc492772a6a9c9c88bbb1c8311b42dd`, Test `784e3f7ce0579c793f05e30460fefd0b717195878053b6b50fe27e6c8ca8d000`. Die lokalen Director-Fachbereiche Tests, Android & Release und Tooling enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Testpakete im Unity-Vorabcheck (#312)
+
+Basis: `b9051fffbf62118923f0a6f07cec56f84da5785f`. Vier fehlerhafte Manifestvarianten waren vor dem Fix rot; mit dem Fix bestehen diese Fälle, drei gültige Gegenproben, die 59 Vertragstests und der statische Projektcheck. Die lokale Director-Route lieferte Android & Release und Tests & Debugging als Kandidaten und führte keine Tools aus. SHA-256: Skript `fd25360d7e558175117208f6510cd70093268c2a08af6384ae1391ecadc5930f`, Test `f21ec073e35c7b04c50d71f8c080bdd72d77ee31da1e697e18eea649a01f28a5`. Kein Unity- oder Gerätelauf. Das private Evidenz-Logbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Paketregistrys im Unity-Vorabcheck (#312)
+
+Basis: `cd73cb6ba0345d95dbfba9e42ed331a6633ad95a`. Der Regressionstest war für sieben fehlerhafte Strukturen rot; danach bestanden die ungültigen und gültigen Gegenproben sowie der statische Projektcheck. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. SHA-256: Skript `8c258b95f8e287bf626335cba8f95d121cf2066e82b1e5bb982c090fc027d8d5`, Test `61ac2d6ae2b9ca47767e0313b4a4737379c4d42bcf90799ed8816396385e690e`. Die Prüfung verbindet sich mit keiner Registry. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR- und CI-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Registry-URLs im Unity-Vorabcheck (#312)
+
+Basis: `610f754af26891351984a1504b87f1b8e5325214`. Der Regressionstest schlug für acht ungültige URLs auf der Basis fehl. Mit dem Fix bestehen diese Fälle, zwei gültige Gegenproben (HTTPS mit Port und Pfad, HTTP über IPv6) und der statische Projektcheck. Tests & Debugging und Android & Release enthielten sich in der lokalen Director-Beratung. SHA-256: Skript `a8c563f74d16f83f32f3d279921d9d03d2d4922b2ab690870ebb046e4da2c0ab`, Test `20cab20a8f3eaa6992657074c4c7f8ab5adb97655ff79f4c2f0ea8bc5066786a`. Keine Registry-Verbindung, kein Unity- oder Gerätelauf. Das private Logbuch meldet HTTP 403 für die Integration; der Eintrag kann bei autorisiertem Zugriff mit den PR- und CI-Belegen übernommen werden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Prozentkodierung in Registry-URLs (#312)
+
+Basis: `f9a056de3bce6a94c062cc78f26823729fc5af73`. Der Regressionstest scheiterte vor dem Fix bei drei ungültigen Prozentkodierungen; danach bestanden diese Fälle, eine korrekt kodierte URL und der statische Projektcheck. SHA-256: Skript `82e25a64bb519ca408404f498dd3293e53eb0b3f4dca18bab6ddb3747d5ca113`, Test `f0c8a6d8fcf5aa0279429f8319aefd2b2c905d9c4d492e6af5755a3eb133bb16`. Die Director-Fachbereiche Tooling, Tests & Debugging und Android & Release enthielten sich. Keine Registry-Verbindung, kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff; diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Sonderzeichen in Unity-Registry-URLs (#312)
+
+Basis: `f2f67d62426f3d3910814330d04faaf3171e4bd1`. Drei Regressionen waren rot (Host, Pfad, Abfrage); mit der Korrektur bestehen der statische Projektcheck und die Gegenproben einschließlich Prozentkodierung. Die lokalen Director-Fachbereiche Tooling, Tests & Debugging und Android & Release enthielten sich. SHA-256: Skript `b7161c1cc237cbd113d9dad3bddc105c3e8b9548880defee3bbf975aa5530ac5`, Test `61aff6731bde50fdcd21ab19f17b7525953e1dee654a782016215227c107b81e`. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8086eeaee097f622e081e1281828d5b8d48ddcc55359f309aa0e0e0a892c5863 -->
+
+### 2026-12-19 – Eckige Klammern in Unity-Registry-URLs (#312)
+
+Basis: `c2a3dd94e3b893ba727032f855f6c51c2d387bbd`. Drei rote Gegenproben für Pfad, Abfrage und Fragment; danach bestehen alle drei Fälle, die kodierte IPv6-Gegenprobe und der statische Projektcheck. Die Preflight-Suite meldet 346 bestanden und einen bestehenden Skip. SHA-256: Skript `c8d20485cbff01fa8c70870ac1d62d0dc8f8f4a2f77c7929a00cc5c60c39ad6d`, Test `9069d8c0b5efa206a97c6d09478d59ed69cf8a14226eee76916dc913b29e5987`. Die lokale Director-Route wählte Tools & MCP, Tests & Debugging und Android & Release als Kandidaten; sie führte keine Tools aus. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Trennzeichen in Unity-Registry-URLs (#312)
+
+Basis: `2b76e2ad5a0f8eca16ce4239e2b3981b4abf75fe`. Der statische Vorabcheck lehnt Registry-Adressen mit mehr als einem unkodierten `@` in der Authority ab. Der Regressionstest war auf der Basis rot und ist mit der Korrektur grün; kodierte Varianten und IPv6 bleiben zulässig. Der statische Projektcheck besteht. SHA-256: Skript `63d0c093d5195756083e85104095d106624c5330c1419f3c8695ee5135cfc410`, Test `fa527ea03d60bb98c50cdf51207c50a927c6235e8016afb9011bb8225a690507`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch ist für die Integration nicht erreichbar (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:500677d27ede088f36ff8285c9b79d8ac0cb4df06ac2888a92aa53f7d126c6f5 -->
+
+### 2026-12-19 – Klammern im Host von Unity-Registry-URLs (#312)
+
+Basis: `e4833dffe1a5dd7651024c8cdc1fb878d028cfc1`. Der statische Vorabcheck erlaubt rohe eckige Klammern in der URL-Authority nur um den vollständigen IP-Literal-Host. Zwei ungültige Benutzerteile bestanden auf der Basis; nach der Korrektur bestehen alle sechs Gegenproben, einschließlich IPv6 mit Port und kodierter Klammern. SHA-256: Skript `b7e3bceed9eabb45a9511fd1120d739fa9ee8d18b5bd37c7af7da3159da3d266`, Test `3b3597e9826a41688f5fc0e34b70d282cae6e99035f48f82750d6a11d1126c45`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:931b84049793dc3d8ad95fa9b0e1eeb4e07c43aa74c9fb664f44c71f2f52517f -->
+
+### 2026-12-19 – UTF-8-Markierungen vor abgeschnittener PlayMode-Abschlusszeile (#312)
+
+Auf Basis `bb08376122012159809c2a903bc6f4dc35cb6f15` akzeptierte der PlayMode-Validator acht Varianten einer abgeschnittenen Abschlusszeile nach einem früheren Erfolg. Er berücksichtigt nun UTF-8-Markierungen am Anfang der letzten physischen Zeile. Alle 78 Validator-Tests bestehen; weitergeleitete logische Zeilen und die Erkennung eines gültigen Erfolgs behalten ihre bisherigen Regeln.
+
+SHA-256: Validator `b4b5abec5d2ed60688f8537aebe3f7b99af95b1c5ee0fad21a63a4018d8c46ba`, Test `4fe18928eed0506b76f76ce5b64ce9159c0e511fc4bed8966fc7475cf246ebdb`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein nativer Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Abgeschnittene Abschlusszeile im Unity-PlayMode-Log (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Ein früherer Erfolgsvermerk konnte eine spätere, abgeschnittene letzte Abschlusszeile ohne Exitcode verdecken. Der Regressionstest war in sechs Varianten auf der Basis `c23c7e93ea17a9e23fd6a6250fb53812edb7b26f` rot; nach dem Fix bestehen alle 76 Validator-Tests. Die bestehende Trennung logischer Zeilen bleibt erhalten.
+
+SHA-256: Validator `7d0633013a37713c1a9dd6108d2d9ae5bf819dbb55327146f5bb266aede72432`, Test `6f4b6a3b53d8866ca23ad462f50827ebec5889ec451a1b472db9f8ece63618a2`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zusammengefügte PlayMode-Abschlussmeldungen (#312)
+
+Der PlayMode-Prüfer weist eine abgeschnittene Abschlussmeldung auch dann ab, wenn sie am Dateiende direkt auf einen vollständigen Erfolgsvermerk folgt. Vier Gegenproben waren vor dem Fix rot und sind danach grün. Alle 79 Validator-Tests und der statische Projektcheck bestanden.
+
+Basis: `a7caf664c104963cecbadd7fb76dd35101e64321`. SHA-256: Validator `cc925d7d1b7218a1b95f43fd83068e91b2756b202d00ac5d850d3800b8271c7a`, Regressionstest `6023595a80626e5c739b43dadf54fe2ee44297318d3009e9c7f0c8fda67af7b5`. Der physische Erfolgsmarker bleibt Voraussetzung für die Ausnahme bei GameCI-Aufräumfehlern. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Lokal kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Abgeschnittener PlayMode-Fehlerstatus bei Exitcode 0 (#312)
+
+Der PlayMode-Validator weist einen am Dateiende abgeschnittenen Fehlerstatus nach Exitcode 0 ab. Zwölf Gegenproben waren auf der Basis rot und sind mit dem Fix grün. Alle 81 Validator-Tests und der statische Projektcheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e59721d0020295d3045408c9479170bb1854774cfb279eb042b90e3841c904f5 -->
+
+Basis: `e1184a95ce4bb82beca314acd08d120831a717ae`. SHA-256: Validator `32a0e0bf48d22c2888301c2fc790093c9a3b744905a211af815f03eeec924c34`, Regressionstest `82f7520e846dc212e71849c63aa0995e8c2f61e883062dddebe8085beac5da52`. Ein vollständiger Nullcode bleibt gültig; die physische Erfolgszeile bleibt Voraussetzung für die Ausnahme bei einem GameCI-Aufräumfehler. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Lokal kein Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+### 2026-12-19 – Unity-Fehlermeldung nach abweichend geschriebenem Exitcode 0 (#312)
+
+Der PlayMode-Validator erkennt nun eine direkt angehängte Fehlermeldung auch nach einem Nullcode mit Pluszeichen, Minuszeichen, führender Null oder Tabulator. Auf der Basis waren 24 Gegenproben rot; danach bestanden alle 82 Validator-Tests. Die exakte Erfolgszeile bleibt Voraussetzung, um einen GameCI-Aufräumfehler zu tolerieren.
+
+Basis: `e5b9148f49e169dbc5367e04ab7e2a57e5b1d4fa`. SHA-256: Validator `465533be622370a831446012ad2d3c64fe4907517a71303baf5d3004fc6514c6`, Regressionstest `89badbc9e312cc01b91fe61f0c1da342038f96b0178c24d7e1175c19d32570be`. Der statische Projektcheck bestand. Die Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Unity- und Gerätelauf wurden für diese Änderung am CI-Validator lokal nicht ausgeführt. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ee4ce4a854197f861d0be992fecbc3bf2c8c6f0e816f6dba9138d448f5f4890 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01bc468fb65de4e53438567d416a6f761cab3346974b517143fe3f92ae2c1a2e -->
+
+### 2026-12-19 – Lokale ZIP-Größen im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht bei Einträgen ohne Data Descriptor die lokalen komprimierten und unkomprimierten Größen, auch in ZIP64, mit dem Zentralverzeichnis ab. Vier synthetische APKs mit widersprüchlichen Angaben erhielten auf der Basis `2c5e00bc7585fe75090cd64e59bc3baf080bb9ac` fälschlich einen Beleg. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein APK-Build oder Gerätelauf.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a2c1a8ef56d27971cea8fff1540699707ccc5c2de2d37c88148bb7f9f0ed1015 -->
+
+SHA-256: Validator `79acf4c281f7f383ab3c84bb55f2b6c2fee51c1def7ac80adb8278b737d2b324`, Regressionstest `989ba71dfe12cadf2787cccdbf694a079d6c53b205e22d0039f6cb1f59abdc64`. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – ZIP-Datendeskriptoren im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht CRC und Größen angekündigter ZIP-Datendeskriptoren mit dem Zentralverzeichnis ab. Auf Basis `74101a8ebbb14e2e1b69872737ecf214886a8b80` erhielten zwölf synthetische APKs mit widersprüchlichen Angaben einen Prüfbeleg. Nach dem Fix werden sie abgelehnt; gültige 32-Bit- und ZIP64-Varianten mit und ohne Signatur bestehen. Kein Unity-Build oder Gerätelauf.
+
+Validator SHA-256: `1fac5b6b91acc3008dad23f63d75bc1253c82081435a9d3b9469c30e405143d0`. Test SHA-256: `fb58b42f2eba4c442fa73420198e702b4d3340054b0b8f97f4d73bc69788a22f`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Das private Evidenzlogbuch ist für die Integration nicht zugänglich (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Abweichender Leerraum vor PlayMode-Erfolgsstatus (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem oder fehlendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; die PR-Prüfung fand zwei weitere Fälle ohne Leerraum. Alle 83 Validator-Tests und der statische Projektcheck bestanden nach der Korrektur. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
+
+Basis: `af3fbe2f658cb671596cfcfb478375d14dd55e41`. SHA-256: Validator `af570bac9f16c405854facf8405ab35dd9130b0c1aa23552330fc197bf1a787b`, Regressionstest `c570f59b0c705e1ee810f8da3e9349f6d8af8431753731e114deb87e4cad9645`. Der lokale Director schlug Tests & Debugging und Android & Release vor, ohne Tools auszuführen. Kein lokaler Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Pflichtdateien (#312)
+
+Der statische Unity-Vorabcheck meldet NUL-Zeichen in Pflichtdateien. Vier Varianten wurden auf der Basis fälschlich akzeptiert und werden jetzt abgelehnt; die unveränderten Textdateien bestehen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a5c8ed5e7de25abb1fce9336511acd6f845285a0061af0764eb74e1cd5c0cd0e -->
+
+Basis: `0095717ffcd9bbb8734730eee3988968859c9cc6`. SHA-256: Prüfer `a6fd98d8c4400fe2d3f117547eec466dd0c670ebc248d882d4e08a813f40cee4`, Regressionstest `f81f03b62803a3e86f6e5ebba0b1dadc5fb3ca5ed416c7ab4eac0b955f600d1b`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Die Integration erhält keinen Zugriff auf das private Evidenzlogbuch; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Android ZIP-Kompressionsmethoden im APK-Prüfbeleg (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4437adeaa77460b499fd543a8b9fe38bd6a4d6ad0d7f3dc380902aa5537d5bd3 -->
+
+Basis: `7ce250bac1061fa568342e48217e3af0d6230d76`. SHA-256: Prüfer `90b03c6b1a191aec775dcbed794a1b06e59b9163c7b6ad433de6ff0b17355209`, Regressionstest `0b888d36005e57e777d63fc6ae2e8a5e574fba1397f7b21084926411b8dea326`. Zwei synthetische APK-Archive mit BZIP2 und LZMA erhielten auf der Basis einen Beleg. STORE und DEFLATE sind die unterstützten Extraktionspfade laut AOSP libziparchive. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit den PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Größen unkomprimierter APK-Einträge (#312)
+
+Basis: `0fde35414666b4effb81cf473f28796b74f01c19`. SHA-256: Prüfer `9e70f16d51b786693e01c4c02f30841e1688ed6015fa86b8730ecb85011abcee`, Regressionstest `c2446e9dde9277ad46efd7869282f7209ff0aa21a5c3ce90de196c33c1588bd7`. Der Regressionstest wurde auf der Basis rot und mit Fix grün; ein gültiger STORE-Eintrag erhält weiterhin einen Beleg. Tests & Debugging und Android & Release enthielten sich im lokalen Director (Snapshot `78179cea689eb54ce3d0bd6d9425ce4a10e1a9de30954f2e7f7734c821a6e0e0`). Kein Unity-Build und kein Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff zusammen mit den PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:be26c4933bd8c2fd1b8b2cb1bcd682360dc321ca9dda63117492b6e6ccf1cef6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e90ce5f678f100f9c3cf5de4f04ed61cdde84bc5a5ae46bf856b6c10f2cfeec2 -->
+
+### 2026-12-19 – ZIP-Patchdaten im APK-Prüfbeleg (#312)
+
+Basis: `a357decc68893c3aa4d5e3faf644f4ffbc561eb8`. SHA-256: Prüfer `3eca668cd98cc4a0a7305f3070f480a57a2af09e9e8d9a3015fc2279aba784a2`, Regressionstest `0f820fde0239dc0b8ece74142996c4d1cd9a6aeeda94b99583061029477d4171`. Synthetische APK-Gegenproben; kein Unity-Build oder Gerätelauf. Tests & Debugging und Android & Release enthielten sich im lokalen Director (Snapshot `e8412b80f3233d90c54cc9c5bb19cae441d47d30a7374db3d38cb9104e9fc67f`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Vollständige DEFLATE-Daten im APK-Prüfbeleg (#312)
+
+Basis: `6beb2e47ed459227438fda54873a5b30afc4bb36`. SHA-256: Prüfer `533758b05d6e108879a5ed1c3d199bc212fbc2097a2a8fe8a29dfe0c518414ab`, Regressionstest `caac5aca4ade5cf1b94b04704cb994991104294a335153d9cce440b24c9f1a29`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich (Snapshot `f7e43581c324adddb41544b1ac24d7fa6ee3032f13cbed93a7499989d7b3cf04`). Die Gegenproben verwenden synthetische Archive und prüfen den statischen Prüfbeleg. Kein Unity-Build oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff zusammen mit den PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7bb0cfb06774fdb2ebe5ab9267650bd3bffa15694fd55da49c8f6e645f43a3bb -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0fae0c986f200d865d85b75c4548ba639e203d185be757e41f175b46f6809476 -->
+
+
+### 2026-12-19 – Szenenangaben im regionalen Kameravergleich (#312)
+
+Basis: `3ba905db6efffdb89e3a90e139e7935480b19d03`. SHA-256: Vergleicher `14d1529f7dcee7d009bf281fc997564f8e9932dfb4f58a91586a92328cce7134`, Regressionstest `523b4597c969ed59dd98d24cac38fe8718fdb9de031c5a3ed4e8b5b387990e55`. Vier XML-gebundene Gegenproben erzeugten fälschlich Berichte. Nach dem Fix bestanden 15 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0, darunter benannte Szenen mit und ohne GUID. Die lokalen Fachbereiche Kamera & Input und Tests & Debugging enthielten sich (Snapshot `f685fefbb654f6cb4e93fc7321bcb37d53ec610e1da9491327dd75b169f2ab1e`). Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:acbc6695bce02229c2e572af5172c2c1749a86d01ec0f6a698bd1abd36a88f68 -->
+
+### 2026-12-19 – Zeitstempel im regionalen Kameravergleich (#312)
+
+Basis: `256b609a1dba04638ed52dbb51a94bb156674363`. SHA-256: Skript `0438a9fbb1f65eeb7c966b768fe8d854821dae81fb3ec1753adf71511fa31c70`, Test `5fca4be795da20b439373d5ee0387e8d180f50f6eeea544e596c39571100ed1e`. Die Regression zeigte vier fälschlich akzeptierte Angaben und zwei Typfehler. Nach der Korrektur bestanden alle 16 Vergleichstests mit Pillow 13.0.0. Die lokale Director-Route wählte Core, Kamera und Tests als Kandidaten. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a23fee51b5e6fbf23e43b8348656d7f48bb6134088088ec1a0fa405742568018 -->
+
+### 2026-12-19 – Ganzzahlfelder im regionalen Kameravergleich (#312)
+
+Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle mit Dezimalwerten für Bildmaße oder Pixelzahlen wurden zuvor akzeptiert; nach der Typprüfung bestanden alle 17 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleicher `486819dbb10dc9e4f89f0e54ddabfd94fb3711b2764ea7aa1be36e0073f2109a`, Test `d4de3cce10a5d76b32b1c7f211c6735e2e5cb61b8516400ed4fb373560b425ec`. Die lokale Director-Route schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Endblock im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6da435d4ed530a36a40a3b316d4abbc4ab2bd98c5d8075d4e48f92a947188461 -->
+
+Basis: `4fe871241a52131db602a9a5a9f8c579d36db73e`. Der Offline-Kameravergleich verlangt genau einen vollständigen PNG-Endblock mit korrekter Prüfsumme. Drei XML-gebundene Gegenproben erzeugten zuvor irrtümlich einen Bericht. Nach der Korrektur bestanden alle 18 Offline-Vergleichstests. SHA-256: Vergleicher `741bf27ade3cf3f80e6e7b618a928c2eac999eb4603a1f8847d600db13c15fb0`, Test `e906d43bd4c47adf6f46f91603221fcd47c6aa074f02b5913bb02ae3c5e631ac`. Python 3.14.4, Pillow 13.0.0. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor, ohne Werkzeuge auszuführen (Snapshot `878b1d48df1cfede90bfe4a83cfa1ca14d276509d9ce76dcd5f3c74b505e9e1a`). Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Eindeutige NUnit-Ausgabe im regionalen Kameravergleich (#312)
+
+Basis: `1403a876decfc47d510fbded71a0a7d9bc3a175e`. Der Kameravergleich verlangt genau einen Ausgabeblock im bestandenen NUnit-Testfall. Ein widersprüchlicher zweiter Block ließ vorher einen Bericht zu; alle 19 Offline-Tests bestehen mit der Korrektur. In eingecheckten XML-Beispielen hatten alle 32 Fälle mit Ausgabe genau einen Block.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:734cbb8e9520ccbe18d319ac0f3d7d7c6c7f4f291c0bb59adaa643872b1b6a65 -->
+
+Vergleicher SHA-256: `e40189d67c6083053017e02feb4818bb10c7d3c70565a0439b9cb52341e405f2`; Regressionstest SHA-256: `803c0c21facb949716ac7087ba8f570cfbb39e9cc85295f3b55f121fa0ede68a`. Python 3.14.4, Pillow 13.0.0. Der lokale Director schlug Tests & Debugging und Camera & Input vor (Katalog `742fb32cd8daf8f179be1d5d3aabd8bd5ec394fc4e48a9db1748cc00813cfb2f`); es wurden keine Director-Werkzeuge ausgeführt. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+### 2026-12-19 – Eindeutige Belegzeile pro Kameraregion (#312)
+
+Zwei Gegenproben für wiederholte oder widersprüchliche Belegzeilen derselben Region erzeugten bisher einen Bericht. Der Offline-Vergleich verlangt jetzt genau eine passende Zeile pro Region. Alle 21 Offline-Tests bestanden, einschließlich eines Testfalls mit Belegen für mehrere Regionen und Diagnoseausgabe.
+
+Basis: `4ebae833a6a7b0c3f9eb5bdc2194707ac1740692`. SHA-256: Vergleicher `27c39382d068dc1393e0f1ffe42b29babb123a769733fc0bb68fcd3a55ed6617`, Tests `849383f83e4781f43abe10b6f2a412396055728ccab75e2d88cfb7d563c84420`. Python 3.14.4, Pillow 13.0.0. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch meldet HTTP 403; bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – NUnit-Dokumentwurzel im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ae3654bbd24455c05a508095d8f8305adc340413ccbdb30cb193d956e8d780e4 -->
+
+Basis: `4a4c0de68dcdf52ae07382ed906762ce47d35d52`. Der Regressionstest war vor dem Fix rot; danach bestanden alle 23 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. Alle 21 eingecheckten Ergebnisdateien haben eine `test-run`-Wurzel. SHA-256: Vergleichsskript `75f21ac7df439c6eafa41ca513848b606d91d2d6c37659003c1e125850f329e4`, Test `8224ad02e25b0cb6ed3c1abb165b1e56ee8b23baee8d5a2f4f566df0f2fe6db6`. Die lokale Director-Route schlug Tests & Debugging und Camera & Input vor; sie führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag um die PR-, CI- und Merge-Belege ergänzen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5479fa32da25677d30f3bfec01804e5b374549303565e4c55d71b4bbddfc242c -->
+
+### 2026-12-19 – NUnit-Ergebnishierarchie im regionalen Kameravergleich (#312)
+
+Basis: `8ec27a501bfb5df5d58fbd223dd5e579871a3deb`. Zwei synthetische Ergebnisse erzeugten vor dem Fix irrtümlich einen Bericht. Nach dem Fix bestanden 24 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. Die Strukturprüfung fand 182 korrekt platzierte Testfälle in 29 eingecheckten NUnit-Dateien. SHA-256: Vergleicher `8ecc3c117d0f33e0dabfb58efe3040a8f96203f13f9b0db7fa09959f5a5c8afe`, Regressionstest `d59d3a6adb4e099d86928514d8be2ff506553dc8fa9a842919ba84d3e853050c`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch meldete HTTP 403; bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Transparenz im regionalen Kameravergleich (#312)
+
+Basis: `a754212b6b8c7a90b3feeca1e7c929fc74ec94ee`. Die drei XML-gebundenen Gegenproben waren vor der Korrektur rot; danach bestanden alle 25 Offline-Tests (Python 3.14.4, Pillow 13.0.0). SHA-256: Vergleicher `e85363c6b10ca75c00428b63fc3140af95c7d40aac166e14464964f0fa45b13f`, Test `c6cc531122c94262c4a72152b4a775627a0544c229ecbe93bcc3a1e411afbd61`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten; er führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Bildkopf im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a97df2978aacccc946904a48f4e853bab8c7906615c13b21eab388186204a98 -->
+
+Basis: `294dcbcf912820c01906ffca9e58cd9cfcb9dd3c`. Zwei synthetische, XML-gebundene Gegenproben waren vor dem Fix rot. Danach bestanden alle 26 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleichsskript `ef42ee23b9ecec2301bfd0047d19f7e06228bdb07a8cafb30f9f5d82559582d1`, Regressionstest `d92ce5ee5cf6f632ca15ee1d2d2cd71dd08f209fa3a72b227857688ba3cf3b29`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten. Unity und Gerät wurden nicht geprüft; der Rundgang aus #312 bleibt offen. Das private Logbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag um die PR-, CI- und Merge-Belege ergänzen.
+
+### 2026-12-19 – Reihenfolge der PNG-Bilddaten im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7989bcea1e4903b52b2975b7a5dd36c4af8846c2ab990c355a959aa85e39574f -->
+
+Basis: `dc523e86cb4c3f924526fad40e4b2ac9a816c752`. Das synthetische, an NUnit-XML und Manifest gebundene PNG erhielt vor dem Fix fälschlich einen Bericht. Nach dem Fix bestanden 27 Tests mit Python 3.14.4, NumPy 2.3.5 und Pillow 13.0.0. SHA-256: Vergleicher `beb40a331dc6540ffd7f1afa6f6eaf427184678a4a47733d92ec2fe84c005a7a`, Test `b69c779faf9fd81e6e93fe63f6ce98ba5798a87f1600f313d6ccc46c0a9b68e8`. Der lokale Director schlug Tests & Debugging und Camera & Input vor (nur Beratung; keine Werkzeugausführung). Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch war für die Integration nicht zugänglich (HTTP 403); bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4dc2c8a1aee39790099cfc8d5807a761c0698addebaf88959a3ebecb12ec806f -->
+
+### 2026-12-19 – Unbekannte Pflichtblöcke in regionalen Kamera-PNGs (#312)
+
+Basis: `9a55200aa2f42ad91479cce6b255a669a563250f`. Die NUnit-gebundene PNG-Gegenprobe erzeugte zuvor einen Bericht; nach dem Fix bestanden alle 28 Vergleichstests unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `5adc59e1a31172e4b074e894fcb75adbc76457f2ba2de8eb467a07f7db2b3838`, Regressionstest `4ccd37249882bd2607e53629d7b6eb905056adb299a418370a6a30535541cebb`. Der lokale Director empfahl Camera & Input und Tests & Debugging zur Beratung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Ungültige PNG-Paletten im regionalen Kameravergleich (#312)
+
+Basis: `94de96c6e8049d56fc1b26713d78172aa5d711ec`. Fünf synthetische, an Manifest und NUnit-Ausgabe gebundene PNGs mit ungültigen Paletten erzeugten vor dem Fix einen Vergleichsbericht. Danach bestanden alle 29 Vergleichstests mit Python 3.14.4, Pillow 13.0.0 und NumPy 2.3.5; ein gültiger PLTE-Block bleibt erlaubt. SHA-256: Skript `a8f391544e227ba5ec2c58264928fe8cdc40ba938d3ecc884f4d9014d58ded7d`, Test `321dc2421ee0c455d07f0232b9a45eeecfe0c67c43117177d1d297dbe29a66c5`. Die lokalen Director-Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Privates Evidenzlogbuch: HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ungültige PNG-Kompression im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:64f4c428d4599490efc4455ea18efe39cc4847dbb83d240794d32bde7f41cfd3 -->
+
+Basis: `0ce2ed89604e0064ba5b041834adffc3737b9d81`. Ein ans Manifest und NUnit-Ergebnis gebundenes PNG mit Kompressionsverfahren 1 erzeugte vor dem Fix fälschlich einen Vergleichsbericht. Danach bestanden alle 30 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `6e0b167ad0fde44f2556b8723791e4c7145abe37811e89da596fdff3de8d3f9e`, Test `eb9436af394b262356136ac48b3450e174266d6d691372d81c8f95cddf2f2eb8`. Die lokalen Director-Fachbereiche Tests & Debugging, Licht und Kamera enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403); Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-19 – PNG-Blocknamen im regionalen Kameravergleich (#312)
+
+Basis: `e307e14932065d92beb696d39b0b45ef8502dd82`. Zwei an NUnit-XML und Manifest gebundene PNGs mit Ziffer bzw. Unterstrich im Blocknamen erzeugten vor dem Fix Berichte. Alle 31 Vergleichstests bestanden unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `9dd2f15518f4d3b679e4506b4d13cbeb31f9a99f52641dc411ad06705e712f71`, Test `687bc0eba2895663462544a160df09dd5c8c883469c02d0f35adc47904c12b0a`. Die lokalen Director-Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Fehlerdiagnose für Kamera-Manifeste (#312)
+
+Basis: `5c70372d68342fa129ff41ca1bb02ce1ee67faaf`. Drei an NUnit-XML gebundene Manifeste mit Array, `null` oder String verursachten vor der Korrektur einen Traceback. Danach meldet die CLI die betroffene Datei, gibt Exitcode 1 zurück und erzeugt keinen Bericht. Alle 32 Vergleichstests bestanden mit Python 3.12.14 und Pillow 13.0.0. SHA-256: Skript `6c3e72aa6547f01f55b8165e1803eace71c0b34a20348edb990a29f5cd4dfd36`, Test `1631f38f646f69f99804b5f7d2e9749f4717dff09dd53f95c7de18ce23ee6c3b`. Der lokale Director nannte Tests & Debugging und Camera & Input als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Logbuch meldet HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:06e16584e84989704c94a312e9ff5092f14e334efcab756a044e8c9f92c0a0ff -->
+
+### 2026-12-19 – Reine Textausgabe im Kamera-Nachweis (#312)
+
+Basis: `d0fe15d2bb47cf2145bd12a2df10faae25507db2`. Die ans Manifest gebundene XML-Gegenprobe mit einer widersprüchlichen Ausgabemarkierung erzeugte vorher einen Bericht; nach der Korrektur bestanden alle 33 Vergleichstests unter Python 3.12.14 und Pillow 13.0.0. Die lokale Director-Route nannte Tests & Debugging und Camera & Input als Kandidaten, ohne Werkzeuge auszuführen. Kein Unity- oder Gerätelauf.
+
+SHA-256: Vergleicher `12674fce13938e544115a251fc3ab56d98a27dcb8ce49a22e61c1115a856074c`, Test `7902b4d053c78f6b0a91368985648286d78e845bd18874edb83e8cfec1ee02dc`. Die Integration erhält für das private Evidenzlogbuch HTTP 403. Bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Diagnose für unlesbares NUnit-XML im Kameravergleich (#312)
+
+Basis: `05f1cea05dd08a68a7a62f04303253741bdcab17`. Der CLI-Regressionstest zeigte vor der Korrektur einen Traceback für eine unbekannte Zeichenkodierung. Danach meldet das Programm den Dateipfad und die Ursache, endet mit Status 1 und erstellt keinen Bericht. Alle 34 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0.
+
+SHA-256: Skript `f829b7be86eda23d5af2becd6204e8d9bacaf0e52f6392f5c2c50544864f6075`, Test `a4330e3b978f2fbbd6bc5a236c751e5057e8ba7011eba8ec52b26df457201709`. Die lokale Director-Route nannte Camera & Input und Tests & Debugging als Kandidaten, ohne Werkzeuge auszuführen. Kein Unity- oder Gerätelauf. Das private Logbuch meldete HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e5e5b6c01bc9e9e2ade99ad0636f08f8d7db1c54447fd738d313870e5a1e3699 -->
+
+### 2026-12-19 – Dateipfad bei beschädigten Kamera-Manifesten (#312)
+
+Basis: `50fa82aa12704a60d5086be1eb2211c6d291af71`. Zwei CLI-Gegenproben zeigten vor dem Fix keinen Pfad. Danach meldet die CLI Pfad und Ursache, endet mit Status 1 und erzeugt keinen Bericht. Alle 35 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0.
+
+SHA-256: Skript `8234271d9f2ca5d5becb21baa62a9f56ce3a652c3c4d52fb5117ff9c920dccf6`, Test `5e5e73005b6164c775647e92f62696eadf03b4ca523590e24f395b0e0476e9a7`. Die lokale Director-Route gab Empfehlungen ohne Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Logbuch verweigert der Integration den Zugriff (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Private Ausgaberechte für den Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:06810fe337817ba661136eddcea69cb1c51558772c651baa561b3affeddc2210 -->
+
+Basis: `b1aa9fbcdf31c936ee6a73ba9ec0c56a183c507d`. Mit Standard-Umask `022` erzeugte der synthetische Regressionstest einen Ordner mit `0755`; nach der Korrektur enthält der Ordner weiterhin PNG und JSON und hat Modus `0700`. Alle 36 Offline-Vergleichstests bestanden unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `580feb5069b1fce3fa27d3d86de2e328a296851e0d1d943c7618dbadd603cc18`, Test `506f6d482a71759323a011ba7bc98c781665b3dec54491e400682d60727ae988`.
+
+Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f4202f065341874e4ced5fc362a990edf060e4da023e4fc01665af9874f629b -->
+
+### 2026-12-19 – Vollständige Zlib-Bilddaten im regionalen Kameravergleich (#312)
+
+Basis: `170a4dc197419bb47a770851b67d789aab5d88f5`. Der synthetische Regressionstest war vor dem Fix rot und danach bestanden alle 37 Offline-Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleichsskript `0b5a98863d16e5b748cc0c06132f8f50d4d856c9b472fbc9eefbd878f3a72840`, Test `58c2e811074d1f1796a06a661ed3f379f3542cd9af1909bd97b11c7b8dddb845`.
+
+Die lokalen Director-Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity-, APK- oder Gerätelauf. Die Integration hat keinen Zugriff auf das private Logbuch; bei autorisiertem Zugriff diesen Eintrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Exakte PNG-Bildzeilen im regionalen Kameravergleich (#312)
+
+Basis: `d5968092493ce4d0a58abbe31b5073f94b21fc92`. Die synthetische, an NUnit-XML und Manifest gebundene Gegenprobe mit zusätzlicher Bildzeile war vor dem Fix rot. Alle 39 Offline-Tests bestanden unter Python 3.12.14 und Pillow 13.0.0, einschließlich zu kurzer Bilddaten und gültigem Adam7 mit geteilten IDAT-Blöcken. SHA-256: Vergleicher `4e790d5cef093b60d4d0932ca506aeae0987f1b82ab4ab7d6f2bf9e9bd4ae534`, Tests `f9e06cdd2eabf0b1c967cc51effc921838728f0838278d960c4a5e0dc3834044`.
+
+Tests & Debugging und Camera & Input enthielten sich; kein Director-Werkzeug führte Projektarbeit aus. Unity, APK und Gerät wurden nicht geprüft. Das private Evidenzlogbuch antwortete mit HTTP 403; Eintrag bei autorisiertem Zugriff mit PR, CI und Merge nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ce108ee921406d8d1a5b5a86f8fb6822e0f8ab99ee665fcd73a5954d1d1230b4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:76953dccf342a215085addcb9cb4f793cc2138413be68e4f1005de07a50d5002 -->
+
+### 2026-12-19 – Animationsblöcke im regionalen Kameravergleich (#312)
+
+Basis: `c9eb4ec0b5a00d7769a5e90cc7a1ca7acecc968a`. Ein PNG mit Animationskopf nach IDAT erzeugte zuvor einen Bericht. Nach der Korrektur bestanden alle 40 Offline-Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `598c270004fc820c095c7a2e74b2790a0feb27547281ecc7b9a6a83aff3a7e4e`, Test `82c716d0a7d4c0492240cbfcbd8d990ca04dc680fd8e74c1776a078bd0a46919`.
+
+Das lokale Director-Routing lieferte Prüfvorschläge ohne Werkzeugausführung. Unity, APK und Gerät wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR, CI und Merge übernehmen.
+
+### 2026-12-19 – Prüfung der Bildmaße im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b356df3ec8873d2ea22537ec59fca0496610761c63ecf8410d32a6cf58a4c589 -->
+
+Basis: `18964e403f29c943b6463a095a2fcbf23cf68e0e`. Der an Manifest und NUnit-XML gebundene CLI-Regressionstest zeigte mit abweichenden PNG-Bildmaßen vor dem Fix einen Traceback. Danach meldet die CLI die betroffene Ansicht und schreibt keinen Bericht. Alle 41 Offline-Tests bestanden unter Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `a32c46d42e6369f112c8eabd1e8e92cd56dc2cc9ebeb6c31c3c829d7235ddd45`, Test `4fa09d0711e94ad08daba7a107aa82893b619f2557addf6b2b1389d81ecafb97`.
+
+Das lokale Director-Routing gab Empfehlungen ohne Werkzeugausführung. Unity, APK und Gerät wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff übernehmen.
+
+### 2026-12-19 – Typ der Weltprüfsumme im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:37ecf6a3dbac665eab7a8a4e79bdeefee6698dbbe41a24bbd4aaf99bec694fd4 -->
+
+Basis: `b81d83a0ab357b296d2df13c6878eacae97c9880`. Drei synthetische, an NUnit-XML gebundene Gegenproben (null, Zahl und Array) führten auf der Basis zu einem TypeError, danach zur gezielten Meldung „Invalid native world identity“. Alle 42 Vergleichstests bestanden mit Pillow 13.0.0, einschließlich einer gültigen Prüfsumme. SHA-256: Vergleicher `c581d2f63d064d8602bcda4e26dfda6f174b78e4496c642e6110972dd6aae539`, Test `55831c1c51a6518ebcd74cc5d90197272e889609a69724a424c5708fbf6c5970`. Die lokale Director-Route nannte Tests & Debugging und Camera & Input; sie führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Dateiname bei PNG-Dekodierfehlern im Kameravergleich (#312)
+
+Basis: `fb370f73f74a6288159f890dcaf76bb4a6f99d8d`. Ein synthetisches PNG mit korrekter Zeilenlänge und ungültigem Zeilenfilter ergab vor dem Fix einen Pillow-Dekodierfehler ohne Dateinamen. Nach der Änderung enthält der Fehler den Pfad; es entsteht kein Vergleichsbericht. Alle 43 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleich `706f435c361b30b8a9f6dd34dd4ae0be9ec2c4c90b38f9498dbc9687027b876a`, Tests `3256b67769fe55c5a022b13c3fa6aaffcea2bb81b1257a6eff1058bf76b82d7b`.
+
+Der lokale Director schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Dateipfad beim Öffnen von Kamera-PNGs (#312)
+
+Basis: `ca893f70ffd1f1ceb028dc20400b5b7c70195b28`. Eine an NUnit-XML gebundene Aufnahme mit ungültiger IHDR-Filtermethode löste vorher eine Pillow-Meldung zum Speicherobjekt aus. Der Vergleich nennt jetzt den Aufnahmepfad und schreibt keinen Beleg. Alle 44 Offline-Tests bestanden mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `b25ddb03e4bfab14a72584b015444718936e8aad71dbdf8012e9a42c026549d5`, Test `d51dfefca05f03ffd4a8396ed2e9e5b8b36dbfc20b578ef1c180f88008f3c63d`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5a6abe4f2da5b4fee3f3428de85e6cb76718a1662fdac2d4616fa027176f2050 -->
+
+Der lokale Director schlug Camera & Input und Tests & Debugging vor; keine Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:76574e94da802c4e40e1abaf8202c53154bdb8f2840699f26d2fd2011c77781d -->
+
+### 2026-12-19 – Fehlende Pflichtfelder im regionalen Kameravergleich (#312)
+
+Basis: `e6cfedeaeeb53fcde9372686eb6eecb8e2457960`. Der CLI-Regressionstest bestätigte vor dem Fix die kontextlose Fehlermeldung; danach bestanden 45 Offline-Tests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Skript `2e692a5bd3c51e4674dbff485168e60b1ba34b736e00ab4b2ff35451245c8a85`, Test `e0645bc6bc1c887fbd25a63026fd9a00b0af916255229cfd25027fd0fb549b47`.
+
+Die lokalen Fachbereiche Tests & Debugging und Camera & Input enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zu tief verschachtelte Kameramanifeste (#312)
+
+Basis: `30975bf421e907c89e97b1f4f1b48a2b813ecfc1`. Ein synthetisches Manifest mit 200.000 Array-Ebenen löste vor dem Fix einen RecursionError aus. Danach meldete die CLI den Manifestpfad ohne Traceback und ohne Bericht. Alle 45 Vergleichstests bestanden unter Python 3.14.4 mit Pillow 13.0.0. SHA-256: Vergleich `8053891536ec3c53d698f1bde903b5271c49688081479b94db5344d8109f5fb9`, Test `92f655792a23b8970012bd1d6f739ec6f2814ecb65f6cd9936cc983441bc01ad`.
+
+Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Unity, APK und Gerät wurden nicht geprüft. Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert; den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Vollbildvergleich ohne zusätzliche Bildkopien (#312)
+
+Der regionale Kameravergleich spart bei der vollen Bildfläche zwei Bildkopien. Alle 45 Offline-Tests bestanden; eine Gegenprobe bestätigte identische PNG- und JSON-Dateien für zwei Vollbild- und zwei Ausschnittvarianten.
+
+Basis: `6f8fd35bcfc66e19a7642ee4d8d06cd491f34802`. SHA-256 des Vergleichsskripts: `967e0af17c7a684a888048a57481f89d2b8b42d6e4f24ca7cb38fdfb85f21cc7`. Python 3.14.4 / Pillow 13.0.0. Die lokalen Fachbereiche Camera & Input, Tests & Debugging und Performance enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); den Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Weniger Bildmasken beim Kameravergleich (#312)
+
+Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histogramm. Vier synthetische Vergleiche erzeugten bytegleiche PNG- und JSON-Dateien und brauchten jeweils eine statt drei Masken; alle 45 Offline-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:11c5194db68336b65b8f27ed800ea936642ec9a0837158017041f8f230f705fc -->
+
+Basis: `a48cf158543004e39012d68f8015d870a7bba991`. SHA-256 des Vergleichsskripts: `46429100e3ca6a173b256e4d37d9d428563bc1607a79a151e88291987a4b9d41`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Camera & Input, Tests & Debugging sowie Accelerator & Cache als Kandidaten aus und führte keine Tools aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3d7cfcdafc89e8693d51b4b3a5bb113431c0bec300ed3969dd629190ef83816e -->
+
+### 2026-12-19 – Dekodierte Kamerabilder ohne Kopien weiterverwenden (#312)
+
+Der Offline-Kameravergleich lädt die Pixel vollständig und gibt die Eingabestreams frei. Vier synthetische Vergleiche (zweimal Vollbild, zweimal Ausschnitt) erzeugten bytegleiche PNG- und JSON-Dateien und brauchten keine der zuvor vier Pixelkopien. Alle 45 Offline-Tests bestanden.
+
+Basis: `959170fde17bdc9bab99609bfc3aa864ad00ff5e`. Quell-SHA-256: `532065906158275cd20d10900926c0f6f25e0caf59cbf6fed992f5d0e48b508a`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Camera & Input, Tests & Debugging und Accelerator & Cache als Kandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### Belegte Ausgabeziele im regionalen Kameravergleich (#312)
+
+Basis: `409a8d3ca60de1802fb61f2afd8829a9fce2865b`. Quell-SHA-256: `abf386f6a49d12795eefad6ead04a4bdc70cf5b82eeaaca223ca15c09904d740`. Die synthetische Gegenprobe ergab zwei Aufnahmeladevorgänge auf der Basis und null nach der Änderung. Die vorhandene Datei blieb unverändert. PNG und JSON waren bei Vollbild und Ausschnitt bytegleich. Alle 45 Offline-Tests bestanden (Python 3.14.4, Pillow 13.0.0). Der lokale Director wählte Accelerator & Cache, Camera & Input und Tests & Debugging als Kandidaten ohne Werkzeugausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Regionaler Kameravergleich: Bildausschnitt früh prüfen (#312)
+
+Basis: `c2aaf9bf6996fcb4df82153c7fde89b87d89a80c`. Skript-SHA-256: `4600c149e5eca0e3fd6aa00627f8c0d57f00ac0eeca2a8d4b20934d7e8547e82`. Test-SHA-256: `eb9a4b389ebc973ba873b612533b758106e5653c0779850417048379d40ab940`. Sechs ungültige Ausschnitte versuchten auf der Basis, eine fehlende Aufnahme zu lesen. Nach der Änderung werden sie vorher abgelehnt. Alle 46 synthetischen Offline-Tests bestanden (Python 3.14.4/Pillow 13.0.0). Der lokale Director wählte Camera & Input, Tests & Debugging und Accelerator & Cache als Kandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403); den Nachtrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Regionaler Kameravergleich: Ausgabeziel mit fehlendem Linkziel (#312)
+
+Der Vergleich erkennt belegte Ausgabeziele auch dann vor dem Lesen der Aufnahmen, wenn der symbolische Link ins Leere zeigt. Der Regressionstest reproduzierte zunächst den falschen Lesefehler. Danach bestanden alle 47 synthetischen Vergleichstests (Python 3.14.4/Pillow 13.0.0); der vorhandene Link blieb unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb0ad53c33021a7f31be18200101ddd73ab35de894d985a5eaf3b784540319aa -->
+
+Basis: `5de1b80dc0f02f20546613165c1aae240d3d0e39`. SHA-256: Skript `cbf257e14a038e93bf6d0463a59a01ac7081f0c16bfc85d06b5e9f6b13303ebd`, Test `c8652aa51d7c6657284f7124f966c2f28f9a0b4ad9b4a0e9e585393bc8959f6c`. Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Übergeordnetes Ausgabeverzeichnis früh prüfen (#312)
+
+Der Vergleich meldet ein fehlendes übergeordnetes Verzeichnis oder eine Datei an dessen Stelle, bevor er Aufnahmen lädt. Beide Gegenproben scheiterten auf der Basis beim Lesen des Kameramanifests und bestanden nach dem Fix. Alle 48 synthetischen Vergleichstests bestanden (Python 3.14.4/Pillow 13.0.0).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:30fd4444f593905decefa07ca8b43a0d831a47cb5ec0a05e458b5b68a42f2707 -->
+
+Basis: `8c9881526ba07ffe4449db97dcb7d0af498a113d`. SHA-256: Skript `3d07c17fdb4425f40f6533d2eed35c8b91fbe79ddaadb3240c6476c6b90a7005`, Test `e5661a729dba128783a8dff0b2b8b5915c8ef1ceb1621a58748d628ad733b139`. Camera & Input, Tests & Debugging und Accelerator & Cache enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch ist für die Integration nicht zugänglich; bei autorisiertem Zugriff den Eintrag mit CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Aufnahmebedingungen vor PNGs prüfen (#312)
+
+Der Offline-Vergleich meldet abweichende Aufnahmebedingungen vor dem Lesen der PNGs. Der neue Test scheiterte zuerst an der fehlenden PNG; danach bestanden alle 49 Offline-Tests. Bei übereinstimmenden Bedingungen bleibt die PNG erforderlich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:40300c3c3aa7957e60c713e63f01c08073d21b2f756274847e75577e2609ed62 -->
+
+Basis: `91100f2d5564f5bf561e2e606445b275a317e12f`. SHA-256: Skript `919ba312f9f6b1a6358d325b4a4bddee7ab288fc48ee9e0462ba63f6e7d1231a`, Test `0fbea29931ed0ea14c6df07f245364359522340f20b3262e6e27aaa15d8abb52`. Python 3.14.4 / Pillow 13.0.0. Camera & Input, Tests & Debugging und Accelerator & Cache enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Ungültige Pixelzahlen vor PNGs melden (#312)
+
+Der Offline-Vergleich prüft beide gemeldeten Pixelzahlen nach dem Abgleich mit dem NUnit-Beleg und vor dem Lesen der PNGs. Die Neuberechnung anhand der Bilder bleibt für gültige Belege Pflicht. Zwei Gegenproben scheiterten vorher beim Lesen einer PNG und liefern jetzt die passende Diagnose; alle 50 synthetischen Tests bestanden.
+
+Basis: `aab33a2d5041415e3ba07282a3d189ddd6ba84e6`. SHA-256: Skript `968e34779692afc0e2dc790c9007d60eeb0b7e4d1d70cd3f6d9e1d4aabf50279`, Test `0f6f859c0c003561e40e20f27e065cb04f5722b9bfaf7f7b83d1f4c32e16142f`. Python 3.14.4 / Pillow 13.0.0. Der lokale Director wählte Tests & Debugging, Camera & Input und Accelerator & Cache aus und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Nullrotationen im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich weist Nullquaternionen für Detailkamera und Sonne vor der Bildprüfung ab. Beide Gegenproben erzeugten auf der Basis fälschlich einen Bericht; alle 53 Offline-Tests bestanden nach dem Fix.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b2a6ddccc4bade424bc0333d60b47ead25ef05af586d3eef83bc748a60ef7d71 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed9451360cd98af6b4e0b87d93307ef7ed606b72fbbfe34752648a08ca707712 -->
+
+Basis: 54b25e271c6d9bf57d9d63aeeacba49df4f34193. Vergleich: 951646562cef9f5bfea177a2672bc10abfb92afa91222c9cc4fcad576b289c14; Regressionstest: 39f89f9f4c6a7672c02db5aa84adcf24f1db682bdff324144e3073362f294569  (SHA-256). Die lokalen Director-Fachbereiche Licht, Kamera sowie Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff diesen Nachtrag zusammen mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:66280d067d8844673a46e05895855e568528a93db8a0ebba507c7236bf554043 -->
+
+### 2026-12-20 – Quellenkennungen im regionalen Kameravergleich (#312)
+
+Basis: `17750b06d66a0f8dd0d27f323013181d7d9fe30c`. Vergleich und Regressionstest (SHA-256): `4dd45a0e8d101b8279c07ae052b82dda1c4c8619477168be5abc9656eb2e5430`, `4e302b49e3ace2482a3f1e1f1d52b77609bd992d0d2b82fb8ab89d5afabe04dd`. Die synthetische Gegenprobe war auf der Basis rot und danach grün; alle 54 Fälle bestanden unter Python 3.14.4 und Pillow 13.0.0. Kamera sowie Tests & Debugging enthielten sich im lokalen Director. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Nachtrag mit PR- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Genau ein Projektpfad für die Release-Verifikation
+
+Basis: `80d7521ee1e66bc5ced8c5fbf6090db7cfd8bd64`. SHA-256 Skript: `28b186a6725ef0698b976b514c3a305598c9f7a5d1011e0fae984e9f3f648823`; Test: `8f1ced07197d7f6cb040ab6a57fd2b5378a739032026fc34e277b5d0764d01fb`. Der CLI-Gegentest war rot (Traceback ohne Pfad, Schreibzugriff mit zwei Pfaden); alle acht Staging-Tests bestanden anschließend unter Python 3.14.4. Tooling, Testing und Android Release enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Klare CLI-Fehler bei der Release-Verifikation
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82fe0e62c14fa19d18fc6a0a18fdc31ee4dc61693799af6a999f6332fc6c9a92 -->
+
+Basis: `113c6c971c88c3a9308e8b9d20deb7819f0dac39`. SHA-256 Skript: `ee3a4eebbf3fe49dd2e76101889079464f02d2370ff953f8c44fa9c6cd061d4a`; Test: `16f5543a43230645035a459e43742a869b6c2affddb7cf478fd0a13ae8b838b8`. Python 3.14.4: 374 Preflight-Tests liefen, einer wurde übersprungen. Das lokale Director-Routing schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich. Bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:975dec51898dc06caa49b0116d0ef7c8bf366fd80d244ebd56e4d5cacb0896e0 -->
+
+### 2026-12-20 – Dateisystemfehler bei der Release-Verifikation
+
+Basis: `3acd9a264b8072a48df3c865d931f11291825c28`. SHA-256: Skript `9d0497fbd67f813c33b9c96394aa9dbbd5c175ced62473a7fcc039a7afd173bc`, Test `b073f7004c40c7c68ee478fd1cdd7c5141eb56b3101fa67e570549c61fe7e157`. Der Dateirechte-Fehler wurde unter Python 3.14.4 im Regressionstest und mit einem schreibgeschützten Assets-Ordner geprüft. Das lokale Director-Routing schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ebc6ff127a27900a2e67ecd7ca286b8ea791ff9604fb58a989d7edbbd91c5b3f -->
+
+### 2026-12-20 – Unlesbare Ordner in der Release-Verifikation
+
+Basis: `a863f4d553e5cc5f5a8b497d286ce8555a858b7f`. Die Gegenprobe war auf der Basis rot und mit dem Fix grün. Die CLI brach auch mit echten fehlenden Leserechten vor dem Kopieren ab und gab keinen JSON-Beleg aus. SHA-256 Skript: `3d5f3dd8399d080539648cc7a3c725769c2e9ea7ed4e4a61b02e72321a75845a`; Test: `f3a2299c4e69da4bffc2bfb666b489cd1d82f35042ccea10ef00cdda8d78a843`. Der lokale Director wählte Android & Release und Tests & Debugging als Kandidaten und führte keine Werkzeuge aus. Kein Unity- oder Gerätelauf. Zugriff auf das private Logbuch: HTTP 403. Bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:91247a05d8d94ca68d36d16608ef646f19554c7e46c48273809aab1502ebeac6 -->
+
+### 2026-12-20 – Vollständige Quellensuche bei der Release-Verifikation
+
+Basis: `a4355cde34c38a5f1687e295ef1dfcd5d7ef4535`. SHA-256 Skript: `9470ff617af2f127fb30ec83ff2475bc32031feb2e1151627888bac3a9e1c359`; Regressionstest: `313231ae3d5f20aedca6603f1c52eddf0838cd58de06c9b97ccfb14294ca2d77`. Die Gegenprobe scheiterte auf der Basis; nach der Reparatur bestanden alle zwölf Staging-Tests unter Python 3.14.4. Android & Release, Tests & Debugging und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403). Bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlender Dateieintrag im Release-Staging
+
+Basis: `bf5cbfce96e5d2692603f0628ee34f10c48eb78e`. SHA-256: Skript `23bf8303273db20dc0e03eafc063eb77ade33fa30e8376e365d12a74a80e11e4`, Test `77c39231ae4b7da342fdc518a48d7ed273054817a1cfebdf681c7e00adfa6b9f`. Der CLI-Regressionstest mit einer gültigen C#-Datei und einer verwaisten Assembly-Referenz erwartete Status 1 und erhielt auf der Basis Status 0. Mit dem Fix bestehen alle 13 Staging-Tests (Python 3.14.4). Der lokale Director wählte Android & Release sowie Tests & Debugging und empfahl revisionsgebundene Prüfung; keine externe Beratung oder Unity-Ausführung. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR- und CI-Nachweis nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f094861a741d436b52ffe5d08f2adbd4aa70cb2f437fd27103bb94b1de165205 -->
+
+### 2026-12-20 – Verlinkte Quellordner im Release-Staging
+
+Basis: `429a9fe9e33c086c5189998a4f5ba22f93ccb05f`. SHA-256 Skript: `659eece78b5571e46ea91a241da9c4546d7a433fda4c270b250ea6c750589020`; Test: `6ebda09caac6626f43a707b29a81f0ccc3db2b9f054fa05465223bf154e09c0a`. Die unveränderte CLI meldete bei einem verlinkten Ordner mit zusätzlicher C#-Quelle Erfolg. Korrigiert meldet sie den Pfad auf stderr, gibt keinen JSON-Beleg aus und legt das Ziel nicht an. Alle 14 Staging-Tests bestanden unter Python 3.14.4. Der lokale Director enthielt sich in Android & Release, Tests & Debugging und Tooling. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit PR- und CI-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Zielordner im Release-Staging
+
+Basis: `264668a9c091eba7d2cfbc4541f5a321bb18e9cb`. SHA-256 Skript: `6d57fce97c28e4e50def8c2bc2741fedd05d8de52b94d5d06697b6651feb70e4`; Test: `069235bbf25f52f3d82a7765f2c300c8643853e6e95c915fcef9ae319fa9e0bd`. Python 3.14.4: Die CLI akzeptierte den Link auf der Basis mit Status 0; mit dem Fix bestehen alle 15 Staging-Tests. Android & Release, Tests und Tooling enthielten sich im lokalen Neuro Director und führten keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ee224c6cd2f3122c872cf56ab4124f41a5bf71b4b15e2682bdac4248ad5fc116 -->
+
+### 2026-12-20 – Lesbare Quellen vor dem Release-Staging
+
+Basis: `58664bcb68005ef95bf5990de44c15364c65448c`. SHA-256: Skript `81186160697b46472186467c8a30fcfaef007e8bd8267f6d781e62e3166b535b`; Test `206f620fdec9a7bac9b986e1644d3ac762fa5d4da6b423b7528b2265114c36f6`. Der CLI-Test mit einer simulierten Lesestörung zeigte auf der Basis ein teilweise angelegtes Projekt; danach bestanden 18 Staging-Tests unter Python 3.14.4. Android & Release, Tests & Debugging und Tooling enthielten sich im lokalen Neuro Director; keine Unity-Ausführung. Das private Evidenzlogbuch antwortet mit HTTP 403. Bei vorhandenem Zugriff den Eintrag mit PR- und CI-Belegen nachtragen.
+
+### 2026-12-20 – Unvollständige Release-Prüfdateien
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3cd8c973538437223f3b06045ff2e34cd282467ce0f844af5575da425e23acca -->
+
+Basis: `b6b015ef78565d666b55529a34ca891396200d4c`. SHA-256 Skript `40fdb3322f0d79a324583636764488b970dffb37202f0ea1081efb72ef4ef21f`, Test `9279d2598a926e404418e9098783717857e238c06a643424bf5e2c8e66df3438`. Python 3.14.4: Die Gegenprobe ließ auf der Basis eine unvollständige Assembly-Datei zurück; alle 19 Staging-Tests bestehen mit der Korrektur. Android & Release, Tests & Debugging und Tooling enthielten sich; keine Werkzeugausführung durch den Neuro Director. Kein Unity-, APK- oder Gerätelauf. Das private Logbuch verweigert den Zugriff; den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Kopierphase der Release-Verifikation
+
+Basis: `edc1e28c7a70b423b02ce6907dbd1420d320d7ee`. Skript-SHA-256: `0bc7e75e1da786f34a68c79e010cea28c5d1728fe65f1c16b7583dd1f74454a1`; Test-SHA-256: `754fb326288e9852ff3c9dbec6673bcd235321a888dafdffdc556e59a28c431d`. Python 3.14.4: Der erzwungene Abbruch der zweiten Kopie ließ auf der Basis eine Assembly-Datei zurück. Mit der Korrektur bestehen alle 20 Staging-Tests, einschließlich Wiederholung nach dem Fehler. Der lokale Neuro Director schlug Android & Release und Tests & Debugging vor; keine Werkzeugausführung. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortet mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehler beim Veröffentlichen der Release-Prüfdateien
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6cb15610d049f9edf0b13de3ab1110553351cc604ed97167bb6302d57a258d67 -->
+
+Basis: `071f916f0ec13e0ac0136ef099af8e9c49273b4a`. SHA-256 Skript: `ad11550dcb0cd19064a9cabfccedeead6babffa63173d012ada635fcf3cda46c`; Regressionstest: `0d36689fc871a7ae81a873b8aed52dc7498b92c6b9cd652434003b65042c702f`. Unter Python 3.14.4 schlug die Gegenprobe auf der Basis fehl: Nach der zweiten Umbenennung blieb eine neue C#-Datei liegen. Nach der Korrektur bestanden alle 21 Staging-Tests. Der lokale Neuro Director nannte Tests & Debugging und Android & Release; keine Werkzeugausführung durch den Director. Keine Unity-, APK- oder Geräteprüfung. Das private Evidenzlogbuch antwortete mit HTTP 403; den Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen nachtragen.
+
+### 2026-12-20 – Zielkonflikt bei Release-Prüfdateien
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48acd6da5987cbc958d60ead05a77917a01bfc361c411987c8455c9796a71ddd -->
+
+Basis: `3c26985ad7441a2d213dc275b9a2f3e222595087`. SHA-256: Skript `e6dbdbbb41b53b3b29b890c85cbc82bf171f88f96b475273f066e3d1ec94dc46`; Test `42da4eb324268a67a9e836dc503da117c1aa66958eee89cbe14195afa02ff1bd`. Auf der Basis erkannte das Skript den Zielkonflikt nicht. Unter Python 3.14.4 bestanden danach alle 22 Staging-Tests; die Zieldatei des anderen Schreibers blieb erhalten und die zuvor veröffentlichte Prüfdatei wurde zurückgenommen. Der Neuro Director nannte Tooling, Android & Release und Tests & Debugging; keine Werkzeugausführung. Das Dateisystem des isolierten Prüfprojekts muss Hardlinks unterstützen. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Spät hinzugekommene Compile-Dateien im Release-Staging
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:658c0a4bc102c55057f93587e325320735fa1c8d8102c6dc28e00afbde63c900 -->
+
+Basis: `6e0dcacce774e0a0eddc247b8ae4d776b31cac61`. SHA-256: Skript `015f20450b817c1a8cc9a3e3f15dce909ad29aa61ebb21932d4c29901c6fa438`; Regressionstest `a26e910f7187074b4440b467f355c888015d722c28d29ed61f1b16b389b95213`. Python 3.14.4: Der neue CLI-Test schlug auf der Basis fehl; auf tmpfs bestanden alle 23 Staging-Tests. Die zusätzliche Assembly-Referenz bleibt erhalten, der Lauf gibt keinen JSON-Beleg aus und eine Wiederholung nach Entfernen der Referenz gelingt. Der lokale Director schlug Tools & MCP, Tests & Debugging und Android & Release vor; keine Ausführung durch den Director. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403); diesen Eintrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-20 – Geänderte vorhandene Compile-Dateien im Release-Staging
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:284c6f331810b3ca0bfdcf91dd3fcc9423d25fc312f435f34af47df492dc52c0 -->
+
+Basis: `c9148685562d22fa5bb67b96610387aa6f180375`. SHA-256: Skript `32bd3943c407c644ee5652b422a23e3ad39c432995617a42e3bc0cfe4baed97a`; Test `fcfb25906d0e5bd0360b43f0b23644aaa6d33dbfe06d8ce9168deced2336a42a`. Python 3.14.4: Regressionstest auf der Basis rot, danach 24 Staging-Tests auf tmpfs bestanden. Die geänderte vorhandene Datei blieb erhalten; nach Wiederherstellung war eine Wiederholung erfolgreich. Der lokale Neuro Director schlug Tools & MCP und Android & Release vor; keine Werkzeugausführung durch den Director. Kein Unity-, APK- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch mit HTTP 403 abgelehnt; Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:222d97962aeb4e90730cd9c8b98f2623fa88d9e57f139c6689ff1bb9bae0d965 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:950dae86f510a8899c8e716ca37bbeb6bbffa1a60b770478fe2cdcc85eaec570 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8ded074ad5e9d4dceb8016fd02749aa69cd610caa927d625225897c350424a0a -->
+
+### 2026-12-20 – Belegprüfung bei unveränderten Release-Prüfdateien
+
+Basis: `b29c6cfb9fb3e567ada25ddbc7e75dd223f8b72f`. SHA-256: Skript `265caee32be47554649a6f79ac3f07ca39fb081417c24fb937243c60590f767a`, Regressionstest `771297d9f17af219a0d7d9cd2881f6984a281af63e3dbc46f6be0a81c4d317af`. Python 3.14.4 auf tmpfs: Änderungen an Quelle und Ziel sowie eine zusätzliche Compile-Datei führten auf der Basis fälschlich zu einem Beleg. Mit dem Fix bestanden alle 27 Staging-Tests; die stabile Wiederholung lieferte denselben Beleg ohne Dateiänderung. Die lokalen Neuro-Director-Berater für Tests, Release und Tooling enthielten sich bei #339 und führten keine Werkzeuge aus. Die Prüfung sperrt keine Verzeichnisse; Unity, APK und Gerät wurden nicht ausgeführt. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); diesen Nachtrag samt PR- und CI-Belegen bei autorisiertem Zugriff übernehmen.
+
+### 2026-12-20 – Checkout-Änderungen während der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `09233af205b51688d8de713a1da6f887f40fc12f`. SHA-256: Skript `1278da797f7da160bfb4881d94afa475867864d069ae920cc96bd0d232d39635`, Regressionstest `e8735ebdc6cb3e5d427578c058e24d1f3c367e448e6feaad3761f1129caf8888`. Python 3.14.4 auf tmpfs: Hinzufügen, Entfernen und Ändern der Checkout-Quellen während der Veröffentlichung wurden vor dem Fix akzeptiert. Danach bestanden alle 26 Staging-Tests. Eine saubere Wiederholung erzeugt denselben Beleg. Die lokalen Director-Berater für Tests, Android & Release und Tooling enthielten sich zu #339 und führten keine Werkzeuge aus. Die Prüfung sperrt weder Checkout noch Ziel. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigerte dieser Integration den Zugriff (HTTP 403); diesen Nachtrag samt PR- und CI-Belegen bei autorisiertem Zugriff übernehmen.
+
+### 2026-12-20 – Speicherbedarf beim Hashen der Release-Prüfdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Release-Verifikation berechnet SHA-256 jetzt aus 256-KiB-Blöcken. Eine synthetische 64-MiB-Datei ergab unter Python 3.14.4 vor und nach der Änderung dieselbe Prüfsumme; der mit tracemalloc gemessene Spitzenwert sank von 67.109.106 auf 656.434 Bytes. Basis: `46ef202011591b20242a5f71808fbafe2b701743`. Skript-SHA-256: `e7b067933c2216be9f41a489611c9573dbf2041fe18b7b3b59c946e23a69b022`. Der lokale Neuro Director schlug Android & Release vor; keine Werkzeugausführung. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; CI- und Merge-Belege bei vorhandenem Zugriff nachtragen.
+
+### 2026-12-20 – Fehlende oder ersetzte Compile-Dateien nach dem Staging
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d2c141a8c600751b7995e11243a51764f889d346070abce3e5681522892db4fb -->
+
+Basis: `9ec91f3a1295201db18180779afbc5b0897760a6`. SHA-256: Skript `3436d381585712c536b69ed47db1a73508162cac946d4bd7cc525773aadf999b`; Test `346fe2c84b5dc130aed8f008b4897b94b4242b48647f33e9ea436dc74fbf56fc`. Python 3.14.4: beide Gegenproben auf der Basis rot, danach 25 Staging-Tests auf tmpfs bestanden. Der lokale Neuro Director nannte Tools & MCP, Tests & Debugging und Android & Release; keine Werkzeugausführung durch den Director. Exklusive Nutzung des Prüfprojekts bleibt erforderlich. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff mit HTTP 403; den Eintrag bei autorisiertem Zugriff mit CI- und Merge-Belegen nachtragen.
+
+### 2026-12-20 – Aufräumfehler in der Release-Verifikation (#339)
+
+Die Release-Verifikation nimmt neu bereitgestellte Compile-Dateien auch dann zurück, wenn das Löschen temporärer Dateien scheitert. Auf der Basis blieben fünf Dateien zurück. Danach bestanden die 393 Preflight-Fälle (392 bestanden, ein vorhandener Skip) und der statische Unity-/Android-Vertrag.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df1c2e728758d76ccb96ac2b43d18097bb68851d47ae201e0a549df17e1a6da9 -->
+
+Basis: `f48158f53d2e0fdba85a7654c3e5365ab2cb5b5e`. SHA-256: Skript `2b8afa10ecb8acda7c710f8399911b0abbbbfda8e3ced2629be8580593034401`, Test `47fd9811bef546bce7377536b9aa391e48ded79bd92e74fe3a059e1984fc04da`. Der lokale Android-&-Release-Berater enthielt sich und führte keine Werkzeuge aus. Kein Unity-Build oder Gerätelauf. GitHub verweigert den Zugriff auf das private Evidenzlogbuch (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Paketprüfung vor dem Release-Beleg (#339)
+
+Verschwindet der importierte Memory-Forge-Ordner beim Bereitstellen, verweigert das Skript den Beleg und nimmt seine neuen Compile-Dateien zurück. Der Regressionstest war auf der Basis rot und danach grün; eine wiederverwendete Datei bleibt erhalten und nach erneutem Import liefert die Wiederholung denselben Beleg.
+
+Basis: `a997575772fdfb977fe8acf9542c9260daf63d30`. Python 3.14.4. SHA-256: Skript `953bf7b8798e2741d2ffd08e6c7c6c2e322f5090067eb2a38bded68b61914ce5`, Test `9cbcf8dbc9b13f782f38918277435f200d2075be59f47a821fb7c0e3582fb047`. Der lokale Neuro Director nannte Tools & MCP sowie Android & Release und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:199e50457a99a44029774e2c76813e6d59e5dd71b6a0087d878ecd6ee44c0b60 -->
+
+### 2026-12-20 – Verlinkter Paketpfad in der isolierten Memory-Forge-Prüfung
+
+Basis: `8df28a828fdc380eda7aa058b76d16940018c30c`. SHA-256: Skript `f9ed77d50e77d216d7403b3ec269898b83d9a4527083952cbf4afdb24453c75c`, Test `bb1dffbb14915368ac32da52aef64becc3c1caad212f7e1fe0c1d734b00aed27`. Python 3.14.4: Die Basis akzeptierte zwei verlinkte Paketpfade zu Beginn und einen beim Abschluss; mit dem Fix bestanden alle 31 Staging-Tests auf tmpfs. Das lokale Director-Routing empfahl Diagnose und Test vor Reparatur, ohne Werkzeuge auszuführen. Kein Unity-, APK- oder Gerätelauf. Die GitHub-Integration erhielt HTTP 403 beim privaten Evidenzlogbuch; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien für die isolierte Release-Prüfung (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2ad92691b9304ed68d4b90f4a0be3c3b47b53b76d431d9ca085758521972308e -->
+
+Basis: `056c974f461c41eacc5f697b232ed1f8ef19bab7`. Python 3.14.4 auf tmpfs: Die CLI akzeptierte auf der Basis einen leeren Import, danach bestanden 33 Staging-Tests einschließlich Rückbau beim Entfernen einer erforderlichen Assembly-Datei. SHA-256: Skript `e09d9b3c32b2a9b48914039bf6fab05e40b2c7cd29ca1307dfa0f8cce60ec5d1`, Tests `f2e39746775828898f5f9f99d6fd22282d4337bf3aa871306b49df53a1247254`. Die lokalen Neuro-Director-Fachbereiche Android & Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Der private Logbuchzugriff ergab HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff dort nachtragen.
+
+### 2026-12-20 – Assembly-Namen im Release-Prüfprojekt (#339)
+
+Basis: `362a572f47675cd4dfca3a187191b0b88115bd14`. SHA-256: Skript `d49a7aa6b52567502a22a04e20df9e09ced3a95599c7fd3d40e08d52e87d8f9d`, Tests `897806fa3850dc2b75935f0c7e863a8c6d2e88bafcef8e8a448850cb03195234`. Python 3.14.4: drei fehlerhafte Definitionen erzeugten zuvor einen Beleg; der neue Regressionstest besteht. Die lokalen Director-Fachbereiche Testing, Android & Release und Tooling enthielten sich. Kein Unity-, APK- oder Gerätelauf. Privates Logbuch: HTTP 403; Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a160f6b7b18070af06b741ac26e3af3b1037203be0bd44fb13f1c5e135ba31d3 -->
+
+### 2026-12-20 – Projektidentität beim Release-Staging (#339)
+
+Basis: `41884967cef60bb831910ee77a6ce35956f87dc7`. SHA-256: Skript `40cd03e9f59638457b3c5964db9768fe47eaa12ee3ff42cec59e0d1d8a2ada34`, Tests `194b97ff45cce1ec741deb124e9c2a26bcc7ac67ab7dd11807e852c9014c1132`. Python 3.14.4 auf tmpfs: neue Gegenprobe vor dem Fix rot, danach 36 Staging-Tests grün. Android & Release, Testing und Tooling enthielten sich im lokalen Director. Kein Unity-, APK- oder Gerätelauf; getrennten Release-Import und Build-Zeiten weiterhin im Rahmen von #339 prüfen. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63778c374ca9da97fb08d9bfd7aac98fd610865e0b73ad943e73c86ce95ba696 -->
+
+Review-Nachtrag zu PR #703: Vier alternative GUID-Schreibweisen wurden vor der Normalisierung akzeptiert. Danach bestanden alle 37 Staging-Tests. SHA-256: Skript `2664398595c1102616051d06ef93ba79ee4db3bfc9e6754c331b8ecb2bb7910`, Tests `740f96d1066c9af844e8631e8bd4636e1cd4b40ea1ce0dac349346d137e47200`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8528e50a2a99dd8dd920e0fa2821da6416696bea7d31de85628246aab494966d -->
+
+Privates Evidenzlogbuch: HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cdff913579d325b3996ceba988bd7ee3b9c7197a141f0f58d677ac29543c8953 -->
+
+### 2026-12-20 – Verlinkte Prüfpfade in Spielkopien (#339)
+
+Basis: `e6dae4cb452ef248769bcb169ba7c50c41b3164e`. SHA-256: Skript `67ac11228e09cd2c3dee727184ce884533541a92eae773c81fed2791fae23346`, Test `210979d150200ddaacebd0325e9addc9b9d40abfd1b368960348c0c1ec713dfa`. Python 3.14.4 auf tmpfs: Regression vorher rot, danach 404 Preflight-Tests ohne Fehler, einer übersprungen. Der lokale Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Verschachtelte Release-Prüfprojekte (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `ecdfa76f33fa6a165cb0fa4804b7474b1d91fa15`. SHA-256: Skript `1111531dbf181e3b7cd07a6def4f7a92ebc87a7bcff4e5aefc2c46900ce205f5`, Test `e6b05ec4dd43ed26aa02f855ec6220f844c357c4faf9554150700bde33034dd2`. Die CLI der Basis lieferte für ein Prüfprojekt unter Assets einer Spielkopie einen Beleg; nach dem Fix verweigert sie das Staging. Python 3.14.4 auf tmpfs: 38 Staging-Tests bestanden. Die lokale Director-Route nannte Android & Release und Tests & Debugging und führte keine Werkzeuge aus. Unity, AAB und Gerät wurden nicht geprüft. Das private Evidenzlogbuch antwortete mit HTTP 403; diese Evidenz mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d41dc3a114881a0d4242964c26be4afa5e44b1c37e0a693388aa0c90f984ca8 -->
+
+### 2026-12-20 – Verkettete Alias-Pfade beim Release-Staging (#339)
+
+Die Pfadprüfung kontrolliert die Orte symbolischer Links und das endgültige Ziel. Zwei CLI-Gegenproben waren vorher rot. Nach einem Review-Hinweis bleibt auch ein relativer Pfad zu einem Nachbarprojekt vom Spiel-Checkout aus nutzbar. Alle 42 Staging-Tests und der statische Unity-Vertragscheck bestehen.
+
+Basis: `7f208e90cf239f0572f79575bba129f87dcaff8d`. SHA-256: `scripts/forge/prepare_release_verification.py`: `c8c24f48b909f9ff4f64349a980f616498381a9a1ecea2cbba87ff278e7f2afe`, `Tests/Preflight/test_prepare_release_verification.py`: `832ffec49d14322060729a9c791c14a67ee532e3ee7208f44cbf336aa1cf614d`. Die zusätzliche Gegenprobe für den relativen Aufruf war auf dem ersten PR-Stand rot. Python 3.14.4 auf tmpfs. Der lokale Neuro Director schlug Android & Release und Tools & MCP vor und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch verweigerte den Zugriff; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Ungültige Elternpfade beim Release-Staging (#339)
+
+Das Release-Prüfskript lehnt `..` nach einem fehlenden Verzeichnis, einer Datei oder einem verwaisten Link ab, bevor es Dateien kopiert. Drei CLI-Gegenproben waren vorher rot. Danach bestanden 43 Staging-Tests und die Preflight-Suite (408 Tests, einer übersprungen). Der Aufruf von einer Spielkopie aus zu einem benachbarten Prüfprojekt funktioniert weiterhin.
+
+Basis: `85d81dc8bbece8e182012f063be87e79e9e868dd`. SHA-256: Skript `3ecdddc737db74ca630cb7db452a12aa671a74eac31b9d97658af1dbb8cf572d`, Test `035313705cf87b4dc640ad31703c13cbe6435c84f74f4bf6984350ebbe2bfaba`. Python 3.14.4 auf tmpfs; der statische Unity/Android-Vertragscheck war grün. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-, AAB- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Zu lange Linkketten beim Release-Staging (#339)
+
+Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trotzdem einen Staging-Beleg. Die CLI prüft jetzt zuerst den Originalpfad. Die Gegenprobe war auf der Basis rot; danach bestanden alle 44 Staging-Tests auf tmpfs. Gewöhnliche Aliase bleiben benutzbar.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a6185625bb18934c3c89efd9677c719f0165cfaa16d04414d96d22355591d3be -->
+
+Basis: `ff057ae6f177a487c8579ad8f99342ebcea5e09b`. SHA-256: Staging-Skript `dc883a538bd9ef80ce9a0c7d7e926525689bf3e98f9719f1ad009a8d3f9f5ebd`; Test `bd346051e50c4cafc894a97f7fedfdc7e76fc9f62bf458197fec12ced6f10f42`. Python 3.14.4. Lokaler Neuro Director: Tests & Debugging, Android & Release sowie Tools & MCP als Vorschläge, keine Werkzeugausführung. Kein Unity-, AAB- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Unvollständiger Release-Prüftreiber (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b2f9a38e95c311d7da4745abb4274a3c18c407e6e8fc49e0a7d2a283b7daccc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5eaf0179487c0bcfad4554767d6beced90cc4489dd9f386b6ec569e5ec8c55a7 -->
+
+Basis: `5f037420d579bf48c8a4b85af8d03239d31829ae`. SHA-256: `scripts/forge/prepare_release_verification.py`: `b2060585d5b2507f3a2e0ff8f46518301516ece1871b71eb34fa13b8460a2c4e`, `Tests/Preflight/test_prepare_release_verification.py`: `13e9294ba0c39d6ecf18617c0ba4ec1a69df5d363363b0009280461cf481deef`. Python 3.14.4 auf tmpfs: Drei CLI-Gegenproben (fehlender Build-Einstieg, Player-Evidence oder Test-Assembly) waren auf der Basis rot und sind mit dem Fix grün. Die lokale Neuro-Director-Route nannte Tools & MCP, Tests & Debugging und Android & Release und führte keine Werkzeuge aus. Kein Unity-Build, Zeitvergleich oder Gerätetest. Das private Evidenzlogbuch war per GitHub-Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8303cc96c1bff9516313f83e8dc4e4c1c9b6ddf9e0f9c082df09adfed38a72b6 -->
+
+
+### 2026-12-20 – Fehlende PlayMode-Tests beim Release-Staging (#339)
+
+Auf Basis `d90a3681bfeb1d47312ff1bfbdf31bd2dd54eeb9` meldete die CLI bei fehlender PlayMode-Testquelle trotz vorhandener Test-Assembly Exitcode 0. Die Gegenprobe verlangt Exitcode 1, den Pfad in der Fehlermeldung, keinen Beleg und kein Staging-Ziel. Nach dem Fix bestanden alle 45 Staging-Tests unter Python 3.14.4 auf tmpfs; der statische Unity/Android-Vertragscheck war grün.
+
+SHA-256: Skript `5725fb79b645dd2e78075e444335c11c98575339a2813f8aca455e4dad8bc46a`; Regressionstest `09c4a2571cf05794a5195d48fa61752b2a14945b43eeacfdcb4965a9082e9d36`. Der Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor und führte keine Werkzeuge aus. Unity, AAB, Gerät und Importdauer wurden nicht geprüft. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); bei Zugang diesen Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Definitionen beim Release-Staging (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fa326f1cf8cd0296077471e150095710056f0d3a4b843a7bacd037e7ba1941e3 -->
+
+Auf Basis `173a8dcc3a8bfa75d7baec8912ba9c4fa277b84b` meldete die CLI für ungültiges JSON, ein JSON-Array und einen falschen Assembly-Namen jeweils Erfolg. Mit dem Fix lehnt die CLI alle drei Fälle vor dem Kopieren ab und gibt keinen Staging-Beleg aus. SHA-256: Staging-Skript `e6368066ebbb315587c24e1a423c1e76bd2b718c3873d4d56e41d1ef16245a54`; Regressionstest `cd7d5594d0876e4fb20f734f0ba92e42d9ce1b45cd7a8d01559f4edf5123819e`. Der statische Unity/Android-Vertragscheck war grün. Der Neuro Director schlug Tests & Debugging, Android & Release und Tools & MCP vor und führte keine Werkzeuge aus. Unity, AAB, Gerät und Importdauer wurden nicht geprüft. Das private Evidenzlogbuch war über die GitHub-Integration nicht zugänglich (HTTP 403).
+
+### 2026-12-20 – PlayMode-Konfiguration beim Release-Staging
+
+Basis `8bb3505243b506630900d5cf3cd6e320dab34aa1`. Beide Gegenproben meldeten ohne die jeweilige PlayMode-Einstellung fälschlich Erfolg. Nach dem Fix: 47 Staging-Tests mit Python 3.14.4 und `TMPDIR=/dev/shm` bestanden. SHA-256: Skript `eb069b7bea529c73c7cb28a0db82681f005b06c6f9be179a9815476072d82163`, Test `4e57bbaa241b8e556490b929df786d748d202b1efce38dfb5881fb03dba49b6b`. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung durch den Director. Unity und Geräte wurden nicht geprüft. Das private Logbuch ist über diese Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Referenzen beim Release-Staging (#339)
+
+Basis `bf62002bf3b4c299830167282d346845ff8d9d9e`. Je eine fehlende Referenz in Runtime, Editor und PlayMode führte vorher fälschlich zu Exitcode 0. Nach dem Fix brechen alle drei Fälle vor dem Kopieren ab. Python 3.14.4 und `TMPDIR=/dev/shm`: 412 Preflight-Tests bestanden, 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `4d3b4571d7337215d42380f72bfe27f5859b54441fc3e09a269709d21804224d`, Test `ee245ab2adde15f4bd02910630d3a08fd8f9ed8f136388f6abeb11964651232c`.
+
+Der lokale Neuro Director empfahl Tests & Debugging sowie Android & Release; er führte keine Werkzeuge aus. Unity-Kompilierung, AAB, Gerät und Importzeit bleiben ungemessen. Das private Logbuch antwortete mit HTTP 403; Eintrag mit PR- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Editor-Plattform beim Release-Staging (#339)
+
+Basis `f4333ebb69777e63d49adb6786cf292a94a39028`. Fehlendes oder leeres `includePlatforms` sowie `["Editor", "Android"]` ergaben vor dem Fix fälschlich Exitcode 0. Jetzt meldet die CLI den Pfad und die erwartete Einstellung, bevor sie kopiert oder einen Beleg ausgibt. Python 3.14.4 auf tmpfs: 414 Preflight-Tests, davon 413 bestanden und 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `b5bc51e8b4a84082fcd0a5a028df9e52a834318247c1973aa39dcdd89e9f77fe`, Test `d5e224fbe0d33b88a4d453bb4788fcbe1a705d3c31cc58812fa1c65c033168d8`.
+
+Der lokale Neuro Director schlug Android & Release sowie Tests & Debugging vor und führte keine Werkzeuge aus. Unity-Kompilierung, Builds, Gerät und Importzeit bleiben ungemessen. Die GitHub-Integration erhält beim privaten Evidenzlogbuch HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – PlayMode-Plattformfilter beim Release-Staging (#339)
+
+Basis `daae54a288b65569c69e1cdff12f8015cf88b892`. Android als einzige erlaubte Plattform, ein expliziter Editor-Ausschluss und zwei fehlerhafte Feldtypen ergaben vorher fälschlich Exitcode 0. Nach der Korrektur endet die CLI vor dem Kopieren ohne Beleg. Alle 50 Staging-Tests bestanden mit Python 3.14.4 und `TMPDIR=/dev/shm`. SHA-256: `scripts/forge/prepare_release_verification.py`: `a90d29260f9a73b55499a71afa41ef8241fdeb0240c1b0f9db5f13bd32b91a6e`; `Tests/Preflight/test_prepare_release_verification.py`: `61faf54ec39de46385c25f43a82c23f1380cfd0a99dbad1476cae4ecb9199688`.
+
+Der lokale Neuro Director nannte Android & Release sowie Tests & Debugging; keine Werkzeugausführung durch den Director. Kein nativer Unity-Lauf, AAB, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch antwortete auf die Zugriffsprüfung mit HTTP 403. Bei autorisiertem Zugriff diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Laufzeitplattformen beim Release-Staging (#339)
+
+Basis: `2c1607bfcc02a9848a02666de2ded9b88cc1aae5`. Drei CLI-Gegenproben lieferten vor dem Fix fälschlich Exitcode 0: nur Editor, nur Linux und ein Linux-Ausschluss in Kleinschreibung. Jetzt endet die CLI vor dem Kopieren ohne Beleg. Python 3.14.4 mit `TMPDIR=/dev/shm`: 416 Preflight-Tests, 415 bestanden, 1 übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `85e47dce61ccb6ffb76e7261bf8f2368f9a7bf0fb4d75aa77b6280467fad7aa3`; Regressionstest `f767257ebba22e943e01e2632eb1476b1d24b68cfcf533b57968a130b3450e13`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a91911637ab537f1163bb61c16951a2aa1c32d2ec1bae007f4865b43aaf8533 -->
+
+Der lokale Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Player-Build, kein Gerätetest und keine Importzeitmessung. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Editor-Ausschlüsse beim Release-Staging (#339)
+
+Basis: `010b0ae4c611bf25eba5c6ad794687247f97083c`. Drei CLI-Gegenproben lieferten vorher Exitcode 0. Mit gemeinsamer Plattformprüfung erhalten sie Exitcode 1, eine Meldung mit Assembly-Pfad und `excludePlatforms`, keinen Beleg und kein Zielverzeichnis. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `a5af32b2ca51dcc05bcb93530c0fe6ac6e14165b9d4f7707dd16c6f29d03debf`; Regressionstest `630400cf037d7075eee0705c22ade82dbbc396dbac243257e3175310827a6dee`.
+
+Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeuge aus. Unity-Build, Gerät und Importdauer sind nicht geprüft. Das private Evidenzlogbuch antwortete mit HTTP 403. Bei autorisiertem Zugriff diesen Eintrag mit den CI- und Merge-Belegen übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Symbolbedingungen beim Release-Staging (#339)
+
+Basis: `e0cd24885b0dfb43d21aaf158ab630aa7ccdc79c`. Je zwei CLI-Gegenproben für Editor und Runtime (eine zusätzliche Symbolbedingung bzw. ein ungültiger Nullwert) meldeten vorher fälschlich Erfolg. Mit dem Fix liefern sie Exitcode 1, eine Meldung mit Assembly-Pfad und `defineConstraints`, keinen Beleg und kein Staging-Verzeichnis. Ein explizit leeres Feld bleibt wie ein fehlendes Feld zulässig. SHA-256: Skript `cf4d406d7492fa954bb20ae06886e9f87aa15272bb2b60368439021c1e36105c`; Test `36fb2310e43574c144657d1b60b8df145008295693d8a196d5663a6739ceaa02`.
+
+Der lokale Neuro Director schlug Tools & MCP sowie Android & Release vor und führte keine Werkzeuge aus. Der statische Unity/Android-Vertragscheck bestand; kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testkennzeichen an Release-Treibern (#339)
+
+Basis: `fe14be598173311fdd777ae2ea2002b024d7e4d5`. Beide CLI-Gegenproben meldeten fälschlich Erfolg und stellten die Treiber bereit. Nach dem Fix meldet die CLI das Feld `optionalUnityReferences` und den Assembly-Pfad, bevor sie Dateien kopiert. Python 3.14.4 mit `TMPDIR=/dev/shm`: 419 Preflight-Tests, davon 418 bestanden, einer übersprungen. Der statische Unity/Android-Vertragscheck bestand. SHA-256: Skript `2f679765a67f1dbde585148966cf1bed32841a87d725229809894d6b934ae502`, Test `775657870a08eafce5d6060664872c793ed706762acf27602ce1c8ad0e5d4d05`.
+
+Der lokale Neuro Director schlug Tests & Debugging sowie Android & Release vor und führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:325cd3d0d88659dde4d29cb4219d89db796635aa44b36178d3a440955760d699 -->
+
+### 2026-12-20 – Unity-Referenzen beim Release-Staging (#339)
+
+Basis: `11ef809ba622786f3bda81a507ad0c3f68520654`. Die drei Release-Prüfassemblies verwenden Unity-Typen. Mit `noEngineReferences: true` meldete die CLI für jede Assembly zuvor fälschlich Erfolg. Jetzt beendet sie sich vor dem Kopieren mit Exitcode 1 und nennt Pfad und Feld, ohne einen Beleg auszugeben. 55 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Skript `9f588dbea266a93d4668ba1c8c8e42e3ccdf0e084f83002165dbeb78b6bfbb93`; Test `72ec738a8e680c4744369df3c7332513596580225d502fbbea6f7cbe1c5750fe`.
+
+Der lokale Neuro Director enthielt sich für Tools, Tests und Android/Release. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch antwortete mit HTTP 403; bei autorisiertem Zugriff den Eintrag mit CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7be5c6e157dd1f54915606b625f3aa7301d80b46bf78ea1904282865c6e92301 -->
+
+### 2026-12-20 – Unity-Referenzen beim Memory-Forge-Import (#339)
+
+Basis: `4fa43093aa4480e1bd52a4a3c49c90f91fe6d30b`. Drei CLI-Gegenproben für fehlerhafte Memory-Forge-Importe meldeten vorher fälschlich Erfolg. Der Fix gibt vor dem Kopieren Exitcode 1 und nennt Pfad und Feld; der paketierte enginefreie Core bleibt gültig. Alle 56 Staging-Tests sowie der statische Unity/Android-Vertragscheck bestanden mit Python 3.14.4. SHA-256: Skript `c90bb33e368150ca27caa6d1a27110a00bf1a029dc824cda7aa3ca9f27421b9a`, Test `5845888dc2e5a73306666ed6cb01e111bacaedd53b73ac31bebbb0668c3b6b2a`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch war aus dieser Aufgabe nicht erreichbar (HTTP 403); nach Freigabe CI- und Merge-Nachweise übernehmen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Zielplattformen importierter Release-Assemblies (#339)
+
+Basis: `4698c7acb52d451727dac649bda36fac92e915e5`. Der CLI-Test zeigte vier Fälle, in denen die Vorbereitung trotz ausgeschlossener Zielplattform fälschlich Erfolg meldete. Jetzt prüft sie Editor, Linux und Android für Core, Integration und Samples sowie den Editor für die Editor-Assembly, bevor sie Dateien kopiert und bevor sie den Beleg ausgibt. Der statische Unity/Android-Vertragscheck war grün. SHA-256: Skript `874a96669b54672dd3c30b0528f823c8c7e6bdbeaa769b0be8e8199386e30aaf`, Test `7fa8afa8d37d8268a8ccee0dc6e922274c3b8b76d59558a17a4aeb2874aeb8e7`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1a979166821b6e9b54eae90e0adc313cc248a1e9be04134613ff6e581610446e -->
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff CI- und Merge-Nachweise übernehmen.
+
+### 2026-12-20 – Abhängigkeiten importierter Release-Assemblies (#339)
+
+Basis: `23363b473a0efdf5048af949104d6816b2096f10`. Die CLI meldete bei drei aus dem Memory-Forge-Import entfernten Assembly-Referenzen fälschlich Erfolg. Jetzt prüft sie die benannten Abhängigkeiten des exportierten Pakets vor dem Kopieren und bei der Abschlussprüfung. Alle 58 Staging-Tests bestanden unter Python 3.14.4 mit `TMPDIR=/dev/shm`. SHA-256: Skript `642e158a47a1b25318b7aefdec34b65266ede3ff71b62c87a417bc67c0465564`; Test `7d7739072c5ff5174c03f39717c1c3ebb56bf8400d4073618e37a62bd6438825`.
+
+Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testbedingungen in importierten Release-Assemblies (#339)
+
+Basis: `2ad7b82259798dba94f3445215243350823fce4c`. Vier CLI-Gegenproben meldeten vorher Exitcode 0 und einen Beleg. Jetzt melden sie Exitcode 1 mit Assembly-Pfad und Feld, ohne Dateien zu kopieren oder einen Beleg auszugeben. Fehlende oder leere Felder entsprechen weiterhin den exportierten Assemblies. Alle 59 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden unter Python 3.14.4. SHA-256: Skript `ad22d9da73d75345f0c9cf30675606b04187510c0699103e2bf9bf8a5b41f1d0`, Test `66804027042832c7900cf554b4dbeaf40197f23ad09260a492f0e7fc4eb151be`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:236e704f2d44a6151ddc8e26bd7f87f7d82b180c3e262cbd69b5de266dd6163f -->
+
+Der lokale Neuro Director verwies auf Android & Release und Tools & MCP; er führte keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); nach Freigabe PR-, CI- und Merge-Belege übernehmen.
+
+### 2026-12-20 – Editor-Assembly im Memory-Forge-Release-Import (#339)
+
+Basis: `c7f853ed0a593fe7ec30cfe6dcc8a4d12a440a28`. Drei CLI-Gegenproben gaben vorher einen Staging-Beleg aus. Der Fix verlangt die Editor-Plattformliste des exportierten Pakets. SHA-256: Skript `c446ad38ac1bc4ada64ca722a231f54ec78a5e0b03a49fe158c73f0619f7854a`, Test `13a8c65bf56a9e1b2575d2960be542c11f39bef8ed1b9f37554adb2813e62186`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Der statische Unity/Android-Vertragscheck war grün. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff CI- und Merge-Nachweise übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5479fe1f50e4ac5ec840574c3273008ef269be8246d3d6548599e6b05775f6bc -->
+
+### 2026-12-20 – Doppelte Assembly-Namen im Memory-Forge-Import (#339)
+
+Basis: `5853d1836eceb60d0c8e7cc4684d4b8f0e43d8d2`. SHA-256: Skript `142740ee9e54f1ee11ff903b479c4e89889247437de55ee6a3eb8d8060832c65`, Regressionstest `66a23c7a94f8be53a0daebf744f18fc3bc045e6921ee1c70726549e2ac7184f6`. Python 3.14.4: Die CLI meldete mit einer zweiten Core-Assembly vorher fälschlich Erfolg. Jetzt meldet sie Exitcode 1 und nennt beide Dateien, bevor sie Treiber kopiert oder einen Beleg ausgibt. Python-Preflight: 426 Tests, einer übersprungen; der statische Unity/Android-Vertragscheck bestand.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8135dbda8cf4b959ef11be5a1037d5d458e687a2491433e6075c61cc378a58d2 -->
+
+### 2026-12-20 – Namenskollision mit Memory-Forge-Prüftreibern (#339)
+
+Basis: `bb7fb1af0bbde0485301822f09e80d8cfca536f2`. SHA-256: Skript `abdf1b39dc99aa9c2aae2a51e2d97115f3eb8debe931fd7b063306c8edb32ff3`, Regressionstest `33198a32b85ad3c8850a210a01b2ce1caa5c8d94844596aa18314ee6679d8a01`. Die synthetische CLI-Gegenprobe gab unter Python 3.14.4 auf der Basis einen Staging-Beleg aus; nach dem Fix bricht sie mit beiden Assembly-Pfaden vor dem Kopieren ab.
+
+Die lokalen Director-Berater für Android & Release, Tests und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Doppelte Assembly-Namen bei zusätzlichen Prüftreibern (#339)
+
+Die Staging-CLI prüft jetzt auch zusätzliche Assembly-Definitionen aus dem Prüftreiber-Verzeichnis. Zwei Gegenproben gaben zuvor trotz einer Namenskollision mit einem Standardtreiber beziehungsweise mit der importierten Core-Assembly einen Beleg aus. Jetzt bricht die CLI vor dem Kopieren ab und nennt beide Pfade.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc166f27c67af84507c76ade6ff7d65d7392b8c6708160af678c22d6d2fef56e -->
+
+Basis: `35940488b97a68166fdd815c6982820e071b076a`. SHA-256: Skript `019c6088333778895c7ce777c14b47a4e5daf4d3ac1742b3f0985d61aeee5810`, Regressionstest `02386c04c57fdc0418a519837e6ab83db57996677429edad6b272ea698185aee`. Die lokalen Neuro-Director-Berater für Testing, Android & Release und Tooling enthielten sich; sie führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege dort nachtragen, sobald autorisierter Zugriff besteht.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:62ce0f3496833f924a8b6aa9a56a0c2842a631609437babf94526399be5c0c3f -->
+
+
+### 2026-12-20 – Engine-freie Core-Assembly beim Release-Staging (#339)
+
+Basis: `c1a757a3fa630dc0d619b7710587eaf84b965beb`. Die Regression reproduzierte unter Python 3.14.4 mit `TMPDIR=/dev/shm` drei Fälle (fehlendes Feld, `false`, Zeichenkette `"true"`), in denen die CLI trotz fehlerhafter Core-Assembly einen Staging-Beleg ausgab. Die Prüfung verlangt jetzt den booleschen Wert `true` vor dem Kopieren und vor der Ausgabe des Belegs. SHA-256: Skript `8bb924cc439e4cb430e31b45871bf660161a5c10a7cad399a22b8de0603ed0a9`, Regressionstest `a8995700c66cbf293befd03a19cc292dd91d1ee4e85bb3cd28f61cfbfe6b8ca7`.
+
+Die lokalen Neuro-Director-Berater für Android & Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Nativer Unity-Build, Gerätetest und Vergleich der Importzeit wurden nicht durchgeführt. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien in Prüftreiber-Ordnern (#339)
+
+Basis: `99d6e68610a247ca6dda98ec8144aad495d394bc`. Python 3.14.4: Die CLI akzeptierte auf der Basis eine zweite `.asmdef` oder eine `.asmref` neben der Editor-Assembly. Der Regressionstest prüft den Abbruch vor dem Kopieren, beide Dateipfade in der Diagnose und die Annahme derselben Dateien in einem eigenen Unterordner. SHA-256: Skript `c425df9cfe583c46756e6741916bb302b7850996fdab6aac7cf0211881fa34ff`, Test `86105904723f7233fd0b84daa728acd37b344907b77b4e2a25a19759c556dcad`.
+
+Das lokale Director-Routing schlug Tests & Debugging und Android & Release vor und führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien im importierten Memory-Forge-Paket (#339)
+
+Basis: `c583d6596ed87689414ac3e0a8f29fdef575eeb3`. Unter Python 3.14.4 gab die CLI mit einer zusätzlichen `.asmdef` oder `.asmref` neben der importierten Core-Assembly irrtümlich einen Prüfbeleg aus. Die Regression bestätigt Exitcode 1, beide Dateipfade und den Abbruch vor dem Kopieren. Dieselben Dateien bleiben in einem separaten Ordner zulässig. Die Regel läuft vor und nach dem Staging. Der statische Unity/Android-Vertragscheck bestand.
+
+Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling enthielten sich. Kein nativer Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:22c379dde7e17970890fd75a33cb846312edc4c2a51d40f4558b469c432e1e07 -->
+
+### 2026-12-20 – Dateitypen importierter Assembly-Referenzen (#339)
+
+Basis: `988b9074ff84a3686cb1ce0e67c5df0a25ddb503`. SHA-256 der geprüften Eingaben: `scripts/forge/prepare_release_verification.py`: `352410286919f13b97444700afab4f1b1bde4924dab1b37a2d832f5e4dd76a29`, `Tests/Preflight/test_prepare_release_verification.py`: `25058bfd521da1343dfdf92e0dcf77705006b5f8630279e8fcdd239f1ebac870`. Vor dem Fix meldete die CLI für eine verlinkte Assembly-Referenz und eine benannte Pipe jeweils Exitcode 0. Jetzt meldet sie Exitcode 1 und den betroffenen Pfad, ohne Prüftreiber zu kopieren oder einen Beleg auszugeben. Die PR-Review ergänzte Gegenproben für ein Verzeichnis mit Assembly-Endung und einen Link darauf: Beide meldeten auf dem ersten PR-Stand Erfolg und werden jetzt abgelehnt. Die dauerhafte Testsuite braucht keine FIFO-Erstellung. Python 3.14.4: Die gezielte CLI-Regression bestand; die Core-Simulation bestand lokal mit 33.678 Prüfungen.
+
+Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Format von Memory-Forge-Assembly-Referenzen (#339)
+
+Basis: `00fbb73e92153c8708c52e9e8a62ff7cad3c4b50`. Python 3.14.4: Zehn CLI-Gegenproben meldeten vor der Korrektur fälschlich Erfolg. Jetzt werden ungültiges JSON, falsche JSON-Strukturen und fehlende, leere oder nicht als Zeichenkette gesetzte Referenzen vor dem Staging abgelehnt. Referenzen per Name und GUID bleiben möglich. Die Auflösung der Ziel-Assembly liegt bei Unity. SHA-256: Skript `2aa6064db40314cf187c7c6c131226ed3a1c2bd0d1197cdad56976427686bd0e`, Regressionstest `05736ba1e0e6ab666edd6de5703f13a29c9a383022c00cf42d90261b4c5057ab`.
+
+Die lokalen Neuro-Director-Berater für Android & Release, Testing und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch; PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Eindeutige Assembly-Felder bei der Release-Vorprüfung (#339)
+
+Basis: `41a87b488916bcdd3c78ef3b38f0ed09c4fd13cd`. Python 3.14.4: Doppelte Felder in der importierten Core-Definition sowie in importierten und mitgelieferten Assembly-Referenzen lieferten zuvor fälschlich einen Beleg. Alle drei Gegenproben erwarten jetzt erfolgreich Exitcode 1, einen Dateipfad und keinen Prüfbeleg. Referenzen per Name und GUID mit eindeutigen Feldern bleiben möglich. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256 der geprüften Dateien: Skript `928b3fbf40525fc6374ce19780352f0bc0c003b587a97d874a929db57a767664`; Regressionen `986e693141dfacac0747d0931307658532eb4e47164b8a423541cdc7faec4cfb`. Die lokalen Berater für Android/Release, Tests und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch war mit der GitHub-Integration nicht erreichbar (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Ungültige JSON-Zahlen in Memory-Forge-Assemblies (#339)
+
+Basis: `3aefdce6c8659912df152adb77e11f9b73664321`. Python 3.14.4: Die CLI gab für eine importierte Assembly-Definition mit verschachteltem `NaN` einen Beleg aus. Nach dem Fix meldet sie den Wert und Dateipfad, bricht vor dem Kopieren ab und gibt keinen Beleg aus. Definitionen und Referenzen verwenden denselben Parser.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fc09a41038a9f7134c68b5e22205287bdc4243da191337d8f0efb700957de500 -->
+
+SHA-256: Skript `2bd26ff27e5b013f23ff01d28889a39c504616cf0aa779555e8c727e9b8e2167`, Regressionstest `5497d21bbcfde914226d9a8b8e0ede7a1cf7e6c4ad1743ccbcedb181b1929ab5`. Die lokalen Neuro-Director-Berater für Android & Release, Tests und Tooling enthielten sich. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch war über die GitHub-Integration nicht erreichbar (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4cdc1212e451bbc3c547531b0717a0761c11a7cffa9bcf3d850f24d222b7c182 -->
+
+### 2026-12-20 – Dateipfad bei JSON-Decoderfehlern im Release-Staging (#339)
+
+Basis: `f66811d0f1848b371bb9c69b42129aa1a620ff78`. Python 3.14.4: Eine zu große Ganzzahl in einer Assembly-Definition führte auf der Basis zu Exitcode 1 ohne Eingabepfad. Die Gegenprobe bestätigt jetzt Pfad und Exitcode 1 ohne Traceback, Kopien oder Beleg. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `0d6cb85a26e438fbc2ff805c7ccade3512a9e3693cdcfc2285a8d39a41a46628`, Regressionstest `ec8651e07d04a1ad0f638df041bf3d985db5b12596eb09338d866073609e9008`. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; Merge- und CI-Belege bei autorisiertem Zugriff dort nachtragen.
+
+### 2026-12-20 – Rekursionstiefe beim Lesen von Memory-Forge-Assemblies (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af4809a601c3ee73df91bfed6dd90bbedd4a1adf3595bb9df6e5518ec35d6bca -->
+
+Basis: `f6171423ba5a548ad31fcd655a8bbd457cd9eae7`. Die CLI-Gegenprobe verwendet den Python-Decoder der Standardbibliothek mit fester Rekursionsgrenze: Vor dem Fix brach die CLI mit einem Traceback ohne Eingabepfad ab. Ein erster Test mit dem nativen Decoder war von der Stackgröße abhängig und erreichte das Limit auf dem GitHub-Runner nicht. Die CLI-Gegenprobe bestätigt jetzt Exitcode 1 mit Eingabepfad, ohne Traceback, Kopien oder Prüfbeleg. Die Fehlerbehandlung gilt für Assembly-Definitionen und Assembly-Referenzen.
+
+SHA-256: Skript `be4be7826892ee0188a826aaa4ce517c838299bcd54382493b7d1472624edc8e`, Regressionstest `4481bafebb698bd95185450c0225adddcd9f451ccf56b72726b49b368d327191`. Der lokale Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch ist für die GitHub-Integration gesperrt (HTTP 403). Bei autorisiertem Zugriff diese Runde mit CI- und Merge-Belegen nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Ordner im Release-Prüfprojekt (#339)
+
+Basis: `43c9144cabcd44402bd04f2e052c09741aa665dc`. Die CLI lieferte zuvor mit einem Ordner `Retired.asmdef` oder `Retired.ASMREF` einen Erfolgsbeleg. Nach dem Fix bricht sie mit Exitcode 1 und dem betroffenen Pfad ab. Sie schreibt keinen Beleg und kopiert keine neuen Dateien. Beide Gegenproben bestanden unter Python 3.14.4; der statische Unity/Android-Vertragscheck war grün.
+
+SHA-256: Skript `288e7129ccc91c33c7849784f96b586dfa814a2f35005e2647479cc1ccf84945`, Regressionstest `41611cef3f2517173e46ac9068118bdd2e122ad6476ce0f3cc0b4161a9da21ac`. Für #339 enthielten sich alle 28 lokalen Neuro-Director-Berater (Snapshot `1150547b8291004bd2e40ab034ea44147ca1c75969f5c12610ed45fcdfc0799a`); keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist für die GitHub-Integration nicht erreichbar (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78bb03613b0f90f5d4eaebe35233033ed51ce3c4a901af95048b08534bef27a7 -->
+
+### 2026-12-20 – Assembly-Ordner in den Release-Prüfquellen (#339)
+
+Basis: `a911036fbfb47b930939c97c776103789d396a7d`. Mit `Extra.asmdef` bzw. `Extra.ASMREF` als Quellordner brach die CLI erst nach dem Anlegen der Zielordner ab. Die Gegenprobe war für beide Varianten rot; jetzt meldet die CLI den Quellpfad und beendet sich mit Exitcode 1, bevor Zielordner oder Prüfbeleg entstehen. Die Gegenprobe in Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `5ce94aee998a395a9f334eb815b8cc15582364187844a74d4781bf8f2f773834`, Regressionstest `fd3be9b75fe0e2922a7f1869d7a02b75f875bfd1d6243577605a51f01f1dda0c`. Die lokalen Neuro-Director-Berater für Testing, Tooling und Android/Release enthielten sich (Snapshot `250158a80e6b78e39875fbfc4d06a57b8119508998506540ad961da87dfc368c`); sie führten keine Werkzeuge aus. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen. Kein Unity-Build, Gerätetest oder Importzeitvergleich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – C#-Ordner in der Release-Vorprüfung (#339)
+
+Basis: `7116678956139d929d998a837268913a95d94b81`. Die CLI meldete für `Extra.CS` im Checkout (mit verschachteltem C#-Skript) und für `Retired.cs` im Ziel fälschlich Erfolg. Beide Fälle erwarten jetzt Exitcode 1 mit Pfad und ohne JSON-Beleg oder neue Dateien. Alle 74 Release-Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `ac041ddd30e3ae654affd467d3cb2e1094be772866d22eecdd52cafbc807d699`, Regressionstest `ebfdcc974b2a43e5955cf36b36475d7e70e5d918fe3bd3c67428268abed89ba5`. Der lokale Neuro Director verwies auf Android & Release, Tools & MCP und Tests & Debugging; er führte keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Unterordner im Memory-Forge-Import (#339)
+
+Basis: `59acd765e6d623ec2fa8a2404e31f305a0afa011`. Ein Paketunterordner, der auf einen externen Ordner mit Assembly-Definition zeigte, ergab vorher Exitcode 0 und einen JSON-Beleg. Die Gegenprobe unter Python 3.14.4 bestätigt jetzt Exitcode 1 mit Pfad, ohne Kopien oder Beleg; der entsprechende lokal kopierte Ordner bleibt gültig. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `ff2bcf2df984c7cee054ad46d4c7cefc0aad605705a1c85fd4121273c2f37b7b`, Test `20257722613d4201cc9d85a3170841c3de3aa08df326e895ec2982ba74a6a604`. Die lokalen Berater für Tests, Android/Release und Tooling enthielten sich (Snapshot `844e7006f866865bb0886411a7a404de8a360bf00872495a3e22ff6fe5ad693a`); sie führten keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte C#-Dateien im Memory-Forge-Import (#339)
+
+Basis: `89bd1e575c48265492dd9c3a1a7bef892580aef4`. Eine C#-Datei im Paket mit Verweis auf eine Datei außerhalb des Prüfprojekts lieferte mit Python 3.14.4 fälschlich Exitcode 0. Dieselbe CLI-Gegenprobe bestätigt nach der Änderung Exitcode 1 mit Pfad, ohne Kopien und ohne Prüfbeleg. Die lokal kopierte Datei wird akzeptiert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b0f48883411b177d957c61fc796b4c763a082717c7fe8fd008e8e604c5706b84 -->
+
+SHA-256: Skript `0fc5e8e5d0b48430980efc2ebd6df29d1d4f554e421caeb81ff9f0a9ad16c2da`, Regressionstest `cb6274cf12d06bb95f1df0ec83a99eb0dff1ce5a8ca41b0b7834b7f8d24d14bb`. Die lokalen Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `41762be750f420d248e42ab6fa7d0eeb425ac356032b1f6908c54380deb87045`) und führten keine Werkzeuge aus. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Der Zugriff auf das private Evidenzlogbuch scheiterte mit HTTP 403; bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63dc566c98a2e5c9cdffa1f42f71d26d8b7b98686e54a91f09cb76aad32c54fd -->
+
+### 2026-12-20 – Leere C#-Treiber in der Release-Vorprüfung
+
+Basis: `c69053c23e384e2629febdde571526f8e39deac5`. Python 3.14.4: Die CLI akzeptierte zuvor drei leere Pflichtdateien (leer, Leerraum, UTF-8-BOM mit Zeilenumbruch). Nach dem Fix meldet sie die betroffene Datei und schreibt weder Treiber noch Prüfbeleg. Eine zusätzliche leere optionale Datei bleibt zulässig.
+
+SHA-256: Skript `5b5d180231ce567bb1f22d5d3b71742b05c86880bba925d15e04999980f1fbc7`, Test `673f52b872506740380a697704097a56e8fd9885fc136ada3ca57dccfc9240c1`. Der lokale Director schlug Android & Release vor, ohne Werkzeuge auszuführen. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – C#-Ordner im Memory-Forge-Import (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `f0a70fb53d38a198729eac0479fb5fb89e1774ca`. Die neue CLI-Gegenprobe war auf der Basis rot (Exitcode 0 für `Core/Shared.CS` als Ordner). Sie erwartet Exitcode 1 mit Pfad, ohne Prüfbeleg oder Staging, und bestätigt, dass eine reguläre Datei am selben Pfad zulässig bleibt.
+
+SHA-256: Skript `6f51b674c220376c26bad3e47ba9992028875add6baa633153ecd96063a2cbdb`, Test `1fa090920a61b0516234cbeae7829261cc5a338345dad4823edd715dd519d794`. Alle 28 lokal konsultierten Neuro-Director-Berater enthielten sich (Snapshot `07c445c4b8647e5338701963761ba1741cd1a3b3ed174cb64ae39a6c34f6e64d`); keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist für die GitHub-Integration gesperrt (HTTP 403); CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-embedded-image-view-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Verweise eingebetteter glTF-Bilder
+
+Basis: `ed70c57bd7928577d37e2be4d4c49c71821ce2ac`. Mit Python 3.14.4 meldete der Worker für fünf ungültige Bildverweise vor dem Fix fälschlich `ready`. Seit dem Fix meldet er `failed`, schreibt einen glTF-Auftragsfehler und veröffentlicht keinen Export. Alle 11 Warteschlangentests einschließlich gültiger eingebetteter und dateibasierter Bilder sowie der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `fe77306a7215a4c7f8a84e2526f65cc6b21ee91d5029a3ceda974e541afab918`, Test `5a4347c14e6a37734a652381bf5f7f92886a65c4f2bf2365ae8a573e188e686c`. Director-Beratung für Asset-Pipeline, Tests und Tooling: keine Empfehlung und keine Werkzeugausführung (Snapshot `4965c14b7df79218738a16279c63afbb8f73ec3c9c29980f2ef6edc170c33492`). Die Prüfung betrifft die Referenz auf den Ausschnitt. Keine vollständige glTF-Validierung, kein nativer Blender- oder Unity-Lauf. Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-core-reference-list-20261221"></a>
+
+### 2026-12-21 – Referenzlisten in der Release-Vorprüfung (#339)
+
+Basis: `495ac49677c6b51be092ab51389d419d3227a57f`. Die CLI akzeptierte `null`, einen String und eine Liste mit einem booleschen Wert als `references` der Core-Assembly und gab einen Erfolgsbeleg aus. Der Regressionstest verlangt Exitcode 1, den Pfad der Assembly und weder Beleg noch gestagte Dateien. Bestehende Anforderungen an abhängige Assemblies bleiben gleich; eine Core-Assembly ohne Referenzen bleibt zulässig.
+
+SHA-256: Skript `2d595413409f00fcac883d87548a2f25aae74a9b28b746c6886dd17c0e8ea48d`, Test `9a858eeb97baaeade0f739bd8d1bcd9d0cf770592858d708cba8bd60f9740593`. Der statische Unity/Android-Vertragscheck war grün. Der lokale Neuro Director enthielt sich für Tests, Tooling und Android/Release (Snapshot `add88d971654e98ae7aa9067d23be845db340fd011c2c82c18bf2c94a5f07dd3`). Kein Unity-Import, AAB-Vergleich oder Zeitmessung für #339. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Referenzlisten zusätzlicher Release-Assemblies (#339)
+
+Die Release-Vorprüfung validiert Referenzlisten jetzt auch bei zusätzlichen Assembly-Definitionen im Memory-Forge-Import und in der Treiberquelle. Sechs Gegenproben aus beiden Verzeichnissen lieferten vorher Exitcode 0; nach der Korrektur liefern sie Exitcode 1 mit Dateipfad, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben.
+
+Basis: `26383c9d862ae8982bacc5b007558b903d8e7562`. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden. SHA-256: Skript `c58e71936ef6f7eacffe39b518458ea74c3331e44cb195d5bdec764379497bda`, Test `cfde9138d98610988cccac7b21826a8d619de915f276a1a786ff5b709175ec6f`. Der lokale Neuro Director enthielt sich für Tests, Tooling und Android/Release (Snapshot `79d6404c006751e90ab883e323c55051e607339b964f1ea2486f6ef688ba4596`). Kein Unity-Import und kein AAB-Vergleich. Das private Evidenzlogbuch verweigert dieser Integration den Zugriff (HTTP 403); bei autorisiertem Zugriff inklusive PR- und Merge-Belegen nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-extra-platform-filters-20261221"></a>
+
+### 2026-12-21 – Plattformfilter zusätzlicher Release-Assemblies (#339)
+
+Basis: `6963f4425566a4171e50e6253bf72c1783d4a802`. Die Release-Vorprüfung akzeptierte zuvor in zusätzlichen Assembly-Definitionen einen String statt einer Include-Liste, einen booleschen Eintrag in der Exclude-Liste und zwei gleichzeitig befüllte Filter. Der CLI-Regressionstest reproduzierte dies im importierten Memory-Forge-Paket und in der Treiberquelle. Mit der Korrektur geben alle sechs Gegenproben Exitcode 1 mit Dateipfad zurück, ohne Dateien oder einen Prüfbeleg zu schreiben. Jeweils ein gültiger Include- oder Exclude-Filter bleibt erlaubt. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `f2d35a0f775cbec515a5693cc0766abd8c1fed2de7bc45859188f22689c2fd64`, Regressionstest `79d4c697afa6241512f8377a57142458fbe24c1b6f7aa254d3a60ef30ca80a7a`. Die Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `b2efecf207caee3269dc613d9611bed602cec1def58afb53e6e7c937b03a76cb`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-define-constraints-20261221"></a>
+
+### 2026-12-21 – Define Constraints in zusätzlichen Release-Assemblies (#339)
+
+Basis: `0d3050f231fcec44cb4aa9013dfb03796aff5faa`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `defineConstraints` im Memory-Forge-Import und in der Treiberquelle. Der Regressionstest zeigte sechs falsche Erfolgsmeldungen. Die Vorprüfung erwartet jetzt eine Liste von Strings und weist die sechs Fälle mit Dateipfad zurück, bevor Dateien gestagt werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültige Bedingung mit Negation und Oder bleibt erlaubt. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:203dff0f08905180634dd79af7ff3672d3a6baa896a9c069ddb28ec2c3eef4fd -->
+
+SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b4`, Regressionstest `bbfbb03ff817b6c420f8bceb7618d147e992b93052991880a4b39b81dc01cd97`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `7616a66dec8520cc89cc69de82d712cc75caf3e3d84e2fb99184b9bf380104ab`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen. Kein Unity-Import, AAB-Vergleich oder Importzeitvergleich.
+
+<a id="release-optional-unity-references-20261221"></a>
+
+### 2026-12-21 – Optionale Unity-Referenzen im Release-Vorabcheck (#339)
+
+Basis: `c1903d80af895c2ff80aefa30fc59cc362562f00`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `optionalUnityReferences` im importierten Paket und in der Treiberquelle. Der Vorabcheck erwartet jetzt eine Liste von Strings. Python 3.14.4: Der Regressionstest weist alle sechs Fehler vor dem Kopieren mit Dateipfad und ohne Ausgabe eines Erfolgsbelegs ab; eine gültige Liste bleibt in beiden Verzeichnissen erlaubt. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7562da48fbc80d11d83d0bfd48e73f7976a31a6aba6c3a73dbfbddb3c0f62a71 -->
+
+SHA-256: Skript `01100237abc119cf6c87a91b601be329431f481b5da3f9f91105d7ef00784086`, Regressionstest `6cad044ac0941e5dcf5d8d5d7333a52845cfb86f1685d22e660ccf20fb3c498f`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `88e0d4340f1e1ac4a4ace9e88e5e70ff86b0b64313a550fd0e9d8fa6d4864d1e`). Das private Evidenzlogbuch ist über die GitHub-Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Messung der Importzeit bleiben offen.
+
+<a id="release-assembly-boolean-flags-20261221"></a>
+
+### 2026-12-21 – Boolesche Schalter im Release-Vorabcheck (#339)
+
+Basis: `b647526bb828ee400b1dd7c24ba5dd56fada8899`. Der CLI-Regressionstest reproduzierte acht falsche Erfolgsmeldungen für `allowUnsafeCode`, `autoReferenced`, `noEngineReferences` und `overrideReferences` in Paket und Treiberquelle. Die Vorprüfung weist die Fälle mit Feld und Dateipfad zurück, bevor Dateien kopiert werden oder ein Erfolgsbeleg ausgegeben wird; gültige boolesche Werte bleiben zulässig. Die bestehende Vorgabe für Unity-Engine-Referenzen bei Pflicht-Assemblies bleibt erhalten.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4770eb0aae9a42fe76e11b52c7e6ba8af953cd7c4a16d595939f677d1a89f731 -->
+
+SHA-256: Skript `d5f3c824ad677e97c99677fda50042dc73939a457be35e325d7716f951861963`, Regressionstest `c2a8f99110d7b7f4c83526476236c6cec4c982028a6788fff939deb8f73364d5`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `9d2013b151d61e630f51b12f69df45ac3cdf707cd601f4a51d48ba59ca1238c5`); keine Werkzeugausführung durch die Berater. Das private Evidenzlogbuch war für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-precompiled-references-20261221"></a>
+
+### 2026-12-21 – DLL-Referenzen im Release-Vorabcheck (#339)
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fcb2af8c4eb12ad4b0bd4a0f119d34516523b8dea5cb2c01d3833b83c4af79e8 -->
+
+
+Basis: `c8ee0cd24b98aebfbdd686770dd2a25de765396c`. Der CLI-Regressionstest reproduzierte sechs falsche Erfolgsmeldungen für `null`, einen einzelnen String und eine Liste mit booleschem Eintrag. Der Vorabcheck erwartet gemäß [Unity-Dateiformat](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-file-format.html) eine Liste von Strings und meldet Feld und Dateipfad, bevor Dateien kopiert werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültig typisierte Liste bleibt erlaubt. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `47a44eef2a001d8649ffe2239ebfae4f2e296095c2f3fee15d00f68465212acb`, Regressionstest `05eb4324b7cbeb51990daf067c34d3501b0325f1cff43e59cf2671d0297807a0`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `4919baed086ef520823d19e76001aff32c55ca8249f9f0abb32bca5b02b778ee`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Messung der Importzeit bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<a id="release-version-defines-20261221"></a>
+
+### 2026-12-21 – Versionssymbole im Release-Vorabcheck (#339)
+
+Basis: `47d520d17bdb7d2b3d5588705c8ba192b913a2ff`. Die CLI meldete bei zehn fehlerhaften `versionDefines` in importierten Paket- und Treiber-Assemblies Erfolg. Die Vorprüfung verlangt gemäß [Unity-Dateiformat](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-file-format.html) eine Liste von Objekten mit den String-Feldern `name`, `expression` und `define`. Die Regression prüft Exitcode 1, Dateipfad und ausbleibendes Staging samt fehlendem Erfolgsbeleg; ein korrekt typisierter Versionsbereich bleibt zulässig. Die Auflösung der Ressource und des Versionsbereichs bleibt Unity überlassen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e661abf34d5251c2395268aa9014fd582a7279a408c8583af98f3eb3d0c4d08c -->
+
+SHA-256: Skript `e44b1187d79b4545c6bc94e63cd943309a1f98f2771fba2725bfbcd558d2d39e`, Regressionstest `bbfa36150b5d89dcccf0027cd833bec149f921f70bd5d067eda350a664705779`. Die lokalen Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `2062b539b31e546aa675d3b39785a723f64e6c7a3592095ce19462a8f589afd8`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-empty-assembly-references-20261221"></a>
+
+### 2026-12-21 – Leere Assembly-Verweise im Release-Vorabcheck
+
+Basis: `d889f65c126349c93a2d41e1d77b16fc2a7a869e`. Der CLI-Test zeigte vier falsche Erfolgsfälle: ein leerer Eintrag und ein Eintrag nur aus Leerraum neben einer gültigen Referenz, jeweils im importierten Paket und in der Treiberquelle. Unter Python 3.14.4 lehnt die CLI alle Fälle mit Exitcode 1 und Dateipfad ab, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben. Der statische Unity/Android-Vertragscheck bestand. Leere Listen bleiben zulässig; Unity löst weiterhin Referenzen auf.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b7fd9cbd2f3c32a85617d0665beb6aac8467fb672fb329bc08bdde9672722ff -->
+
+SHA-256: Skript `4392c1ea787fd1d153a354585bd2cafe3dd381b37f156a4da122efff8954b88c`, Test `ae1d8961e7240d74124870ac650e93e69d28a9c980a2b168c895cfce8769f838`. Die lokalen Berater für Assets, Tests, Tooling und Android/Release enthielten sich (Snapshot `b142c9891732ce4b0a94ac9cf815622b977f268d1be7f32509d5b93b95dc3502`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-reference-forms-20261221"></a>
+
+### 2026-12-21 – Einheitliche Referenzform im Release-Vorabcheck (#339)
+
+Basis: `46bb14714878eae96b88b865435bab4bedd3b3be`. Laut [Unity-Dateiformat](https://docs.unity.com/en-us/engine/6000.0/manual/programming-environment/script-compilation/assembly-definition-files/file-format#assembly-definition-file-format) muss eine Assembly-Referenzliste durchgehend Namen oder GUIDs verwenden. Der CLI-Regressionstest zeigte vier falsche Erfolgsmeldungen (beide Reihenfolgen, jeweils in Paket und Treiberquelle). Danach werden alle vier Fälle vor dem Kopieren mit Dateipfad und ohne Erfolgsbeleg abgelehnt. Reine Namenslisten und reine GUID-Listen bleiben erlaubt. Der statische Unity/Android-Vertragscheck bestand unter Python 3.14.4.
+
+SHA-256: Skript `95cb9aa27f58842219809181cc6c1d2297e88accd287b27795637ce806c090ee`, Test `db9cfc960578c800ac6fa572543f49cbf955e9df4b000a0f2132f5935987360a`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `2c39876bac53effec25ec1c1939d3bea88e2e44ec5e502180a039830fb196a8e`). Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-assembly-guid-format-20261221"></a>
+
+### 2026-12-21 – GUID-Format im Release-Vorabcheck (#339)
+
+Basis: `a8ac88a4b41a8606c04dcec471d18b05a0474897`. Der CLI-Test zeigte zwölf falsche Erfolgsmeldungen für leere, zu kurze oder nicht hexadezimale GUIDs in importierten Paket- bzw. Treiberdateien. Der korrigierte Vorabcheck weist alle Fälle vor dem Kopieren mit Dateipfad und ohne Quittung ab. Die bestehenden CLI-Gegenproben für gültige Namens- und GUID-Verweise bestehen. Unity löst die Verweise weiterhin auf; siehe [Unity-Dateiformat](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-file-format.html).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0e58eead9b2ed541e482688fdf7ac7c4cd8953d8b75d4b6a2ee4333ae3fb6b06 -->
+
+SHA-256: Skript `248725305919eb233ddd91d42eecf56d161a03fb6e6c65b15c6ff2fe0894708b`, Test `1eead20bc1df730ab775227fa95451562ed16fa85e2e37c40af549bd4503da96`. Lokale Director-Route: Tests & Debugging und Android & Release; keine externe Beratung oder Werkzeugausführung (Routing-Nachweis `0ef30765d4d34071b0feee2973d5dac59e073b913868bb85e487918e11e4c8ad`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<a id="release-assembly-name-case-20261221"></a>
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:63c38d8f5ae607c6e90dea203ddd9547a59c0715481d60dd7d6cb43b1018c954 -->
+
+<a id="release-linked-tools-20261221"></a>
+
+### Release-Vorabcheck: Verlinkter Tools-Ordner (#339)
+
+Basis: `a171346fa53832c95e1efc5c023b20b0d87f0d5e`. Der CLI-Test mit einem verlinkten Checkout-Ordner `Tools` reproduzierte Exitcode 0 und einen Erfolgsbeleg für externe Quellen. Mit der bestehenden Symlink-Prüfung auf beiden Pfadkomponenten meldet die CLI den Link und bricht vor dem Staging ab. Die Prüfung gilt auch für den erneuten Quellscan vor dem Erfolgsbeleg.
+
+Python 3.14.4: 175 gezielte Tests bestanden mit `TMPDIR=/dev/shm`, nachdem das Standard-Temp-Verzeichnis Fehler mit veralteten Dateireferenzen gemeldet hatte. Der statische Unity/Android-Vertragscheck und 33.678 deterministische Core-Prüfungen (.NET 8.0.428) bestanden.
+
+SHA-256: Skript `d23bca77611f9308ce63341e440486a383e4c1b005616c331fcb3a71e3b63cf4`, Regressionstest `27137a751a27aa3d6492d0537e9350f49527d17c44bdb033ef1cb4286912ef9f`. Der lokale Director ermittelte Tooling, Tests und Android/Release als Kandidaten (Snapshot `3e54bcfd76689ffec45c1e081ef785715b546b4270d2020eff2ed868facdf897`); kein Berater führte Werkzeuge aus. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+### 2026-12-21 – Doppelte Assembly-Namen im Release-Vorabcheck (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `13555d821e294eca16966f8138d902a64b2e161b`. Der [Unity-Loader](https://github.com/Unity-Technologies/UnityCsReference/blob/46facbc0f07fac302eeeb4a798829087fde2e0ee/Editor/Mono/Scripting/ScriptCompilation/LoadingAssemblyDefinition.cs#L89) erfasst Assembly-Namen in Kleinschreibung. Drei CLI-Fälle meldeten vor der Korrektur fälschlich Erfolg. Der korrigierte Vorabcheck wies sie mit beiden Dateipfaden ab, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben. Der statische Unity/Android-Vertragscheck bestand unter Python 3.14.4.
+
+SHA-256: Skript `5cba90502e1a7a83418989742147c358e07d9e69751255b2459c54e9b38ea217`, Test `e66031b17152a89dc945be7df665f9ae10e2cece9067a9b1912096599fc69c27`. Lokale Director-Route für Tooling, Tests und Android/Release: nur Kandidaten, keine externe Beratung oder Werkzeugausführung (Snapshot `1cdee940422af5e96367835c8ca566588de696afb55ad3aa06dad8b3f565ac46`). Das private Evidenzlogbuch ist für die Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Spielerfigur und Ausrüstung im privaten Unity-Profil
+
+Basis `09233af205b51688d8de713a1da6f887f40fc12f`, lokal geprüfter Code `8229c2fe5ced43c39caec280a879603ef57ee76a`. Die neue Spielerfigur nutzt eine eigene Bewegungssteuerung für Stand, Lauf und Schlag. Das Kampfmodell berücksichtigt den Wechsel von Bogen zu Schwert. Schulterteile, Bärenfell und gemischte Kleidungsstücke folgen dem neuen Skelett. Der Wachmann behält seinen bisherigen Körper. Die gemeinsam genutzten Animationen und der Simulationskern bleiben unverändert.
+
+Unity 6000.6.8f1 in separater Projektkopie mit privaten Ressourcen. 9 Grafiktests und 16 weitere PlayMode-Tests bestanden. Geprüft wurden 78 Waffen, 48 Teile in sieben Sets, 27 weitere regionale Gegenstände, Mischkleidung und Speicherstand. Die Anprobe setzt den Besitz gezielt voraus. Sie belegt keine vollständige Questdurchquerung. Im EditMode bestanden 8 Prüfungen. Die Prüfung für ein fehlendes Wachmodell wurde bei vorhandener Quelle übersprungen und zuvor getrennt ohne das Modell bestanden. Lokaler Test Guard und 33.863 Core-Prüfungen bestanden. Das Schlagbild zeigt nach der Korrektur nur die offene Halsmitte. Die Prüfungen und privaten Ressourcen sind im privaten Logbuch revisionsgebunden beschrieben.
+
+Vor dem Tester-Release die aktuelle Hauptrevision abgleichen, die privaten Spieldaten zur geprüften Fassung übernehmen und die geschützten Prüfungen abwarten. Der Prüflauf umfasst keinen Android-Build, keine Geräteprüfung und keine Veröffentlichung.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-driver-path-case-20261221"></a>
+
+### Release-Vorabcheck: kollidierende Treiberpfade (#339)
+
+Basis: `2d2ad69176f61e554a724c792c1127b3ef8b6c91`. Der CLI-Test reproduzierte Exitcode 0 mit Erfolgsbeleg für zwei kollidierende Dateinamen und für zwei kollidierende Ordnernamen. Jetzt brechen beide Fälle vor dem Kopieren ab und nennen beide Pfade. Die Prüfung gilt auch beim erneuten Quellscan.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2bd3642d427e2b0e460ce37436dfe50cf963a42cef3973254dad5538f2a54129 -->
+
+SHA-256: Skript `044de50dcae48a097e8ab554c2498a4a3df2357ca7797a24d75e071b38863cf4`, Test `19ab760252f0ef8ac99abd43ca51c261df89d8136c99d14ea8d87d135f87436f`. Die lokalen Director-Berater für Tooling, Tests und Android/Release enthielten sich (Snapshot `53bd799616ade5a7f764d7515afc440767f0b72094276f2818707a033c1e580c`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); Merge- und CI-Belege dort bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung bleiben offen.
+
+### 2026-12-21 – Pfadkollisionen im Release-Ziel (#339)
+
+Basis: `81cca90fbd53c67b4b6ec80b742e38f9d606c090`. Eine vorhandene Datei bzw. ein Ordner mit Unity-Metadaten namens `editor` ließen die CLI zuvor erfolgreich neben dem geplanten `Editor` stagen. Beide Gegenproben schlagen jetzt vor der ersten Änderung fehl und geben keinen JSON-Beleg aus. Ein Wiederholungslauf mit zulässigen Metadaten und die statische Unity/Android-Prüfung bestanden (Python 3.14.4; temporäre Testprojekte auf tmpfs). Die Zielprüfung läuft auch vor der Ausgabe des Belegs.
+
+SHA-256: Skript `a08b6c9a91ad11b671e5dd1574f3bcbc5cf4a2ffd312a1fa3cec3cd5d0e663e2`, Test `933ea8b702b689f6ff15bdd2acd1167d264ee762b957228b77869e19ba1ae8a6`. Die lokale Director-Route empfahl Android & Release und Tools & MCP; sie führte keine Werkzeuge aus. Das private Logbuch ist für diese Integration gesperrt (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff übernehmen. Unity-Import, AAB-Vergleich und Zeitmessung für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-staging-root-case-20261221"></a>
+
+### 2026-12-21 – Schreibweise des Release-Staging-Ordners (#339)
+
+Basis: `5baf8b856c45414c7ec9096d43d2d8a984831a73`. Eine Datei und ein Ordner namens `forgereleaseverification` erhielten im CLI-Test jeweils fälschlich Exitcode 0 und einen JSON-Beleg. Die CLI prüft jetzt den tatsächlichen Eintrag in `Assets` vor dem Kopieren und beim erneuten Scan vor dem Beleg. Der Regressionstest belegt Exitcode 1, leere Standardausgabe und unveränderte vorhandene Inhalte. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:204fc161fcb515cc111151f67d856326014eb8f9a7b81006d9f1dec39828d7ea -->
+
+SHA-256: Skript `58bf436cb8704977779b28a05fe075ff2f02e61f0a6b8722c340ffd3db0821de`, Test `8bceec36dfb01469da786f89401aab545ca4a3c0f302faca535bcb6d5135904e`. Der lokale Director empfahl Tests & Debugging und Android & Release; das Routing führte keine Werkzeuge aus (SHA-256 `936b9c442f764d64038465c6b759b019c97f3c43153f6c609319c5bd2552c512`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung zu #339 bleiben ausstehend.
+
+<a id="release-imported-compile-path-case-20261221"></a>
+
+### 2026-12-21 – Pfadkollisionen im importierten Release-Paket (#339)
+
+Basis: `ea483fa2e2700bb5a74f5388ba95e02c14ae13bc`. Der CLI-Test reproduzierte zwei falsche Erfolgsbelege: für zwei gleich geschriebene Dateipfade mit anderer Großschreibung und für Quelldateien in zwei nur in der Großschreibung verschiedenen Ordnern. Beide Tests bestätigen jetzt Exitcode 1, leere Standardausgabe, beide Pfade in der Fehlermeldung und ein unangetastetes Ziel. Die Prüfung läuft beim ersten und beim abschließenden Paketscan.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9b5b9ab66d9835d7d763481ea55709848be7aecb9deacb6ee3523deeb455d9b3 -->
+
+SHA-256: Skript `bc4b9fda3345a071fcef921f96b0db8416ac77b70ed25c3207bf3286e6e58a48`, Test `f112e8d26dadefe7a2c3e7a7f8c1482562ad5625fa961989d6db170b0ecaa0ca`. Statischer Unity/Android-Vertragscheck bestanden. Lokale Director-Berater für Tooling, Tests, Android/Release und Asset-Pipeline enthielten sich (Snapshot `7cd7a0ef048c912f5c9b0eaa79f41ff2ffb1a8756748aae8ef67e76b37a547e0`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Importzeitmessung bleiben ausstehend.
+
+<a id="release-import-roots-20261221"></a>
+
+### 2026-12-21 – Doppelte Importordner im Release-Vorabcheck (#339)
+
+Basis: `dc211821d38ece74ea408b37c7b6cd7fa189964d`. Der CLI-Regressionstest erzeugt getrennt einen zweiten Namespace- bzw. Paketordner mit abweichender Großschreibung. Beide Fälle meldeten auf der Basis Exitcode 0 mit JSON-Beleg. Nach der Korrektur melden sie Exitcode 1 mit beiden Pfaden, ohne Ausgabe auf stdout und ohne Staging-Ordner. Die Prüfung gilt beim ersten und beim abschließenden Paketscan.
+
+SHA-256: Skript `53f17a3de805afd5daa6d58363e86b89eda9645c1a819c8c385d9c9717a76166`, Regressionstest `61497f1117ad80548a58d63b3c25b67ab59ae062f23e75c9c1b11ee91bdbe0a4`. Die lokale Director-Route schlug Tests & Debugging sowie Android & Release vor, ohne Werkzeuge auszuführen (Snapshot `5e26002a6d880806d34c4cb68166080e03be0ef57bd6ab007c39483c5d6f2b52`). Das private Evidenzlogbuch ist für diese Integration nicht zugänglich; PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Importzeitmessung stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-import-compile-folder-alias-20261221"></a>
+
+### 2026-12-21 – Alias eines Compiler-Ordners im Release-Import (#339)
+
+Basis: `c37d2a55d2b331350bdbf42facded8042d8078de`. Auf der Basis akzeptierte die CLI `Probe/Example.cs` neben `probe/README.txt`, schrieb die Treiber und lieferte Exitcode 0 samt JSON-Beleg. Mit der Korrektur meldet die CLI beide Pfade, liefert Exitcode 1 und schreibt weder Beleg noch Staging-Ordner. Derselbe Paketscan läuft vor dem Staging und vor der Ausgabe des Belegs.
+
+SHA-256: Skript `c135684f7a55c89d67517de515c2350b31f90b352b08536b440b59302385860e`, Test `000fd467b7bdca55dd75f0153e23adba1b4432bcfc7a9577f27aa2d1212016a4`. Python 3.14.4, temporäre Projekte auf tmpfs. Der lokale Neuro Director schlug Android & Release und Tools & MCP vor; das Routing führte keine Werkzeuge aus. Das private Logbuch ist über diese Integration nicht erreichbar (HTTP 403). PR- und CI-Belege können bei vorhandenem Zugriff nachgetragen werden. Unity-Import, AAB-Vergleich und Zeitmessung bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Ordneralias im Release-Quellbaum (#339)
+
+Basis: `6ae92286e10ef51e317b66f1aab3dfec3934211f`. Der CLI-Test fügt einer isolierten Kopie des Treibers `editor/README.txt` neben `Editor` hinzu. Auf der Basis lieferte die CLI Exitcode 0 und JSON. Mit der Korrektur liefert sie Exitcode 1, nennt beide Ordner und erzeugt weder einen JSON-Beleg noch einen Staging-Ordner. Die Quellenprüfung läuft vor der ersten und vor der abschließenden Validierung des Stagings.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b56840d993d734e4e4de3b0c9fe5a532cd7d172d413e5a87da4882319bb43903 -->
+
+SHA-256: Skript `d0cffdc1b13c533e9702e7762317b7ce70f3d82287ba8d1b6a2c9bd155cf86d4`, Test `a07a94e4a3b7335c4f33f2c0d4832adc48fcc03a9b0788a440262b49b834fc85`. Der lokale Neuro Director schlug Android & Release sowie Tests & Debugging vor; er führte keine Werkzeuge aus (Snapshot `aaccf240bb7e7ede89ec7322d6950e00fe2f8cb26275fa5f2d61642da8ace9e6`). Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch. Unity-Import, AAB-Vergleich und Zeitmessung für #339 stehen aus.
+
+### 2026-12-21 – Assets-Pfad im separaten Release-Prüfprojekt (#339)
+
+Basis: `2e136a258803c73f3587371634f7ad6612aa787b`. Die neue CLI-Gegenprobe mit `Assets` plus `assets` erhielt vorher Exitcode 0 und einen Staging-Beleg. Jetzt erhält sie Exitcode 1 mit beiden Pfaden, ohne Standardausgabe und ohne Staging; die vorhandene Datei bleibt erhalten. 98 Tests der Release-Vorabprüfung und der statische Unity/Android-Vertragscheck bestanden unter Python 3.14.4.
+
+SHA-256: Skript `869ad31a83461b05587e9a445cbf61806757d48561051182a889510deceb0a56`, Test `77b2ab8307987673d80f4686f548c5f278ede345816570b5d207fcd4a14cd11a`. Die lokalen Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `1552f4c5620411ebd7ca6c48c61845a18d878bb35fcbefc749441176973c3ea9`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung stehen aus.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fef8b38b9207fbb721e3bc96f73ab3e6e00296dad732c0ac2fa0a0ef3ead4d88 -->
+
+### 2026-12-21 – Quellordner im Release-Vorabcheck (#339)
+
+Basis: `921b5f2ab5d73553050b436c43e9e2a5c4850ee4`. Die CLI akzeptierte auf der Basis sowohl `Tools` neben `tools` als auch `ForgeReleaseVerification` neben `forgereleaseverification` (Exit 0 und JSON). Jetzt liefert sie Exit 1, nennt beide Pfade und erzeugt weder Beleg noch Staging. Beide Prüfungen werden auch vor der Belegausgabe wiederholt.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9de7618689110d29cd0bfe773f9c1e15dfa129b1f47bd032d0023b57554403af -->
+
+99 Release-Vorabtests auf tmpfs und der statische Unity/Android-Vertragscheck bestanden (Python 3.14.4). SHA-256: Skript `7a515f1eecd59ad98dd1d34db3bb3a4ded4feab9f40c48af4edfad0ddb9192c3`, Test `fbf5d01b4521f379018cdde2d79b0f9620ef10ea569f42a991680bb1f5f7164e`. Der lokale Neuro Director schlug Tests & Debugging, Android & Release und Tools & MCP vor; er führte keine Werkzeuge aus. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung bleiben offen.
+
+### Release-Vorabcheck: Verzeichnissuche je Elternordner gebündelt (#339)
+
+Basis: `d9f15a48afdb500e4eb6b4c2f642d7dd8829a04c`. Bei 128 synthetischen Treiberordnern sank die Zahl der Auflistungen des gemeinsamen Elternordners pro Quellscan von 129 auf 2 (Python 3.14.4, tmpfs). Die 99 vorhandenen Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `15b508c4491ff54019238e42342a7175fd48ad9108501b6314b4a13da4006ed9`.
+
+Der lokale Neuro Director schlug Android & Release und Tools & MCP vor (Snapshot `9d3f212249ae75d6c1fe35da70dc81df79a03c728a2c050e89bb9c0275627659`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch meldete HTTP 403. PR- und CI-Belege dort nachtragen, sobald autorisierter Zugriff vorliegt. Unity-Import, AAB-Vergleich und Zeitmessung des Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c6c21e65c69afc71762a89ee837261ed58f76b01063ce9d2446710521c92635f -->
+
+### 2026-12-21 – Aliasprüfung direkt im Quellscan (#339)
+
+Basis: `b7f4aedfce75d6aab1bda029c217a4a2c9b39e83`. Python 3.14.4: Bei 128 Geschwisterordnern mit C#-Treibern sank die Zahl der Auflistungen des gemeinsamen Ordners pro Quellscan von zwei auf eine. Die Quellliste ist unverändert; gleichnamige Dateien und Ordner mit abweichender Schreibweise werden weiterhin erkannt, wenn sie einen Compilerordner überlagern. 184 gezielte Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `ccd833c2bca5119815e407a5970ee36f173616f0be9c375b6316eee98603f2de`.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Tests, Tooling und Performance enthielten sich (Snapshot `7fc4de2eff1b02bb9cdce9f7200ef95fb896bc7339cd5eb3a52cc75866716b14`). Das private Logbuch verweigert den Zugriff (HTTP 403). Ein echter Release-Build, AAB-Vergleich und Messung der Unity-Importzeit stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6588d6bb17f8f3d2959681e6b5aacf23009682aae04352df9fbd5dc33362bb3c -->
+
+### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)
+
+Basis: `a8e64bd56eafd6dd931645cd70c3ebef7a30eeec`. Bei 10.000 synthetischen Metadateien auf tmpfs sank die mediane Dauer von `reject_stale_inputs` von 168,90 auf 31,28 ms (Python 3.14.4, je 12 Durchläufe in wechselnder Reihenfolge). Die Gegenprobe lieferte in drei Verzeichnisebenen identische Fehlermeldungen für Aliasse. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden. Skript-SHA-256: `7c855693a81fecbafe81387f8323bbfd88f446978419203d9957783b6fed8d07`.
+
+Der lokale Neuro Director schlug Accelerator & Cache und Android & Release vor; er führte keine Werkzeuge aus (Snapshot-SHA-256: `3ebb092ad5f8935947fbf1e96eb607dde30e366f3ca714fb7773047865ae1a9a`). Das private Logbuch ist mit dieser Integration nicht zugänglich (HTTP 403). Ein Unity-Import, der AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Begleitdateien im importierten Forge-Paket (#339)
+
+Basis: `207448e5a39b3471b64b99a37899ac93f149152b`. Auf tmpfs sank für 10.000 synthetische Metadateien der Median von `imported_assembly_names` von 55,73 auf 5,98 ms (Python 3.14.4, je 12 Läufe in wechselnder Reihenfolge nach Aufwärmlauf). Beide Fassungen lieferten dieselben Assembly-Namen und meldeten denselben Konflikt für einen anders geschriebenen Dateinamen neben einem Compilerordner. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4878585652cffc3658c20dc28bab7b6d63bb05f51f10f4ec91507747ee0995d9 -->
+
+Skript-SHA-256: `5a143f522103622681a2015c000dbedddcae7b084ee3c03d606deedc7206e1ec`. Die lokalen Neuro-Director-Berater für Performance, Tests, Android/Release und Tooling enthielten sich, ohne Werkzeuge auszuführen (Snapshot `e35706d386d5867edaec823a1e737b825415d2ab2bb63737e7afb77a642c03fd`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, AAB-Vergleich und die Zeitmessung eines vollständigen Release-Builds stehen aus.
+
+### 2026-12-21 – Datei-Auswahl in Quell- und Zielscan (#339)
+
+Basis: `150bbbb1a740b114b145f26f059c614530d550e7`. Mit Python 3.14.4 auf tmpfs (17 gepaarte Läufe, 10.000 Metadateien) sank der Median von `source_files` von 30,50 auf 3,92 ms und von `reject_stale_inputs` von 30,92 auf 4,61 ms. Die Gegenprobe bestätigte dieselbe Liste mit gemischt geschriebenen Endungen, dasselbe Ignorieren von Metadateien und dieselben Meldungen bei einem Alias und einer veralteten Compile-Datei. Der statische Unity/Android-Vertragscheck bestand.
+
+Skript-SHA-256: `4f2f3e44ecb45e607bef2f5dedd36c5912c54c10386fde19bdb6df4e1d56c38d`. Die lokalen Neuro-Director-Berater für Assets, Tools, Tests und Android/Release enthielten sich (Snapshot `8e1d51958d652bbe0a23b52ddf3864120bfea3ddb3f1ce4af14fbaebeb7f365a`). Das private Logbuch antwortete mit HTTP 403. Unity-Import, Release-Build und AAB-Vergleich stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Registrierung gemeinsamer Compile-Pfade (#339)
+
+Basis: `891e7063a2f1d6a51fedd08b1ce84fcd92cf5dac`. Skript-SHA-256: `6593d3244488955d70cad19b3b67cf2b4591fb212327257564dd96cdadac2686`. Mit Python 3.14.4 und 5.000 synthetischen C#-Dateien in einem vier Ebenen tiefen Ordner auf tmpfs sanken die Mediane von 580,17 auf 382,47 ms für `source_files` und von 263,37 auf 184,66 ms für `imported_assembly_names` (13 gepaarte, alternierende Läufe). Die Gegenprobe ergab identische Scanergebnisse und Fehlertexte für Datei- und Ordnerkollisionen. Benchmark-SHA-256: `2c6b82d4393bb7b70244a2f3d160d78cbeba88064bdde95292c8dad79e8d38f2`. Der statische Unity/Android-Vertragscheck bestand.
+
+Die vier lokalen Neuro-Director-Berater für Performance, Tests, Tooling und Android/Release enthielten sich (Snapshot `4f7df23be2aee33772dae28d04ce00716b9632fee21587225fc17f12bc62c65d`). Das private Logbuch ist für diese Integration nicht zugänglich. Der vollständige Unity-Release-Import und der AAB-Vergleich bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Zielscan indexiert Elternpfade nur einmal (#339)
+
+Basis: `e72c0d12651ea6d71ec3901cb5e9b3f088d246ec`, Skript-SHA-256: `fa141c7c5d764048dffd552cfb5b9af8f6a776294b76c28b6f0ee0869fe3c2f4`. Bei 5.000 synthetischen C#-Dateien auf tmpfs (Python 3.14.4, 15 alternierende Paare) sank der Median für den Zielscan von 265,86 auf 147,17 ms. Beide Fassungen akzeptierten das saubere Ziel und meldeten dieselben drei Aliasfälle und dieselbe Altdatei. 99 gezielte Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42df34274f7df4b650cdc683a637dff3b0a71faa15451151b14c078f7dfb4045 -->
+
+Die lokalen Director-Berater für Performance, Tests, Tooling und Android/Release enthielten sich (Snapshot `80ee67617ad0f9cf440343f4836788b1cef80e3223bfa53106dabdb51dce2b8f`). Das private Evidenzlogbuch verweigert der Integration Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Messung eines vollständigen Release-Builds stehen aus.
+
+### 2026-12-21 – Forge-Quellscan ohne zweiten Pfaddurchlauf (#339)
+
+Basis: `2a368197a3a98a19db8855be1780558cfa1b144d`; Skript-SHA-256: `ae9a527c0f25e79f37615a7d042a731514c0415197a98327fab99fd706ef7414`. Bei 5.000 synthetischen C#-Dateien in vier Ebenen auf tmpfs fiel der Median von 354,28 auf 179,33 ms (Python 3.14.4, 15 alternierende Paare nach Aufwärmlauf). Dateilisten und Fehlermeldungen stimmten im Vergleich für Datei- und Ordneraliase, unbeteiligte Aliasnamen und eine Kollision von C#-Dateinamen überein.
+
+Der lokale Neuro Director wählte Accelerator & Cache, Tests & Debugging und Android & Release (Snapshot-SHA-256 `6198fb4b58c0e72aa9444c428902835db80f2514f913055384239d0cf83080d9`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Zeitmessung des vollständigen Release-Builds stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:06c05dc068cf809689d7903812ba079d82a6199161414b6e3f52a192f825cc9d -->
+
+### 2026-12-21 – Gezielte Aliasprüfung im Forge-Quellscan (#339)
+
+Der Forge-Vorabcheck verwendet bei Namenskollisionen den vorhandenen Index der Compile-Pfade. Mit 5.000 synthetischen C#-Dateien und einem unbeteiligten Alias sank der Median von 275,78 auf 134,64 ms. Sechs Gegenproben lieferten gleiche Dateilisten oder Fehlermeldungen; 101 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+Basis: `da68b37eae505cbb4917a2c88a3ff35749d94ccc`; Skript-SHA-256: `d1467c2a6d2b7f6ac1812e5ef56e39c312acb19cc3ea609b6ffe65b7d7b62eca`. Benchmark: tmpfs, Python 3.14.4, 15 abwechselnde Messpaare. Gegenproben: keine Aliasse, unbeteiligte Aliasse, Ordneralias, Dateialias, mehrere Aliasse und Kollision zweier Compile-Pfade.
+
+Der lokale Neuro Director empfahl Accelerator & Cache, Android & Release und Tests & Debugging (Snapshot-SHA-256 `df9e15c7f78bcea34ef541ff64552c310caeac847e59b95e5efc071d80e81a88`); er führte keine Werkzeuge aus. Die GitHub-Integration hat keinen Zugriff auf das private Evidenzlogbuch. Unity-Import, Laufzeit des vollständigen Builds und AAB-Vergleich bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Krypta, Beute und Questanzeige (#532)
+
+Code 24620ff410fc486d0efeaa01637fee8dd0cc9229. Bei 320 LP gelten im aktuellen Kampfmodus für Wucht höchstens 53 Schaden und kritisch 80. Die Jägeraktion wird getrennt ausgewertet. Das Speicherformat bleibt erhalten. Der Wechsel des nächsten Ziels während der Schlagvorbereitung erklärt den beobachteten Treffer am Ritter. Kein Mehrfachtreffer desselben Pfeils in den geprüften Abläufen.
+
+Zwei vollständige Core-Läufe mit je 34.775 erfolgreichen Prüfungen und identischem Protokoll. In 102 Stufe-1-Konfigurationen mit Basisangriff stieg der Median beim Ghul von zwei auf acht Treffer. Pallisade mit lokalem Vorbestand bestand alle drei CryptBow-Fälle im Lauf 244f385fcc074f3d91b466c3d6ea1266. Der fehlende englische Ausrüstungsschlüssel wurde ergänzt, alle fünf Tabellenprüfungen bestanden. Kein APK- oder Gerätetest.
+
+Nachtrag zur Darstellung auf f586ad738f1138f4a859883a75227118a99a2301. Die Arena zeigte bei niedrigen Beutegraden einen zu kleinen Waffenwert. Die Ansichten benutzen jetzt die Kampfversion des Helden. Der englische Mühlenhinweis ragte im Dorf 68 UI-Einheiten über den Rand. Ziel und Meldung teilen den Platz neben dem Journal, längere Texte lassen sich im Questmenü scrollen. Die Nachprüfung umfasst beide Sprachen, das Ende einer 24-zeiligen Meldung und unveränderte Spielstände. Der lokale Director enthielt sich bei den betroffenen Ressorts. Die geprüften Dateistände und Ergebnisse werden im privaten Logbuch getrennt festgehalten.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)
+
+Basis: `ffc2b273b581bf4385cdc56701654f1859533c22`; Skript-SHA-256: `850d165267b373a3ebb67a6cc04dac9b9d6ca325c2da9b1fce8bb850a1f968fd`. Python 3.14.4 auf tmpfs: Bei 10.000 Begleitdateien sank der Median von 24,953 auf 2,386 ms (20 alternierende Messpaare nach dem Aufwärmen). Beide Fassungen lieferten dieselben Meldungen bei Aliasen durch Datei, Ordner und defekten Link und erkannten einen fehlenden Elternordner. 184 Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d25d59273ec1e3ee46c2539109ae0a3bb5d3af50a8b011682bebb52aa6ac95fd -->
+
+Der lokale Neuro Director schlug Accelerator & Cache, Android & Release und Tests & Debugging vor (Snapshot `91ebc965794c8d1b4199b0ab94fedcd9ba43097656f28c1f3ea1db39073e201a`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, AAB-Vergleich und Dauer eines vollständigen Release-Builds stehen aus.
+
+### 2026-12-21 – Eine Metadatenabfrage pro Forge-Quelldatei (#339)
+
+Basis: `ea0a0be8050771c8d75901edb95b8097bea63d93`; Skript-SHA-256: `ad5247ed4832d62c0194b3476fecc0009407c9d1493f225b03418bd2377ab060`. Python 3.14.4 auf tmpfs: 5.000 synthetische C#-Dateien, 20 alternierende Messpaare. Der Median für den Quellscan sank von 110,741 auf 103,064 ms. Dateiliste und Diagnosen für gültige und defekte symbolische Links sowie eine FIFO stimmten überein.
+
+Der lokale Director lieferte Empfehlungen zu Cache, Release und Tests; er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Import, AAB-Vergleich und Release-Build-Dauer stehen weiter aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Quellscan (#339)
+
+Basis: `e65880b5068147500f752aea963d536862371545`; Skript-SHA-256: `6d4def555faeb853d93131750c3a4cd21050516781f38d33b28c98e2783ed4fa`. Python 3.14.4 auf tmpfs: 20 alternierende Messpaare mit 5.001 Compile-Eingaben und 5.000 Metadateien. Dateiliste und Ordneraliasdiagnose stimmten zwischen Basis und Änderung überein. Die Mediane betrugen 114,606 und 71,839 ms.
+
+Der lokale Neuro Director schlug Accelerator & Cache, Tests & Debugging und Android & Release vor (Snapshot-SHA-256 `1242d332bab258c60f298192f1ad35380c6978b83ebc5a53debb65095017b989`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Importdauer, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Zielscan (#339)
+
+Der Forge-Zielscan verwendet den relativen Ordnerpfad für alle Compile-Eingaben im selben Ordner. Im synthetischen Vergleich mit 5.000 Dateien sank der Median von 222,708 auf 132,072 ms. Die Ergebnisse für saubere Ziele, Altdateien, Namensaliase und defekte Symlinks blieben gleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a101a3fdd5548d4772706b55027b39e8793a7948cabba7b4c5ddb07fab5ee318 -->
+
+Basis: `2eaebeb74685fb4372dd99be57f41715588019c8`; Skript-SHA-256: `ab36e555c34c9632d68f4fa6bdda672675f2e70a3b724249f47d9db49ea1899e`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare; Benchmark-SHA-256: `bed76a9ec889dcb5eda0df1992ca37dbf8f062f14f1182a32daa9ccc31377656`. Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Snapshot-SHA-256: `c9bcfab07a45f5734dfc5971c9cc8077facf9c58a7e6d8a22b1d8d6237e32b5a`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch verweigert der Integration Zugriff (HTTP 403). Unity-Import, vollständiger Build und AAB-Vergleich für #339 stehen aus.
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Importscan (#339)
+
+Der Forge-Importscan berechnet den relativen Pfad einmal pro Ordner. Bei 5.000 synthetischen C#-Dateien sank der Median von 136,289 auf 82,069 ms. Assembly-Index und Diagnosen für Datei- und Ordneraliase sowie defekte Symlinks blieben gleich.
+
+Basis: `777c8e49ac6db57c2099d95e1234e4c144868659`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare mit 5.000 C#-Dateien und 5.000 Metadateien. Skript-SHA-256: `e3d0d1b3b71287702132b395fb616cff3bebdef49fb17d15c93a2df8ae408042`; Benchmark-SHA-256: `2da0a5048383932b81ce54c576972587e8b364f6134de1b7d72e128b7a5f38c8`.
+
+Die lokalen Neuro-Director-Berater für Cache, Tests, Tooling und Android/Release enthielten sich (Snapshot `a7953ab2a53814c091fba4058d1ff38a25d73e6bc354e215c72c3db81c896b9d`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403). Unity-Import, Dauer des vollständigen Release-Builds und AAB-Vergleich für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:06e2b7cbc05cfbf2a9a742c7830087f11dc474f37815efc4a354f6f462f2278e -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ebc7014247bd2de6492f4e65d5c5494da2eca0721da567b7f16ce890300cf0e6 -->
+
+### 2026-12-21 – Vorhandene Forge-Zieldateien mit einer Metadatenabfrage prüfen (#339)
+
+Der Forge-Vorabcheck ermittelt Existenz und Dateityp vorhandener Zielquellen in einem Zugriff. Bei 5.006 wiederverwendeten Dateien sank der Median von 1.106,34 auf 1.063,02 ms; alle Vorbereitungsergebnisse stimmten überein.
+
+Basis: `e51f9c1f541256473cbf65e7ba37d0afeb6fb276`. Python 3.14.4, tmpfs, 12 alternierende Messpaare nach Aufwärmen. Skript-SHA-256: `479b96af10e4f0c91e2a1e01697884f1d5b0503dc334839c4be316be8f24cfa4`; Benchmark-SHA-256: `38be434c047637ca1397e6639c03f714694595b6aed4f20e5d425e3c5b48a5d4`.
+
+Der lokale Neuro Director empfahl Android & Release, Accelerator & Cache und Tests & Debugging (Snapshot `59aec09d3649e1329149b0a6c028baf9d1ec934beb50288ae8f446daa619a101`); er führte keine Werkzeuge aus. GitHub verweigerte dieser Integration den Zugriff auf das private Evidenzlogbuch (HTTP 403). Unity-Import, kompletter Release-Build und AAB-Vergleich für #339 stehen aus.
+
+### 2026-12-21 – Weniger Dateitypabfragen im Forge-Importscan (#339)
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Forge-Importscan prüft reguläre Compile-Eingaben mit einem Metadatenzugriff pro Datei. Bei 5.000 synthetischen C#-Dateien sank der Median von 80,229 auf 71,167 ms. Der Assembly-Index und sechs Fehlerdiagnosen blieben gleich.
+
+Basis: `6f75722442f870415fd5d7d74acb44c17c8beb92`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare, zusätzlich 5.000 Metadateien und 25 Assembly-Definitionen. Skript-SHA-256: `93c2615dbb6922132df4a8f69c4b0c4c8aa3ce40c41af48e50e1a7a18aaa69b9`; Benchmark-SHA-256: `add652de562aeb90253cefe39599b7b0a98368d6975db233504d0322321b4313`. Alle 101 Forge-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+Der lokale Neuro Director nannte Accelerator & Cache, Tests & Debugging sowie Android & Release, ohne Werkzeuge auszuführen (Snapshot-SHA-256: `f85b6902a1ddf308fbef911a7668cef27245f4592ac5cd5ba1a8dd63ef7d70d2`). Das private Evidenzlogbuch verweigert der GitHub-Integration den Zugriff (HTTP 403). Unity-Import, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Gemeinsame temporäre Ordner beim Forge-Staging (#339)
+
+Basis: `5d57604bfa730fe0fa0340ae1bffb0e812053173`. Skript-SHA-256: `550ccce64cf40924ec642abcfac45fdffbbe41b79b5d23ba38768d4a72b7e2e3`; Benchmark-SHA-256: `1ce3e2db81776aac48c4c4d5b1a9d2cab4feab262c1ac8d17edd85f73f75c3a7`. Fünf Messpaare mit Python 3.14.4 auf tmpfs, je 1.006 Belegeinträge und keine zurückgebliebenen temporären Ordner. Die 99 Vorbereitungstests prüfen unter anderem Kopierabbruch, Aufräumfehler und Rollback. Der statische Unity/Android-Vertragscheck bestand.
+
+Das lokale Neuro-Director-Routing verwies auf Tools & MCP, Android & Release und Tests & Debugging; es führte keine Werkzeuge aus. Das private Evidenzlogbuch war für diese Integration nicht zugänglich (HTTP 403). Unity-Import, Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c829d1f7530f02cc03e61143fb38f9b0ae3414d63b4c345d6309f6833fc739c -->
+
+### 2026-12-21 – Gemeinsamer Pfad für Forge-Belege (#339)
+
+Basis: `5b4dd7b3ee825f95da2da6c4b91268c779ccdb98`. Skript-SHA-256: `dc86b4009a8e1c820f93f63de3ae70be257ef94e3217b8c2f30d4e152b9aceae`. Python 3.14.4: 20 abwechselnde Messpaare nach Aufwärmen für 5.000 identische Belegeinträge, einschließlich verschachtelter Pfade und Unicode (Median 88,679 auf 18,012 ms). Die Messung erfasst ausschließlich die Belegerstellung.
+
+Das lokale Neuro-Director-Routing verwies auf Accelerator & Cache sowie Android & Release (Snapshot `bfc8edf0c9d73106e068381e8bafe87f833f3df806ff68fcc4e4fb87a50dbc8c`); es führte keine Werkzeuge aus. GitHub verweigerte der Integration den Zugriff auf das private Evidenzlogbuch (HTTP 403). Ein vollständiger Release-Build und der AAB-Vergleich für #339 stehen aus.
+
+### 2026-12-21 – Gemeinsamer Namensindex für die Forge-Zielscans (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Basis: `7c5cf4815e6ec62e41816c898d9e2c6e0705d4de`. Skript-SHA-256: `0f0a29f391c402d4a022afc635fe186b8a7d92972ecff1d8b2ae5ac386d48af3`. Bei 5.000 synthetischen Compile-Eingaben lagen die Mediane für zwei Zielscans bei 314,97 ms (Basis) und 307,40 ms (Änderung), gemessen mit Python 3.14.4 auf tmpfs in 20 abwechselnden Messpaaren. Beide Stände akzeptierten den sauberen Bestand und meldeten identische Diagnosen für Altdateien sowie Datei- und Ordneraliase. Der statische Unity/Android-Vertragscheck bestand.
+
+Die lokalen Neuro-Director-Berater für Cache, Android/Release und Tests enthielten sich (Snapshot `a748d6e7a38bd5a4ae5ee2cc92e241d52167c3ab08482adf53a33e8b2a543254`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Dauer des vollständigen Release-Builds, Unity-Import und AAB-Vergleich stehen weiter aus.
+
+### 2026-12-21 · HUD und Questmenü (layout-96c9d547)
+
+Zum Befund aus #486. Das Journal beansprucht schon vor Akt II Platz. Hinweise, Lagerstatus und Meilensteine haben getrennte Bereiche. Lange Questdetails, Hilfe und Credits lassen sich bei Bedarf bis zum Ende scrollen. Die UI-Übersetzung umfasst Maras Vorratsanzeige und Aktionen. Die Simulation ist unverändert.
+
+Der erste Pallisade-Lauf verfehlte beim Questziel die letzte Zeile und bei einem langen Text die rechte Kante. Mit derselben Prüfung bestanden danach 3/3 PlayMode-Tests in Unity 6000.6.8f1. Die Bildschirmgrößen sind Editorprofile. Die private Immergrün-Karte bleibt als getrennter Core-Befund offen. Keine APK- oder Hardwarefreigabe. Die revisionsgebundene Evidenz liegt nach Abschluss unter der Kennung layout-96c9d547 im privaten Logbuch.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)
+
+Basis: `204b27377449623cd338c05c72b9b27ce49c4aa5`; Skript-SHA-256: `cb9ff2d856819dfc1ec09c82e8430b6fa4167fd1a4683db226d5db6bffd73be3`. Python 3.14.4, 24 abwechselnde Messpaare mit 10.000 synthetischen Pfaden (5.000 fehlend): 33,185 auf 3,883 ms für Auswahl und Nummerierung im Speicher. Reihenfolge und Nummern blieben bei leeren, teilweise vorhandenen und vollständigen Zielen gleich. Die Messung schließt Dateisystemzugriffe und Unity aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f020818ee3250a124be10f8413ca88e732a72fb42288ae604968df7326effcd9 -->
+
+Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Snapshot-SHA-256: `3215529bb749bdc640ee2c4e5dcd8df19907ff8e8c25f3b40f7c7f38a3364875`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Unity-Import, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db467053e14cf254a59f4e8c2c3f512c261c371eb6a2d8d7aca9daeeb5f637a1 -->
+
+### 2026-12-21 – Forge-Zielscan sammelt nur unerwartete Compile-Dateien (#339)
+
+Basis: `e47ed28c0f3ba6254ebf8bf8c91e589f8d9d2fbf`; Skript-SHA-256: `a4dee2c137d1bebb6eadc1ca8b4ad91f4b6f09f70cf6d59009b5822df672d8f6`; Benchmark-SHA-256: `bf386e955a39c04b95feae627a9dfb206ccf775fe10b507b02cb1a1b1889cac0`. Synthetischer Zielscan unter Python 3.14.4 auf tmpfs, 20 abwechselnde Messpaare mit 5.000 Compile-Dateien und 5.000 Metadateien: Median 64,747 auf 36,021 ms. Die Meldungen für mehrere Altdateien, Datei- und Ordneralias, Ordner mit Compile-Endung sowie defekten Symlink blieben identisch.
+
+### 2026-12-21 – Eine Dateitypabfrage pro Forge-Zielordner (#339)
+
+Die Vorabprüfung liest den Dateityp je geplantem Zielordner einmal. Bei 3.000 vorhandenen Ordnern sank der Median von 22,887 auf 14,223 ms. Fehlende Ordner bleiben zulässig; Dateien und Symlinks lösen dieselben Fehler aus.
+
+Basis: `28ea1e9bdb032138f2c88e027f12202752367776`. Python 3.14.4, tmpfs, 20 abwechselnde Messpaare nach zwei Aufwärmrunden. Skript-SHA-256: `c34c288bac217d4f673adabdaa69df6208f46335db3a1fd5a55b100c91b9b6ce`; Benchmark-SHA-256: `6ceea10e50b040276bb84466e48e9b07b4306df110170114866fd31e73aa59d7`. Der lokale Neuro Director enthielt sich für Cache, Tests und Android/Release (Snapshot `2abf5cf5d967d26d889d59dbfc7612aa63b33c3919814e366bf097fdd0b6884f`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403). Unity-Importdauer, vollständiger Release-Build und AAB-Vergleich für #339 stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der lokale Neuro Director empfahl Accelerator & Cache sowie Android & Release; er führte keine Werkzeuge aus. Das private Evidenzlogbuch war der Integration nicht zugänglich (HTTP 403). Der vollständige Unity-Release-Build und der AAB-Vergleich für die separate Importbibliothek bleiben offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge prüft Assembly-Ordner ohne zweiten Quelllauf (#339)
+
+Der Forge-Vorabcheck sammelt Assembly-Dateien beim Lesen der Quellen und prüft danach deren Ordner in derselben Reihenfolge. Bei 10.006 synthetischen Eingaben sank der Median des Prüfabschnitts von 132,676 auf 124,844 ms; Prüfsummen, Assembly-Zuordnung und die Konfliktdiagnose blieben gleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:01b4246ab34acf1fcda0bb81d568e71d42f5b05199bab20f1624cd01f423b27e -->
+
+Basis: `df544bca9c607b254a9ff002dbed6e5457256914`. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare. Skript-SHA-256: `76565a7bbdd6737f2b604e3fab25b815c30ef7a091222666c02e43786ef563fc`; Benchmark-SHA-256: `2cf0362e904c0b3297c290ee06875bd7bdbb5132ca358b3aa7439c49f8477a61`. Der lokale Neuro Director schlug Tools & MCP, Tests & Debugging und Android & Release vor (Snapshot `306931f287ebaad95c5d07bde29ad2e422944a532c08caa699638bcb8b2bf6fa`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Ein vollständiger Unity-Release-Build und der AAB-Vergleich sind weiter offen.
+
+### 2026-12-21 – Forge überspringt fehlende Zielunterbäume (#339)
+
+Der Forge-Vorabcheck überspringt Nachfahren bereits fehlender Zielordner. Im Vergleich mit 2.021 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 13,309 auf 4,797 ms; bei vollständigem Baum blieb er bei rund 12,3 ms. Dateikonflikt und defekter Symlink lieferten dieselben Diagnosen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0963c562573b20e12060658e65b293f17d53b713ff3734f322eb9335bfc22447 -->
+
+Basis: `91f9115795595f6feb1b4ad4fee01c629db78b64`. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare. Skript-SHA-256: `8731d0c0fd041d58d10a04ed72fc716ae0673f61d8ec9cb97e31b421a2cbd02e`; Benchmark-SHA-256: `4ef1cdb346e4a6cea54d6940f23a71b80c6133af6abf6186588b77e0c2ae848b`. Der lokale Neuro Director schlug Android & Release sowie Accelerator & Cache vor (Snapshot `f707d45bbbfdfce7b82b74b8d83a537cc917548961a4c0c1a0dea90a87378fbf`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403). Unity-Importzeit, Release-Build und AAB-Vergleich bleiben offen.
+
+### 2026-12-21 – Forge gruppiert Quellordnernamen in einem Durchgang (#339)
+
+Basis: `984a2ea044a173836fde9589d091edd93ed1d434`. Der Forge-Vorabcheck berechnet die Schreibweise jedes Eintrags für den Vergleich einmal. In 40 Messpaaren mit 3.500 Quellordnern sank der Median des Quellscans von 50,532 auf 49,461 ms. Die 350 Compile-Pfade und vier Fälle mit abweichender Schreibweise lieferten dieselben Ergebnisse; 99 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:20cb603fe3adc0e19bf694f133b290e4cfa1b349385d23728a0040152da0e49b -->
+
+Python 3.14.4 auf tmpfs. Skript-SHA-256: `cb36231179bc4342df6fdb663c61e5a56d2c8af80d4fedc40ad352f8c9852696`. Der lokale Neuro Director empfahl Accelerator & Cache sowie Android & Release; er führte keine Werkzeuge aus. Unity, AAB, Gerät und gesamte Importzeit wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-21 – Forge verwendet Quell- und Zielpfade erneut (#339)
+
+Beim Forge-Vorabcheck werden Quell- und Zielpfade einmal gebildet. Bei 5.006 wiederverwendeten Compile-Eingaben sank der Median in 16 synthetischen Messpaaren auf tmpfs von 1.047,320 auf 965,152 ms. Reihenfolge und Prüfsummen blieben in allen Durchläufen gleich. Der Code verwendet dieselben Pfadobjekte für Lese-, Kopier- und Abschlussprüfungen; Dateisystemprüfungen laufen weiterhin live.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e2bb91af9f4e91ee24a1a53f3bf9a87f88a82db21dd0826c390f6f58c80dac43 -->
+
+Basis: `40f455809d6b641b28b3bf28e92bdb4057a74849`. Skript-SHA-256: `81c178fadb7feeb44565cac2785e5aafbc275a19ad6af36922ff751ea9a2e954`. Python 3.14.4. Statischer Unity/Android-Vertragscheck bestanden. Die lokalen Neuro-Director-Berater für Tooling, Tests, Android & Release sowie Accelerator & Cache enthielten sich (Snapshot `5fcff656a000bbca5f1d8a3a4c5b753bd69403aa1dd523e32fff834551ca0dc4`). Unity, AAB, Gerät und gesamte Importzeit wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-21 – ASCII-Assembly-Namen im Forge-Vorabcheck (#339)
+
+Basis: `531624756db24a6d700a791020e7065bb09a6e2f`. Python 3.14.4, 20 abwechselnde Messpaare mit 20.000 synthetischen ASCII-Namen: Median 153,626 auf 2,667 ms. Gegenprobe: identische Schlüssel für alle 1.114.112 Unicode-Codepunkte sowie 20.050 zusätzliche Zeichenketten. Skript-SHA-256: `709694a7fc8a8e43ff35d8ab11f38ea39edb89931adf828534fe899ba44077e6`. Der statische Unity/Android-Vertragscheck bestand. Die Messung umfasst nur die Namensnormalisierung.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d74c3162377fdbff4779319d9854e8ffb4b542a641180ca68ebb10d18ba503b4 -->
+
+Der lokale Neuro Director schlug Accelerator & Cache, Tests & Debugging sowie Android & Release vor (Snapshot `91a972d1f0e0834497f7f09c3c2af7a799aadf372c397c5c724ab0a99403afb1`); er führte keine Werkzeuge aus. Das private Evidenzlogbuch war der Integration nicht zugänglich (HTTP 403). Vollständiger Unity-Import, Release-Build und AAB-Vergleich bleiben offen.
+
+### 2026-12-21 – Forge indexiert Zielordner mit Pfadbestandteilen (#339)
+
+Basis: `c2e82f1c90fbf7ce33509bece052d536d2bec1eb`; Skript-SHA-256: `4ef92d44522ee76b576f9a38bcdc7e1a121d2f37e031e328596bb6135da9048b`.
+Bei 10.000 synthetischen Compile-Pfaden sank die Medianzeit für den Aufbau des Zielindex von 60,025 auf 7,865 ms (Python 3.14.4, 24 abwechselnde Messpaare). Beide Stände lieferten denselben Index und dieselben Ergebnisse für sechs Dateisystemfälle, darunter Datei- und Ordneraliase sowie Altdateien. Benchmark-SHA-256: `436d3f850eb083dd7d092d6b7b29d2697f425ae7e6d65810d812eaa3821cb39c`. Der statische Unity/Android-Vertragscheck bestand.
+
+Der lokale Neuro Director empfahl Android & Release, Accelerator & Cache sowie Tests & Debugging (Snapshot `b49f4c5061ee6f9b82747f0ab480351fc2d7ba388a59d2be5882422f8d311ffd`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, vollständige Release-Dauer und AAB-Vergleich stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:957ad7444aa4fa90689d3caaddbac6bea7c44786da2c853459e11aa33d453936 -->
+
+### 2026-12-21 – Compile-Pfadindex für den Forge-Vorabcheck (#339)
+
+Basis: `48157f74c9a0f6b8f64567fa36001a6de5a5adf8`; Skript-SHA-256: `a2622c0e186273c76f06772b3160ba06ee9b9c9b7190ceec4824dee6e1f15aac`. In Python 3.14.4 lieferten Basis und Änderung dieselben Indizes oder Diagnosen für fünf Fälle, darunter Datei-, Verzeichnis- und Unicode-Aliase. Mit 10.000 synthetischen Pfaden und 24 abwechselnden Messpaaren sank der Median für den Index von 60,222 auf 10,098 ms. Benchmark-SHA-256: `e9e0107a0deb8a5059c822108f5f813c75117761ddf6b908117623ffbae26ee0`. 99 Forge-Vorabtests auf tmpfs und der statische Unity/Android-Vertragscheck bestanden.
+
+Der lokale Director schlug Accelerator & Cache und Android & Release vor und führte keine Werkzeuge aus. Der Neural Hub fand für Issue #339 keine passende Beratungsregel (Snapshot `94f88cbdffe01721f57e34c3d14a26c5d2dc1a4827d0e6c89c625b6a0aedaf2c`). Das private Evidenzlogbuch bleibt wegen HTTP 403 offen; PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, Release-Dauer und AAB-Vergleich stehen für #339 aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bf8043429cda1058943a58c06290199148bfb70934062ccecfef41976f70c5ec -->
+
+### 2026-12-21 – Forge erzeugt Zielpfade erst bei der Prüfung (#339)
+
+Basis: `dec9bdafad196d360d3d2ad02667498a3755bce2`; Skript-SHA-256: `6ed24fafcdc99f160eb87c256c3f3ade09293ea25d92c8ff89fce7ede8ba32ac`. 24 alternierende Messpaare unter Python 3.14.4 auf tmpfs mit 2.020 geplanten Ordnern ergaben Medianwerte von 14,585 → 2,848 ms bei teilweise vorhandenem und 23,987 → 12,649 ms bei vollständigem Zielbaum. Abwesender, teilweiser und vollständiger Zielbaum sowie Dateikonflikt und defekter Symlink ergaben dieselben Resultate wie die Basis. Benchmark-SHA-256: `9a73065ccf3533942b666c8900d4ab9bf6ab2fb2b085679082a60377c5090efc`. Der statische Unity/Android-Vertragscheck bestand.
+
+Der lokale Director empfahl Android & Release und Accelerator & Cache ohne Toolausführung (SHA-256 `36ec3182e5145345edb1218b331a2f06b0323578e5c664945a415d51c55c6f17`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert. PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69cbb202ea425ceef6002dae3f7310097dfcf01c4a81d44e54f2158b7f52e3b6 -->
+
+<a id="forge-import-scan-prefix-20261221"></a>
+
+### 2026-12-21 – Ein Pfadpräfix pro Ordner im Forge-Importscan (#339)
+
+Basis: `1fd44fc619be43cd4a8ec3bd8542941d25bcbeba`. Skript-SHA-256: `43da61995070a6549ccb206e70c7381eb1d3623064ccdac0b95bc442b6ccb07b`. Python 3.14.4 auf tmpfs: Median 118,369 → 81,871 ms in 24 alternierenden Messpaaren nach zwei Aufwärmrunden. Die synthetische Eingabe enthielt 10.001 Compile-Dateien und 10.000 Metadateien. Ergebnis und sechs Diagnosen für Datei-, Verzeichnis- und Unicode-Aliase stimmten mit der Basis überein. Benchmark-SHA-256: `657be90e6426c7d4eed04bb7410c6729e9a063a1c53eb9e69e2fd30e4126a92f`.
+
+Der lokale Neuro Director empfahl Accelerator & Cache, Tests & Debugging und Android & Release ohne Werkzeugausführung (Snapshot `d8a52b9593be44e8bc83baeb4d3b86d3d799c75415c06268eea3780fde306486`). Die Integration erhielt HTTP 403 beim Zugriff auf das private Evidenzlogbuch. Unity-Importdauer, Release-Build und AAB-Vergleich bleiben für #339 offen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Beleg verwendet einen festen Pfadpräfix (#339)
+
+Basis: `7d0180549db7e86b9b08aeef01dd11639d082efd`; Skript-SHA-256: `a465cb19a231caffa99c1ea4903d4db10ca024d937005efef3f4e99f80eabac5`. Unter Python 3.14.4 ergaben 24 alternierende Messpaare nach zwei Aufwärmrunden für 10.000 synthetische Einträge einen Median von 72,078 → 10,662 ms. Die Belege waren gleich, einschließlich Reihenfolge, Prüfsummen sowie separater POSIX- und Windows-Pfadbeispiele. Benchmark-SHA-256: `e6b1fbdc71812d1a7920f6accf3b96d9808b555b1662204706fb7a6d4a8d40b5`.
+
+Der lokale Neuro Director empfahl Android & Release sowie Accelerator & Cache ohne Werkzeugausführung (Snapshot `b8018c590491ded9da0d88e367ea35d99f1348572533c46c47ba275f5f5ea2b4`). Der Zugriff auf das private Evidenzlogbuch wurde mit HTTP 403 verweigert. PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Für #339 stehen Unity-Import, Release-Dauer und AAB-Vergleich aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2b2e44b7b50d43ae975145651ce0a642e592d464a13d4dcd3ccd0d236a025fad -->
+
+<a id="forge-blank-assembly-name-20261221"></a>
+
+### 2026-12-21 – Forge weist leere Assembly-Namen ab (#339)
+
+Basis: `08bf4b46bd7adf28aea5734436fe53b918a28820`. Die CLI-Gegenprobe erhielt mit einer zusätzlichen importierten Assembly, deren Name nur Leerraum enthielt, einen Erfolgsbeleg (Python 3.14.4). Der Fix prüft, ob nach Entfernen von Leerraum ein Name vorhanden ist; vorhandene Namen werden nicht umgeschrieben.
+
+SHA-256: Skript `0d1f5967dbaf91aaa98af8cfab79808971850e63420cbd968e6ca5780770f0a4`, Regressionstest `6cd4270180d2107b2f45a8d74f18afd70db13a44a3629c62f19c7a24d86ca162`. Der statische Unity/Android-Vertragscheck bestand. Der lokale Neuro Director enthielt sich für Android & Release, Accelerator & Cache, Tests & Debugging und Tooling (Snapshot `0b4552728f4b6ead18bea9b2e5b98e142f5cdc7ef7f9e80053e9a8fa93b405bb`). Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-sparse-import-prefix-20261221"></a>
+
+### 2026-12-21 – Forge überspringt Pfadpräfixe in reinen Asset-Ordnern (#339)
+
+Basis: `7a64f292fa87f7eb2d7b33f96fd3df82d617cae6`. Skript-SHA-256: `87ff7da76d6b2280d204ff2826709a2ecf3043315fa70365f675969849a81187`. Python 3.14.4, tmpfs, 2.500 Ordner mit 7.500 Asset-Dateien, 20 alternierende Messpaare nach zwei Aufwärmrunden: bei 50 Compile-Dateien 67,329 → 36,241 ms; bei 2.500 Compile-Dateien 98,157 → 98,948 ms. In beiden Fällen stimmten der Index sowie die Diagnosen für Dateialias, Ordneralias und Symlink mit der Basis überein. Benchmark-SHA-256: `554f7824cc3a5d7200e4efe9979d147d283679cf5bae854342ab5a534a0727c3`. 100 Forge-Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+Der lokale Director empfahl Tooling, Tests & Debugging sowie Android & Release (Snapshot-SHA-256 `59c51a39c35335391f0f97e946e4be67fae2ee161cdb705f630d47a963fbbc9f`), ohne externe Toolausführung. Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403). Nativer Unity-Import, Release-Dauer und AAB-Vergleich stehen für #339 aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9868a83df6ab946f71d1bc9fd8f029102424fe8ba8742b102d4a45768fb7d023 -->
+
+<a id="forge-import-suffix-20261221"></a>
+
+### 2026-12-21 – Dateitypprüfung im Forge-Importscan (#339)
+
+Basis: `e842acce303facf7c326ddf967473fc7315a6118`; Skript-SHA-256: `10a2cf925c943ceb0da0a6e03659a106284c48c7a5a0e57c95ec37d004b0d74c`. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare nach zwei Aufwärmrunden: Median 55,713 → 53,608 ms für 5.000 C#-Dateien, 5.000 Metadateien und 2.000 Texturdateien. Assembly-Index und acht Gegenproben zu Endungen und Punktdateien stimmten mit der Basis überein. Benchmark-SHA-256: `93490989bd1815eade1c7868cc1ca36f7dc35c2b681483dd778f17e485ff80da`.
+
+Der lokale Neuro Director schlug Tests & Debugging, Android & Release sowie Accelerator & Cache vor (Snapshot-SHA-256 `22bade90d0a0a707cf0b89ec31dbf795d35d09a288f7ce57ba42d42ce740b058`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich bleiben für #339 offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-checkout-suffix-20261221"></a>
+
+### 2026-12-21 – Endungsprüfung der Forge-Checkout-Quellen (#339)
+
+Basis: `b5818b12afdf7725f01bb9959a56898a48532f55`; Skript-SHA-256: `2952a7879c278fea8ad746582926f957e8cc965cf1e5062d699b0738baf11664`. Python 3.14.4 auf tmpfs: Median 99,744 → 97,525 ms in 24 abwechselnden Messpaaren nach zwei Aufwärmrunden. Die Ausgabe für 8.000 C#-Dateien und 2.000 Metadateien sowie neun separate Randfälle zu Endungen, Punktdateien und Unicode war identisch. Benchmark-SHA-256: `ab9ad588dd1b0fc2e28b8a17bfb9a34aea62ef4c65542370c3028db2c722a03c`.
+
+Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor und führte keine Werkzeuge aus (Snapshot-SHA-256 `df65406f39cb6740fc7ff71be1539358eeff20e376e2e6202daea799135d2ef4`). Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Unity-Import, Release-Dauer und AAB-Vergleich für #339 stehen aus.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b87653ac81a53b25e677e9130cbd2a5162dc135e8a3d1bcf126e27be85143928 -->
+
+<a id="forge-destination-suffix-20261221"></a>
+
+### 2026-12-21 – Endungsprüfung im Forge-Staging-Ziel (#339)
+
+Basis: `cf8c3be33c8ffca1f01f0352ff7558ac7f491e91`; Skript-SHA-256: `831debf50501e940aa8f53cc9ee6fcb84ff44157320513bfcdf33891ce00b540`. Python 3.14.4 auf tmpfs: Median 57,419 → 53,457 ms für 8.000 vorhandene Compile-Dateien in 80 Unterordnern, 24 abwechselnde Messpaare nach zwei Aufwärmrunden. Neun Gegenproben für Altdateien, Punktdateien, Großschreibung, Unicode und einen defekten Symlink lieferten dieselben Ergebnisse. Benchmark-SHA-256: `115fbe6750be7b395254d9639c0e18c5e66c5c9dbce9c8f64c66e84fc4566cd0`. Die 100 Forge-Vorabtests und der statische Unity/Android-Vertrag bestanden.
+
+Der lokale Neuro Director schlug Accelerator & Cache sowie Android & Release vor (Routing-Ausgabe-SHA-256: `714574e9b0faad3452391569fb81ac6ec9a0d164a540b7cc8c5adc5822c15094`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigerte der Integration den Zugriff. Der Unity-Import, die vollständige Build-Dauer und der AAB-Vergleich aus #339 bleiben offen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-digest-read-loop-20261221"></a>
+
+### 2026-12-21 – Forge liest Prüfsummenblöcke ohne Callback (#339)
+
+Basis: `ddb360482cde0022fad0db8ae3448faab9b07984`; Skript-SHA-256: `b502eae62face0900e19994b6c1c7b12a5c86e6cbb2cdd8e075ab18138d57843`. Python 3.14.4 auf tmpfs, 30 abwechselnde Messpaare nach zwei Aufwärmrunden: Für 3.000 Prüfsummen einer 2-KiB-Datei sank der Median von 36,778 auf 34,639 ms. Bei 16 Prüfsummen einer 2-MiB-Datei mit Teilblock lagen die Mediane bei 38,053 und 38,276 ms. Acht Dateigrößen einschließlich leerer Dateien und Blockgrenzen ergaben dieselbe SHA-256-Prüfsumme; eine fehlende Datei führte weiterhin zu einem Fehler. Benchmark-SHA-256: `475966168c015960c50d127d2482e91c359aef062d48c86a2d61c8651c5ad153`.
+
+Der lokale Neuro Director benannte Accelerator & Cache sowie Android & Release (Ausgabe-SHA-256: `0f35d83171ed7e83067edd6c90e89b419b9e0773fb9497b0dad6474aa2f7daee`); keine Werkzeugausführung. Der statische Unity/Android-Vertrag bestand. Unity-Import, AAB-Vergleich und vollständige Build-Dauer bleiben offen. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="forge-parent-index-reuse-20261221"></a>
+
+### 2026-12-21 – Forge verwendet vorhandene Ordnerindizes weiter (#339)
+
+Basis: `49c9c047dc1918cdb6fdbb92d51ccccc1491bdce`. Python 3.14.4, 32 abwechselnde Messpaare mit je 10 Läufen und 10.000 synthetischen Skriptpfaden: Median pro Index 9,473 → 8,976 ms. Elf Vergleiche prüften identische Inhalte und Reihenfolge, darunter POSIX- und Windows-Pfadobjekte, doppelte Eingaben und abweichende Großschreibung. Der Index bleibt ein gewöhnliches Wörterbuch.
+
+Skript-SHA-256: `852eb76ac63329233adfc3c928daa706910414f5e5c2a57c7b67210312f8f004`; Benchmark-SHA-256: `ec75a5dc7308f0baae56e55a365c8b73f239a6af3e8d9a0eaed1fd1e04fb60a3`. Der lokale Neuro Director schlug Android & Release sowie Accelerator & Cache vor, ohne Werkzeuge auszuführen (Ausgabe-SHA-256 `c29ac60f25d69bc5f32b207eb84574be51dfb456c5cb8f3b497efcb3abb54bc2`). Das private Evidenzlogbuch verweigerte der Integration den Zugriff (HTTP 403). Die Messung deckt den Index ab; Unity-Import, kompletter Release-Build und AAB-Vergleich bleiben offen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-embedded-image-mime-20261221"></a>
+
+### 2026-12-21 – WorldForge verlangt einen MIME-Typ für eingebettete glTF-Bilder
+
+Basis: `f4daaeeac4ef1812532a000fb1ad5ef5b8e13766`. Vier Export-Fixtures mit fehlendem, leerem oder falsch typisiertem `mimeType` meldeten zuvor `ready`. Die Warteschlange meldet nun `failed` und veröffentlicht kein Ergebnis. Das [glTF-Bildschema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/image.schema.json) verlangt für eingebettete Bilder einen MIME-Typ; externe Bild-URIs bleiben unverändert. 19 Python-Tests für Warteschlange und Asset-Intake sowie der statische Unity/Android-Vertrag bestanden.
+
+SHA-256: Worker `fc0b60ac49c99fc132fb612b48621ac4a2e7e7b4d9a753fbb25b0734a7c5f2a0`, Test `03e9741b84753d0877d9755050348d152624190f079bdb8289237faf915e85c8`. Der lokale Neuro Director enthielt sich für Assets, Tests und Tooling (Snapshot `025e735653a6a401a083bf0fad09631345f75e244c7a68b1497bf133b805cd1d`). Kein nativer Blender-, Unity- oder Gerätetest. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8dc084060e36a5d9b3cdf46422e83d36b4a6558b69397fe4857ad81e65295c05 -->
+
+<a id="forge-checkout-sort-20261221"></a>
+
+### 2026-12-21 – Forge beschleunigt die Sortierung der Checkout-Pfade (#339)
+
+Basis: `99759f6d2b8cd754138a0e0d64554a358eb763f8`. Der Scan sortiert POSIX-Pfade nach Komponenten; Windows verwendet weiterhin die bisherige Pfadsortierung. Python 3.14.4, tmpfs, 24 abwechselnde Messpaare nach vier Aufwärmrunden: Median 118,540 → 98,263 ms für 9.007 Compile-Pfade. Reihenfolge und Diagnosen für Datei- und Ordneralias stimmten mit der Basis überein.
+
+Skript-SHA-256: `be318724c0ecb56ae950b5ce915c48ce6a9f64ba242764ade6e511e2457e1f86`; Benchmark-SHA-256: `ddc678a8badd18908ad2defd01052ffc50bd8f143a881634958fe0cceb6503ae`. Der lokale Neuro Director schlug Android & Release, Accelerator & Cache und Tests & Debugging vor, ohne Werkzeuge auszuführen (Snapshot-SHA-256: `0618934ceb243722139f51710febfa0c421bd78c1595b00f8a4d5cd0c`). Unity-Import, AAB-Vergleich und vollständige Release-Dauer bleiben offen. Das private Evidenzlogbuch antwortete mit HTTP 403.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-exactly-one-image-source-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft die Quellfelder von glTF-Bildern
+
+Basis: `3359a9af6764255641e928f5dd879a4283706526`. Das [glTF-Bildschema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/image.schema.json) verlangt genau eines der Felder `uri` oder `bufferView`. Vor dem Fix meldete ein synthetischer Export mit beiden Feldern in drei Varianten `ready`, auch wenn eines der Felder explizit `null` war. Jetzt meldet der Worker `failed` und veröffentlicht kein Ergebnis. Gültige externe und eingebettete Bilder bleiben abgedeckt.
+
+Python 3.14.4: 19 WorldForge-Tests und der statische Unity/Android-Vertrag bestanden. SHA-256: Worker `da9a5cb19d8cca9faef836a98be5f317ab7cedb4acb5dd7f55d26e84e29be8c8`, Tests `889caa23f3602afca7b2b30d3599262eb571025c31af7e9821ddb01998d9393c`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d0d6a1c44dc0cbe38090ebfe3d9feb937934705f69d3ecbfd9d3a061fdfa5e1d`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-buffer-views-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft glTF-Pufferbereiche auch für Geometrie
+
+Basis: `bcd09bc6d22de7bd12ebfa877204156a2e965d87`. Vier synthetische Exporte mit fehlerhaften Pufferbereichen meldeten vorher `ready`. Der Worker meldet sie jetzt als `failed` und veröffentlicht kein Ergebnis. Ein gültiger Export mit getrennten Pufferbereichen für Geometrie und ein eingebettetes Bild bleibt abgedeckt. Grundlage ist das [glTF-Schema für bufferView](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/bufferView.schema.json).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6bcfa43b7370bed1f2ad26a7b6ffe19482a466695bda628130af4c66dc196e40 -->
+
+Mit Python 3.14.4 bestanden 19 WorldForge-Tests und der statische Unity/Android-Vertrag. SHA-256: Worker `de6fcc32bf344bba4ef242ff6afd58fa1c39b3cba630138e124c3fac87a06a30`, Tests `03aecf2849703ad2000625e43ed38bd335619b2e9db0e99df90e59465b1aff61`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `e14a0fd72638b148d59aaff75d8d386d00e9041bbfc6bd6e7573aca181b99815`). Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d98792233786592842da95175f09c41d3a1849e83e9e442633f36cd6cbb077bc -->
+
+<a id="worldforge-sparse-accessor-views-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von Sparse Accessors
+
+Basis: `63c95392b2507b2bd7a7a33d29365ca0e89d007e`. Fünf synthetische Fehlerfälle meldeten vorher `ready`; mit dem Fix melden sie `failed`, ohne Ergebnisse zu veröffentlichen. Die [Khronos-Schemata für Indizes](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.indices.schema.json) und [Werte](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.values.schema.json) verlangen jeweils einen Verweis auf eine Buffer View. Der Test umfasst auch einen zulässigen Sparse Accessor ohne Basispuffer. Die Änderung prüft diese Verweise, keine vollständige glTF-Validierung.
+
+Mit Python 3.14.4 und `TMPDIR=/dev/shm` bestanden 19 WorldForge-Tests und 13 Testschutzprüfungen. SHA-256: Worker `ea124ce06d7cf3f4e28c9736e84781ff33412737d82ffb1e6532b20aa2351e07`, Tests `f81d285ecf53cf681d862a088d05cb5bb2c3cfab0ae090c8b5f3fdfa85004f17`. Die Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `96d80a7d4a95409e58c5c3ea6d14fce67e81806d481862047ec6e5b61bda0293`) und führten keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch war nicht zugänglich (HTTP 403).
+
+<a id="worldforge-accessor-views-20261221"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von glTF-Accessors
+
+Basis: `bdbce86738182cfe662e6ca67025085dde5e2e08`. Drei synthetische Exporte mit einem Verweis ohne vorhandene View, einem Index außerhalb der Liste oder einem booleschen Index meldeten auf der Basis `ready`. Der Worker meldet jetzt `failed` und veröffentlicht kein Ergebnis. Accessors ohne optionalen Verweis bleiben nach dem [Khronos-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.schema.json) zulässig. Die Prüfung betrifft direkte Verweise, keine vollständige glTF-Validierung.
+
+Python 3.14.4: 32 Warteschlangen-, Intake- und Testschutzprüfungen bestanden mit `TMPDIR=/dev/shm`. SHA-256: Worker `6316e1fd6fdd4f3d9f45bc8cca7db72fcb2b683a7850643c7bcea746d13d7e21`, Tests `d0657401075357da5cf79b2efdaf02e42267736d2bfd59d858d02425dc0b2445`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `d6a965be38ce4c8cb7e4d7f115f898e9e9bb25e79a6dfab57de4973b2406edc1`), ohne Werkzeuge auszuführen. Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-sparse-count-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft die Anzahl der Sparse-Einträge
+
+Basis: `5c59e66aab8d356355c9a9ca6667d048bc104671`. Sechs synthetische Exporte mit fehlender, nicht positiver, boolescher, gebrochener oder zu großer Anzahl meldeten vorher `ready`. Der Worker meldet sie jetzt als `failed` und veröffentlicht keine Ausgabe. Der gültige Fall mit genauso vielen Sparse-Einträgen wie Accessor-Elementen bleibt abgedeckt. Grundlage: [Khronos-Schema für Sparse Accessors](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.schema.json).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3e0dcd71bf11c5f0a814b6a45514f1117267b4e5177b2fda6b9525cf3ea486f -->
+
+32 Warteschlangen-, Intake- und Testschutzprüfungen bestanden mit Python 3.14.4 und `TMPDIR=/dev/shm`; der statische Unity/Android-Vertragscheck bestand. SHA-256: Worker `8cd9ee999c2d0660736a1b0d378042deaef19c80a5f0320a6dd434ef8891f0f3`, Tests `58e6bb79a63d383251cd0bd69f8833146130a2a75c462a632274c4b8123838e0`. Der lokale Neuro Director schlug Tests & Debugging, Assets & Import und Tools & MCP vor (Snapshot `32c74246ff55a480da25a5774f601ca71bc65fff282decf00a90813cb909f762`); keine Werkzeugausführung. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete für diese Integration mit HTTP 403.
+
+<a id="worldforge-sparse-indices-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Typ und Bytebereich von Sparse-Indizes
+
+Basis: `1b0cfec0119242ace676f30900407cc70a6a48c0`. Neun synthetische Exporte mit ungültigem Indexdatentyp, Offset, Ausrichtung oder Bytebereich meldeten vorher `ready`. Jetzt meldet der Worker `failed` und veröffentlicht keine Ausgabe. Alle drei zulässigen vorzeichenlosen Typen sind mit einem gültigen Bereich bis zur Puffergrenze abgedeckt. Grundlage: [Khronos glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#sparse-accessor-indices).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3dc0c348f3d012eb24077cbb87f22f70853f111a957dde0d0640dd0f12bd7669 -->
+
+Python 3.14.4: 33 Warteschlangen-, Intake- und Testschutzprüfungen mit `TMPDIR=/dev/shm`; statischer Unity/Android-Vertrag bestanden. SHA-256: Worker `5240f3f318be5d098a4171d04f35306b57a4e363a8a97c0e8f2d514d763ee1dc`, Tests `0f805458b10f49445ddb952afd9880283de57b53179fa49fce63e440901c6eec`. Der lokale Neuro Director schlug Tests & Debugging sowie Assets & Import vor (Snapshot `df807f587c622e6ceea21057c338f466985784e557193a82aac05f5a15fb7880`); keine Werkzeugausführung. Indexwerte und native Blender-, Unity- oder Geräteläufe wurden nicht geprüft. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-sparse-view-properties-20261221"></a>
+
+### 2026-12-21 – WorldForge prüft Eigenschaften von Sparse-Pufferansichten
+
+Basis: `ccf976b96df106cb5fe4fc0e4b952c681bb7dd34`. Vier synthetische Exporte mit `byteStride` oder `target` in der Pufferansicht der Indizes oder Werte meldeten zuvor `ready`. Jetzt melden sie `failed` und veröffentlichen kein Ergebnis. Die gültigen Sparse-Exporte bleiben abgedeckt. Grundlage: [Khronos glTF 2.0, Sparse Accessors](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessors).
+
+Die gezielten Python-Tests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `50c1b39c535d62352202cd2d685385e48778e4cee1db96e3fbc2b5da8f1af55f`, Test `9841c11651aae6529c35fab87c150c2a6ec9836b13195118fb556619ea3fc5fa`. Der lokale Neuro Director schlug Tests & Debugging und Assets & Import vor (Snapshot `85e9403be9c36f6f4af9833f55c2349b054fe193329e14bfc439b2cede06506e`); keine Werkzeugausführung. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-sparse-values-range"></a>
+
+### WorldForge prüft Bytebereiche von Sparse-Werten
+
+Basis: `43b580503ddf58e35262a34430d37b164c009160`. Acht zuvor als `ready` veröffentlichte synthetische Fälle melden jetzt `failed` und veröffentlichen kein Ergebnis. 13 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden. Gültige Vektoren und Matrizen am Ende der Pufferansicht sind abgedeckt. Siehe [Khronos glTF Sparse Values](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessor-values).
+
+SHA-256: Worker `6b180f17416d093ffb35326a7dd2b03a52a37fbb6d7345d5c3c68f3e9809aa53`, Test `1086d526a12087850079b98f316f4e2d9deab931cb169af398c89164ab6eeff3`. Der Neuro Director schlug Tests & Debugging und Assets & Import vor (Snapshot `b2d3d591d87672d528127712a0b4c1f3d6ddbaeed860000acbaa32c93d8e8cf5`); keine Werkzeugausführung durch den Director. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:865f34c4de5184c9789c0fcd2de888b1f73e6e100e04441fe327862ff4c65e9d -->
+
+<a id="worldforge-sparse-index-values-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft die Werte von Sparse-Indizes
+
+Basis: `00a39ccee1feeace395f6528f62ff1200c064668`. Drei synthetische Exporte mit doppelten, absteigenden oder zu großen Sparse-Indizes meldeten vor dem Fix `ready`. Danach melden sie `failed` und veröffentlichen keine Ausgabe. Der gültige Fall mit Little-Endian-Indizes und zwei addierten Offsets bleibt abgedeckt. Grundlage: [Khronos glTF Sparse Indices](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#sparse-accessor-indices).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b6a4969058625b959d869620f28b6de7cb990e53091b4b6e72d94dfa7f748438 -->
+
+Python 3.14.4: 35 Tests für Warteschlange, Import und Testschutz sowie der statische Unity/Android-Vertrag bestanden. SHA-256: Worker `bebbbf531aae4f249c84ea417f8611a0441d8d649f1066c4ecde8b3991f98224`, Tests `26a7c615b02e7eaeb0f95499162f940239b5ae3e4fcf16a8e5e7b04b838e9495`. Die lokalen Berater für Assets, Tests und Tooling enthielten sich (Snapshot `b610020f435967c43a4f99f69c96ed8afcd06ff97d23518e73ee21da903aea2f`); sie führten keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR- und CI-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b2c0d92334066a2ed569dc5167fa52611ef4ff3182e360f1cfb25a3e7b33a954 -->
+
+<a id="worldforge-dense-accessor-range-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft Bytebereiche regulärer glTF-Accessors
+
+Basis: `9720714b620a4ae6ad618712592de70ce9d8b714`. Drei synthetische Fälle mit Zugriffen außerhalb der Pufferansicht und ein Fall mit ungültiger Schrittweite meldeten zuvor `ready`. Nach dem Fix melden sie `failed` ohne ein veröffentlichtes Ergebnis. Gültige verschachtelte Daten genau bis zum Ende der Pufferansicht bleiben abgedeckt. Grundlage: [Khronos glTF 2.0, Accessing Data from Buffer Views](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#data-alignment).
+
+23 WorldForge-Vorabtests mit Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `873adbe90db17266e7db1b75294bd27339be407adf472f6bb1e692847004c4c5`, Test `988216456f4f5449db7a0eb6126b0a072c9b784680895df9ac92f0721d67e689`. Das lokale Director-Routing schlug Assets & Import vor (SHA-256 `31667951e160cec5ed8c6b99cecd51678cce2e19df90af3fd7f225df490c79f2`) und führte keine Werkzeuge aus. Kein nativer Blender-, Unity- oder Gerätelauf. Zugriff auf das private Evidenzlogbuch: HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:75a68c61c233783cf68b4a9d22fada4d490d7b891369478eea87f083ed8f727c -->
+
+<a id="worldforge-viewless-accessor-metadata-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft Pflichtfelder von glTF-Accessors ohne Pufferansicht
+
+Basis: `037d912a2b28034bdea66a3d7d82752f8d5e2475`. Fünf synthetische Exporte erreichten auf der Basis fälschlich `ready`. Mit der Änderung weist sie der Worker vor der Veröffentlichung ab. Ein gültiger nullinitialisierter Accessor bleibt zulässig. Das [Khronos-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.schema.json) verlangt Typ, Komponententyp und eine positive Ganzzahl für die Anzahl, auch ohne Pufferansicht.
+
+24 WorldForge-Vorabtests mit Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `6af5174d908019934b1cc51898438fc773206e93e3a8d5e6788e15f4721ec535`, Tests `59e8c5a12eef7e42b5e7c4fe84d6ecefbc813d06920523568ee726f47447a42b`. Die lokalen Fachberater für Assets, Tests und Tooling enthielten sich (Snapshot `d04c9a62f656cd9b8776e29abb23a3e3439fa5bfd96228032e81c2914f0a5ad4`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<a id="worldforge-accessor-offset-view-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge verlangt eine Pufferansicht für glTF-Offsets
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4624ac026c02014f3085d4f79f3634ba572bedccdc274d097906c2b55431e805 -->
+
+
+Basis: `5724d5dba107bae2d0c1089182c07c938af25b3e`. Der Regressionstest meldete auf der Basis für einen Accessor mit explizitem `byteOffset: 0` ohne `bufferView` fälschlich `ready`. Der Worker prüft die Abhängigkeit aus dem [Khronos-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.schema.json) vor der Veröffentlichung. Ein gültiger nullinitialisierter Accessor ohne beide Felder bleibt zulässig.
+
+SHA-256: Worker `1074824faeb7951f2200d5afea21fcdb2d0d8881138373f40ae8596cb2f44124`, Tests `357ebfbf545e6842a87f648884f87379a8618a8df45d92fd8f8f69c6ad5b5d86`. Die lokalen Fachberater für Assets, Tests und Tooling enthielten sich (Snapshot `318fa510cf7701dcd5bb7a6a41eca2e7bda0783837d7f5715f359c29f4b26f3d`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e9f75f7acc7a4393956a5f1d6d5a5519dfbe35a10730471495838ecbccad595a -->
+
+<a id="worldforge-exact-integer-fields-20261222"></a>
+
+### 2026-12-22 – WorldForge liest glTF-Ganzzahlfelder exakt
+
+Basis: `73b462dbd598621d042ee5a22453f06716f3372f`. Der Regressionstest scheiterte zuvor beim gültigen dezimalen Pufferlängenfeld. Der Worker akzeptiert jetzt Dezimal- und Exponentialschreibweisen ohne Nachkommaanteil für die geprüften Ganzzahlfelder. Ein Index mit kleinem Nachkommaanteil bleibt ungültig, auch wenn ein binärer Float ihn auf eine Ganzzahl runden würde. Grundlage: [glTF 2.0 JSON Encoding](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#json-encoding).
+
+Python 3.14.4: 19 Warteschlangentests und statischer Unity/Android-Vertragscheck bestanden. SHA-256: Worker `74bfddf253ad06c43f1e4680f533e46402400061da5626cd12b552a7b9991b5f`, Tests `97d2e9ab21ad2510e0014200675107b9798bbf56e27c75e28ab3f4abb75a57ac`. Die Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `c43df342fa34fa9d79310e1664c674dd767e84884a266c8490b9e5407c0c6b31`). Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch war für die Integration gesperrt (HTTP 403). PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<a id="worldforge-sparse-integral-counts-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge akzeptiert ganzzahlige Sparse-Zählwerte in Dezimalschreibweise
+
+Basis: `6aa89d7813ff55344b5921f56c27439e0632b43b`. Nach der [glTF-2.0-Spezifikation](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc#json-encoding) sind Dezimalschreibweisen ohne Nachkommaanteil für Ganzzahlfelder zulässig. Auf der Basis scheiterten alle vier Varianten mit ganzzahligem Dezimalwert in `count` oder `sparse.count`, jeweils mit oder ohne Basisdaten. Nach der Korrektur bestehen sie. Fehlende, nichtpositive, boolesche, gebrochene oder zu große Sparse-Zählwerte bleiben durch die bestehenden Tests abgedeckt.
+
+Python 3.14.4: 17 Warteschlangentests und der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `34d4d5ab843ab4c04f01c751ea26e4f84e2aff17092e2c0a971a5373a1697b79`, Tests `8da4792198079ce89d2becbaaaf9262d3092a8c3c7f0095650d667f8946af8ea`. Die Berater für Assets, Tests und Tooling enthielten sich (Snapshot `bde2d551b83df074615e79a9fcbf117b5bc7814cb10dc3b9eb346301a5aa4446`); die Entscheidung wurde gegen Spezifikation und Tests geprüft. Kein nativer Blender-, Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-json-constants-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft JSON-Zahlen vor der Veröffentlichung
+
+Basis: `646876d3b79a482f078bf6a2039efd8cf86523cb`. Drei synthetische Exporte mit den JSON-fremden Literalen `NaN`, `Infinity` und `-Infinity` in `extras` wurden als `ready` gemeldet. Nach der Korrektur liefert der Worker `failed` mit Dateiname und Literal, ohne das Ergebnis zu veröffentlichen. Eine gültige Exponentialschreibweise und der String `"NaN"` bleiben zulässig. Dieselbe Prüfung gilt bei der Integritätskontrolle gespeicherter Ergebnisse.
+
+33 Queue- und Test-Guard-Tests unter Python 3.14.4 mit `TMPDIR=/dev/shm` bestanden; im Standard-Tempverzeichnis meldete der bestehende parallele Queue-Test `Stale file handle`. Der statische Unity/Android-Vertragscheck bestand. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+SHA-256: Worker `e10abaede0ef68c981a6122b98ed674df44bb09c6492b95761f915e38eebb130`, Regressionstest `edfef2bed34322a0b0ccbd4b5a4215acbb40ce10ed657d178a815fbe6ed202c3`. Die lokalen Neuro-Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `f4b76fb16edb1bb26f30f64f2a4538a9eb5b4dee4b63dedde8732d5251b379a6`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="worldforge-dense-matrix-alignment-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft Matrix-Offsets in glTF
+
+Basis: `65ef1ab20051ba3515effc881a733f9162ede96e`. Der Regressionstest wies drei falsch akzeptierte Offsets für MAT2, MAT3 und MAT4 nach. Der Worker prüft jetzt die Ausrichtung des relativen Startoffsets regulärer Matrix-Accessors wie der [Khronos glTF Validator](https://github.com/KhronosGroup/glTF-Validator/blob/main/lib/src/base/accessor.dart). Ein ausgerichteter MAT3-Accessor und ein Vektor mit gültigem 2-Byte-Offset bleiben zulässig.
+
+34 Queue- und Guard-Tests mit Python 3.14.4 und `TMPDIR=/dev/shm` bestanden; der statische Unity/Android-Vertragscheck bestand. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: `scripts/forge/worldforge_blender.py`: `29953693c00386e89b5497b4afd9b7e7285b2a4cca5a24538054bd171c0f11e1`, `Tests/Preflight/test_worldforge_blender_queue.py`: `9d8cb06fc871d0340158d5e04fc46f8e667043744c174b12a7574f699fe0d2b5`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:762d196b02e1080de23ebb75d0470ebcc4dce1194d903bad52c2ce71fd7f9042 -->
+
+Die lokalen Director-Berater für Assets, Tests und Tooling enthielten sich (Snapshot `8545b14834b591c6f422bbc504020fd56cd598c1ed108c9242823fe4ffe120b0`). Das private Evidenzlogbuch antwortete mit HTTP 403; PR-, CI- und Merge-Belege bei autorisiertem Zugriff übernehmen.
+
+<a id="worldforge-gltf-normalized-20261222"></a>
+
+### 2026-12-22 – WorldForge prüft das glTF-Feld `normalized`
+
+Basis: `a3ce88615e621ab6b9188b86aa68c3fd5365f410`. Vor dem Fix veröffentlichte der Worker vier ungültige Exporte als `ready`. Nach dem Fix weist er nichtboolesche Werte sowie `true` für `UNSIGNED_INT` und `FLOAT` ab. Gültige explizite Werte und das optionale Feld bleiben gemäß [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-normalized) zulässig.
+
+43 Queue-, Release-Guard- und Test-Guard-Tests unter Python 3.14.4 bestanden. Kein nativer Blender-, Unity- oder Gerätetest. SHA-256: Worker `35f907afeebed4f1217753cf974c02e714ef5e6a480a59543b1d30d084b40f2d`; Regressionstest `229cd5903e0558b27948f4a057e8ffe3e573c2ef659453b9be39049f89a775f7`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:308ad43fdab9e458963f1cfd3ae90fc31a5c024e42d77de570b7bae260fd36be -->
+
+Die lokalen Director-Fachbereiche Asset Pipeline, Tooling und Testing enthielten sich (Snapshot `350dbe00582209c029ec3bdcf9516c225a2ab14e90e547ee43da29fdb0cf6258`). Das private Evidenzlogbuch ist für diese Integration nicht zugänglich (HTTP 403); den Eintrag mit PR-, CI- und Merge-Belegen bei autorisiertem Zugriff nachtragen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7de6bc5372965c614c591ce825fa52e30e57835cd9aa2beedbbe2c2e80d1a857 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4d7f314ef5013720e9d513c91bc10bdec027ce3c4841927e803be45e4663e736 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:80636a6af8f899baabe4c3bb06322f606e5e27c22d2d9abc737a065ba2664930 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0626a41bf4ecef4b3717e4bb49719c4394fc8410b680d3f1006af36e0dacbe9f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:470dc53a4fd38d6cf31deff467b6e10d07ea673115f82a7ba2fc6c608f64d892 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a6f4c08f40ced95ac722ad506d7063eef0d926488471294e31104b5c5e00ba1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:53f946393e11254be8aa89cbb4e60e747471acee717745606577b912c8a35a56 -->
+
+<a id="worldforge-gltf-index-stride-20261222"></a>
+
+### 2026-12-22 – WorldForge weist Byte-Abstände in glTF-Indexpuffern ab
+
+Basis: `5c0e8476114c6804e765778fbe02c918933414ce`. Ein synthetischer Export mit `target: 34963.0` (ELEMENT_ARRAY_BUFFER) und `byteStride: 4` wurde zuvor als `ready` veröffentlicht. Jetzt bleibt das Ergebnis unveröffentlicht und der Auftrag meldet `failed`. Das entspricht dem [Khronos-Validator](https://github.com/KhronosGroup/glTF-Validator/blob/main/lib/src/base/buffer_view.dart); gepackte Indizes, gültige Vertex-Abstände und benutzerdefinierte ganzzahlige Ziele bleiben zulässig.
+
+37 Queue- und Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `93434ec6bccac5ad4bf76236cb4212b2cf2e41b6a0cb35b6d4210ea39f1cd4fa`, Test `8904bbe9925c0b16bf502960c7f04af5d4b1ab75c5a07318d08d71fbe71ed4ea`. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+Asset Pipeline, Tooling und Testing enthielten sich im lokalen Director-Snapshot `cd96712bed85dfaf6a94c2e4cc77ab008110ae34a5778bd0d31c4a83713ff8c1`. Die Integration erhält für das private Evidenzlogbuch HTTP 403.
+
+<a id="worldforge-gltf-image-stride-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge weist Byte-Abstände in eingebetteten glTF-Bildern ab
+
+Basis: `58c8c268df5f73c2e3ded776c4e4cadc20fc8cda`. Ein synthetischer Auftrag mit einem eingebetteten Bild und `byteStride: 4` wurde vor der Korrektur als `ready` veröffentlicht. Jetzt meldet der Worker `failed` und veröffentlicht kein Ergebnis. Die Prüfung entspricht dem [Khronos-Validator für eingebettete Bilder](https://github.com/KhronosGroup/glTF-Validator/blob/main/lib/src/base/image.dart). Gültige eingebettete Bilder und Geometrie mit gültigem Byte-Abstand sind weiterhin durch die vorhandenen Tests abgedeckt.
+
+37 Queue- und Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. SHA-256: Worker `5f4866efb7778cb9231589e63f59fa137ce330a709af99bf9a55903b64650362`, Test `84c679e685b16e2eedf5f25397db76abde318b4b73daed5d4baf73eb306a4a46`. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+Die lokalen Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `bb5e0c999d8e761a49bd1b75ce1a952dd5e0fbf6f70e2162e607eafa282d86f2`). Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403).
+
+<a id="worldforge-gltf-view-target-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge validiert Zieltypen in glTF-BufferViews
+
+Basis: `5dcb24bfb101621c344d4a202f25bb0b2141e9a7`. Die Queue meldete vier Exporte mit String, Boolean, null oder nicht ganzzahliger Zahl in `bufferView.target` als fertig. Jetzt meldet sie den Auftrag als fehlgeschlagen und veröffentlicht kein Ergebnis. Das [glTF-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/bufferView.schema.json) erlaubt sowohl die Standardziele als auch benutzerdefinierte Ganzzahlen; der Positivtest deckt beides ab.
+
+37 Queue- und Guard-Tests sowie die statische Unity/Android-Vertragsprüfung bestanden. SHA-256: Worker `561cd84918df944128de3075553820e952bb62a91b96dd54b579e45af06c9439`, Test `77c0ee8a93e8ced985304769476178a4f1c7ca7ecb8e1ec3bfb303410c05300a`. Kein nativer Blender-, Unity- oder Gerätelauf.
+
+Die lokalen Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `b28754b0c3ebf56a8b657d055049064960f597b92cdafab55900e36876783b5f`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR, CI und Merge sind über GitHub nachzulesen.
+
+<a id="worldforge-gltf-view-stride-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge validiert Byte-Abstände direkt am BufferView
+
+Basis: `74109f7beb515ca928c55d465b338daf35145568`. Vor dem Fix meldete die Queue drei synthetische Exporte trotz eines ungültigen `byteStride` als `ready`: 6, 256 und der String "4". Danach meldet sie `failed` und veröffentlicht keine Ergebnisse. Gemäß [glTF-2.0-Schema](https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/bufferView.schema.json) gilt für jedes angegebene `byteStride` der Bereich 4 bis 252 in Viererschritten. Der Accessor prüft weiterhin, ob sein Element in den Abstand passt.
+
+36 Queue- und Guard-Tests sowie die statische Unity/Android-Vertragsprüfung bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `5e35770afaab1977aa7c93c2cc00c4bb02f6b6b5acab8134d620b388007a8ae8`, Test `e05e74694c2831e4e6d7c04b0b082113c52c461e35a8ea012b5422f6b9942887`.
+
+Die lokalen Director-Abteilungen Asset Pipeline und Testing enthielten sich (Snapshot `eabbcff097a3190101318d647361ff5846afc69d45215371a56ffd638c7d8eb4`). Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403).
+
+<a id="worldforge-gltf-float-bounds-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge prüft glTF-Gleitkommagrenzen
+
+Basis: `9cb266e5c8851ea718c15c9156b0630fcdc3130d`. Die Queue veröffentlichte drei synthetische Exporte trotz FLOAT-Überlauf (oberhalb von Binary32 oder Binary64) bzw. vertauschter zweiter Vektorkomponente. Nach der Korrektur meldet sie `failed` und veröffentlicht kein Ergebnis. In Übereinstimmung mit [glTF 2.0 Accessor Bounds](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds) vergleicht sie die Grenzen nach Rundung auf einfache Genauigkeit; Grenzen, die auf denselben Wert runden, und Werte an der darstellbaren Grenze bleiben zulässig. Die binären Nutzdaten werden dafür nicht eingelesen.
+
+Lokal: drei rote Regressionsteilfälle vor dem Fix, danach 23 Warteschlangentests grün; statischer Unity/Android-Vertragscheck grün. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `5566430ffe504aedbb0ed07bde94ff10a4dbebe3573b2c5633d6f22bcad3e5ee`, Tests `08a8886096abc7581b457f8751b085136a4e92dd245815f4260fe8f1871acc6c`.
+
+Die lokale Director-Routenabfrage lieferte Asset Pipeline als Kandidaten, ohne ausgeführte Beratung (SHA-256 `724dac20454c3c41c8c115becc1fd5a75bfe87eee39475c96dc6ef01caf0940d`). Zugriff auf das private Evidenzlogbuch: HTTP 403.
+
+<a id="worldforge-gltf-integer-bound-order-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge prüft die Reihenfolge ganzzahliger glTF-Grenzen
+
+Basis: `0e1da030766a7e814bc4889532c68c35965b61ac`. Der Regressionstest meldete vor dem Fix zwei unerwartete `ready`-Ergebnisse: ein umgekehrtes Minimum und Maximum in einem skalaren Accessor und eine vertauschte zweite Komponente in einem normalisierten Vektor. Beide Exporte werden jetzt abgewiesen. Gleiche Werte und einzeln angegebene Grenzen bleiben zulässig. Die Prüfung beschränkt sich auf Ganzzahltypen, für die [glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds) exakte Grenzen verlangt.
+
+Python 3.14.4: 44 Queue-, Release-Guard- und Test-Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `0d553b4fdcf727edef6e03a6fb7d0b82543283b3ced450f8d8cc3ea89334ffeb`, Test `2fd2a8e905df9be3177ac4cb6f9f695e633ae76fd26844177a203fb144a5ccb1`.
+
+Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `5f0d155db8299c1f6ab97acaf0c1a4e5bbf19e64539b329f7f626544be48e8ea`). Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403).
+
+<a id="worldforge-gltf-integer-bounds-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge prüft den Wertebereich ganzzahliger glTF-Accessor-Grenzen
+
+Basis: `78a60ab6a1062a5bfcbc30a77664fd4466b399d6`. Vor dem Fix wurden drei fehlerhafte Exporte als `ready` veröffentlicht: negatives Minimum für einen vorzeichenlosen Typ, Überlauf bei einem vorzeichenbehafteten Byte und gebrochener Grenzwert bei einem normalisierten Accessor. Danach meldet der Worker `failed` und veröffentlicht keine Ergebnisse. Darstellbare Grenzwerte, auch mit ganzzahliger Dezimalschreibweise, bleiben zulässig. Gemäß [glTF 2.0 Accessor Bounds](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds) gelten auch bei Normalisierung die unskalierten Ganzzahlwerte. Die Prüfung liest die binären Nutzdaten dafür nicht ein.
+
+Python 3.14.4: 44 Queue-, Release-Guard- und Test-Guard-Tests sowie der statische Unity/Android-Vertragscheck bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `f5c8bca18930db13b27b3b73fa484b0217512415da76afef1c6d474faa68ec0a`, Test `a51511c026675c213357590ddd82146462c0a2c3a13fc89b20404084e04b7559`.
+
+Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `eac208b12a6b67114d3f9d2c4d739cede36ee1bdcc92e9d54eb809cdbafb90ec`). Das private Evidenzlogbuch verweigert dieser Integration den Zugriff (HTTP 403). PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<a id="worldforge-gltf-accessor-bounds-20261222"></a>
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge prüft die Struktur von glTF-Accessor-Grenzwerten
+
+Basis: `457ec6ade3e9b9015aef02894426f304b974666c`. Vier ungültige synthetische Exporte wurden vor der Korrektur als `ready` veröffentlicht; nach der Korrektur meldet der Worker `failed` und veröffentlicht keine Ergebnisse. Korrekt geformte Zahlenlisten und optionale Grenzen bleiben zulässig. Referenz: [glTF Accessor Bounds](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#accessor-bounds). Die Prüfung vergleicht die angegebenen Grenzen nicht mit den binären Nutzdaten.
+
+Python 3.14.4: 44 Tests für Queue, Release Guard und Test Guard bestanden; statische Unity/Android-Prüfung bestanden. Kein nativer Blender-, Unity- oder Gerätelauf. SHA-256: Worker `d9e6d5898e002b84bee5ca94486db2606380809ed01cc49584ac2b9fffd2169d`, Test `7f6baf35770986d89694aa0326d814cc6136d928c41ec67df25397e0114eaed3`.
+
+Die lokalen Neuro-Director-Fachbereiche Asset Pipeline, Testing und Tooling enthielten sich (Snapshot `962e60bdb1b42d1f2ffc61bad7586ad40325bb96c81153709406cdbd85bec9f1`). Das private Evidenzlogbuch antwortet mit HTTP 403. PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<a id="lights-mill-850-20261222"></a>
+
+### 2026-12-22 – PR #850 · Alte Mühle, Totenhain und Figuren
+
+Quellstand `d8e4ad0726757e475fcb94ff3272a361e138ded8` auf Basis `43615c02d935761518f8bb6632686a2af8d25b37`. 23 Dateien, keine Änderungen an Core, Spielstand, Takt oder CI. 34.788 Core-Prüfungen am Git-Baum bestanden. Python 3.12 bestand 481 Vorprüfungen, eine Prüfung für privates Eingangsmaterial blieb ausgelassen.
+
+Pallisade mit lokalem Kunstbestand und weiteren Vorarbeiten, Unity 6000.6.8f1, Android als Editor-Ziel. Der erste Negativlauf traf alle drei Lücken. An `99a8490c35ed` bestanden 12 von 13 Fällen. Der Untertitel des Jägers war bei der Messung leer. Nach Kameraaufbau vor Sprachstart und zusätzlicher Kontrolle der Sprachwiedergabe bestanden 4 von 4 Fällen einschließlich des Dankes. SHA-256 der XML-Berichte in dieser Reihenfolge `7b3dd8b8dceef8c49193d6fe5ab7ace09f764da50c9470daeb89ef4ffdf6d62c` und `f25379ad44f315da74b5ecff4dba8f94560eb6b28e933f8afd83cb52109c59eb`. Szene, Einstellungen und Speicherstand nach jedem Lauf zurückgelesen. Lizenzierte Modelle und Masken bleiben auf Pallisade. Der öffentliche Checkout nutzt die vorhandenen Ersatzdarstellungen. Kein Geräte- oder Auslieferungsnachweis. [Prüfungen und Merge](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/850).
+
+<a id="glutklamm-20261222"></a>
+### 22. Dezember 2026 · Glutklamm
+
+[Quellstand 969c550f](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/commit/969c550ffa39eeba6d50f8842c481c7b80e03066) auf `ce0b0c9b`. Beim neuen Nordwechsel mit Kampfsystem 2 führt der Westbogen von Aschenzoll auf drei Ebenen. Ältere Spielstände in der Klamm behalten ihre Gegner. Der Ember Warden behält seine Warnung über acht Ticks. Die Verwandlung des Dämons erhält Identität und Wunden. Der Jäger löst den freiwilligen Kampf im Osten nicht aus. Nach den Pflichtgegnern und dem Aufheben der Beute bleibt der Nordweg frei.
+
+Der Quellstand mit Kampfregeln 9 bestand 35.055 Core-Prüfungen mit beiden Karten und alle 482 Vorprüfungen einschließlich der privaten Mauertexturen. Ein zusätzlicher Test am Ausgang verweigerte den Wechsel bei einem verbliebenen Ritter, Erzmagier, Zerstörer oder Beutebeutel. Nach der Aufnahme gelang der Wechsel ohne Duell.
+
+Der Pallisade-Editor verwendete die dort vorhandenen Kampfregeln 10. Seine Fassungen von ArpgSimulation, CombatActions, CombatHealthCheckpoint und ArenaRuntime enthalten lokale Vorarbeiten. Der Unity-Lauf ist diesem Arbeitsstand zugeordnet. Die sechs lizenzierten Modelle bleiben auf Pallisade.
+
+Auf Pallisade bestanden 17 verschiedene PlayMode-Fälle in 19 Ausführungen. Die beiden neuen Wege liefen mit und ohne die sechs privaten Figuren. An allen 15 Messpunkten stimmten Tick und Welthash überein. Alle 30 Bilddateien wurden einzeln gegen das jeweilige Testprotokoll geprüft. Vor und nach den Läufen blieben Szene, Einstellungen, Quelltexte und Spielstand gleich. Die privaten Dateien sind wiederhergestellt.
+
+SHA-256 der Unity-XML-Berichte
+
+- Beide Spielwege mit Privatmodellen `269175627960f40eb3e418ad42c5d73ca31521373b53dca45735f4507d1dd55e`
+- 15 Regressionen `967efb4c0cf293544a50b2d6f53bdaba9428be89d5fb1f80a4c561109a80b886`
+- Beide Spielwege mit Ersatzdarstellung `3516a43f329ab04f6d011c5447750a0f6651b5b8737b5c1b024dc58693bb38c6`
+
+[PR #851 und Prüfungen des öffentlichen Projekts](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/851). Die Editorprüfungen belegen keinen Geräte- oder Auslieferungstest.
+
+<a id="pallisade-whole-integration-20261223"></a>
+### 2026-12-23 – Hauptintegration aus dem Originaleditor Pallisade
+
+Basis a4aba32387e3ac69d937a6ffd4cc93d0bbf39e29; lokaler, dokumentationsfreier Kandidatbaum 557d125957acc73bfd1761aa2120ac989fac0f5b. Integriert dokumentierte Kampfregeln 10 und drei benannte Kryptagegner, plus Kamera #309. Das ursprüngliche Walkthrough-Gate scheiterte auf dem Rückweg vor der Bärenhöhle. Die Gegenprobe isolierte den erhöhten eingehenden Waldschaden; der feste Patch begrenzt nur dort den Aufschlag, ohne Abwehr oder die authored Boss-Schläge zu überschreiben. Unveränderte Weganforderung, drei zusätzliche Assertions. Kein direkter Push auf main, keine Unity-Projektkopie und keine privaten Assets in diesem Patch.
+
+- Core: 37.197 Assertions im Play-Inhaltsprofil, Bärenhöhle erreicht; SHA-256 ea61ab7298acb1e4cf29a931a9e26c1a6a87133735179c4d712b857fb89792dd. Der ausdrücklich zurückgehaltene private Immergrün-Bake wurde nur im Testprozess ausgeblendet und blieb im Original bytegleich. Die Original-Dev-Konfiguration hat weiterhin den bestehenden Karten-Hashkonflikt.
+- Original Unity 6000.6.8f1: Kamera nach Review 29/29 ohne Skip (364473fbd9ce4c329ef452becb788119, SHA-256 2461f54faf481ccea1bd12fa53df4041524f5d42f556a69e6ea762888a40653a), Balance 1/1 ohne Skip (bf0fe7c3006447438e725ed310c7229f, d77ea89c7f7cbf884649f8858d482084edc52ae302f184a3527136f56feed3a9), Kryptagegner mit echten privaten Modellen 1/1 (8f693eb175f047cabbb64940ba7c7f12, b979d09ae223651d481498c75db951f2b472a9cd33c0cbda791d264f754e4729). Das zusätzliche explizite Bärenhöhlen-Textur-Audit blieb nach dem Domain-Neuladen ohne Ergebnis und wurde gezielt abgebrochen, nicht als PASS gezählt. Kein Gerätetest.
+- Core- und Editorläufe stammen aus dem Original-Workspace mit privaten Inputs; sie sind kein Nachweis der unveränderten Checkout-CI oder eines signierten Play-Bundles. GitHub-Checks, Review, Merge, Build und Rücklesen beider Play-Testtracks bleiben separat zu belegen.
+
+#### Pallisade-Releaseprüfung: Glockenwacht-Visierhelm
+
+Einziger veränderter privater Release-Input gegenüber den vorab geprüften Manifesten. Vor der Korrektur waren im hinteren Seitenblick in Ruhe vier Kopfhautproben sichtbar (Grenze zwei); Kampfbereitschaft und Schlag waren bereits frei. Die untere hintere Innenlage erhielt mehr Abstand; Schale, Visier und andere Rüstungsteile blieben unverändert. Nur der einzelne Helm wurde im selben Originaleditor neu gebacken. Unity 6000.6.8f1: echter Equip-/PlayMode-Test 1/1 ohne Skip, alle neun Blickproben (Ruhe, Bereitschaft, Schlag) null. Run 614627d041eb4d6e9d184b6ec6f716db, SHA-256 55e771bbf0ba926241335214292cf70d5f44006e081e06fd4a6bcf2fd4e33cae. Im öffentlichen Patch ist nur der reproduzierbare Builder, kein privates Mesh. Noch kein Gerätetest oder Nachweis des ausgelieferten AAB.
+
+<a id="immergruen-313-20261223"></a>
+
+### 2026-12-23 – Immergrün #313, Stadt und Burg
+
+Code a459bdffca98fc7362b3cce6ca63cb5c7dd232e0, Git-Baum 6bb40d83a4ed6bd9c33a37d0ef47a511c0d733e3. Die neue Stadtkarte D31CD581AB6B2F57 trennt Markt und Burgtor von der Thronhalle. Der unveränderte Mauerprüfer meldet nach zwei Durchläufen keine offenen Landränder. Beide privaten Karten waren bei der Core-Prüfung vorhanden. 33.692 Prüfungen bestanden nach Wiederherstellung des Ladeschritts für die Burg. Zehn Grafikkacheln, Editorbindung, native Stadt- und Burgprüfung sowie Kontrollbilder stehen noch aus. Private Daten bleiben auf dem VPS. [Evidenz](https://github.com/OuroborosCollective/evidenz-logbuch/blob/main/projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/20261223-issue313-core.md).

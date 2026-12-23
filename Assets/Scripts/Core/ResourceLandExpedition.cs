@@ -69,12 +69,13 @@ namespace AreArpg.Core
             return localX >= -9000 && localX <= 400 && localZ >= 33000 && localZ <= 39000;
         }
         public bool CanInspectMansionGuestBook => AtMansionGuestBook && ActiveEncounterIndex < 0 &&
-            _village.Progression.MansionBowlTaken && !_village.Progression.MansionGuestBookMatched;
+            _village.Progression.MansionBowlTaken && MansionGuestCount == 0;
 
         public bool TryInspectMansionGuestBook()
         {
             if (!CanInspectMansionGuestBook) return false;
             _village.Progression.MarkMansionGuestBookMatched();
+            RegisterMansionVisit();
             return true;
         }
 
@@ -334,6 +335,7 @@ namespace AreArpg.Core
         {
             if (!CanSetMansion || InMansion == enter || ActiveEncounterIndex >= 0) return false;
             InMansion = enter;
+            if (enter) RegisterMansionVisit();
             Remember();
             return true;
         }
@@ -437,6 +439,7 @@ namespace AreArpg.Core
             if (rise * 100 > run * 40 + 200) return false;
             Xmm = x;
             Zmm = z;
+            MarkMansionGroundsLeft();
             Remember();
             return true;
         }

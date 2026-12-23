@@ -14,6 +14,7 @@ BRENNERHOF_TEST = "TheBrennerhofShowsGroundUnderEveryPlaceTheHeroCanReach"
 ROAD_BEAR_TEST = "RoadBearReactsToHitsOptically"
 HUNTER_TEST = "HuntedHunterStandsVisiblyOnTheAschestrasse"
 HUNTER_RESCUE_TEST = "HunterBearRescuePersistsAndProjectsReviewedAnimations"
+HERO_OWN_CLIPS_TEST = "StrikeGuardAndDodgeShowTheHerosOwnClipsWithoutForeignCaptures"
 ANIMATION_TESTS = (
     "ArmedRunKeepsTheReviewedGrip",
     "StrikeReleasesGripAndResumesRunning",
@@ -26,13 +27,15 @@ CASES = (
     HUNTER_TEST,
     HUNTER_RESCUE_TEST,
     *ANIMATION_TESTS,
+    HERO_OWN_CLIPS_TEST,
     BRENNERHOF_TEST,
     ENTRY_CHECKPOINT_TEST,
 )
 
 
 class SceneReadbackTests(unittest.TestCase):
-    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None, scan_error=False):
+    def run_readback(self, results, extra_results=None, additional_xml="", *, source_xml=None, source_state=None, scan_error=False,
+                     source_sha="a" * 40, run_id="123", run_attempt="1"):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -63,6 +66,14 @@ class SceneReadbackTests(unittest.TestCase):
         elif source_state == "directory":
             candidate.unlink()
             candidate.mkdir()
+        elif source_state == "linked":
+            previous = root / "previous-attempt.xml"
+            candidate.rename(previous)
+            candidate.symlink_to(previous)
+        elif source_state == "linked_attempt":
+            previous = root / "previous-attempt"
+            artifact.rename(previous)
+            artifact.symlink_to(previous, target_is_directory=True)
         command = [sys.executable, str(SCRIPT), str(artifact)]
         if scan_error:
             blocked = artifact / "unreadable"
@@ -87,7 +98,12 @@ sys.argv.pop(0)
 runpy.run_path(sys.argv[0], run_name="__main__")
 """, str(SCRIPT), str(artifact), str(blocked)]
         env = os.environ.copy()
-        env.update(SOURCE_SHA="a" * 40, GITHUB_RUN_ID="123", GITHUB_RUN_ATTEMPT="1")
+        for key, value in (("GITHUB_RUN_ID", run_id), ("GITHUB_RUN_ATTEMPT", run_attempt),
+                           ("SOURCE_SHA", source_sha)):
+            if value is None:
+                env.pop(key, None)
+            else:
+                env[key] = value
         completed = subprocess.run(
             command,
             cwd=root,
@@ -98,6 +114,58 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         report_path = root / "scene-readback.json"
         report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else None
         return completed, report
+
+    def test_requires_full_source_revision_before_verifying_scenes(self):
+        results = dict.fromkeys(CASES, "Passed")
+        for source_sha in (None, "", "abc1234", "g" * 40, "a" * 40 + "\n"):
+            with self.subTest(source_sha=source_sha):
+                completed, report = self.run_readback(results, source_sha=source_sha)
+                self.assertEqual(completed.returncode, 1)
+                self.assertNotIn("Traceback", completed.stderr)
+                self.assertEqual(report["status"], "failed")
+                self.assertIn("SOURCE_SHA", report["problems"][0])
+                self.assertEqual(report["cases"], [])
+
+    def test_rejects_missing_or_invalid_workflow_run_identity(self):
+        results = dict.fromkeys(CASES, "Passed")
+        for variable, field, keyword in (
+            ("GITHUB_RUN_ID", "run", "run_id"),
+            ("GITHUB_RUN_ATTEMPT", "attempt", "run_attempt"),
+        ):
+            for value in (None, "", "0", "01", "-1", "123\n", "١"):
+                with self.subTest(variable=variable, value=value):
+                    completed, report = self.run_readback(results, **{keyword: value})
+                    self.assertEqual(completed.returncode, 1)
+                    self.assertNotIn("Traceback", completed.stderr)
+                    self.assertEqual(report["status"], "failed")
+                    self.assertIsNone(report[field])
+                    self.assertIn(variable, report["problems"][0])
+                    self.assertEqual(report["cases"], [])
+
+    def test_records_valid_workflow_run_and_retry(self):
+        results = dict.fromkeys(CASES, "Passed")
+        completed, report = self.run_readback(results, run_id="123456789012", run_attempt="2")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(report["status"], "verified")
+        self.assertEqual(report["run"], "123456789012")
+        self.assertEqual(report["attempt"], "2")
+
+    def test_hero_own_clips_regression_is_required_in_scene_evidence(self):
+        baseline = dict.fromkeys((name for name in CASES if name != HERO_OWN_CLIPS_TEST), "Passed")
+        for verdict, status in ((None, "failed"), ("Skipped", "unverified"), ("Passed", "verified")):
+            with self.subTest(verdict=verdict):
+                results = baseline.copy()
+                if verdict is not None:
+                    results[HERO_OWN_CLIPS_TEST] = verdict
+                completed, report = self.run_readback(results)
+                self.assertEqual(1 if verdict is None else 0, completed.returncode)
+                self.assertEqual(status, report["status"])
+                if verdict is None:
+                    self.assertIn(f"missing: {HERO_OWN_CLIPS_TEST}", report["problems"])
+                else:
+                    cases = [case for case in report["cases"] if case["test"] == HERO_OWN_CLIPS_TEST]
+                    self.assertEqual([("Hero animation", verdict)],
+                                     [(case["scene"], case["result"]) for case in cases])
 
     def test_retains_failed_report_when_nunit_source_cannot_be_read(self):
         for state, expected in (
@@ -116,6 +184,20 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                                  (report["sourceSha"], report["run"], report["attempt"]))
                 self.assertEqual([], report["cases"])
                 self.assertNotIn("sha256", report)
+
+    def test_rejects_nunit_source_linked_from_another_attempt(self):
+        completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), source_state="linked")
+        self.assertEqual(1, completed.returncode)
+        self.assertEqual("failed", report["status"])
+        self.assertIn("regular file", report["problems"][0])
+        self.assertNotIn("sha256", report)
+
+    def test_rejects_linked_attempt_directory(self):
+        completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), source_state="linked_attempt")
+        self.assertEqual(1, completed.returncode)
+        self.assertEqual("failed", report["status"])
+        self.assertIn("symbolic link", report["problems"][0])
+        self.assertNotIn("sha256", report)
 
     def test_rejects_incomplete_nunit_source_search(self):
         completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), scan_error=True)
@@ -478,6 +560,53 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertIn("explicit failure record", report["problems"][0])
                 self.assertEqual(hashlib.sha256(xml).hexdigest(), report["sha256"])
 
+    def test_rejects_failed_assertions_outside_the_reviewed_scene_cases(self):
+        for result in ("Failed", "Error", "Inconclusive", "Warning", "Passed"):
+            with self.subTest(result=result):
+                extra = ('<test-suite result="Passed"><test-case fullname="Other.Test" result="Passed">'
+                         f'<assertions><assertion result="{result}"/></assertions></test-case></test-suite>')
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                if result in {"Warning", "Passed"}:
+                    self.assertEqual(0, completed.returncode, completed.stderr)
+                else:
+                    self.assertEqual(1, completed.returncode)
+                    self.assertEqual("failed", report["status"])
+                    self.assertIn(f"assertion reported {result}", report["problems"][0])
+
+    def test_rejects_missing_or_unrecognized_assertion_verdicts(self):
+        for attributes in ("", ' result=""', ' result="failed"', ' result="Unknown"'):
+            with self.subTest(attributes=attributes):
+                extra = (f'<test-case fullname="Other.Test" result="Passed"><assertions>'
+                         f'<assertion{attributes}/></assertions></test-case>')
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertIn("invalid NUnit assertion result", report["problems"][0])
+
+    def test_rejects_failed_assertions_even_when_misplaced(self):
+        for assertion in (
+            '<assertion result="Failed"/>',
+            '<metadata><assertions><assertion result="Error"/></assertions></metadata>',
+            '<assertions><metadata><assertion result="Inconclusive"/></metadata></assertions>',
+        ):
+            with self.subTest(assertion=assertion):
+                extra = f'<test-case fullname="Other.Test" result="Passed">{assertion}</test-case>'
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertEqual("failed", report["status"])
+                self.assertIn("NUnit assertion reported", report["problems"][0])
+
+    def test_rejects_namespaced_assertion_evidence(self):
+        for assertion in (
+            '<n:assertions xmlns:n="urn:other"><assertion result="Failed"/></n:assertions>',
+            '<assertions xmlns:n="urn:other"><n:assertion result="Failed"/></assertions>',
+            '<assertions xmlns:n="urn:other"><assertion n:result="Failed"/></assertions>',
+        ):
+            with self.subTest(assertion=assertion):
+                extra = f'<test-case fullname="Other.Test" result="Passed">{assertion}</test-case>'
+                completed, report = self.run_readback(dict.fromkeys(CASES, "Passed"), additional_xml=extra)
+                self.assertEqual(1, completed.returncode)
+                self.assertIn("unexpected namespaced NUnit", report["problems"][0])
+
     def test_rejects_namespaced_nunit_result_elements_in_green_artifact(self):
         results = dict.fromkeys(CASES, "Passed")
         for node in (
@@ -792,6 +921,24 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                 self.assertEqual("failed" if conflict else "verified", report["status"])
                 self.assertEqual(not conflict, method in {case["test"] for case in report["cases"]})
                 if conflict:
+                    self.assertIn(f"conflicting identity: {method}", report["problems"])
+
+    def test_anonymous_nested_fixture_keeps_the_enclosing_fixture_identity(self):
+        fixture = "AreArpg.PlayMode.Tests.EntryJourneyRuntimeTests"
+        method = CASES[-1]
+        for outer in (fixture, "Other.Fixture"):
+            with self.subTest(outer=outer):
+                contents = (f'<test-suite type="TestFixture" fullname="{outer}">'
+                            '<test-suite type="TestFixture" name=" ">'
+                            f'<test-case methodname="{method}" classname="{fixture}" result="Passed"/>'
+                            '</test-suite></test-suite>')
+                result, report = self.run_readback(dict.fromkeys(CASES[:-1], "Passed"), additional_xml=contents)
+                if outer == fixture:
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertEqual("verified", report["status"])
+                else:
+                    self.assertEqual(1, result.returncode, result.stderr)
+                    self.assertEqual("failed", report["status"])
                     self.assertIn(f"conflicting identity: {method}", report["problems"])
 
     def test_rejects_multiple_verdicts_for_the_same_scene_check(self):

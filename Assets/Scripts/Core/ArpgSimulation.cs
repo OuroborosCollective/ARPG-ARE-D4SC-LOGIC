@@ -88,6 +88,9 @@ namespace AreArpg.Core
         public AshenCrypt.MemoryForge.NpcMind Mind { get; internal set; }
         public int Id;
         public int Kind; // 0: ghoul, 1: knight, 2: boss
+        /// <summary>Named catalog identity, assigned by the spawn definition. Unnamed creatures keep null.
+        /// Like role and family this is reconstructed from the saved layout, never supplied by a save.</summary>
+        public string DefinitionId { get; internal set; }
         /// <summary>Content family; Legacy for every monster spawned before roles existed.</summary>
         public MonsterFamily Family = MonsterFamily.Legacy;
         /// <summary>Explicit combat role; None keeps the legacy behaviour and world hash.</summary>
@@ -105,6 +108,20 @@ namespace AreArpg.Core
         // The ember-warden's countdown is part of the authoritative replay state.
         public int BossWindupTicks;
         public int BossPulseCooldownTicks;
+        public RiftFoe Rift { get; internal set; }
+        // A windup belongs to the current encounter. A cold load restores the committed form
+        // and health, never an old impact. The projection reads the same fixed circle as the hit.
+        public int RiftPhase => Rift == RiftFoe.None ? 0 : Rift != RiftFoe.Warlord ? 1 :
+            3L * Health > 2L * MaxHealth ? 1 : 3L * Health > MaxHealth ? 2 : 3;
+        public bool RiftWarning => Rift != RiftFoe.None && !IsDead && BossWindupTicks > 0;
+        public int RiftWarningTicks => RiftWarning ? BossWindupTicks : 0;
+        public int RiftWarningTotalTicks { get; internal set; }
+        public bool RiftTransforming => RiftWarning && Rift == RiftFoe.LittleDemon;
+        public bool RiftCasting { get; internal set; }
+        public long RiftTargetXmm { get; internal set; }
+        public long RiftTargetZmm { get; internal set; }
+        public long RiftRadiusMm { get; internal set; }
+        internal int RiftDamage, RiftComboLeft;
         /// <summary>
         /// Combat v2: ticks the creature still stands after its blow (issue #127). Derived from the attack cooldown,
         /// which the worlds save, so the pause comes back with a save instead of living in an unsaved counter.
@@ -306,7 +323,7 @@ namespace AreArpg.Core
         public string ChapterName { get { return InImmergruenCastle ? "Immergrün – Die Burg" : InImmergruen ? "Immergrün" : InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : BorderlandMaps.FjordTitle(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
         /// <summary>Legacy chapter one or the explicit entry's second act hosts the existing social scene.</summary>
         public bool IsVillage { get { return (Progression.EntryAct == 2 && !Progression.InCourt) || (Progression.EntryAct == 0 && ChapterId == 1); } }
-        public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead); } }
+        public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead || m.Rift == RiftFoe.Warlord); } }
         private long _directionXbp;
         private long _directionZbp;
         private int _nextLootId = 1;
@@ -421,12 +438,13 @@ namespace AreArpg.Core
                     PlayerZmm = PrevPlayerZmm = CourtRevisitZmm;
                 }
                 PlaceAschbeter();
+                PlaceTotenhainWatch(); // owner 2026-12-17: the undead of the Totenhain, beside the crypt's creatures
                 BindForge();
                 CaptureRestSpawns();
                 return;
             }
             if (InNordwechselRift) PlayerZmm = PrevPlayerZmm = -23000L;
-            AddCryptRoster(Monsters, cryptDepth);
+            AddJourneyRoster(Monsters, cryptDepth, Progression);
             BindForge();
             CaptureRestSpawns();
         }
@@ -953,6 +971,7 @@ namespace AreArpg.Core
             if (CombatV2) { AdvanceCombatBeforeMove(); MovePlayerV2(); }
             else MovePlayer();
             if (RegionalMap != null && !BorderlandMaps.InCore(PlayerXmm, PlayerZmm)) Progression.BorderlandUsed = true;
+            if (InNordwechselRift) EnterRiftSpur();
             StepFreight();
             CalmVillagers();
             StepNpcs();
@@ -965,6 +984,7 @@ namespace AreArpg.Core
             StepInvestigation();
             StepRoomNetwork();
             StepAschbeter();
+            StepTotenhainWatch();
             StepImmergruenCurfew();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 
@@ -976,6 +996,7 @@ namespace AreArpg.Core
                 if (enemy.AttackCooldownTicks > 0) enemy.AttackCooldownTicks--;
                 if (CombatV2) SettleStance(enemy);
                 if (enemy.BossPulseCooldownTicks > 0) enemy.BossPulseCooldownTicks--;
+                if (StepRiftEnemy(enemy)) continue;
                 if (CombatV2 && enemy.Role == MonsterRole.None && !enemy.PulseWindup && enemy.BossWindupTicks > 0)
                 {
                     // Combat v2: a legacy melee swing was announced; it lands only if the player is still in reach.
@@ -1032,7 +1053,7 @@ namespace AreArpg.Core
                     if (roleTactics) PursueOutOfSight(enemy);
                     continue;
                 }
-                if (!ForgeCreatureMayAttack(enemy,PlayerXmm,PlayerZmm)) continue;
+                if (!ForgeCreatureMayAttack(enemy)) continue;
                 // Combat v2 group rule (#127): a creature without a place waits on the ring instead of stepping in.
                 bool lurking = _lurkers.Contains(enemy);
                 if (roleTactics && !lurking && StepRoleTactic(enemy, distance2)) continue;
@@ -1121,7 +1142,7 @@ namespace AreArpg.Core
             MonsterState target = null;
             foreach (MonsterState enemy in Monsters)
             {
-                if (enemy.IsDead || (enemy.Kind == 4 && !Progression.Road.Started)) continue;
+                if (enemy.IsDead || SleepingWarlord(enemy) || (enemy.Kind == 4 && !Progression.Road.Started)) continue;
                 long d2 = DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm);
                 if (d2 <= bestDistance2 && CombatSight(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm)) { bestDistance2 = d2; target = enemy; }
             }
@@ -1134,11 +1155,15 @@ namespace AreArpg.Core
             // Weapon strikes (Klinge, Wucht) can miss with a bow until its skill makes it accurate.
             int accuracy = slot <= 1 ? Progression.WeaponAccuracyBp : 10000;
             if (accuracy < 10000 && _rng.NextBasisPoints() >= accuracy) { result.Misses++; return; }
+            // The blind Rattler is exposed while recovering from its telegraphed slam.
+            // Resolve at impact. Armour, crit and the normal attack budget still apply.
+            if (CombatV2 && enemy.Kind == 5 && enemy.BossWindupTicks == 0 && enemy.AttackCooldownTicks > 0)
+                powerBp = checked(powerBp * 3);
             bool crit;
-            var stats = new CombatStats(Progression, slot);
+            var stats = new CombatStats(Progression, slot, _primaryBaseTicks, enemy.Staggered);
             long damage = enemy.Role != MonsterRole.None
-                ? CombatRules.DamageWithArmor(stats, powerBp, MonsterRoles.ArmorBp(enemy.Role), _rng, out crit)
-                : CombatRules.Damage(stats, powerBp, enemy.Kind, _rng, out crit);
+                ? CombatRules.DamageWithArmor(stats, powerBp, RiftArmorBp(enemy), _rng, out crit, enemy.MaxHealth)
+                : CombatRules.Damage(stats, powerBp, enemy.Kind, _rng, out crit, enemy.MaxHealth);
             int appliedDamage = (int)Math.Min(enemy.Health, damage);
             enemy.Health = (int)Math.Max(0, enemy.Health - damage);
             RememberCreatureAssault(enemy,"player");
@@ -1160,6 +1185,7 @@ namespace AreArpg.Core
             }
             if (enemy.Kind == 5) { FinishRattler(result); return; }
             WearStance(enemy, slot);
+            InterruptRiftCast(enemy);
             ResolveMonsterDefeat(enemy,result);
         }
 
@@ -1197,6 +1223,7 @@ namespace AreArpg.Core
             if (enemy.IsDead && !enemy.LootGranted)
             {
                 enemy.LootGranted = true;
+                CreditRiftOre(enemy);
                 if(playerCredit)
                 {
                     result.Kills++;Kills++;Progression.RecordKill();
@@ -1221,6 +1248,7 @@ namespace AreArpg.Core
                 if (LootRevision == 4 && InDungeon && Progression.Dungeon.Depth == LootCatalog.FinalCryptDepth)
                     flags |= LootCatalog.FinalCryptFlag;
                 LootItem item = catalog == null ? null : catalog.GenerateFlagged(lootSeed, lootDepth, CurrentTick, enemy.Id, enemy.Kind, Progression.LootOrdinal, flags);
+                if (CombatV2 && !LootCatalog.KeepCombatDrop(item)) item = null;
                 if (!second || item != null)
                 {
                     var drop = new LootState { Id = place ? enemy.Id : _nextLootId++, Xmm = enemy.Xmm, Zmm = enemy.Zmm,
@@ -1267,6 +1295,15 @@ namespace AreArpg.Core
                 result.Message = skill.DisplayName + ": gegen den Aschbeter";
                 return result;
             }
+            if (nearest == null && TotenhainInReach(range) is TotenhainWatchMember undead)
+            {
+                Resource = Math.Min(100, Resource - skill.FocusCost + skill.FocusGain);
+                Cooldowns[slot] = AttackCooldown(slot);
+                HitTotenhainSkill(skill, slot, undead, range, result);
+                result.Activated = true;
+                result.Message = skill.DisplayName + ": gegen " + undead.Name;
+                return result;
+            }
             if (nearest == null) { result.Message = "No enemy within reach"; return result; }
             Resource = Math.Min(100, Resource - skill.FocusCost + skill.FocusGain);
             Cooldowns[slot] = AttackCooldown(slot);
@@ -1282,7 +1319,7 @@ namespace AreArpg.Core
             if (skill.Target == SkillTarget.Area)
             {
                 foreach (MonsterState enemy in Monsters)
-                    if (!enemy.IsDead && DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(range) &&
+                    if (!enemy.IsDead && !SleepingWarlord(enemy) && DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm) <= FixedMath.Square(range) &&
                         CombatSight(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm))
                         DealDamage(enemy, skill.PowerBp, slot, result);
             }
@@ -1380,6 +1417,7 @@ namespace AreArpg.Core
             foreach (MonsterState enemy in Monsters)
             {
                 Mix(ref h, (ulong)enemy.Id); Mix(ref h, (ulong)enemy.Kind);
+                if (enemy.Rift != RiftFoe.None) MixRift(ref h, enemy);
                 // Role and family decide behaviour for new monsters; only hash them when set, so legacy monsters
                 // keep the exact golden hash.
                 if (enemy.Role != MonsterRole.None || enemy.Family != MonsterFamily.Legacy)
@@ -1412,6 +1450,7 @@ namespace AreArpg.Core
             MixHealing(ref h); // Orsel's course only when present
             MixSupplies(ref h); // supply bags only while some lie on the ground
             MixAschbeter(ref h); // the Aschbeter only while he stands in Aschenwacht
+            MixTotenhainWatch(ref h); // the Totenhain's undead only in the court
             MixJewelry(ref h); // optional generation capability and owned/equipped jewelry
             return h;
         }

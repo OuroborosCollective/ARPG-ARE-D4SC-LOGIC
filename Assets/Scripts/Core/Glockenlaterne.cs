@@ -205,6 +205,7 @@ namespace AreArpg.Core
             int refilled = RestAtCheckpoint();
             ClearLootOfReturningEnemies();
             RespawnOrdinaryEnemies();
+            RestoreTotenhainRevenants();
             SaveAreaAfterLanternRest();
             return refilled;
         }

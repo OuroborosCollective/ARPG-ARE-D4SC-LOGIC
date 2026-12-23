@@ -242,7 +242,7 @@ namespace AreArpg.Core
             MonsterState target=null;long best=FixedMath.Square(14000);
             foreach(var enemy in Monsters.OrderBy(e=>e.Id))
             {
-                if(enemy.IsDead||enemy.Kind==4)continue;
+                if(enemy.IsDead||enemy.Kind==4||SleepingWarlord(enemy))continue;
                 long d=DistanceSquared(c.Xmm,c.Zmm,enemy.Xmm,enemy.Zmm);
                 if(d<best&&CombatSight(c.Xmm,c.Zmm,enemy.Xmm,enemy.Zmm)){target=enemy;best=d;}
             }
@@ -261,8 +261,22 @@ namespace AreArpg.Core
                 if(best>FixedMath.Square(CompanionWeaponDefinition.RangeMm))MoveCompanion(target.Xmm,target.Zmm,260);
                 else if(c.AttackCooldown==0)
                 {
-                    int power=65+CompanionWeaponDefinition.BasePower;
-                    int damage=Math.Min(target.Health,power*(10000+PracticeRules.DamageBonusBp(c.PracticeLevel(0))+CompanionBonus(WeaponAffix.Power))/10000);target.Health-=damage;
+                    var weapon = CompanionWeaponDefinition;
+                    int factor = 10000 + PracticeRules.DamageBonusBp(c.PracticeLevel(0)) + CompanionBonus(WeaponAffix.Power);
+                    long power = 65 + weapon.BasePower;
+                    if (CombatV2)
+                    {
+                        // The recruited hunter supports the hero. Use his own item, skill and the target's armour.
+                        int basis = CompanionWeapon?.Power ?? WeaponItem.RegionalPower(weapon);
+                        int armor = target.Role == MonsterRole.None ? CombatRules.ArmorBp(target.Kind) : RiftArmorBp(target, true);
+                        power = basis * (long)WeaponProfiles.For(weapon).DamageBp / 10000 * 45 / 100;
+                        power = Math.Max(1, power * factor / (10000 + armor));
+                        power = CombatRules.Taper(power, target.MaxHealth / 12);
+                    }
+                    else power = power * factor / 10000;
+                    int damage = (int)Math.Min(target.Health, power);
+                    target.Health -= damage;
+                    InterruptRiftCast(target);
                     c.AttackCooldown=Math.Max(1,(CompanionWeaponDefinition.StrikeCooldown*(10000-CompanionBonus(WeaponAffix.Haste))+9999)/10000);c.AttackFlash=3;
                     c.Health=Math.Min(CompanionState.MaximumHealth,c.Health+(int)((long)damage*CompanionBonus(WeaponAffix.Siphon)/10000));
                     c.Practice(forge.ProcessedTicks,0,damage);RememberCreatureAssault(target,"hunter");

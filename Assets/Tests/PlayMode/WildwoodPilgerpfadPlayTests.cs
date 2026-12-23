@@ -20,7 +20,7 @@ namespace AreArpg.PlayMode.Tests
 
         private static Transform Attach(Transform wildwood) => (Transform)typeof(ArenaRuntime)
             .GetMethod("AttachWildwoodPilgerpfad", BindingFlags.Static | BindingFlags.NonPublic)
-            .Invoke(null, new object[] { wildwood });
+            .Invoke(null, new object[] { wildwood, null });
 
         [UnityTest]
         public IEnumerator PilgerpfadIsPassivePavingAndOnlyAppearsWithPrivateArt()
@@ -45,7 +45,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(paving.normals.All(n => n.y > 0), "All walking surfaces face upwards.");
                 Assert.IsNotNull(art.GetComponent<MeshRenderer>().sharedMaterial.mainTexture);
                 Assert.IsEmpty(trail.GetComponentsInChildren<Collider>(true), "The paving never decides where the wanderer walks.");
-                Assert.IsEmpty(trail.GetComponentsInChildren<MonoBehaviour>(true));
+                EntryJourneyRuntimeTests.AssertOnlyDecorativeWildwoodMoonRays(trail);
             }
             finally
             {

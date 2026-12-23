@@ -39,7 +39,7 @@ namespace AreArpg.UnityClient
             var actor = new GameObject(guard ? "ARE_Schlackengarde" : "ARE_Glockentraegerin").transform;
             actor.position = new Vector3(x, GroundHeight(x,z), z);
             actor.rotation = Quaternion.Euler(0f, guard ? -100f : 144f, 0f);
-            string character = guard ? "EntryHero" : "EntryNpc1";
+            string character = guard ? (Resources.Load<GameObject>("ARE/Visuals/EntryWatchman") ? "EntryWatchman" : "EntryHero") : "EntryNpc1";
             if (PassiveArtVisuals.TryBindGrounded(actor, character, actor.position.y))
             {
                 // The worker borrows a story figure's body, not its staff, pouches or jewellery.
@@ -128,7 +128,8 @@ namespace AreArpg.UnityClient
 
         private bool RefreshRegionalWear(WeaponEquipment gear)
         {
-            bool changed = _regionalWornOwner != gear || gear.RegionalWearBits != _regionalWearMask;
+            bool changed = _regionalWornOwner != gear || gear.RegionalWearBits != _regionalWearMask ||
+                _fieldPauldronRequested != gear.FieldPauldronEquipped;
             if (!changed) return false;
             if (_regionalWornRig != null) _regionalWornRig.Clear();
             _regionalWornRig = null;
@@ -147,10 +148,18 @@ namespace AreArpg.UnityClient
             var utility = gear.WornRegionalRelic(RegionalRelicSlot.Utility);
             var shoulders = gear.WornRegionalRelic(RegionalRelicSlot.Shoulders);
             var limbs = gear.WornRegionalRelic(RegionalRelicSlot.Limbs);
+            var fitted = new HashSet<RegionalRelicSlot>();
             // Aschenwacht's armour and the Nachtvesper are skinned to the hero's own bones (AschenwachtGearBuilder), not hung on sockets.
             foreach (var piece in new[] { outfit, head, shoulders, limbs, gear.WornRegionalRelic(RegionalRelicSlot.Arms), gear.WornRegionalRelic(RegionalRelicSlot.Hands),
                 gear.WornRegionalRelic(RegionalRelicSlot.Waist), gear.WornRegionalRelic(RegionalRelicSlot.Legs), gear.WornRegionalRelic(RegionalRelicSlot.Feet) })
-                if (IsBakedArmor(piece) && !MountBakedArmor(piece)) Debug.LogWarning("Ashen Crypt: Rüstung konnte nicht angelegt werden: " + piece);
+            {
+                if (!IsBakedArmor(piece)) continue;
+                if (!MountBakedArmor(piece)) { Debug.LogWarning("Ashen Crypt: Rüstung konnte nicht angelegt werden: " + piece); continue; }
+                fitted.Add(RegionalRelics.Slot(piece));
+            }
+            bool fittedBody = fitted.Contains(RegionalRelicSlot.Body);
+            bool fittedHead = fitted.Contains(RegionalRelicSlot.Head);
+            if (fittedBody || fittedHead) CoverAdventurer(fittedBody, fittedHead);
             if (gear.WornRegionalRelic(RegionalRelicSlot.Weapon) == RegionalRelic.F_Langbogen &&
                 !MountBakedPrefab(Resources.Load<GameObject>("ARE/Visuals/" + HunterQuiver), "F_Koecher", HeadWear.None))
                 Debug.LogWarning("Ashen Crypt: Köcher konnte nicht angelegt werden");
@@ -159,7 +168,7 @@ namespace AreArpg.UnityClient
             if (outfit == RegionalRelic.None && head == RegionalRelic.None && belt == RegionalRelic.None && utility == RegionalRelic.None) return;
             _regionalWornRig = RegionalWearableRig.Find(_hero);
             if (_regionalWornRig == null) return;
-            if (outfit != RegionalRelic.None && !_regionalWornRig.Dress(outfit, false, head != RegionalRelic.None))
+            if (outfit != RegionalRelic.None && !_regionalWornRig.Dress(outfit, false, fittedHead || head != RegionalRelic.None, fitted))
                 Debug.LogWarning("Ashen Crypt: unvollständige Montur für " + outfit);
             if (head == RegionalRelic.Brandreif && !_regionalWornRig.Headpiece())
                 Debug.LogWarning("Ashen Crypt: Brandreif konnte nicht gebunden werden");
@@ -208,7 +217,7 @@ namespace AreArpg.UnityClient
                 SaveCharacter();
                 UpdateEquipmentPresentation();
             }
-            else _message = "Dafür brauchst du eine freie Hand. Lege zuerst die Zweihandwaffe, das Werkzeug oder den Schild ab.";
+            else _message = UiText.T("Dafür brauchst du eine freie Hand. Lege zuerst die Zweihandwaffe, das Werkzeug oder den Schild ab.");
             BuildMenu();
         }
 
@@ -249,16 +258,16 @@ namespace AreArpg.UnityClient
             string place;
             switch (RegionalRelics.Slot(id))
             {
-                case RegionalRelicSlot.Head: place = "Helm"; break;
-                case RegionalRelicSlot.Body: place = "Brustpanzer"; break;
-                case RegionalRelicSlot.Shoulders: place = "Schulterschutz"; break;
-                case RegionalRelicSlot.Limbs: place = "Arm- und Beinschutz"; break;
-                case RegionalRelicSlot.Arms: place = "Armschutz"; break;
-                case RegionalRelicSlot.Hands: place = "Handschutz"; break;
-                case RegionalRelicSlot.Waist: place = "Gürtung"; break;
-                case RegionalRelicSlot.Legs: place = "Beinschutz"; break;
-                case RegionalRelicSlot.Feet: place = "Fußschutz"; break;
-                default: place = "Rüstung"; break;
+                case RegionalRelicSlot.Head: place = UiText.T("Helm"); break;
+                case RegionalRelicSlot.Body: place = UiText.T("Brustpanzer"); break;
+                case RegionalRelicSlot.Shoulders: place = UiText.T("Schulterschutz"); break;
+                case RegionalRelicSlot.Limbs: place = UiText.T("Arm- und Beinschutz"); break;
+                case RegionalRelicSlot.Arms: place = UiText.T("Armschutz"); break;
+                case RegionalRelicSlot.Hands: place = UiText.T("Handschutz"); break;
+                case RegionalRelicSlot.Waist: place = UiText.T("Gürtung"); break;
+                case RegionalRelicSlot.Legs: place = UiText.T("Beinschutz"); break;
+                case RegionalRelicSlot.Feet: place = UiText.T("Fußschutz"); break;
+                default: place = UiText.T("Rüstung"); break;
             }
             var gear = _game.Progression.Equipment;
             string Progress(RegionalRelic[] pieces)
@@ -295,22 +304,22 @@ namespace AreArpg.UnityClient
             if (definition != null)
             {
                 description = definition.Family == WeaponFamily.Shield ?
-                    "Schild · " + (definition.BasePower / 100f).ToString("0.#") + " % Schadensminderung" :
+                    "Schild · " + (definition.BasePower / 100f).ToString("0.#") + UiText.T(" % Schadensminderung") :
                     definition.FamilyName + " · " + (definition.TwoHanded ? "Zweihand" : "Einhand") +
-                    "\nGrundschaden " + definition.BasePower + " · Reichweite " + (definition.RangeMm / 1000f).ToString("0.0") + " m";
+                    "\nGrundschaden " + (_game.CombatV2 ? WeaponItem.RegionalPower(definition) : definition.BasePower) + " · Reichweite " + (definition.RangeMm / 1000f).ToString("0.0") + " m";
             }
             else if (IsBakedArmor(id)) description = ArmourDescription(id);
             else if (id == SerachTrade.Pendant)
-                description = "Anhänger · " + (SerachTrade.PendantProtectionBp / 100f).ToString("0.#") + " % Schadensminderung";
+                description = UiText.T("Anhänger · ") + (SerachTrade.PendantProtectionBp / 100f).ToString("0.#") + UiText.T(" % Schadensminderung");
             else
             {
                 var slot = RegionalRelics.Slot(id);
-                description = slot == RegionalRelicSlot.Body ? "Montur" : slot == RegionalRelicSlot.Head ? "Kopfschmuck" :
-                    slot == RegionalRelicSlot.Shoulders ? "Schulterrüstung" : slot == RegionalRelicSlot.Limbs ? "Gliedpanzer" :
-                    slot == RegionalRelicSlot.Belt ? "Gürtellicht" : "Werkzeug für die Nebenhand";
+                description = slot == RegionalRelicSlot.Body ? UiText.T("Montur") : slot == RegionalRelicSlot.Head ? UiText.T("Kopfschmuck") :
+                    slot == RegionalRelicSlot.Shoulders ? UiText.T("Schulterrüstung") : slot == RegionalRelicSlot.Limbs ? UiText.T("Gliedpanzer") :
+                    slot == RegionalRelicSlot.Belt ? UiText.T("Gürtellicht") : UiText.T("Werkzeug für die Nebenhand");
             }
             info.text = "<size=18><b>" + RegionalRelics.Name(id) + "</b></size>\n" + description + "\n\n" +
-                RegionalRelics.Location(id) + "\n\n" + (equipped ? "Angelegt" : "In der Tasche");
+                RegionalRelics.Location(id) + "\n\n" + (equipped ? UiText.T("Angelegt") : UiText.T("In der Tasche"));
             AshenUiTheme.Place(info.rectTransform, new Rect(16,36,width-32,size.y-100));
             AshenUiTheme.MenuButton("EquipRegionalRelic", panel, new Rect(16,size.y-48,width-32,34),
                 equipped ? "ABLEGEN" : "ANLEGEN", () => ToggleRegionalRelic(id), fontSize: 13);

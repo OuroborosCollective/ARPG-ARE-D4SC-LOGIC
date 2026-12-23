@@ -1,5 +1,1142 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-23 [Immergrün #313] Mauerlücken nach dem Neubau 117 → 11 → 0, Stadt D31CD581AB6B2F57. Fehlenden Ladeschritt der Burg wiederhergestellt. Core mit beiden privaten Karten auf a459bdffca98fc7362b3cce6ca63cb5c7dd232e0 mit 33.692 Prüfungen grün. Native Abnahme offen. [Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#immergruen-313-20261223).
+
+- 2026-12-22 [Fjord, Mühle und Wildwald] Die Fährtensucherin ergänzt den Seitenweg zur Klippenroute ohne Eingriff in Speicherstand oder vorhandenen Jäger. Gebackener Efeu und drei bodenbündige Grasstellen ergänzen Mühle und Herrenhaus. Der optionale Skull Bearer hat eine einmalige Beute; private Unity-Tests prüfen seine Darstellung, den vollständigen Kampf und den Neustart. Keine Drittanbieterquelldaten im Repository.
+
+- 2026-12-22 [Aschenzoll · Waystone Travellers] Zwei lokale, rein darstellende Reisende geben Hinweise zu Zollstube und Fährsteg. Nativer PlayMode prüft beide Dialoge ohne Fortschrittsänderung, Neuladen und den freien Fährweg. Separater Herrenhaus-Durchlauf: Nachtschreiber von voller Gesundheit bis zum einmaligen Runenerz und Neustart.
+
+- 2026-12-22 [Krypta · Issue #345] Passive Krypta-Kunst cached jetzt Treffer und Fehlschläge von `Resources.Load`, statt bei jedem Boden-/Wandmodul erneut den Ressourcenpfad zu durchsuchen. Der alte Revision-2-Spielstand bleibt fachlich unverändert; Core und Unity-PlayMode müssen auf dem PR-Head grün sein.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b5bb058a47820d13dafe11de64a844f00f7e3fb3654b336eede04b7df937c29 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c41472a6b689353db2d7b306e3d961fab742b99ab211e04aa65ec8b313b8b375 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c3ebb6272eef73b1bfad56b9df49f82a366caa628338603f8c46eb999f0fd816 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:65324ee5a743475e401f4f4ebf7adbdb2f57a214c62abcfc79f3e1fc301931ea -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d3084bd23b4d91efd590a09d8560875bd69e6cd5b83a16f891f59dfacf3cfba9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f83b6a86d1888f3cd607de7da10ded10603befbcda72f688eb80bb37507a5258 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:901bff2fe0a3e57b80b5967a659538fa4048991721b9a294bbea0395aa9b7464 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0671dfa088fbe5e5fed8a8917ab5d7b69718af9305a9ebb2be12c9a37c321a8 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9eb49bed1f6c8f3e3708fc521605c957752cf5e3830445627b1ab266353d4989 -->
+
+### 2026-12-22 – WorldForge weist Byte-Abstände in glTF-Indexpuffern ab
+
+Ein glTF-Export mit `byteStride` im Indexpuffer wurde als fertig veröffentlicht. Der Worker lehnt ihn jetzt ab. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-index-stride-20261222).
+
+### 2026-12-22 – WorldForge prüft Byte-Abstände eingebetteter glTF-Bilder
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Worker veröffentlichte ein eingebettetes Bild mit `byteStride` als fertig. Jetzt lehnt er den Export ab. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-image-stride-20261222).
+
+### 2026-12-22 – WorldForge prüft glTF-BufferView-Zieltypen
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Vier synthetische Exporte mit nicht ganzzahligem Ziel wurden zuvor als fertig veröffentlicht. Der Worker weist sie jetzt ab; Standardziele und benutzerdefinierte Ganzzahlen bleiben zulässig. 37 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-view-target-20261222).
+
+### 2026-12-22 – WorldForge prüft Byte-Abstände in allen glTF-BufferViews
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Drei ungültige Exporte mit unreferenzierten BufferViews wurden als fertig veröffentlicht. Der Worker prüft Byte-Abstände jetzt unabhängig von Accessors; 36 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-view-stride-20261222).
+
+### 2026-12-22 – WorldForge prüft glTF-Gleitkommagrenzen
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Drei synthetische Exporte mit überlaufenden oder vertauschten FLOAT-Grenzen wurden als fertig veröffentlicht. Der Worker weist sie jetzt nach Rundung auf einfache Genauigkeit ab; alle 23 Warteschlangentests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-float-bounds-20261222).
+
+### 2026-12-22 – WorldForge lehnt vertauschte glTF-Ganzzahlgrenzen ab
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Zwei Exporte mit `min > max` wurden vor dem Fix als fertig veröffentlicht. Der Worker prüft jetzt jedes ganzzahlige Komponentenpaar; 44 gezielte Prüfungen bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-integer-bound-order-20261222).
+
+### 2026-12-22 – WorldForge prüft Ganzzahlgrenzen in glTF-Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Drei ungültige Exporte wurden als fertig gemeldet. Ganzzahlgrenzen müssen jetzt ganze Zahlen im Wertebereich ihres Komponententyps sein; 44 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-integer-bounds-20261222).
+
+### 2026-12-22 – WorldForge prüft die Struktur von glTF-Accessor-Grenzwerten
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Vier fehlerhafte Exporte wurden als fertig gemeldet. Der Worker verlangt jetzt pro vorhandener Grenze eine Zahl je Komponente; 44 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-accessor-bounds-20261222).
+
+### 2026-12-22 – WorldForge prüft die Normalisierung von glTF-Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Vier ungültige Exporte wurden als fertig gemeldet. Der Worker lehnt sie jetzt vor der Veröffentlichung ab; 43 gezielte Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-normalized-20261222).
+
+### 2026-12-22 – WorldForge prüft die Ausrichtung von glTF-Matrixdaten
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Worker hatte drei ungültig ausgerichtete Matrix-Accessors akzeptiert. Er weist sie jetzt vor der Veröffentlichung ab; 34 Queue- und Guard-Tests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-dense-matrix-alignment-20261222).
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge lehnt ungültige JSON-Zahlen in glTF ab
+
+Der Worker veröffentlichte drei Exporte mit `NaN`, `Infinity` oder `-Infinity` fälschlich als fertig. Er meldet sie jetzt als fehlgeschlagen. Der Regressionstest und 32 weitere gezielte Prüfungen sind grün. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-json-constants-20261222).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:130b9c863c4360a4cde1b8274ee56c4b1a7dfa0015cbf06241a69e1cb44c2dea -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e82865f255e8626f6f0a854f370d57594bf1f1a8b970548f9c5ce583f32e2a21 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b3791cf5d930cae171b6de7da7e61c31e326a921a35c786b24127eedefa05a34 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f22c91eba991326125272b59606a2b6a584b44487b5e95f7810e53fce28c3252 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:458233869c8d72b9fa5d44448f9109cb757b1013bc13eb71d7b968ea8fcf84ad -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d4f93e95e304cd3bae6ab9735e8a217b3d834b0932b9b42256de7cda961e1395 -->
+
+### 2026-12-22 – WorldForge liest glTF-Ganzzahlfelder exakt
+
+Gültige Schreibweisen wie `1.0` oder `1e0` werden akzeptiert; echte Nachkommawerte werden nicht auf Ganzzahlen gerundet. 19 Warteschlangentests bestanden. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-exact-integer-fields-20261222).
+
+### 2026-12-22 – WorldForge prüft Pflichtfelder von glTF-Accessors ohne Pufferansicht
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Fünf fehlerhafte Testexporte wurden zuvor als fertig veröffentlicht. Der Worker prüft jetzt auch ohne Pufferansicht Typ, Komponententyp und Anzahl. 24 WorldForge-Tests bestanden; gültige nullinitialisierte Accessors bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-viewless-accessor-metadata-20261222).
+
+### 2026-12-22 – WorldForge verlangt eine Pufferansicht für glTF-Offsets
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Worker meldete einen Accessor mit Offset ohne Pufferansicht als fertig. Der Regressionstest bestätigt, dass der Worker ihn jetzt vor der Veröffentlichung abweist und nullinitialisierte Accessors ohne Offset weiter zulässt. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-accessor-offset-view-20261222).
+
+### 2026-12-22 – WorldForge prüft Bytebereiche regulärer glTF-Accessors
+
+Vier fehlerhafte Testexporte meldeten zuvor `ready`. Der Worker lehnt diese vor der Veröffentlichung ab; gültige verschachtelte Daten an der Puffergrenze bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-dense-accessor-range-20261222).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von Sparse Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Fünf fehlerhafte glTF-Exporte wurden vorher als fertig gemeldet. Der Worker lehnt fehlende oder ungültige Pufferverweise für Sparse Accessors ab; 19 WorldForge-Tests bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-accessor-views-20261221).
+
+### 2026-12-21 – WorldForge prüft Pufferverweise von glTF-Accessors
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Drei fehlerhafte Exporte wurden fälschlich als fertig veröffentlicht. Der Worker lehnt ungültige Accessor-Verweise vor der Veröffentlichung ab; 32 gezielte Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-accessor-views-20261221).
+
+### 2026-12-21 – WorldForge prüft glTF-Pufferbereiche für Geometrie
+
+Vier fehlerhafte Exporte wurden vorher als fertig gemeldet. Jetzt prüft der Worker alle Pufferbereiche vor der Veröffentlichung; 19 WorldForge-Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-buffer-views-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge verlangt genau eine glTF-Bildquelle
+
+Der Export-Worker lehnt Bilddefinitionen mit zwei oder ohne Quellen ab. Drei fehlerhafte Ausgaben wurden vorher als fertig veröffentlicht; nach dem Fix bestanden 19 gezielte Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-exactly-one-image-source-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5eb93b5668b99328884caf8d393ac849b4140b40d9b328c19e805f70c4ba757a -->
+
+### 2026-12-21 – Forge berechnet Sortierschlüssel für Checkout-Pfade einmal (#339)
+
+Im synthetischen Forge-Checkout-Scan mit 9.007 Compile-Pfaden sank der Median von 118,540 auf 98,263 ms. Reihenfolge und Konfliktdiagnosen blieben gleich. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-checkout-sort-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge verwendet vorhandene Ordnerindizes weiter (#339)
+
+Die Vorabprüfung legt ein Namenswörterbuch nur beim ersten Zugriff auf einen Zielordner an. Mit 10.000 synthetischen Skriptpfaden sank der Median für den Index von 9,473 auf 8,976 ms. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-parent-index-reuse-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge vereinfacht das Lesen für Prüfsummen (#339)
+
+Die Forge-Vorprüfung liest dieselben Blöcke ohne Funktionsaufruf über einen Callback. Bei 3.000 Prüfsummen für eine synthetische 2-KiB-Datei sank der Median von 36,778 auf 34,639 ms; acht Prüfsummen blieben unverändert. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-digest-read-loop-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge vereinfacht den Scan des Staging-Ziels (#339)
+
+Die Suche nach veralteten Compile-Dateien spart bei gewöhnlichen Namen eine doppelte Endungsprüfung. Im synthetischen Scan von 8.000 Dateien sank der Median von 57,419 auf 53,457 ms; neun Gegenproben und 100 Forge-Vorabtests bestätigten das Verhalten. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-destination-suffix-20261221).
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge vereinfacht die Endungsprüfung im Checkout (#339)
+
+Beim Scan der Checkout-Quellen reicht bei gewöhnlichen Dateinamen die vorhandene Endungsprüfung. Mit 8.000 synthetischen C#-Dateien sank der Median von 99,744 auf 97,525 ms; Dateiliste und neun Randfälle blieben identisch. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-checkout-suffix-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c4cff9b70a18402f5099daf3cab3d4d64ab5c09e54092713d856c1cbbebdabc8 -->
+
+### 2026-12-21 – Forge verwendet normalisierte Dateinamen im Importscan (#339)
+
+Der Importscan nutzt den bereits kleingeschriebenen Namen auch zur Einordnung gewöhnlicher Compile-Dateien. Auf einem synthetischen Baum mit 12.000 Einträgen sank der Median von 55,713 auf 53,608 ms; der Scan und acht Gegenproben lieferten dieselben Ergebnisse. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-import-suffix-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1aea3c2d737deeab7de3fc0b6e9a3fdad353f81f2ccbd064b70ccfac8c561d9b -->
+
+### 2026-12-21 – Forge indexiert Compile-Pfade als Zeichenketten (#339)
+
+Checkout und Import verwenden für den Aliasindex normalisierte relative Pfade und leiten Elternordner ohne weitere `Path`-Objekte ab. Auf 10.000 synthetischen Pfaden sank der Median von 60,222 auf 10,098 ms; fünf Vergleichsfälle lieferten denselben Index oder dieselbe Diagnose, und 99 Forge-Vorabtests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3941550b61f9ac4a5ca230bba2bc4ce938cbec385f91b82dd2755d601a7f97b2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c13a1ef0bf284a8889d58c79f2006a90744145c69053d11d277b191659a639b3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:43c66059e0842fad0b7c7897ce409311e4a9aea0b96ba3d4cc69bb7f354087ef -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:33fd2703dcabf47d7b5061ac65fcfb302f099708372e692468be541b4927a2e4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd8bbf5b134105ce3c19659226755ac85a2ea7f044a709d5424c289d3c96c9bd -->
+
+### 2026-12-21 – Forge normalisiert ASCII-Assembly-Namen schneller (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:62577a9d2ffd60aa29a0eaf51529c7ef87dec551e7d5f64115250072922268b8 -->
+
+Der Forge-Vorabcheck verwendet für ASCII-Assembly-Namen die eingebaute Kleinschreibung. Bei 20.000 synthetischen Namen sank der Median dieses Schritts von 153,626 auf 2,667 ms. Alle Unicode-Codepunkte und gemischten Testnamen lieferten dieselben Schlüssel; der statische Unity/Android-Vertragscheck bestand.
+
+### 2026-12-21 – Forge indexiert Zielordner mit Pfadbestandteilen (#339)
+
+Basis: `c2e82f1c90fbf7ce33509bece052d536d2bec1eb`; Skript-SHA-256: `4ef92d44522ee76b576f9a38bcdc7e1a121d2f37e031e328596bb6135da9048b`.
+Bei 10.000 synthetischen Compile-Pfaden sank die Medianzeit für den Aufbau des Zielindex von 60,025 auf 7,865 ms (Python 3.14.4, 24 abwechselnde Messpaare). Beide Stände lieferten denselben Index und dieselben Ergebnisse für sechs Dateisystemfälle, darunter Datei- und Ordneraliase sowie Altdateien. Benchmark-SHA-256: `436d3f850eb083dd7d092d6b7b29d2697f425ae7e6d65810d812eaa3821cb39c`. Der statische Unity/Android-Vertragscheck bestand.
+
+Der lokale Neuro Director empfahl Android & Release, Accelerator & Cache sowie Tests & Debugging (Snapshot `b49f4c5061ee6f9b82747f0ab480351fc2d7ba388a59d2be5882422f8d311ffd`), ohne Werkzeuge auszuführen. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); PR- und CI-Belege bei autorisiertem Zugriff nachtragen. Unity-Import, vollständige Release-Dauer und AAB-Vergleich stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge überspringt fehlende Zielunterbäume (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Forge-Vorabcheck überspringt Nachfahren bereits fehlender Zielordner. Im Vergleich mit 2.021 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 13,309 auf 4,797 ms; bei vollständigem Baum blieb er bei rund 12,3 ms. Dateikonflikt und defekter Symlink lieferten dieselben Diagnosen.
+
+### 2026-12-21 – Forge-Zielscan sammelt nur unerwartete Compile-Dateien (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Release-Vorabcheck nutzt den vorhandenen Namensindex, um nur unerwartete Pfade zu sammeln und zu sortieren. Bei 5.000 synthetischen Compile-Dateien und 5.000 Metadateien sank der Median eines sauberen Zielscans von 64,747 auf 36,021 ms. Fünf Fehlerdiagnosen blieben identisch.
+
+### 2026-12-21 – Gemeinsamer Pfad für Forge-Belege (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Release-Vorabcheck berechnet den relativen Zielordner einmal pro Beleg. In 20 Messpaaren mit 5.000 synthetischen Einträgen blieben Pfade, Reihenfolge und Prüfsummen gleich; der Median der Belegerstellung sank von 88,679 auf 18,012 ms.
+
+### 2026-12-21 – Forge-Zielordner aus vorhandenem Index (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Release-Vorabcheck verwendet den vorhandenen Namensindex auch für die Pflichtordner. Fünf Gegenproben lieferten dieselbe Prüfreihenfolge. Bei 5.000 synthetischen Eingaben sank der Median für die Ermittlung der 401 Ordner von 91,562 auf 0,710 ms.
+
+### 2026-12-21 – Namensindex für beide Forge-Zielscans (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Release-Vorabcheck berechnet erwartete Schreibweisen einmal. Beide Zielscans prüfen weiterhin das Dateisystem live. Bei 5.000 synthetischen Compile-Eingaben sank der Median für die beiden Scans von 314,97 auf 307,40 ms; drei Konfliktdiagnosen blieben identisch.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Gemeinsame temporäre Ordner beim Forge-Staging (#339)
+
+Der Release-Vorabcheck nutzt pro Zielordner einen temporären Ordner. Im synthetischen Vergleich mit 1.006 Compile-Eingaben sank die Zahl temporärer Ordner von 1.006 auf 13 (Median 269,7 auf 223,5 ms). Die Belege waren identisch; alle 99 Vorbereitungstests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8b615de1df082665d79070069b8b3a802fe627fa0cefdbc7c06d95ec89dc6bc6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0c4089b7570a9e62b624542d4f08aeb393f1727b300333af23e45c50678e174 -->
+
+### 2026-12-21 – Weniger Dateitypabfragen im Forge-Importscan (#339)
+
+Der Forge-Importscan prüft reguläre Compile-Eingaben mit einem Metadatenzugriff pro Datei. Bei 5.000 synthetischen C#-Dateien sank der Median von 80,229 auf 71,167 ms. Der Assembly-Index und sechs Fehlerdiagnosen blieben gleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Importscan (#339)
+
+Der Forge-Importscan berechnet den relativen Pfad einmal pro Ordner. Bei 5.000 synthetischen C#-Dateien sank der Median von 136,289 auf 82,069 ms. Assembly-Index und Diagnosen für Datei- und Ordneraliase sowie defekte Symlinks blieben gleich.
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Zielscan (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Forge-Zielscan verwendet den relativen Ordnerpfad für alle Compile-Eingaben im selben Ordner. Im synthetischen Vergleich mit 5.000 Dateien sank der Median von 222,708 auf 132,072 ms. Die Ergebnisse für saubere Ziele, Altdateien, Namensaliase und defekte Symlinks blieben gleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Relative Ordnerpfade im Forge-Quellscan (#339)
+
+Der Release-Vorabcheck berechnet den relativen Elternpfad einmal pro Ordner mit Compile-Eingaben. Bei 5.001 synthetischen Dateien sank der Median von 114,606 auf 71,839 ms. Dateiliste und Aliasdiagnose waren im Vergleich identisch.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Namensprüfung im Forge-Vorabcheck (#339)
+
+Der Vorabcheck baut Pfade erst bei einem Namenskonflikt. Bei 10.000 synthetischen Begleitdateien sank der Median von 24,953 auf 2,386 ms. Die Meldungen für Datei-, Ordner- und Link-Aliasse blieben gleich; 184 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85486faafcbcfcc5bb0b29674713c25325400fe76f5a30bb3673dcdcff963e48 -->
+
+### 2026-12-21 – Gezielte Aliasprüfung im Forge-Quellscan (#339)
+
+Der Forge-Vorabcheck verwendet bei Namenskollisionen den vorhandenen Index der Compile-Pfade. Mit 5.000 synthetischen C#-Dateien und einem unbeteiligten Alias sank der Median von 275,78 auf 134,64 ms. Sechs Gegenproben lieferten gleiche Dateilisten oder Fehlermeldungen; 101 gezielte Python-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c063a578b868e6354c8f20cc216b3a8d2d3212c22b3deb4f7af7ea000f5c1cb9 -->
+
+### 2026-12-21 – Forge-Quellscan ohne zweiten Pfaddurchlauf (#339)
+
+Der Quellscan spart bei eindeutigen Namen die zweite Ermittlung der Compilerordner. Für 5.000 synthetische C#-Dateien fiel der Median von 354,28 auf 179,33 ms; Dateiliste und Konfliktmeldungen waren in der Gegenprobe gleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Weniger wiederholte Pfadprüfungen vor dem Forge-Release (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Quell- und Paketscan besuchen bereits geprüfte Elternordner nicht erneut. Bei 5.000 synthetischen C#-Dateien sanken die Mediane von 580 auf 382 ms und von 263 auf 185 ms. Ergebnisse und Fehlermeldungen für Datei- und Ordnerkollisionen waren unverändert. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0fac54a3172e5934cdd12abf7f00d95c05572319e72fd637f89a14efb194a9e7 -->
+
+### 2026-12-21 – Schnellere Datei-Auswahl im Release-Vorabcheck (#339)
+
+Quell- und Zielscan erzeugen Pfadobjekte erst für mögliche Compile-Eingaben. Mit 10.000 synthetischen Metadateien sanken die Mediane von 30,50 auf 3,92 ms und von 30,92 auf 4,61 ms; Dateiliste, Alias- und Altdateimeldungen blieben gleich. Der statische Unity/Android-Vertragscheck bestand.
+
+### 2026-12-21 – Schnellerer Scan des importierten Forge-Pakets (#339)
+
+Der Release-Vorabcheck prüft Namen von Begleitdateien weiter auf Pfadkonflikte, ohne für jeden Eintrag einen vollständigen Pfad zu erzeugen. Bei 10.000 synthetischen Metadateien sank der Median von 55,73 auf 5,98 ms; Assembly-Liste und Konfliktmeldung waren gleich. Der statische Unity/Android-Vertragscheck bestand.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:45b6c25e44996a8a175d371243ca926751d95eaee8f21f72d3ae668c546ce4a1 -->
+
+### 2026-12-21 – Weniger Verzeichniszugriffe im Release-Vorabcheck (#339)
+
+Die Prüfung bündelt die Suche nach abweichend geschriebenen Treiberordnern je Elternordner. Bei 128 synthetischen Geschwisterordnern liest ein Quellscan den gemeinsamen Ordner zweimal statt 129-mal. Alle 99 Release-Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1fd3dbd6fb26e4d84e854f3f0ec7380fe652f139ad6fefacffc96aa6546e5083 -->
+
+### 2026-12-21 – Quellordner im Release-Vorabcheck (#339)
+
+Der Vorabcheck meldet jetzt abweichende Schreibweisen von `Tools` und `ForgeReleaseVerification` als Konflikt. Beide CLI-Gegenproben quittierten den Konflikt zuvor mit Erfolg; nach dem Fix brechen sie vor dem Staging ab. Alle 99 Tests der Release-Vorabprüfung bestanden auf tmpfs.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04c715cde35ff38e9dfce4a09d102bb535a7a820041043010bb50789a2011f2f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9c8fe442adbbf90f84d0d0d83c95588c9a8b0ab8b3677cd5104399f339ed76a0 -->
+
+### 2026-12-21 – Assets-Pfad im Release-Prüfprojekt (#339)
+
+Die Vorabprüfung weist jetzt `assets` als Alias von `Assets` zurück. Der CLI-Test erhielt vorher einen Erfolgsbeleg; jetzt meldet er beide Pfade ohne Staging. 98 Tests der Vorabprüfung und der statische Unity/Android-Vertragscheck bestanden.
+
+### 2026-12-21 – Pfadkollisionen im Release-Ziel (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Release-Vorabcheck weist anders geschriebene Datei- und Ordnerpfade im Staging-Ziel vor dem Kopieren ab. Zwei CLI-Gegenproben mit `editor` lieferten vorher einen Erfolgsbeleg; jetzt nennen sie beide Pfade und lassen das Ziel unverändert. Der Metadaten-Wiederholungstest und die statische Unity/Android-Prüfung bestanden.
+
+### 2026-12-20 – Spielerfigur und Ausrüstung im privaten Unity-Profil
+
+Der Adventurer trägt die Ausrüstung am neuen Skelett. Beim Zuschlagen drang Haut durch den Kragen, nach der Anpassung verschwanden die sechs getrennten Stellen im Vergleichsbild. Lokaler Stand `8229c2fe` mit 33.863 Core-Prüfungen und 25 bestandenen PlayMode-Tests. Android und Google Play stehen aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9e5789d81ac5ff44fdc974522fb212219e70f115482df2a32355fae67bff605f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05d6c007465d295715a68f750e74458398a4c1f3c4c10fc22bd394c36846ebf6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4ccf220788eb692ef4add000f4ac5916bd4836cf6e5ba6d3073794128f1e3678 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:52a21207ce8ba4008a947d40f075d9ddf54e09b39abc05059eba623de7565fa1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:908e68f904334eb1bd857c336c15e3f80819145158ffa35451055a0130c122b6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d44c65a23073c2adc2067a7bedad862ce4eccf9ecfc64e00abbe2d481ce12cd4 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c9d03a0505bbd89f8622438229030646822531c92847cafd0b06dec23d8f8458 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:32c43603bcdef766b6ccae0530757fd36308f1656f3779fccb31ec03cab7fafe -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fda3ac08bc3ca55499a3a061528b33d924b3547a3297156b46194651435e99a0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c94f3443974d30ed16c06dbc1aa0bf57361ab22f7493d9dab71d9d558ee4ba1c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8439f0b3955e39644edab77a35ff439ed615ae580053af03eddc862056459215 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ffa681df9328123673a7ca09e59c56e21e37e5d78ff37c6d3cb0efb65a36369 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c3ab25c5d0ba25872437840dfc8d8ef36f403dbacd9c66d2b66524bc14512cc7 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e3d3312617674fef60d608c069570f091a93f73d2ff5d1e69d187816bb7ba68d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4148bf4da245063fbd950e443ceba7f6042a9e115138abc32154b629a19fac4c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4c2e2f83d81fd2a7c8311518086fef54e7181a8e190dbf59506c0e7923857b8f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:80702c123b7bf651e15cc55a0a8bfb89dbb7501611c993e14ca8e82544d65610 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e481d08a4bd141dd98489311d36fc945c9d7a6c0c7e03a800ddce501367fd12f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f92f3affb9556e000d5fca6690e9d1c22d98155a676a1e54c71de8bc10cbde61 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85884d3509f10cf0678abb59c5a52f48ded905355de60b357296942936fbc733 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ff837d2e4088701669f9843518414ca816c5463b94aa17cc514a19f503f6cb43 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c96ace69a58e87e6604bbbad4e0fe3b7a8710fd9c07297dadee89bdf4e7bf96a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6b9bd884197a2a774acf497258336e5c85247c9b68e6d699c45a2287d64e5c75 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ece8e63c97cb4e43acc60f5737eeef94fceb7af7f83c01fd86dc17fd500864a3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a0f7da3aa35d1f4588981288574ecf949d8063b8e7bd9552b2687ebed10ff605 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e1aeed439b03d5137545faa01d4a918cce770747e3d95e48042cc3ceb25a102f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1af2279fa365a66fece186bf67db0a0a2e7a8d7036788ac21788df86b636b67f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2964fc9c9b1cd16aecdab4e9ac235e79e4ac71e87e6cda76ad0ea1e7f2591f1a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a3b8d07a83ac6c99b45574a575913dff1f313997663356563e971d7f5379366 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ca65825e20d3633913af8e6d0875139477167f17b27da0edc4edcf05826d82b0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f0ec7f865505bf7c1e966812330b051a43607a48a346637ab347291173b194fd -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a75b4fd749e310c32195a4d268b4575339a81a4b940427082a3f62274935726c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8de21ba42590dd0fa9783200e6f93b113d1e9eecf4f57a1b2d3060fc7de233dc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4a0c52e7b037806d79f3a046fb38b14ef83761efe3e4e9a4b896c1f08e88f4d3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df03e0c151064d0fc3935f7c4e588cc6aae93f0e00af9e462291d7751e61745d -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83786d65f52e180fd1608f31decab7d561a8bf43d6bce77955d3de685b135900 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af6f69e4095aa17cf0b56b2846309a2aad4452f5716f9b873271e9d586d25982 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:38c58bc6c9ced87ded1805ba5a356ae4309b8e3022b1e4f96a5f866589f13d06 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:515449f13e9628654c0de0ea361559c20976961c749c83dd347039fdae3857bb -->
+
+### 2026-12-21 – WorldForge prüft Bytebereiche eingebetteter glTF-Bilder
+
+Sieben ungültige Bildbereiche führten fälschlich zu `ready`. Der Worker markiert diese Aufträge jetzt als `failed` und veröffentlicht nichts; 11 Warteschlangentests bestehen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-bytes-20261221).
+
+### 2026-12-21 – WorldForge meldet die JSON-Tiefengrenze bei glTF
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+WorldForge behandelt einen zu tief verschachtelten glTF-Export als Auftragsfehler. Die Gegenprobe brach vorher mit `RecursionError` ab; alle 11 Warteschlangentests bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-json-depth-20261221).
+
+### 2026-12-21 – WorldForge meldet fehlende glTF-Pufferdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Ein fehlender oder auf null gesetzter Puffer-URI führt jetzt zu einem klaren Auftragsfehler. Beide Gegenproben waren vorher rot; danach bestanden alle elf Warteschlangentests. Eingebettete Bilder bleiben zulässig. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-buffer-uri-20261221).
+
+### 2026-12-21 – WorldForge isoliert Exporte mit ungültiger glTF-Struktur
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Export-Worker behandelt falsche JSON-Typen in glTF-Metadaten als Auftragsfehler, ohne die Warteschlange abzubrechen. Fünf Gegenproben warfen vorher unbehandelte Ausnahmen; danach bestanden alle elf Warteschlangentests. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-gltf-structure-20261221).
+
+### 2026-12-21 – WorldForge setzt unterbrochene Exporte trotz beschädigter Ausgabe fort
+
+Der Worker archiviert beschädigte Ausgaben und nutzt die nach einem Abbruch noch vorhandene Quelle erneut. Auf der Basis blieb der Auftrag beschädigt; nach dem Fix sind alle 10 Warteschlangentests grün. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-worker-recovery-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge erkennt verwaiste Exportpfade
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Ein verwaister Link am Ergebnispfad wird als `damaged` gemeldet und bei erneuter Einreichung unter `damaged/` aufbewahrt. Der neue Regressionstest zeigte vorher beide Fehler; danach bestanden alle neun Warteschlangentests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--worldforge-erkennt-verwaiste-exportpfade).
+
+### 2026-12-21 – WorldForge meldet ungültige Exportverzeichnisse
+
+WorldForge meldet Exporte mit einem verlinkten Ordner, einem defekten Link oder einer benannten Pipe als `damaged`. Auf der Basis meldeten alle drei Gegenproben fälschlich `ready`; mit dem Fix bestehen alle acht Warteschlangentests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--worldforge-meldet-ungültige-exportverzeichnisse).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Editor-Assembly im Memory-Forge-Release-Import (#339)
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Release-Vorbereitung lässt die importierte Editor-Assembly nur mit der Plattformliste `["Editor"]` zu. Drei CLI-Gegenproben (fehlende oder leere Liste, Editor plus Android) meldeten auf der Basis fälschlich Erfolg; der Fix verweigert Staging und Beleg. Der statische Unity/Android-Vertragscheck bestand.
+
+### 2026-12-20 – Belegprüfung bei unveränderten Release-Prüfdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Beim Wiederverwenden aller Release-Prüfdateien läuft jetzt dieselbe Abschlussprüfung wie beim Kopieren. Drei Gegenproben scheiterten auf der Basis; danach bestanden alle 27 Staging-Tests. Unveränderte Dateien behalten Inode und Änderungszeit.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:82de14bb078255244d9cada872d8aa71f77f558f0ec844e71a3eec022b045c46 -->
+
+### 2026-12-21 – Tastaturfokus in der Filmchronik (#776)
+
+Der Film sperrt die Bedienelemente des Questmenüs und stellt nach dem Schließen die vorherige Auswahl wieder her. Der PlayMode-Test in [#782](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/782) deckt Submit, Navigation und Fokusrückgabe ab. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#film-keyboard-focus-20261221).
+
+### 2026-12-20 – Checkout-Änderungen während der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Release-Vorbereitung überprüft die Checkout-Quellen nach dem Kopieren erneut. Bei Abweichungen gibt sie keinen Beleg aus und nimmt nur ihre neuen Dateien zurück. Alle drei Gegenproben waren auf der Basis rot; nach dem Fix bestanden 26 Staging-Tests.
+
+### 2026-12-20 – Speicherbedarf beim Hashen der Release-Prüfdateien
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Release-Verifikation berechnet SHA-256 jetzt aus 256-KiB-Blöcken. Eine synthetische 64-MiB-Datei ergab unter Python 3.14.4 vor und nach der Änderung dieselbe Prüfsumme; der mit tracemalloc gemessene Spitzenwert sank von 67.109.106 auf 656.434 Bytes.
+
+### 2026-12-20 – Verlinkte Quelldateien bei der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Release-Vorbereitung bricht mit Pfadangabe ab, wenn eine Compile-Quelldatei im Checkout ein symbolischer Link ist. Die Gegenprobe akzeptierte den Link vorher; nach der Korrektur bestanden alle 16 Vorbereitungstests.
+
+### 2026-12-20 – Verlinkte Pfade bei der Release-Prüfung
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Vorbereitung der isolierten Unity-Prüfung weist symbolische Links auf ihren Zielpfaden vor dem Kopieren zurück. Der Regressionstest zeigte vier Fälle, in denen die Basis den Link akzeptierte.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlende Quellen für die Release-Prüfung
+
+Die Vorbereitung meldete bei fehlenden Prüfquellen Erfolg mit leerem JSON-Beleg. Sie bricht jetzt vor dem Kopieren mit Pfadangabe ab. Der CLI-Regressionstest deckt einen fehlenden und einen nur mit Dokumentation gefüllten Quellordner ab.
+
+### 2026-12-20 – Ordner anstelle einer Release-Prüfquelle
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Ein Ordner anstelle einer erwarteten Prüfquelle wird vor dem Kopieren mit Pfadangabe gemeldet. Der Regressionstest deckt den Fehler und die unveränderten Inhalte des Ordners ab.
+
+### 2026-12-20 – Blockierte Ordner im Release-Prüfprojekt
+
+Eine Datei anstelle eines Zielordners ließ vier Prüfquellen zurück, bevor die Vorbereitung abbrach. Die Vorabprüfung meldet den blockierten Ordner, bevor sie etwas kopiert. Regression in einem temporären Projekt.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+### 2026-12-20 – Unveränderte Quellen im Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Wiederholte Vorbereitung lässt bereits identische Quelldateien unangetastet und meldet dieselben Prüfsummen. Der Regressionstest zeigte vorher geänderte Zeitstempel.
+
+### 2026-12-20 – Saubere Quellen im isolierten Release-Prüfprojekt
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Vorbereitung meldet veraltete C#-Dateien und Assembly-Definitionen oder -Verweise vor dem Kopieren. Drei Regressionen waren vorher rot und sind jetzt grün; ein erneuter Lauf erhält Unity-Metadaten und Prüfbeleg.
+
+### 2026-12-20 – Zusätzliche Metadaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Zwei Kopien derselben Aufnahme konnten trotz identischer Pflichtfelder einen Bericht erzeugen, wenn ein Manifest ein Zusatzfeld enthielt. Die Duplikaterkennung verwendet jetzt nur die Pflichtfelder; NUnit bindet weiterhin die vollständigen Manifestbytes. Die neue Gegenprobe war vor dem Fix rot; danach bestanden 56 Offline-Tests.
+
+### 2026-12-20 – Umformatierte Duplikate im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Zwei Kopien derselben Aufnahme konnten mit unterschiedlich formatiertem Manifest einen Bericht erzeugen. Der Vergleich erkennt jetzt identischen JSON-Inhalt und bindet die ursprünglichen Manifestbytes weiterhin an das NUnit-Ergebnis. Die synthetische Gegenprobe war vor dem Fix rot; danach bestanden alle 55 Offline-Tests.
+
+### 2026-12-19 – Doppelte Manifestfelder im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c3d1831e132b702257125c9472fab5111718cadcc58f5f56f183b63490552afa -->
+
+Der Offline-Kameravergleich lehnt doppelte JSON-Felder auf allen Ebenen ab. Zwei widersprüchliche, ans Test-XML gebundene Gegenproben erzeugten vorher einen Bericht; jetzt bestehen alle 13 Offline-Vergleichstests.
+
+### 2026-12-19 – Eindeutige Belegzeile pro Kameraregion (#312)
+
+Zwei Gegenproben für wiederholte oder widersprüchliche Belegzeilen derselben Region erzeugten bisher einen Bericht. Der Offline-Vergleich verlangt jetzt genau eine passende Zeile pro Region. Alle 21 Offline-Tests bestanden, einschließlich eines Testfalls mit Belegen für mehrere Regionen und Diagnoseausgabe.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – RGB24 im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Offline-Vergleich prüft die Farbtiefe im PNG-Header. Ein gültiges RGB-PNG mit 16 Bit pro Kanal erzeugte vorher fälschlich einen Bericht; nach dem Fix bestanden alle 12 Offline-Vergleichstests.
+
+### 2026-12-19 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Kameravergleich weist PNGs mit beschädigten Bilddaten-Prüfsummen ab. Der Regressionstest reproduzierte einen fälschlich erzeugten Bericht; alle 11 Offline-Vergleichstests bestanden nach der Korrektur.
+
+### 2026-12-19 – Positionsdaten im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Offline-Vergleich akzeptierte ungültige Fokus- und Kamerawerte, wenn beide Aufnahmen dieselben Werte hatten. Jetzt verlangt er endliche Zahlen. Sechs Gegenproben waren vor dem Fix rot; danach bestanden alle neun Vergleichstests mit synthetischen Aufnahmen.
+
+### 2026-12-19 – Widersprüchliche ZIP-Kopfdaten im APK-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der APK-Prüfer weist einen falschen lokalen CRC-Wert und ein widersprüchliches Data-Descriptor-Bit ab. Drei Gegenproben waren vor dem Fix rot und sind danach grün. Gültige Archive mit und ohne Data Descriptor erhalten weiterhin einen Beleg.
+
+### 2026-12-19 – Zeichensatz für Unity-Paketnamen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der statische Vorabcheck akzeptierte sechs Paketnamen mit unzulässigen Zeichen. Er prüft jetzt den von Unity dokumentierten Zeichensatz. Die Gegenprobe war vor dem Fix für alle sechs Varianten rot; gültige lokale und Git-Referenzen bleiben erlaubt.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Leere Paketnamen im Unity-Vorabcheck (#312)
+
+Zwei Gegenproben auf `d120e7be3cf22433064bfbd08408a69150c4b441` zeigten, dass leere Paketnamen und Namen nur aus Leerraum bestanden. Der statische Vorabcheck weist beide jetzt ab; das Projektmanifest besteht weiterhin.
+
+### 2026-12-19 – ZIP-Eintragsnamen im Android-Prüfbeleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der APK-Prüfer weist ZIP-Einträge mit einem NUL-Zeichen im Originalnamen ab, bevor er Pflichtdateien zählt. Die Gegenprobe erzeugte auf der Basis einen Beleg; nach dem Fix wird sie abgewiesen. Alle 53 Vertragstests und der statische Projektcheck bestanden.
+
+### 2026-12-19 – YAML-Dokumentgrenzen im Unity-Vorabcheck (#312)
+
+Drei fehlerhafte Workflow-Dateien mit zusätzlichen YAML-Dokumenten oder Inhalt nach dem Dokumentende bestanden den statischen Vorabcheck auf der Basis. Der Check weist sie jetzt zurück und akzeptiert weiterhin den Projektworkflow sowie ein einzelnes Dokument mit expliziten Markern.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Doppelte Ereignisse im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der statische Unity-Vorabcheck lehnt doppelte direkte Ereignisschlüssel ab. Drei Schreibweisen von `workflow_dispatch` wurden auf der Basis akzeptiert und werden jetzt erkannt. Alle 51 Vertragstests und der statische Projektcheck bestanden.
+
+### 2026-12-19 – Tab-Einrückung im Unity-Vorabcheck (#312)
+
+Der statische Check akzeptierte zwei ungültig eingerückte PlayMode-Ereignisblöcke mit Tabs. Beide Gegenproben sind jetzt grün. Der Projektcheck und 333 Preflight-Tests bestanden; ein Test wurde übersprungen.
+
+### 2026-12-19 – Einrückung im Unity-Vorabcheck (#312)
+
+Zwei fehlerhaft eingerückte PlayMode-Ereignisblöcke bestanden den statischen Preflight auf der Basis fälschlich. Der Check weist eine Ausrückung zwischen Ereignis- und oberster Ebene ab; der vorhandene Workflow besteht weiterhin.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PR-Filter im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der statische Vorabcheck verlangt einen PlayMode-PR-Trigger ohne Ereignisfilter. Drei Gegenproben mit Branch-, Pfad- und Aktivitätsfiltern wurden zuvor fälschlich akzeptiert; alle 46 Vertragstests und der Projektcheck bestehen nach der Korrektur. Die erlaubte Entscheidung, Unity bei irrelevanten Änderungen zu überspringen, bleibt beim Klassifikator des Basisbranches.
+
+### 2026-12-19 – Doppelte Trigger-Schlüssel im Unity-Vorabcheck (#312)
+
+Der statische Unity-Vorabcheck verlangt genau einen `on`-Schlüssel und darin genau einen direkten `pull_request`-Eintrag. Drei doppelte Schlüsselkonfigurationen wurden auf der Basis akzeptiert; der korrigierte Check weist sie zurück. Die unveränderte Projektkonfiguration besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PR-Trigger im Unity-Vorabcheck (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der statische Unity-Vorabcheck prüft den PR-Trigger im Ereignisblock. Zwei Gegenproben reproduzierten den falsch grünen Befund im Skript bzw. in den Eingaben eines anderen Events. Der vorhandene Workflow besteht den Projektcheck.
+
+### 2026-12-19 – Editor-Revision im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck verlangt die seit der Unity-6-Migration festgelegte Editor-Revision. Fünf fehlerhafte Projektdateien ergaben zuvor PASS; danach meldet die CLI Exit 1. Alle 42 Vertragstests und der statische Projektcheck bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a625dc5d44177899d9c5ffcd8593829a69459d0e1fff9885faeaf264abd4699e -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Leere Unity-Pflichtdateien im Vorabcheck (#312)
+
+Basis: `8d08db0b9d288145be09a4d598245cf1362e1432`. Ein synthetisches Unity-Projekt mit leerer Simulation, Runtime-Datei aus Leerraum und Boot-Testdatei mit nur BOM und Zeilenumbruch meldete fälschlich PASS. Der CLI-Regressionstest bestätigt jetzt Exit 1 mit allen drei Pfaden; alle 41 Vertragstests bestanden unter Python 3.14.4. Die Director-Fachbereiche Tests & Debugging sowie Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenz-Logbuch verweigert den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – ZIP-Lesefehler im APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der statische APK-Beleg nennt bei ZIP-Lesefehlern jetzt den betroffenen Eintrag. Eine beschädigte Testdatei lieferte zuvor nur „Invalid data stream“; die Gegenprobe liefert Exit 1 mit ZIP-Pfad und ohne Beleg.
+
+### 2026-12-18 – Lesefehler im Unity-Vorabcheck (#312)
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+Der Vorabcheck meldet jetzt nicht lesbare Pflichtdateien mit ihrem Projektpfad. Der Regressionstest war auf der Basis rot; danach bestanden beide Fehlerfälle, der Vorabcheck der Arbeitskopie und der CLI-Test mit entzogenen Leserechten.
+
+### 2026-12-18 – Verschachtelung im Unity-Paketmanifest (#312)
+
+Der Preflight meldet ein überschrittenes JSON-Decoder-Limit als ungültiges Paketmanifest. Der CLI-Test auf Basis `990382d50484b9e95ebde09129904c7a8719455b` zeigte zuvor einen Traceback; danach gab der Check seine Standarddiagnose aus (Exit 1, leeres stderr). Kein Unity- oder Gerätelauf.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unicode im Unity-Paketmanifest (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Zwei ungültige Unicode-Escapes bestanden den statischen Vorabcheck. Der Check lehnt jetzt alleinstehende Surrogate in Schlüsseln und Werten ab; ein gültiges Paar sowie ein wörtlicher Escape bleiben zulässig.
+
+<!-- coderabbit-ai-generated-section:v1:5a2316750132e03154adf54c0bb622001daa01f3386d18fd67310fa5374382f6 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:912b1bf0ea95bdda6087a3d0b2890d75a48413aa09cd13a7055e00d38de40f78 -->
+
+<!-- coderabbit-ai-generated-section:v1:3a3b8737e7e794d97eeffc3e72f6cb103d266e8321ece322a5210ecaab95f041 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:045defba4641201c648fbbfa0e761f4465a02c1aa72046e4a80da50400959826 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:31a7d3ddc7015ce56476d5d697feb632d2d59a9222b9bcd79c19b4b028628972 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b0613f3ac8a01cc447ebb5642fe2719b9f764e1120624a1b78e59b4afbb01465 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b034f2d59d1c7e92382ddc95546f0b1da2817b342061508012208c7e3f3d68d9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d0aa2d102153c9483878063a864208eb1498211854495aec32ce78626f6b942f -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6adf65b3378ef0a8960b44a1de526fc1430c195b982d4245553e5e028afa875c -->
+
+### 2026-12-18 – Ausgetauschte APK bei der Belegerstellung (#312)
+
+- ZIP-Prüfung und Prüfsumme lesen dieselbe APK-Datei. Ersetzt ein Build den Pfad während der Prüfung, wird kein Beleg erzeugt. Der synthetische Regressionstest war vorher rot; danach waren alle 19 Tests des statischen Vertragsmoduls grün.
+
+### 2026-12-18 – Speicherbedarf beim Android-APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Die APK-Prüfsumme wird blockweise berechnet. Der Regressionstest mit einer synthetischen 12-MiB-Datei misst rund 12,0 MiB vor und 2,2 MiB nach der Änderung (Python-Allokationen); Prüfsumme und Größe stimmen weiterhin.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Doppelte ZIP-Einträge im Android-APK-Beleg (#312)
+
+- Zwei gleichnamige Manifest-Einträge erzeugten vor dem Fix einen APK-Beleg. Die statische Prüfung weist doppelte ZIP-Pfade jetzt ab; alle sieben APK-Belegtests bestanden. Die lokalen Director-Fachbereiche Android & Release sowie Tests & Debugging enthielten sich.
+
+### 2026-12-18 – Laufkennung im Android-APK-Beleg (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Der APK-Beleg verlangt jetzt wie der Szenennachweis eine positive ASCII-Laufkennung. Vier zuvor akzeptierte Eingaben reproduzierten die Lücke im Regressionstest; eine gültige ID bleibt im Beleg erhalten.
+
+### 2026-12-18 – Laufkennung im PlayMode-Szenennachweis (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Fehlende oder ungültige GitHub-Lauf- und Versuch IDs führen zu einem Fehlerbericht. 14 zuvor rote Fälle sind grün; ein gültiger Wiederholungslauf bleibt verifiziert.
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-API-Antworten (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Der Edit-Readback meldet einzelne Surrogatzeichen in JSON-Schlüsseln und Werten als Fehler. Vier rote Gegenproben sind grün; gültige Unicode-Paare bleiben lesbar.
+
+### 2026-12-18 – Ungültige Kodierung in archivierten Play-Belegen (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Build- und Publisher-Belege mit ungültigen Unicode-Bytes werden abgewiesen. Zwei Regressionen reproduzierten falsche Erfolgsbelege auf der Ausgangsrevision; die Kodierungen gültiger Belege bleiben lesbar.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – HTTP 202 im Play-Readback (#312)
+
+- Der Play-Readback weist HTTP 202 für Bundle und internen Track ab: Eine noch nicht abgeschlossene Anfrage kann keinen Erfolgsbeleg liefern. Beide Regressionen waren vorher rot und bestehen jetzt mit simuliertem Transport.
+
+### 2026-12-18 – Ungültiger PEM-Schlüssel im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Fehler beim Einlesen des Signaturschlüssels nutzen die vorhandene Auth-Diagnose ohne Bibliotheksdetails. Der Regressionstest sowie die Gegenprobe mit Google Auth und simuliertem Transport bestätigen den Abbruch vor dem ersten Lesezugriff; ein gültiger Schlüssel erlaubt weiterhin beide Lesezugriffe.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:833023edff38b94e12cdf55eebb3d1ba262828811ed5330b96a9b385b518fef0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:27b344b227e618e8b92cd222c9822e6500dfe2610e5bb1f55b0c05c42cea65de -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9eeb5aa2fa6ebda705c17fd07810158f8648bd2ba82c3717e07a6a7411997d6 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:aa0b55b706bfeee8148c95065ecbd1aa5ed8c8a2fbab7dcc3ea6eea2bca5a6be -->
+
+### 2026-12-18 – Mehrdeutiges Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Doppelte Felder und ungültige JSON-Konstanten werden vor der ersten Play-Anfrage abgewiesen. Zwei Gegenproben gaben vorher einen Erfolgsbeleg aus; jetzt bestehen alle 41 Readback-Tests.
+
+### 2026-12-18 – Dienstkonto-JSON mit falschem Wurzeltyp im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Der Play-Readback prüft den JSON-Wurzeltyp vor der Übergabe an Google Auth. Fünf zuvor rote Fälle liefern jetzt eine klare Diagnose ohne Traceback; ein gültiges synthetisches Dienstkonto durchläuft mit echtem Google Auth und simuliertem Transport weiterhin beide Lesezugriffe.
+
+### 2026-12-18 – Widersprüchliche Bundle-Prüfsummen im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Zwei rote Gegenproben meldeten trotz widersprüchlicher Prüfsummen Erfolg. Nach dem Fix brechen beide vor der Track-Abfrage ab; identische Prüfsummen bleiben gültig. Alle 40 Readback-Tests bestanden.
+
+### 2026-12-18 – Fehlerhaftes Dienstkonto-JSON im Play-Readback (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Ungültiges Dienstkonto-JSON erhält eine klare Meldung zu `GOOGLE_APPLICATION_CREDENTIALS`. Drei Gegenproben waren vor dem Fix rot; danach Exit 1 ohne Pfad, Traceback oder Play-Anfrage.
+
+<!-- coderabbit-ai-generated-section:v1:83b2d03b9a25c7fd1109e7affecc79b92d8591873ef4eedb36d26defe2a7c08a -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Nicht lesbare Dienstkontodatei im Play-Readback (#312)
+
+- Der Edit-Readback meldet eine nicht lesbare Datei für `GOOGLE_APPLICATION_CREDENTIALS` ohne lokalen Pfad. Beide Gegenproben schlugen vor dem Fix fehl; danach bestanden alle 37 Readback-Tests.
+
+<!-- coderabbit-ai-generated-section:v1:7729a4bb13ad9f3f28872cd06e738140ad57292f91d6d71b0cf8fbfa677e2481 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Nicht lesbare Eingaben im Play-Readback (#312)
+
+- Der Readback benennt nicht lesbare Eingaben und den Grund ohne lokalen Pfad. Sechs Gegenproben waren rot; nach dem Fix bestanden alle 36 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Quelle ungültiger JSON-Daten im Play-Readback (#312)
+
+- Der Readback benennt den fehlerhaften Beleg oder Play-Abruf und erhält die JSON-Diagnose. Vier Gegenproben waren vorher rot; alle 35 Readback-Tests sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige Build-Prüfsummen im Play-Readback (#312)
+
+- Der Readback prüft das Format der Build-Prüfsumme vor dem Zugriff auf das AAB. Sechs Gegenproben meldeten zuvor einen Dateifehler; jetzt benennen sie das fehlerhafte Feld. Alle 33 Readback-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unvollständige Play-Build-Belege (#312)
+
+- Das Readback benennt fehlende Felder und nicht als Objekt gespeicherte Abschnitte im Build-Beleg. Ein fehlender Bundle-Hash wird vor dem Lesen des AAB gemeldet. 13 Gegenproben waren vor dem Fix rot; danach bestanden alle 32 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unvollständige Play-Publisher-Belege (#312)
+
+- Fehlende Identitätsfelder und JSON ohne Objekt liefern die bestehende Belegdiagnose. Sieben Gegenproben waren vor dem Fix rot; danach bestanden alle 29 Play-Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültiger Status im Play-Readback (#312)
+
+- Bei fehlendem Status, einer Liste oder einem Objekt liefert der Publisher-Beleg jetzt eine Belegdiagnose. Vier Gegenproben waren rot; nach der Korrektur bestanden alle 27 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Fehlende Dienstkonto-Konfiguration im Play-Readback (#312)
+
+- Der Edit-Readback erklärt, wie `GOOGLE_APPLICATION_CREDENTIALS` gesetzt wird, wenn die Variable fehlt oder leer ist. Beide Gegenproben waren vor dem Fix rot; danach bestanden alle 25 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Fehlende Bibliotheken im Play-Readback (#312)
+
+- Der Play-Readback nennt bei fehlenden Bibliotheken für `--edit-id` die Voraussetzungen. Die Regression war mit Traceback rot; danach bestanden alle 24 Readback-Tests, einschließlich Offline-Beleg ohne Bibliotheken.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Tief verschachteltes JSON im Play-Readback (#312)
+
+- Der Play-Readback meldet Rekursionsfehler des JSON-Decoders ohne Traceback oder Erfolgsnachweis. Unter Python 3.11 waren alle vier Eingabepfade vor dem Fix rot; danach bestanden alle 23 Readback-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Netzwerkfehler im Play-Readback (#312)
+
+- Der Play-Readback nennt bei Verbindungsfehlern nur den betroffenen Schritt. Zwei rote Gegenproben für offengelegte Edit-URLs sind grün; alle 21 Readback-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54d9638e6bae4c761fb72133d2729a9137b3330de11b04b6470a54133730f7e3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6a35f49899f9d45a40935cc78cdd516fbdb21e33701ffe78cdb144274d00a8c9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b1414257271e22ecfd9f02d0be332c7da9a533e24f05ad5505d466539ff5337a -->
+
+### 2026-12-18 – Authentifizierungsfehler im Play-Readback (#312)
+
+- Die CLI meldet Google-Auth-Fehler ohne Traceback und ohne Erfolgsnachweis. Drei Gegenproben reproduzierten den Fehler; alle 18 Readback-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Play-Readback
+
+- Play-Readback weist ungültige JSON-Zahlen in archivierten Belegen und Edit-Antworten ab. Zwölf Gegenproben reproduzierten zuvor falsche Erfolgsnachweise; alle 17 gezielten Tests bestanden.
+
+### 2026-12-18 – Doppelte Felder in Play-Antworten
+
+- Der Edit-Readback weist widersprüchliche JSON-Antworten zurück. Zwei Gegenproben waren vor dem Fix rot; alle 15 Readback-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Doppelte JSON-Felder im Play-Readback
+
+- Archivierte Build- und Publisher-Belege mit mehrfach vergebenen JSON-Feldern werden ohne Nachweis abgewiesen. Zwei Gegenproben reproduzierten den Fehler; alle 14 gezielten Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f6d012aa8f66e8b172ee9790b6bd8811563206890d508664aaa74026cbae0122 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5931c0df7900873d15891c065ee688adf83c7e7b88bff3dc1b9ca1582d30bc33 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69a195ceead1f8b8abbda59162d5be64c0ecb9fd6ef48301de4a28a059303ddc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9628f8572a6354d5e4d96fff0a373559c2d06dfe4a89b2d9618af66ef3ec7893 -->
+
+### 2026-12-18 – Fehlerstruktur im Play-Readback
+
+- Der Play-Readback meldet ungültige JSON-Antwortstrukturen mit einer Fehlermeldung, ohne einen Nachweis auszugeben. Acht rote Gegenproben sind grün; 13 gezielte Tests bestanden.
+
+### 2026-12-18 – Fehlerhafte Bundle-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Fehlerhafte Bundle-Zeilen vor dem gesuchten AAB brachen den Readback ab. Drei rote Gegenproben sind jetzt grün; Prüfsumme und Version müssen weiterhin in derselben Zeile stehen.
+
+### 2026-12-18 – Ungültige Release-Einträge im Play-Readback
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- Ein ungültiger Eintrag blockierte einen gültigen Nachweis im selben internen Track. Der Readback überspringt jetzt Einträge ohne gültigen Status oder Objektstruktur; die exakte Versionsprüfung bleibt unverändert. Vier rote Gegenproben, danach zehn Readback-Tests und 252 Preflights mit einem bestehenden Skip.
+
+### 2026-12-18 – Vollständige Versionsliste im Play-Readback
+
+- Sechs ungültige Listen bestätigten zuvor die Zielversion; der Readback prüft jetzt jeden Versionscode. Eine gültige Liste mit beibehaltener älterer Version bleibt zulässig. Die acht Readback-Tests bestätigen auch, dass der nachgestellte Transport nur zwei GET-Aufrufe ausführt.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
 <!-- coderabbit-ai-generated-section:v1:fa86175ffeea30d23b178ef76327e59f8877c5a02335296a017e41bd1ea4d2cd -->
 
 <!-- coderabbit-ai-generated:v1 -->
@@ -182,7 +1319,169 @@
 
 <!-- coderabbit-ai-generated-section:v1:8e9571a4a74493056d6e2532ff043a27b5ff0d8f73c3dde5004778a728c19ad2 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c662bb45b7a12b3399afd2fbac9ca4e7040b24ab58ef148d598772ce8454022 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dcfbd4e406edb6bc63b99985c39598916eb2f9e14acb5cc8fc4b9e4c0e230db9 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3444447223c25436a522af89bf20922f55df0106e950d5d2edcef03b036cf95a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0ebbb81169f4d4510e959eb7c71eff335f5d4aeb2d931a9eb7da8a8fa5fe144c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ac37f836218f7d30edc5c6a646b1971a163271ed8d31fef5f4cfe050d8896157 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f1b095b9d57bb4e86147c522b4eb5be2607df52da2856b708d45bd22cbba0acc -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0c60df9dcffca3aae8ce1d195eacaa2ce3f65192862222fe75c0f0b577eb8d05 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0464ea73e16f79504d7e755588343d93ca456d485f6f14c1dfa5a93fd2c50e0a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f4764fdcfde291bd56efa32f2455bca6cf87436d2278297d93f0de31d546add2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:48ffb1bf4fd5344c9feacf501773463cdfc382f958ff8746d60cfda24c1ba0df -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c1a0e42253166e51372076a45aa059a8fcc5fc75625fdf20a1af1fd10b061793 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:25a9ae111c0d6af410e7fcaf55e8efcb0e3ccbc6ec707d2001deea975e006d16 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4337ba139d103cddf8a45c9ed681abdb4ddb1344f7b79efce899027417ec50d0 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f26b439710309da05cf21afceacb3e7b73929789a857b29497046c6a36d2421c -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1443d275d5ef355bdd92af811f3455bebbdf35e8d7d357aed5c30631c342397e -->
+
 # ARPG-ARE-D4SC-LOGIC — Memory
+
+- 2026-12-22 [#292 · Herrenhaus] Elins Gästebuch verbindet einzelne Fundstücke mit ihren Gästen. Drei bis fünf Gefangene, der Nachtschreiber und sein Fingerknochen bleiben über Speicherstände hinweg getrennte Zustände. Ein Runenerz wird erst nach gelöstem Fluch und sämtlichen Rückgaben vergeben.
+
+### 2026-12-22 – Abwehr und Ausweichen des Abenteurers (#326)
+
+Der Griff bestimmt Haltung, Gang und Abwehr. Die bisherige Rechtsrolle senkte die Hüfte auf 9,1 cm. Nach der Übertragung von Becken und Beinen blieben bei 20 Ausweichvarianten mindestens 45,9 cm Bodenabstand. 34.788 Core-Prüfungen bestanden. [Laufzeit und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#held-griff-326-20261222).
+
+### 2026-12-21 – Fehlendes Forge-Staging-Ziel überspringt Unterordnerprüfung (#339)
+
+Fehlt der Staging-Zielordner, entfallen die Metadatenabfragen für seine Unterordner. Für 421 geplante Ordner sank der Median dieser Teilprüfung synthetisch von 2,607 ms auf 0,003 ms; 99 Vorbereitungstests bestanden auf tmpfs.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verwaiste Assembly-Verweise im Release-Prüfprojekt
+
+Die Vorbereitung weist einen verwaisten symbolischen Link auf eine Compile-Eingabe vor dem Kopieren ab. Die CLI-Gegenprobe meldete auf der Basis fälschlich Erfolg; nach der Korrektur bestanden alle 17 Vorbereitungstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:796bc481ce9e019e2cc5f3acd15ac946ee90ef5ed615381640a91145166f1cf0 -->
+
+### 2026-12-20 – Obergrenze im regionalen Kameravergleich (#312)
+
+Der regionale Kameravergleich weist Manifeste mit mehr geänderten Pixeln als Bildpunkten vor dem PNG-Laden ab. Die neue Gegenprobe scheiterte zuvor am Bildzugriff; nach der Änderung bestanden alle 51 Offline-Tests. Keine Aussage über Unity oder Geräte.
+
+### 2026-12-19 – Weniger Bildkopien im regionalen Kameravergleich (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Vergleich dekodiert die Spielkamera weiterhin vollständig, erstellt aber keine unbenutzte Kopie ihrer Pixel. Alle 45 Offline-Tests bestanden, einschließlich der Ablehnung eines Spielkamerabilds mit ungültigem Zeilenfilter.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Einzelbildformat im regionalen Kameravergleich (#312)
+
+Der Kameravergleich weist APNG-Aufnahmen ab. Zuvor genügte das erste Bild eines APNG, obwohl der Unity-Erzeuger einzelne RGB24-PNGs schreibt. Beide Gegenproben waren vor dem Fix rot; danach bestanden alle 10 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Lichtdaten im regionalen Kameravergleich
+
+Gleichlautende, ungültige Lichtdaten ließen sich als vergleichbar ausgeben. Der Vergleich prüft jetzt die Typen und Komponenten des Unity-Manifests. Sechs Gegenproben waren vor dem Fix rot; danach bestanden alle acht Offline-Tests.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Kontrollmessung bei regionalen Kameraaufnahmen
+
+Der Offline-Vergleich prüft jetzt dieselben Mindestwerte für den Detail-Effekt wie der Unity-Test und akzeptiert nur ganzzahlige, nichtnegative Wiederholungswerte. Fünf Gegenproben waren vor dem Fix rot; alle sieben Vergleichstests sind danach grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Doppelte Kameraaufnahme im Regionalvergleich
+
+Eine neu gespeicherte NUnit-XML konnte dieselbe Kameraaufnahme als zweiten Eingang erscheinen lassen. Der Vergleich erkennt das Duplikat am Aufnahmemanifest. Die Gegenprobe war vor dem Fix rot; danach bestanden alle fünf lokalen Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – ZIP-Datendeskriptoren im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht CRC und Größen angekündigter ZIP-Datendeskriptoren mit dem Zentralverzeichnis ab. Auf Basis `74101a8ebbb14e2e1b69872737ecf214886a8b80` erhielten zwölf synthetische APKs mit widersprüchlichen Angaben einen Prüfbeleg. Nach dem Fix werden sie abgelehnt; gültige 32-Bit- und ZIP64-Varianten mit und ohne Signatur bestehen. Kein Unity-Build oder Gerätelauf.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – YAML-Trennzeichen im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck erkennt einen Kommentar am Ereignisschlüssel `on` nur mit Leerraum nach dem Doppelpunkt. Drei Schreibweisen ohne Trennzeichen wurden auf Basis `ae14178e1982b4dd18f44110d09af6a7117c18d9` fälschlich akzeptiert. Die Gegenproben weisen sie nach der Korrektur zurück und prüfen dieselben Schreibweisen mit gültigem Trennzeichen. Der unveränderte Projektcheck besteht.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator behandelt reine UTF-8-Dateimarkierungen und Leerraum als leeres Log. Drei zuvor akzeptierte Logs werden abgelehnt; der Referenzlauf 50030630328 liefert in beiden GameCI-Pfaden unverändert 302 bestandene und 129 übersprungene Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:241389f33fbbe1e74b23f1a09f7d044d23036b5715d423f62b518c1e1e8b1d56 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt unmittelbar an eine bekannte Erfolgsmeldung angehängte Fehlerurteile. 24 zuvor falsch grüne Gegenproben werden abgelehnt; der lizenzierte Referenzlauf 50030630328 bleibt unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt nichtnull Exitcodes und explizite Fehlerurteile auch bei horizontalem Unicode-Leerraum. Vier vorher fälschlich grüne Gegenproben werden abgelehnt; der Referenzlauf 50030630328 bleibt auf beiden GameCI-Pfaden unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator lehnt Unitys explizites `(Failed)` auch bei Exitcode null ab. Vier Gegenproben wechselten von rot auf grün; der lizenzierte Referenzlauf 50030630328 liefert unverändert 302 bestandene und 129 übersprungene Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator zerlegt nur noch Logzeilen, die einen Urteilspräfix enthalten. Der lizenzierte Referenzlauf 50030630328 und 56 Gegenproben lieferten identische Ergebnisse und Diagnosen; nur 1 von 15.909 nichtleeren Zeilen benötigte die Zerlegung.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Selektor behält Pfade ab der Repository-Wurzel auch bei `diff.relative=true`. Ein Git-Test war rot und ist nach dem Fix grün; 221 Preflight-Tests bestanden, einer bleibt übersprungen.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 - 2026-12-16 [Unity-CI · #312] Der PlayMode-Validator lehnt mehrdeutige NUnit-Status-, Zähl- und Identitätsattribute mit XML-Namensraum ab. Sechs Gegenproben waren vorher rot; der Unity-Referenzlauf 49818374474 bleibt auf beiden GameCI-Pfaden gültig.
 
@@ -1165,6 +2464,7 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 - 2026-12-17 [Unity-CI · #312] Der PlayMode-Prüfer liest einfache ASCII-Zähler ohne regulären Ausdruck. Beide GameCI-Ausgaben des Referenzlaufs 49964909318 sind bytegleich; 193 Preflights bestanden, ein bestehender Skip.
 
 <!-- /coderabbit-ai-generated:v1 -->
+- 2026-12-17 [Prozess · Evidenz-Logbuch] Owner: Das Evidenz-Logbuch ist das private Repository `OuroborosCollective/evidenz-logbuch`. Die Google-Drive-DOCX `Ashen_Crypt_Evidenz_Logbuch.docx` ist abgeschafft. AGENTS.md Zeile 6 nannte noch die DOCX, deshalb verlangten Reviews (Codex P1 an #446 und #454) einen Nachtrag dort. Die Zeile verweist jetzt auf das Repository.
 
 <!-- coderabbit-ai-generated:v1 -->
 
@@ -1204,3 +2504,1910 @@ Owner requested a persistent Design Report evidence logbook after every work rou
 <!-- coderabbit-ai-generated:v1 -->
 
 - 2026-12-17 [Unity-CI · #312] Der Szenenbericht weist einen vollständig übersprungenen NUnit-Lauf mit `NotRunnable` als fehlgeschlagen aus. Regression rot → grün; 194 Preflights bestanden (ein bestehender Skip). Referenzbericht 49976127012 bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4dae2c1686ff3dd7849d5034cca395027ad4a2dce16c0a3e6ef2102a5eec15be -->
+
+- 2026-12-17 [Unity-CI · #312] PlayMode-Prüfung und Szenenbericht verlangen reguläre Artefaktdateien. Fünf Gegenproben rot → grün; Referenzlauf 49976127012 unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f629f12fc8b1a865860008c38d351c094b785f213f7678f10f5812d5e15e38b4 -->
+
+- 2026-12-17 [Unity-CI · #312] PlayMode-Prüfer und Szenenbericht lehnen verlinkte Versuchsordner ab. Zwei Regressionstests rot → grün; 199 Preflight-Tests, ein bestehender Skip. Referenzlauf 50003232765 liefert denselben Bericht.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2bbebd2bafd9f8f7442d5494819ecba10329baa9fd512cd0321fc37ffdfc740e -->
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht löst Diagnose-Namen nur bei Bedarf auf und überspringt fehlende Fehlerlabels bei bereits geprüften Testfällen. Referenzbericht bytegleich; synthetische 100.000 Zusatzfälle im Median 4,1 % schneller. Core: 33.652 Assertions; Preflight: 199 Tests, ein bestehender Skip.
+
+- 2026-12-17 [Unity-CI · #312] Der Szenenbericht spart leere Fixture-Einträge und prüft Testidentitäten direkt. Lizenzierter Referenzbericht bytegleich; bei 100.000 Zusatzfällen sank die mediane CPU-Zeit um 12,7 %. 199 Preflights, ein bestehender Skip.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [CI · Owner-Entscheidung A] Der Unity-PlayMode-Lauf (eine Lizenz, eine Warteschlange, Median 12 min) läuft nur noch, wenn ein PR das Unity-Projekt oder die Bewertung seines Ergebnisses ändern kann; Doku-, Core-Test-, Preflight-, Werkzeug- und andere Workflow-PRs überspringen ihn. Es entscheidet main's eigener Klassifizierer (`scripts/ci/unity_relevant.py`), ein Fehler der Einstufung startet Unity, geteilte Core-Fixtures starten Unity, ein durch neuen Push überholter Lauf (Kopf dreimal abgefragt, nur volle SHA) bricht vor der Lizenzaktivierung ab. Klassifizierer 11 Tests rot → grün, Vertrag 4 Tests rot → grün, Preflights grün.
+
+- 2026-12-17 [Totenhain · Owner-Paket 1] Die Meshy-Stücke des Owners stehen im Totenhain: Friedhofstor am Hofeingang, Mausoleum am Westende des Prozessionswegs mit zwei Gargoyles, Engelsmonument neben dem Schrein am Nordende, die zwei Engelchen allein als Altarfigur in der Kinderkapelle, Grabgruppe, zerbrochenes Kreuz, je zwei gotische Gräber und Runengräber, drei Laternen (15 Stücke, Hof 1.494.019 Dreiecke). Öffentliche Grundrisse in `Tools/Art/aschenwacht/totenhain_ownerstuecke.csv`; `ossuary_grid.py` blockiert dieselben Zeilen in `CourtLayout.cs` (2.264 Zellen im Totenhain, keine im alten Hof), `OssuaryAuthoring.BuildOwnerPieces` stellt die privaten Prefabs auf. Hof-Dreiecksbudget auf Owner-Entscheidung 1,4 → 1,5 Mio. (Gerät ungemessen). Core rot → grün (`totenhain-owner-pieces-block-their-ground`).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:35ec5472cf9442d23705de8703980da0c55fbfa7e4efe247ea9e438e4edde49f -->
+
+- 2026-12-17 [Kampf-Sound · Owner-Waffenpaket] Schwünge und Treffer klingen nach Waffengewicht und Ziel; Ausholen gegen den Helden hat eine eigene Stimme; Rolle, Ausweichen, Klingen- und Schildblock, Deckungsbruch (neuer Core-Zähler `GuardBreaks`, nur Darstellung), Taumeln und Sturz klingen je einmal. Nur Schläge auf den Helden und Kreaturen der aktuellen Region lösen aus. Clips privat (13 Schlüssel × 4), ohne sie gelten die alten Klänge. Core rot → grün (`combat-v2-a-blow-on-an-emptied-guard-counts-one-break`); PlayMode `AtmosphereCombatSoundTests` nativ rot 3/8 → grün 8/8; Kampf 21/21, Jäger 5/5; zwei Quellenzähler 12 → 13 (neue Ausholstimme) nativ grün; Gesamtlauf der Hauptklasse 238/253 mit nur den bekannten #345/#331.
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung sammelt NUnit-Fälle ohne nutzbare ID direkt bei der ID-Prüfung, damit die spätere Namensprüfung nur diese Fälle besucht. Lizenzierter Referenzbericht bytegleich; mit 100.000 zusätzlichen Fällen mit ID sank die mediane CPU-Zeit in zwölf Messpaaren um 4,7 %.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+- 2026-12-17 [Englische Menüs] Owner (Wunsch eines Testers): Menüs, Knöpfe, Hinweise und Optionen gibt es auf Englisch. `UiText` (deutscher Text = Schlüssel, `Resources/UiText.en.txt`, 332 Zeilen), Schalter LANGUAGE / SPRACHE in OPTIONEN → Kamera und Steuerung; das HUD baut sich beim Umschalten neu. Handy: Start nach Systemsprache (nicht Deutsch → Englisch), Wahl in PlayerPrefs `ashen.language`; Editor und Tests immer Deutsch, der Editor speichert die Wahl nie. Eigennamen bleiben deutsch; Story, Dialoge, Chronik und Meldungen aus dem Core bleiben vorerst deutsch. Tests: Preflight `test_ui_text_table.py` rot (fehlender Eintrag „Öffnen“) → grün 5/5, EditMode `UiTextTests` 4/4 nativ, PlayMode `TheOptionsSwitchMenusButtonsAndTheHudToEnglishAndBack` 1/1 nativ. Die englische Store-Seite war schon live.
+
+- 2026-12-17 [Totenhain · Owner-Paket 2] Die Untoten des Owners stehen im Totenhain (Owner-Wahl „Neu im Totenhain“): drei Rostige Wiedergänger zwischen den Gräbern und der Skelettkrieger als Elite vor der Mausoleumstür. Core: `TotenhainWatchMember`/`TotenhainWatch` in `TotenhainMemorial.cs` (neben den Krypta-Kreaturen wie der Aschbeter, nicht in `Monsters`): sichten (8 m / Elite 5 m), folgen an der Leine (14 m), ausholen und schlagen nach Kampf-v2-Zeiten; Wiedergänger 380 LP/85 Schaden/180 EP/3 Münzen, Elite 1500/160/900/15 + garantierte Waffe einmal (Abschnitt `totenhain-watch.v1`, Beute-Id 91, im Gesundheits-Checkpoint als Quelle bekannt). Wiedergänger kehren beim Neuaufbau des Hofs und bei der Laternenrast zurück. Welt-Hash nur, sobald die Wache sich verändert hat (alte Hof-Spielstände behalten ihren). Balance mit Wolfram. Bandagierter mit Glockenschild verworfen (Owner). Core rot → grün (33833 → 33849, +16 mit drei Review-Fixes: garantierte Waffe ab Beute-Revision 2 lesbar, Ruinensturm trifft alle im Radius, Zielpunkt im Welt-Hash).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:81b3c36e049f8fde327e7a1f3af28d4075a5300d108582b996ff5220f2a3d675 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswahl liest kurze NUnit-Namen erst, wenn sie für ein Ergebnis oder einen Konflikt relevant sind. Die allgemeine Identitätsprüfung liest sie bei Bedarf weiterhin. Die Preflights bestanden mit einem bestehenden Skip; der lizenzierte Referenzbericht blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [#312 · Unity-CI] Der Szenenbericht überspringt die Zahlenprüfung für fehlende oder exakt als `0` gemeldete Fehler- und Inconclusive-Zähler. Im Unity-Referenzartefakt 49818374474 sinken die Aufrufe der Zahlenprüfung von 205 auf 123; der Szenenbericht bleibt bytegleich.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:86be5e7b0932640ead14bb2bd0d5a1a3018bf0ef88c8ee1541fc0fa9ae545fa9 -->
+
+- 2026-12-17 [Unity-CI] Die Laufentscheidung liest Git-Pfade unverändert: drei Fehlentscheidungen rot → grün, fünf Git-Fälle korrekt; 219 Preflight-Tests bestanden, ein bestehender Skip.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ffc00c604240af2d6c372723bcca265db9348d5c9540bf3534ad41ca3b558697 -->
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator überspringt die Zahlenprüfung für fehlende oder exakt als `0` gemeldete Suite-Fehlerzähler. Am lizenzierten Referenzartefakt 49818374474: 205 → 125 Aufrufe, identische Ergebnisse auf beiden GameCI-Pfaden und 22 Gegenproben mit gleichen Entscheidungen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5c2e54c59ceba1f56fd38bf5b10b4d6f5bcabaa53a96f015d81e6a17bd4936aa -->
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator vergleicht übliche NUnit-Suite-Zähler direkt mit den beobachteten Werten. Beim Referenzartefakt 49818374474 sinken die Zahlenprüfungen von 125 auf 5; beide GameCI-Pfade und 36 Gegenproben liefern dieselben Ergebnisse und Diagnosen.
+
+- 2026-12-17 [#312 · Unity-CI] Der PlayMode-Validator erkennt Unity-Abbrüche mit direkt angehängtem Logtext. Beide GameCI-Pfade waren vorher rot; der Referenzlauf 49818374474 liefert weiter 294 bestandene Tests und 128 Skips.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c5811d6ff7c15dbfc53f9a3922f9397d82700b2f4ca8db0ba2c905f0825e478b -->
+
+- 2026-12-17 [#312 · Unity-CI] Eine anonyme NUnit-Fixture übernimmt die bekannte Identität der äußeren Fixture. Der Regressionstest erkannte zuvor die falsche Freigabe; 222 Preflight-Tests bestanden bei einem vorhandenen Skip, und der lizenzierte Referenzbericht blieb bytegleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung vergleicht übliche NUnit-Zähler direkt. Am lizenzierten Referenzlauf 50030630328 entfallen 126 Zahlenprüfungen; Bericht und Diagnosen bleiben beim Replay und bei 18 Gegenproben unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Bei mehreren Git-Merge-Basen startet die Auswahl den Unity-Lauf. Ein echter Git-Test zeigte vor dem Fix eine falsche Überspring-Entscheidung; danach bestanden alle 14 Auswahltests.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:625c74af58b920421ae56aa4dfe76bd3a6259f5fa741dc1a3599d1074d5ea1e0 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator liest Namen von NUnit-Läufen und -Suites erst bei einer Diagnose. Im lizenzierten Referenzartefakt 50030630328 entfallen pro Auswertung 43 Namensabfragen; beide GameCI-Pfade und 28 Gegenproben liefern dieselben Ergebnisse und Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f903804e7f7da66a35dc702b74516f79a9e655b7eb34500e8c253005dfcd5257 -->
+
+<!-- coderabbit-ai-generated-section:v1:36f8a3582bf0f7f3b4a25e013486cf5baf20acf66d9a2b733db59b3b92141a10 -->
+
+- 2026-12-17 [Unity-CI · #312] Die Szenenauswertung liest NUnit-Zusammenfassungsnamen erst bei einem Fehler. Der lizenzierte Referenzbericht bleibt bytegleich; 54 Gegenproben liefern dieselben Entscheidungen und Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Fehler nach Unicode-Zeilentrennern. Die Regression reproduzierte zwölf falsch grüne Entscheidungen; 59 Validatortests bestanden und der Unity-Referenzbericht blieb unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54652139ae5de545e04c8e890c89be4493890736530c030213760a0e9ce5b957 -->
+
+- 2026-12-17 [Unity-CI · #312] Der Cleanup-Nachweis verlangt eine eigenständige Unity-Erfolgszeile mit normaler Einrückung. 16 Fälle mit eingebetteten Zeilentrennern waren rot und sind grün; der Unity-Referenzlauf 50030630328 liefert unverändert 302 bestandene Tests und 129 Skips.
+
+- 2026-12-17 [Held · #503] Owner-Test 1.0.12/1.0.13 auf Tablet und Handy: bei Angriff, Block und Ausweichen starr und schwebend. Ursache: HcapHeroProjection legte Aufnahmen eines fremden Skeletts ohne Retargeting über die Humanoid-Clips und hob die Hüfte. Owner-Wahl C: Projektion aus (`HcapHeroProjection.Enabled`, Standard false), eigene Clips zeigen die Aktionen; Retargeting folgt erst nach Owner-Abnahme. RED 88 fremde Samples → GREEN; Regression Hcap 8/8 plus 4 HeroMotion-Tests grün; Bildvergleich aus der Spielkamera bestätigt. Dazu `Assets/link.xml` gegen das Engine-Stripping der Collider (Fehlerbericht 1.0.12: CreatePrimitive-Fehler bei jedem Start); EditMode-Test grün, im Build noch nicht geprüft.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bb0c79b5a1687b42155201438764142147ae3264be80df57efee47deb149e9c0 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Unity-Fehler hinter der UTF-8-Dateimarkierung eines angehängten Logabschnitts. Der Regressionstest reproduzierte zwölf falsche Freigaben; der lizenzierte Referenzlauf 50030630328 behält beim Replay 302 bestandene Tests und 129 Skips.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f1219928467f34c8646960d2680bdb7d89e8403bf3463247cb818a24686ad00 -->
+
+- 2026-12-17 [Unity-CI · #312] Validator und Szenenbericht weisen NUnit-Assertions mit Failed, Error oder Inconclusive auch bei grünen Gesamtzahlen zurück. Neun Gegenproben wechselten von rot zu grün; Warning und der archivierte Unity-Bericht bleiben unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Beide NUnit-Auswertungen erkennen fehlgeschlagene Assertions auch außerhalb des üblichen XML-Containers. Neun Gegenproben wechselten von rot auf grün; der lizenzierte Referenzlauf 50030630328 und sein Szenenbericht bleiben unverändert.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-17 – Fehlende und ungültige NUnit-Assertion-Urteile (#312)
+
+PlayMode-Validator und Szenennachweis akzeptieren bei expliziten Assertions nur `Passed` und `Warning`. Zwölf Gegenproben zeigten auf der Basis fälschlich grüne Ergebnisse. Der lizenzierte Referenzlauf 50030630328 bleibt im Replay unverändert (302 bestanden, 129 übersprungen); kein lokaler Unity- oder Gerätelauf.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Klassifizierer erkennt jetzt Änderungen an Submodul-Revisionen unter `Assets/` auch bei Git-Einstellung `ignore=all`. Der Regressionstest war auf der Basis rot; alle 15 Klassifizierertests und der statische Unity-/Android-Vertrag bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312 / #503] Der Szenenbericht verlangt den PlayMode-Test für die eigenen Angriffs-, Block- und Ausweichclips. Drei Regressionstestfälle waren auf der Basis rot. Im Replay von CI-Lauf 50167206752 erscheint der Test mit `Skipped` und dem Grund „Requires the private art EntryHero or Hero“; der Bericht bleibt unverifiziert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-17 [Unity-CI · #312] Der PlayMode-Validator erkennt Fehler hinter mehreren aufeinanderfolgenden UTF-8-Dateimarkierungen an Loggrenzen. 18 Gegenproben wechselten von rot auf grün; das archivierte Unity-Ergebnis blieb in beiden GameCI-Pfaden unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+- 2026-12-18 [Play-Readback · #312] Der interne Play-Track bestätigt eine Version nur als exakten Eintrag in einer Liste. Drei fehlerhafte Antworten erzeugten zuvor einen positiven Nachweis; danach bestanden alle sieben Readback-Tests und der Preflight (249 Fälle, ein bestehender Skip).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – HTTP-Fehler im Play-Readback (#312)
+
+- Der Play-Readback meldet den fehlgeschlagenen Schritt und den HTTP-Status ohne die Edit-URL. Zwei Gegenproben reproduzierten die Ausgabe der URL; danach waren alle 19 Readback-Tests grün.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Weiterleitungen im Play-Readback (#312)
+
+- Der Play-Readback folgt keinen Weiterleitungen und verwendet nur Antworten mit HTTP-Status 2xx. Vier Gegenproben lieferten zuvor falsche Nachweise; alle 20 Readback-Tests sind grün.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Schlüsseltyp im Play-Readback (#312)
+
+- Der Play-Readback prüft, ob der Signaturschlüssel ein JSON-String ist, bevor er Google Auth aufruft. Fünf Regressionen mit simuliertem Transport waren vorher rot; alle 42 Readback-Tests sind grün.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7a1ff5f580f4f7dcf6ab3476cb921e1054daba95a024a6219b76e807a6cc16ed -->
+
+### 2026-12-18 – Teilantworten im Play-Readback (#312)
+
+- HTTP 206 erzeugt weder für die Bundle-Liste noch für den Track einen Erfolgsbeleg. Beide Regressionen waren vorher rot; alle 43 Play-Readback-Tests sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8f55a8613c1f64a9196cacd382f770d275b57f42926bd30af086933d216c9dc6 -->
+
+### 2026-12-18 – Vollständiger HTTP-Abruf im Play-Readback (#312)
+
+- Bundle und interner Track benötigen HTTP 200. Vier zuvor rote Fälle mit HTTP 201 bzw. 203 liefern jetzt keinen Erfolgsbeleg; alle 45 Readback-Tests bestehen mit simuliertem Transport.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – UTF-8 im Play-Readback (#312)
+
+- Beschädigte UTF-8-Antworten können keinen Play-Nachweis mehr erzeugen. Beide Gegenproben wechselten von rot zu grün; 289 Preflight-Fälle (ein bestehender Skip) und der statische Unity-/Android-Vertrag wurden geprüft.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Einzelne Surrogatcodepunkte in archivierten Play-Belegen (#312)
+
+- Basis `ec4bd2c1f3f8f0348060c35d56587572de2e660c`: Vier synthetische CLI-Fälle erzeugten zuvor trotz unpaariger Unicode-Surrogate einen Erfolgsbeleg. Jetzt werden Schlüssel und Textwerte einschließlich verschachtelter Listen geprüft. Gültige Surrogatpaare und alle bisher geprüften Dateikodierungen bleiben lesbar. 51 Play-Tests, 293 Preflight-Fälle (ein vorhandener Skip) und der statische Unity/Android-Vertrag geprüft. SHA-256: Skript `4003edc6cb17701d24b4ae8984a4e2153a6641e760467555821c5c5081dda606`, Tests `02e05205fd3355ff737d3fb7343bf168e260c6018ad2db44660bc04943133c8f`.
+- Die lokalen Fachbereiche Android & Release, Tests & Debugging und Tools enthielten sich. Das private Evidenz-Logbuch antwortete mit HTTP 403; bei Zugriff diesen Nachtrag mit PR-, CI- und Merge-Beleg übernehmen. Kein Live-Play- oder Gerätetest.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3aa4bb7cf4f2abe8410ab22d5316dbc9e1756fb3b9f6669299fd4668a4b1fa58 -->
+
+### 2026-12-18 – Ungültige Unicode-Zeichen in Play-Dienstkontodateien (#312)
+
+- Der Play-Readback prüft JSON-Schlüssel und Textwerte der Dienstkontodatei vor der Authentifizierung. Zwei fehlerhafte Dateien lieferten mit simuliertem Transport zuvor einen Erfolgsbeleg; jetzt brechen sie ohne Anfrage ab. 53 Readback-Tests bestanden, einschließlich eines gültigen Unicode-Paars.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Commit-ID im PlayMode-Szenennachweis (#312)
+
+- Fehlt `SOURCE_SHA` oder ist die Commit-ID ungültig, schreibt der Szenennachweis einen Fehlerbericht statt eines Erfolgsbelegs oder Tracebacks. Alle fünf Regressionen waren vor dem Fix rot; danach bestanden alle 61 Szenenprüfungen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:91b8f9cd68dddc61c482f5041f218844e4676f8bc1d4fcdcfc9e956c72ac11f9 -->
+
+### 2026-12-18 – Leere Pflichtbestandteile im Android-APK-Beleg (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:713d22a99383e395d410e2dc1410a163aa667f3024655ff2b98e3339ce891ab6 -->
+
+- Der APK-Beleg verlangt ein nichtleeres Manifest, mindestens eine nichtleere DEX-Datei und beide nichtleeren arm64-Unity-Bibliotheken. Vier Fälle erzeugten zuvor einen Beleg; alle sechs Belegtests sind jetzt grün. Der lokale Director benannte Tests & Debugging sowie Android & Release. Unity, Signatur und Gerät bleiben ungeprüft.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – APK-Eingabe beim Schreiben des Android-Belegs schützen (#312)
+
+- Der Beleggenerator verweigert den Ausgabepfad, wenn er auf dieselbe Datei wie die Eingabe-APK zeigt. Alle drei Regressionen (direkter Pfad, Symlink, Hardlink) überschrieben vor dem Fix das ZIP-Fixture; danach bleiben dessen Bytes unverändert. Acht Belegtests und der statische Unity-/Android-Vertrag bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Preflight prüft Pflichtdateien zuerst (#312)
+
+- Fehlt eine Pflichtdatei, bricht der APK-Preflight vor dem Lesen der ZIP-Inhalte ab. Der Regressionstest war vor dem Fix rot; danach bestanden alle 21 Tests des Vertragsmoduls, einschließlich der CRC-Gegenprobe.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Android-APK-Beleg in einem Schritt veröffentlichen (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:719a82c53afa5e3cab6e0f82a5efaf1ef8b6aa92106c40c883aa05313cf36077 -->
+
+- Ein erst nach der APK-Prüfung angelegter Symlink ließ den Generator die APK überschreiben. Der fertige JSON-Beleg ersetzt jetzt den Zielpfad in einem Schritt. Der zuvor rote Regressionstest und alle 22 Vertragstests bestanden.
+
+### 2026-12-18 – Primäre DEX im Android-APK-Beleg (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fd7e81c59dca108b449b1d468726461acfcfe9d556a39d91cf17536e22033989 -->
+
+- Die Strukturprüfung verlangt eine nichtleere `classes.dex`. Zwei zuvor rote Fälle mit bloßer `classes2.dex` bzw. leerer primärer DEX bestehen jetzt; ein reguläres Multi-DEX-Archiv erzeugt weiterhin einen Beleg. Alle 23 Vertragstests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:340fc56877709b01d07c763794fc3590226f604adf60e03815b5e57a8de0d6ce -->
+
+### 2026-12-18 – CLI-Diagnose für Android-APK-Belege (#312)
+
+- Eine ungültige APK führte bei der Belegerstellung zu einem Python-Traceback. Der CLI-Regressionstest reproduziert den Fehler; die CLI gibt nun eine Fehlermeldung auf stderr aus und schreibt keinen Beleg. Der Exitcode bleibt 1.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2d87109800235e955a6688ac34f956b018cf50ab60b29433432b5bcf64e6fd74 -->
+
+### 2026-12-18 – Beschädigte DEFLATE-Daten im Android-APK-Beleg (#312)
+
+- Ein beschädigter DEFLATE-Strom führte zu einem Traceback. Der Beleggenerator meldet jetzt den Fehler auf stderr, liefert weiterhin Exit 1 und schreibt keinen Beleg. Der zuvor rote Regressionstest und alle 25 Vertragstests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3bdc0841fc3964496a7e41e61799c7e6e048f53077d1cdaaa2b2387574b6f323 -->
+
+### 2026-12-18 – Nicht unterstützte ZIP-Kompression im Android-APK-Beleg (#312)
+
+- Basis: `2cf15a23cf5bfe1b3a2ebdda61a04a7d2005e676`. Ein synthetisches APK mit einer vom ZIP-Leser nicht unterstützten Kompressionsmethode erzeugte im CLI-Test einen Traceback. Der Regressionstest prüft danach Exit 1, genau eine Fehlerzeile, leeres stdout und keinen Beleg. SHA-256: Skript `a2b0732cadab1051658fb029b3942d9110529ffab6bfd8183ff5ca908ed13a83`, Tests `92d9b7fe86b3ce07c8a173b2ee7d1660ee3a1f418b05119fc5c6868b70d96483`.
+- Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build, keine Signatur- oder Geräteprüfung. Das private Evidenz-Logbuch meldet HTTP 403; bei Freigabe diesen Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-18 – Verschlüsselte ZIP-Einträge im Android-APK-Beleg (#312)
+
+- Der synthetische CLI-Regressionstest reproduzierte einen Python-Traceback bei einem ZIP-Eintrag mit gesetztem Verschlüsselungsflag. Die statische Prüfung weist solche APKs jetzt mit Exit 1 und einer klaren Meldung ab; sie gibt keinen Beleg aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Beschädigte LZMA-Daten im Android-APK-Beleg (#312)
+
+- Ein synthetisches APK mit beschädigten LZMA-Daten löste einen Python-Traceback aus. Die CLI meldet den Fehler jetzt auf stderr, behält Exitcode 1 bei und erzeugt keinen Beleg; der Regressionstest prüft alle drei Punkte.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Größenabweichung in Android-APK-Belegen (#312)
+
+- Ein DEFLATE-Eintrag mit gültiger CRC, aber zu großer deklarierter Länge erzeugte fälschlich einen Beleg. Die Prüfung vergleicht die blockweise gelesene Bytezahl mit der deklarierten Größe. Regression rot vor dem Fix, danach grün; 314 Preflight-Tests, einer übersprungen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Unity-Paketmanifest im CI-Preflight (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2513d3b5d1277e9860bb964c244af52dd98c0d3869f010ac2178cd62eb4a995d -->
+
+- Der Preflight weist ein falsch strukturiertes Paketmanifest mit einer Diagnose ab. Zuvor stürzten drei der fünf CLI-Fälle ab und zwei bestanden fälschlich. Der neue Regressionstest und die 30 Tests des Vertragsmoduls sind grün.
+
+### 2026-12-18 – UTF-8-Diagnose im Unity-Preflight (#312)
+
+- Pflichtdateien mit ungültigem UTF-8 werden mit Pfadangabe gemeldet. Der zuvor rote CLI-Test prüft zwei betroffene Dateien, Exitcode 1 und keinen Traceback; alle 31 Vertragstests sind grün. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Das private Logbuch ist für die Integration nicht zugänglich (HTTP 403).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0b599e3d363f72717695411f2bfd194e1f1ee4218400087f51599b15c986aa46 -->
+
+### 2026-12-18 – Paketangaben im Unity-Preflight (#312)
+
+- Fünf ungültige Paketangaben bestanden den statischen Vorabcheck fälschlich. Er verlangt jetzt nicht leere Zeichenketten; ein lokaler Dateiverweis besteht weiterhin. Alle 32 Tests des Vertragsmoduls und der statische Projekt-Preflight sind grün.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Exakter Unity-Editor-Pin im Preflight (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:42658b80bee43c4a95d6e571543ce1932f37ccc24ec320ec5dbdce94ca7cbb25 -->
+
+- Der statische Vorabcheck verlangt genau ein aktives Versionsfeld mit dem vollständigen Pin. Drei falsche Freigaben (Versionspräfix, Kommentar, doppeltes Feld) reproduzierten den Fehler vor dem Fix. Danach bestanden alle 14 Projektvertragstests und der statische Vorabcheck. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dc7fa7f9353699e51f12a6a47cb188fac5b0adbd23013afb510d0331991d0475 -->
+
+<!-- coderabbit-ai-generated-section:v1:7437eb0d184921499f3301a6cec310b3e93026ede598e82b5271afe95882dc59 -->
+
+Eine Gegenprobe aus dem PR-Review bestätigt, dass ein führendes UTF-8-BOM weiterhin zulässig ist.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Doppelte Manifest-Schlüssel im Unity-Preflight (#312)
+
+- Der Vorabcheck weist doppelte JSON-Schlüssel im Unity-Paketmanifest ab. Zwei vorher rote Gegenproben, alle 35 Vertragsmodultests und der statische Projektcheck bestehen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-18 – Ungültige JSON-Zahlen im Unity-Preflight (#312)
+
+- Basis: `faeee6986ebd4f650f15e93c7909988530f83f83`. Drei rote Gegenproben für `NaN`, `Infinity` und `-Infinity` in Manifestmetadaten bestehen nach der Korrektur. Gültige JSON-Zahlen wurden weiterhin akzeptiert; alle 36 Vertragstests und der statische Projektcheck bestanden mit Python 3.14.4. Tests & Debugging sowie Android & Release enthielten sich im lokalen Director. Kein Unity-Build oder Gerätetest.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ereignisliste im statischen Unity-Vorabcheck (#312)
+
+Der Unity-Vorabcheck akzeptierte eine Liste statt eines Ereignisschlüssels sowie einen Schlüssel ohne Doppelpunkt. Beide Gegenproben werden jetzt abgewiesen; alle 50 Vertragstests und der statische Projektcheck bestanden.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9f05b0cafbdc882b2b4ecd386af070bee6d855ebb825fb76d2417400b0a180d -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Paketverweisen (#312)
+
+Der statische Vorabcheck weist Paketverweise mit NUL-Zeichen ab. Der Regressionstest reproduzierte den Fehler für einen lokalen Pfad und eine Git-URL. Beide fehlerfreien Varianten bleiben erlaubt; der Projektcheck besteht.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – ZIP-Kompressionsmethode im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht die Kompressionsmethode aus lokalem ZIP-Header und Inhaltsverzeichnis ab. Der Regressionstest reproduzierte den falschen Prüfbeleg; seit dem Fix wird er abgelehnt. Eine konsistente ZIP-Datei und der statische Projektcheck bestehen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Verschlüsselungsflag im APK-Prüfbeleg (#312)
+
+Ein APK mit Verschlüsselungsflag nur im lokalen ZIP-Header erhielt zuvor einen Prüfbeleg. Der Prüfer lehnt den widersprüchlichen Eintrag nun ab. Der Regressionstest bestätigte den Fehler auf der Basis und die Ablehnung nach dem Fix; die unveränderte Testdatei erhält weiterhin einen Beleg.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Testpakete im Unity-Vorabcheck (#312)
+
+Der Vorabcheck prüft das optionale Feld `testables` auf eine Liste gültiger Paketnamen. Vier fehlerhafte Varianten wurden zuvor akzeptiert; die 59 Vertragstests und der statische Projektcheck bestehen mit der Korrektur.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Paketregistrys im Unity-Vorabcheck (#312)
+
+Der Vorabcheck meldet falsch strukturierte optionale Paketregistrys. Sieben ungültige Varianten bestanden auf der Basis; der neue Regressionstest weist sie jetzt ab und prüft drei gültige Gegenproben.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Registry-URLs im Unity-Vorabcheck (#312)
+
+Der statische Vorabcheck verlangt bei Paketregistrys eine absolute HTTP(S)-URL mit Host. Acht fehlerhafte Varianten wurden zuvor akzeptiert; der Regressionstest und der statische Projektcheck bestehen mit der Korrektur.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Prozentkodierung in Registry-URLs (#312)
+
+Der statische Vorabcheck weist fehlerhafte Prozentkodierungen in Unity-Registry-URLs ab. Drei ungültige Varianten waren zuvor rot; mit dem Fix bestehen diese Fälle, korrekt kodierte URLs und der statische Projektcheck.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Sonderzeichen in Unity-Registry-URLs (#312)
+
+Der statische Vorabcheck meldet jetzt rohe Sonderzeichen in Registry-URLs. Drei ungültige Varianten wurden vorher akzeptiert; der Regressionstest und der statische Projektcheck bestehen mit der Korrektur. Prozentkodierte Varianten bleiben gültig.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Eckige Klammern in Unity-Registry-URLs (#312)
+
+Der statische Vorabcheck weist rohe eckige Klammern in Pfad, Abfrage und Fragment zurück. Drei Gegenproben waren auf der Basis rot; nach dem Fix bestehen sie zusammen mit der kodierten Gegenprobe und dem statischen Projektcheck. IPv6-Hosts bleiben zulässig.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Trennzeichen in Unity-Registry-URLs (#312)
+
+Der statische Vorabcheck lehnt Registry-Adressen mit mehr als einem unkodierten `@` in der Authority ab. Der Regressionstest war auf der Basis rot und ist mit der Korrektur grün; kodierte Varianten und IPv6 bleiben zulässig. Der statische Projektcheck besteht.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2556c81a6f10cbdae435a203f4493471dc81de0cde380421f7a6b1c29358594e -->
+
+### 2026-12-19 – Klammern im Host von Unity-Registry-URLs (#312)
+
+Basis: `e4833dffe1a5dd7651024c8cdc1fb878d028cfc1`. Der statische Vorabcheck erlaubt rohe eckige Klammern in der URL-Authority nur um den vollständigen IP-Literal-Host. Zwei ungültige Benutzerteile bestanden auf der Basis; nach der Korrektur bestehen alle sechs Gegenproben, einschließlich IPv6 mit Port und kodierter Klammern. SHA-256: Skript `b7e3bceed9eabb45a9511fd1120d739fa9ee8d18b5bd37c7af7da3159da3d266`, Test `3b3597e9826a41688f5fc0e34b70d282cae6e99035f48f82750d6a11d1126c45`. Die lokalen Director-Fachbereiche Tools & MCP, Tests & Debugging und Android & Release enthielten sich. Kein Unity-Build oder Gerätetest. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:931b84049793dc3d8ad95fa9b0e1eeb4e07c43aa74c9fb664f44c71f2f52517f -->
+
+### 2026-12-19 – UTF-8-Markierungen vor abgeschnittener PlayMode-Abschlusszeile (#312)
+
+Auf Basis `bb08376122012159809c2a903bc6f4dc35cb6f15` akzeptierte der PlayMode-Validator acht Varianten einer abgeschnittenen Abschlusszeile nach einem früheren Erfolg. Er berücksichtigt nun UTF-8-Markierungen am Anfang der letzten physischen Zeile. Alle 78 Validator-Tests bestehen; weitergeleitete logische Zeilen und die Erkennung eines gültigen Erfolgs behalten ihre bisherigen Regeln.
+
+SHA-256: Validator `b4b5abec5d2ed60688f8537aebe3f7b99af95b1c5ee0fad21a63a4018d8c46ba`, Test `4fe18928eed0506b76f76ce5b64ce9159c0e511fc4bed8966fc7475cf246ebdb`. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein nativer Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Abgeschnittene Abschlusszeile im Unity-PlayMode-Log (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Ein früherer Erfolgsvermerk konnte eine spätere, abgeschnittene letzte Abschlusszeile ohne Exitcode verdecken. Der Regressionstest war in sechs Varianten auf der Basis `c23c7e93ea17a9e23fd6a6250fb53812edb7b26f` rot; nach dem Fix bestehen alle 76 Validator-Tests. Die bestehende Trennung logischer Zeilen bleibt erhalten.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zusammengefügte PlayMode-Abschlussmeldungen (#312)
+
+Der PlayMode-Prüfer weist eine abgeschnittene Abschlussmeldung auch dann ab, wenn sie am Dateiende direkt auf einen vollständigen Erfolgsvermerk folgt. Vier Gegenproben waren vor dem Fix rot und sind danach grün. Alle 79 Validator-Tests und der statische Projektcheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Abgeschnittener PlayMode-Fehlerstatus bei Exitcode 0 (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3fdd4faad3cbe961da4b471830f8f184f3a96efc01bd198da9d88bcdd3840396 -->
+
+Der PlayMode-Validator weist einen am Dateiende abgeschnittenen Fehlerstatus nach Exitcode 0 ab. Zwölf Gegenproben waren auf der Basis rot und sind mit dem Fix grün. Alle 81 Validator-Tests und der statische Projektcheck bestanden.
+
+### 2026-12-19 – Unity-Fehlermeldung nach abweichend geschriebenem Exitcode 0 (#312)
+
+Der PlayMode-Validator erkennt nun eine direkt angehängte Fehlermeldung auch nach einem Nullcode mit Pluszeichen, Minuszeichen, führender Null oder Tabulator. Auf der Basis waren 24 Gegenproben rot; danach bestanden alle 82 Validator-Tests. Die exakte Erfolgszeile bleibt Voraussetzung, um einen GameCI-Aufräumfehler zu tolerieren.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c98b00d21f066cda6d8274d4274b1052b9c3d8c3a4e044efc061a71e084676c2 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4fdd546db20850899b8cba9a8c3043f5c480f54a7e19f165b0a1bb52616b4e98 -->
+
+### 2026-12-19 – Lokale ZIP-Größen im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer gleicht bei Einträgen ohne Data Descriptor die lokalen komprimierten und unkomprimierten Größen, auch in ZIP64, mit dem Zentralverzeichnis ab. Vier synthetische APKs mit widersprüchlichen Angaben erhielten auf der Basis `2c5e00bc7585fe75090cd64e59bc3baf080bb9ac` fälschlich einen Beleg. Die lokalen Director-Fachbereiche Tests & Debugging und Android & Release enthielten sich. Kein APK-Build oder Gerätelauf.
+
+### 2026-12-19 – Abweichender Leerraum vor PlayMode-Erfolgsstatus (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der PlayMode-Prüfer erkennt direkt angehängte Fehler auch bei abweichendem oder fehlendem Leerraum vor dem Erfolgsstatus. Sechs Gegenproben waren auf der Basis rot; die PR-Prüfung fand zwei weitere Fälle ohne Leerraum. Alle 83 Validator-Tests und der statische Projektcheck bestanden nach der Korrektur. Für die GameCI-Ausnahme bleibt die exakte Erfolgszeile erforderlich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – NUL-Zeichen in Unity-Pflichtdateien (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f705db6c2c7005f4ca33ef8831823c0fa80fe7ad7a2ed28d2136f0ee4fa40c4e -->
+
+Der statische Unity-Vorabcheck meldet NUL-Zeichen in Pflichtdateien. Vier Varianten wurden auf der Basis fälschlich akzeptiert und werden jetzt abgelehnt; die unveränderten Textdateien bestehen.
+
+### 2026-12-19 – Android ZIP-Kompressionsmethoden im APK-Prüfbeleg (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ed57cc43bc7c1f6e1fe4b39cfb4c5528019ef8e1e62c0de767efd55f2cee1c98 -->
+
+Der APK-Prüfbeleg verlangt STORE oder DEFLATE. Die Gegenprobe zeigte, dass BZIP2 und LZMA zuvor Belege erhielten; die vier Kompressionsvarianten sind jetzt im Regressionstest abgedeckt.
+
+### 2026-12-19 – Größen unkomprimierter APK-Einträge (#312)
+
+Der APK-Prüfer weist STORE-Einträge mit abweichenden gespeicherten und entpackten Größen ab. Der Regressionstest reproduziert den fälschlichen Prüfbeleg auf der Basis und bestätigt nach dem Fix die Ablehnung sowie den Beleg für ein gültiges Archiv.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8e31edfc3741fb26b23a800c12a8355ad167647f5a931ae7a296f31eba8f57a3 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7721795973f800335aadac1c64e62d92f4fe511a9588e93971cbf3b24b2ed8c3 -->
+
+### 2026-12-19 – ZIP-Patchdaten im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer weist als komprimierte Patchdaten markierte ZIP-Einträge in beiden Kopfarten ab. Die Gegenprobe zeigte, dass die Markierung allein im lokalen Kopf zuvor einen Prüfbeleg zuließ.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Vollständige DEFLATE-Daten im APK-Prüfbeleg (#312)
+
+Der APK-Prüfer verlangt einen vollständigen DEFLATE-Datenstrom. Zwei Gegenproben erhielten auf der Basis fälschlich Belege: ein fehlender Endblock und zusätzliche Bytes nach dem DEFLATE-Ende. Der Regressionstest prüft beide Fehler sowie einen gültigen Datenstrom mit mehreren Lese- und Ausgabeblöcken.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a9ea592dd229f53e97b875e6de8772bf8d618cb26a72aa1885633de8cf525d9b -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:db36ab63fe7895cb329864da042ec880dc43d2d9d5f9ef2ca7a7ff7a20c2beb4 -->
+
+
+### 2026-12-19 – Szenenangaben im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich lehnt ungültige Szenenpfade und GUID-Angaben auch dann ab, wenn sie in beiden Aufnahmen gleich sind. Vier Gegenproben waren vor dem Fix rot; danach bestanden alle 15 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bab52bdb13871359f5b81f3823cb0664cd1da21f774da0208d9e9b88309b8add -->
+
+### 2026-12-19 – Zeitstempel im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich prüft beide Zeitstempel nach dem Unity-Format für `UInt64`. Vier ungültige Angaben erzeugten vorher einen Bericht, zwei weitere lösten einen Typfehler aus. Nach der Korrektur bestanden alle 16 Vergleichstests einschließlich der beiden gültigen Grenzwerte.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a14d217e29fd459687044c140f97f8b20025b52dd89e70938ad58a8e0fba0ce9 -->
+
+### 2026-12-19 – Ganzzahlfelder im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:775c32b654bcf3f1df9ebe252a362a296b732550505b93874e027ef2d6d4125f -->
+
+Basis: `30f847cc2abad86690a47e8ce817cbfa7bd2c7f5`. Vier XML-gebundene Testfälle mit Dezimalwerten für Bildmaße oder Pixelzahlen wurden zuvor akzeptiert; nach der Typprüfung bestanden alle 17 Vergleichstests mit Python 3.14.4 und Pillow 13.0.0. SHA-256: Vergleicher `486819dbb10dc9e4f89f0e54ddabfd94fb3711b2764ea7aa1be36e0073f2109a`, Test `d4de3cce10a5d76b32b1c7f211c6735e2e5cb61b8516400ed4fb373560b425ec`. Die lokale Director-Route schlug Tests & Debugging sowie Camera & Input vor und führte keine Werkzeuge aus. Kein nativer Unity- oder Gerätelauf. Das private Evidenzlogbuch antwortete mit HTTP 403; bei Zugriff den Nachtrag mit PR-, CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Eindeutige NUnit-Ausgabe im regionalen Kameravergleich (#312)
+
+Basis: `1403a876decfc47d510fbded71a0a7d9bc3a175e`. Der Kameravergleich verlangt genau einen Ausgabeblock im bestandenen NUnit-Testfall. Ein widersprüchlicher zweiter Block ließ vorher einen Bericht zu; alle 19 Offline-Tests bestehen mit der Korrektur. In eingecheckten XML-Beispielen hatten alle 32 Fälle mit Ausgabe genau einen Block.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Endblock im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich verlangt genau einen vollständigen PNG-Endblock mit korrekter Prüfsumme. Drei XML-gebundene Gegenproben erzeugten zuvor irrtümlich einen Bericht. Nach der Korrektur bestanden alle 18 Offline-Vergleichstests.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – NUnit-Dokumentwurzel im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1e2767bd20060f6d5eac303eea0af43e3a9b79d1ff7e8ef079a50edf51afa2c5 -->
+
+Der Offline-Vergleich erwartet `test-run` als XML-Wurzel. Ein eingepacktes Ergebnis wurde zuvor akzeptiert; nach dem Fix bestanden 23 Offline-Tests, einschließlich eines bestandenen Zieltests in einem ansonsten fehlgeschlagenen Lauf. Alle 21 eingecheckten XML-Belege verwenden diese Wurzel.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:14cee6ad01930ada25e141aadff14bdc780d42ed6a1a69c7170605f44eb73515 -->
+
+### 2026-12-19 – NUnit-Ergebnishierarchie im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich akzeptiert Testfälle nur direkt unter dem NUnit-Hauptlauf oder unter dessen Testsuiten. Zwei falsch platzierte Testfälle erzeugten zuvor einen Bericht. Danach bestanden alle 24 Vergleichstests; alle 182 Testfälle aus 29 eingecheckten NUnit-Ergebnissen behalten ihren gültigen Ergebnispfad.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Transparenz im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich lehnt RGB-PNGs mit Transparenz ab. Die Gegenprobe erzeugte vorher für Spielkamera und Bestand einen Bericht und für Detail einen Typfehler. Danach bestanden alle 25 Vergleichstests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – PNG-Bildkopf im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:66a66d5702a7aa7e5f12a10510b32709b634259b0cb5eae9c214f903961d4c46 -->
+
+Zwei XML-gebundene Gegenproben mit überlangem oder doppeltem PNG-Bildkopf erzeugten einen Bericht. Der Vergleich lehnt beide jetzt ab; alle 26 Offline-Tests bestanden.
+
+### 2026-12-19 – Reihenfolge der PNG-Bilddaten im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5fa7626600ca5258eb1b237f5d3cf8e2c5e0061db2525c195f499563b86b5cd7 -->
+
+Ein PNG mit getrennten IDAT-Blöcken erzeugte trotz ungültiger Reihenfolge einen Vergleichsbericht. Der Vergleich lehnt es jetzt ab; gültige aufeinanderfolgende Blöcke bleiben erlaubt. Alle 27 Offline-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f078df02e7cf98cde87d572fcf9c54e1262fb4fe1b7515d61a77dbb3aede383d -->
+
+### 2026-12-19 – Unbekannte Pflichtblöcke in regionalen Kamera-PNGs (#312)
+
+Der Kameravergleich lehnt PNGs mit unbekannten Pflichtblöcken ab. Die NUnit-gebundene Gegenprobe erhielt zuvor fälschlich einen Bericht; mit dem Fix bestanden alle 28 Vergleichstests.
+
+### 2026-12-19 – Ungültige PNG-Paletten im regionalen Kameravergleich (#312)
+
+Der Kameravergleich lehnt ungültige optionale PNG-Paletten ab. Fünf Gegenproben erzeugten zuvor fälschlich Berichte; alle 29 Vergleichstests bestanden nach dem Fix.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Ungültige PNG-Kompression im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d6f1be60dc2cee8ee33a0e68506794755d91d3b47c4f79f833f44e5b2584abb7 -->
+
+Der Kameravergleich weist einen PNG-Header mit unbekanntem Kompressionsverfahren ab. Der neue Regressionstest erzeugte vor dem Fix einen Bericht; danach bestanden alle 30 Vergleichstests.
+
+### 2026-12-19 – PNG-Blocknamen im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich verlangt vier ASCII-Buchstaben pro PNG-Blockname. Zwei ungültige Varianten erzeugten vorher Berichte; jetzt bestehen alle 31 Vergleichstests einschließlich des gültigen Zusatzblocks.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Fehlerdiagnose für Kamera-Manifeste (#312)
+
+Der Offline-Kameravergleich meldet den Dateipfad, wenn das Manifest kein JSON-Objekt ist. Drei CLI-Gegenproben erzeugten vorher einen Traceback; nach der Korrektur bestanden alle 32 Offline-Vergleichstests.
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5b93a125bfda5eef2e928d1bf6f2175f5779fc1ca6653fb693e718da369499a6 -->
+
+### 2026-12-19 – Reine Textausgabe im Kamera-Nachweis (#312)
+
+Der Offline-Kameravergleich lehnt NUnit-Ausgabeblöcke mit XML-Kindelementen ab. Die Gegenprobe erzeugte vorher einen Bericht; danach bestanden alle 33 Offline-Vergleichstests. 32 eingecheckte NUnit-Ausgabeblöcke enthielten keine Kindelemente.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Diagnose für unlesbares NUnit-XML im Kameravergleich (#312)
+
+Eine unbekannte XML-Zeichenkodierung führte zuvor zu einem Traceback. Der Vergleich meldet jetzt die betroffene NUnit-Datei und den Parserfehler; alle 34 Offline-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:84374441990700c8773189f90a62981fa12095eeca3f23b6121288879d7c4186 -->
+
+### 2026-12-19 – Dateipfad bei beschädigten Kamera-Manifesten (#312)
+
+Der Offline-Kameravergleich nennt bei abgeschnittenem JSON und ungültiger Zeichenkodierung die Manifestdatei und den Parserfehler. Beide Gegenproben scheiterten vor dem Fix an der fehlenden Pfadangabe; alle 35 Offline-Tests bestanden danach.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Private Ausgaberechte für den Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2449c064355750b31c6c16f7ccca833d010adcaf265ae16f656ed9716c235a74 -->
+
+Der regionale Kameravergleich erstellt den Ausgabeordner auf POSIX mit Modus `0700`. Der Regressionstest sah vorher `0755`; danach bestanden alle 36 Offline-Vergleichstests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1348043b0922699258ea9bd6725e3e64dd95bc2f654a59a1e0f04831d6daae34 -->
+
+### 2026-12-19 – Vollständige Zlib-Bilddaten im regionalen Kameravergleich (#312)
+
+Der Offline-Kameravergleich verlangt einen vollständigen Zlib-Datenstrom. Ein PNG mit gültiger Chunk-Prüfsumme, aber fehlender Zlib-Prüfsumme erzeugte zuvor einen Bericht; nach der Korrektur bestanden alle 37 Offline-Tests.
+
+### 2026-12-19 – Exakte PNG-Bildzeilen im regionalen Kameravergleich (#312)
+
+Der Kameravergleich prüft die exakte Länge der entpackten RGB24-Bildzeilen. Ein zusätzliches Raster wurde vorher akzeptiert; danach bestanden 39 Offline-Tests, darunter gültiges Adam7.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a1c193247f2e3e4e779f640cf035c0e9d35d31e23df4507274a89b0cbc7223c8 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c7fc808a8e9d19ba1e262460e2379382d400b36dd540d44dd49bf67d53612ccb -->
+
+### 2026-12-19 – Animationsblöcke im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich lehnt PNG-Animationsblöcke auch nach den Bilddaten ab. Der gebundene Regressionstest war vor dem Fix rot; danach bestanden alle 40 Vergleichstests.
+
+### 2026-12-19 – Prüfung der Bildmaße im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3281cc55686d033dc7b48e00af6b4cb3e1a2c68b18cd8030efb7e8024e38b9e3 -->
+
+Der Offline-Kameravergleich prüft die festen RGB24-Bildmaße vor dem Öffnen mit Pillow. Die CLI meldet abweichende Maße ohne Traceback; der Regressionstest war vorher rot, danach bestanden alle 41 Vergleichstests.
+
+### 2026-12-19 – Typ der Weltprüfsumme im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:33e51649e4a434541bc5ee35fa4b50c19e8493bceeb07b557774b70153b5b54e -->
+
+Der Offline-Vergleich meldet für eine Weltprüfsumme mit falschem JSON-Typ denselben Validierungsfehler wie für ein falsches Hexformat. Drei Gegenproben lösten zuvor einen TypeError aus; nach dem Fix bestanden 42 Offline-Tests.
+
+### 2026-12-19 – Dateiname bei PNG-Dekodierfehlern im Kameravergleich (#312)
+
+Der Kameravergleich meldet bei einem Dekodierfehler den Pfad der betroffenen Aufnahme. Der Regressionstest mit ungültigem Zeilenfilter erhielt vorher einen kontextlosen Pillow-Fehler; danach bestanden alle 43 Offline-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Dateipfad beim Öffnen von Kamera-PNGs (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0d79229e548c3dd61792089e7471e0467c8c220e7c4ccce4e5f4310fcf52a3f9 -->
+
+Der Offline-Kameravergleich nennt den Pfad, wenn Pillow ein PNG nicht öffnen kann. Die synthetische Gegenprobe mit ungültiger IHDR-Filtermethode war vor dem Fix rot; danach bestanden alle 44 Vergleichstests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:934da58ff2e87b8b26cc3f345c92a9252f79038d4f7a053be1c0dee1a2501c1b -->
+
+### 2026-12-19 – Fehlende Pflichtfelder im regionalen Kameravergleich (#312)
+
+Der Vergleich nennt die Manifestdatei und alle fehlenden Pflichtfelder. Der CLI-Regressionstest meldete auf der Basis nur `'lighting'`; nach dem Fix bestanden 45 Offline-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Zu tief verschachtelte Kameramanifeste (#312)
+
+Ein übermäßig tief verschachteltes JSON-Manifest löste zuvor einen Python-Traceback aus. Der Vergleich nennt jetzt den Manifestpfad und schreibt keinen Bericht. Die CLI-Gegenprobe war vor dem Fix rot; danach bestanden alle 45 Offline-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Vollbildvergleich ohne zusätzliche Bildkopien (#312)
+
+Der regionale Kameravergleich spart bei der vollen Bildfläche zwei Bildkopien. Alle 45 Offline-Tests bestanden; eine Gegenprobe bestätigte identische PNG- und JSON-Dateien für zwei Vollbild- und zwei Ausschnittvarianten.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-19 – Weniger Bildmasken beim Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f6ef05c426bcf98c6fd52a28120d6794227b907bad75c89b4b82c5cfb3c1002 -->
+
+Der Offline-Kameravergleich zählt die nativen Detailpixel direkt aus dem Histogramm. Vier synthetische Vergleiche erzeugten bytegleiche PNG- und JSON-Dateien und brauchten jeweils eine statt drei Masken; alle 45 Offline-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:012150ffec167558cedc5c16d7ed595a8ae19ea7d0544cceb86c6a5d3c0c4c17 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a0abb76f9b8c9f64f3e791f4835f8dc6e191044862d77750dd10f39317321a2 -->
+
+### 2026-12-20 – PNG-Prüfsummen im regionalen Kameravergleich (#312)
+
+Der Offline-Vergleich meldet fehlerhafte Prüfsummenfelder im gebundenen Manifest vor dem ersten PNG-Zugriff. Die drei Testfälle lieferten auf der Basis einen Dateifehler; alle 52 Offline-Tests bestanden nach der Änderung. Der Vergleich der tatsächlichen Bildprüfsummen bleibt Pflicht.
+
+Basis: `4eabeefe6ddcce4c676d66d0619271e84c21176e`. SHA-256: Vergleich `28055e1c8759cbfa843734bf86592c6d7c846157853e883a3f5724e9107525ca`, Test `8abdf29cc960dd263ef85fa1b8cbe752ec02f7980c08b391ebb1928878079383`. Der lokale Director wählte Tests & Debugging, Lighting & Atmosphere und Camera & Input als Beratungskandidaten ohne Toolausführung. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigerte den Zugriff (HTTP 403); diesen Nachtrag bei autorisiertem Zugriff mit CI- und Merge-Belegen übernehmen.
+
+### 2026-12-19 – Dekodierte Kamerabilder ohne Kopien weiterverwenden (#312)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Offline-Kameravergleich lädt die Pixel vollständig und gibt die Eingabestreams frei. Vier synthetische Vergleiche (zweimal Vollbild, zweimal Ausschnitt) erzeugten bytegleiche PNG- und JSON-Dateien und brauchten keine der zuvor vier Pixelkopien. Alle 45 Offline-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### Belegte Ausgabeziele im regionalen Kameravergleich (#312)
+
+Der regionale Kameravergleich lehnt belegte Ausgabeziele vor dem Laden der Aufnahmen ab. Bei einem belegten Ziel entfielen beide Aufnahmeladevorgänge, und die vorhandene Datei blieb unverändert. Bei freien Zielen waren Vollbild- und Ausschnittberichte bytegleich zur Basis; alle 45 Offline-Tests bestanden.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Regionaler Kameravergleich: Bildausschnitt früh prüfen (#312)
+
+Ungültige Ausschnitte werden vor dem Lesen der Aufnahmen abgelehnt. Sechs rote Gegenproben wurden grün; alle 46 Offline-Tests bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Regionaler Kameravergleich: Ausgabeziel mit fehlendem Linkziel (#312)
+
+Der Vergleich erkennt belegte Ausgabeziele auch dann vor dem Lesen der Aufnahmen, wenn der symbolische Link ins Leere zeigt. Der Regressionstest reproduzierte zunächst den falschen Lesefehler. Danach bestanden alle 47 synthetischen Vergleichstests (Python 3.14.4/Pillow 13.0.0); der vorhandene Link blieb unverändert.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1216411cb1a5ad919bb8a121a92ab4d567bcb379153a1b08abd61c3d5d612110 -->
+
+Basis: `5de1b80dc0f02f20546613165c1aae240d3d0e39`. SHA-256: Skript `cbf257e14a038e93bf6d0463a59a01ac7081f0c16bfc85d06b5e9f6b13303ebd`, Test `c8652aa51d7c6657284f7124f966c2f28f9a0b4ad9b4a0e9e585393bc8959f6c`. Die lokalen Director-Fachbereiche Camera & Input und Tests & Debugging enthielten sich. Kein Unity- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag samt PR-, CI- und Merge-Belegen übernehmen.
+
+### Regionaler Kameravergleich: Übergeordnetes Ausgabeverzeichnis früh prüfen (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2a8fb1b828091711b5bd7045c869e9de5bafff3303e0028ae8444ced206658f3 -->
+
+Der Vergleich meldet ein fehlendes übergeordnetes Verzeichnis oder eine Datei an dessen Stelle, bevor er Aufnahmen lädt. Beide Gegenproben scheiterten auf der Basis beim Lesen des Kameramanifests und bestanden nach dem Fix. Alle 48 synthetischen Vergleichstests bestanden (Python 3.14.4/Pillow 13.0.0).
+
+### Regionaler Kameravergleich: Aufnahmebedingungen vor PNGs prüfen (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e1a3514139480f683d33d4315e4824a3ca33d496b1950c3b0885e8319cd12811 -->
+
+Der Offline-Vergleich meldet abweichende Aufnahmebedingungen vor dem Lesen der PNGs. Der neue Test scheiterte zuerst an der fehlenden PNG; danach bestanden alle 49 Offline-Tests. Bei übereinstimmenden Bedingungen bleibt die PNG erforderlich.
+
+### Regionaler Kameravergleich: Ungültige Pixelzahlen vor PNGs melden (#312)
+
+Der Offline-Vergleich prüft beide gemeldeten Pixelzahlen nach dem Abgleich mit dem NUnit-Beleg und vor dem Lesen der PNGs. Die Neuberechnung anhand der Bilder bleibt für gültige Belege Pflicht. Zwei Gegenproben scheiterten vorher beim Lesen einer PNG und liefern jetzt die passende Diagnose; alle 50 synthetischen Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Nullrotationen im regionalen Kameravergleich (#312)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9202741c3305d7df70e06e1118ab2f4be261d23a3321dfed44ab4a65be25dc89 -->
+
+Der Offline-Vergleich weist Nullquaternionen für Detailkamera und Sonne vor der Bildprüfung ab. Beide Gegenproben erzeugten auf der Basis fälschlich einen Bericht; alle 53 Offline-Tests bestanden nach dem Fix.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a68b72c04e64bdcf0871c5397be757896efeb814d5030b33fcb3084d25ebe4d -->
+
+### 2026-12-20 – Quellenkennungen im regionalen Kameravergleich (#312)
+
+Die Bildbeschriftung unterscheidet Arbeitsstände desselben Git-Commits anhand ihres Diff-Hashes und zeigt bei kollidierenden Kürzeln die vollständigen Kennungen. Die Gegenprobe ergab zuvor dieselbe Beschriftung; alle 54 Offline-Tests bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Genau ein Projektpfad für die Release-Verifikation
+
+Das Staging verlangt genau einen Projektpfad. Vorher erzeugten fehlende Argumente einen Traceback, und zwei Pfade legten Dateien im ersten Projekt an. Beide CLI-Gegenproben scheiterten auf der Basis und bestehen nach dem Fix; alle acht Staging-Tests sind grün.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Klare CLI-Fehler bei der Release-Verifikation
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a25ba69952c350a12a1222a44cc27a8fee356f88e6e67c1a062bb9fced6bb9c8 -->
+
+Der neue Regressionstest reproduzierte den Traceback bei einem fehlenden Memory-Forge-Paket. Nach dem Fix meldet die CLI die Ursache auf stderr mit Status 1, ohne Dateien zu kopieren oder einen JSON-Beleg auszugeben. Neun Staging-Tests und die statische Unity-/Android-Prüfung bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c019efefbb7cd552e320c95ed9bbf6f5421de35273a50804022b2d3d49aae5b2 -->
+
+### 2026-12-20 – Dateisystemfehler bei der Release-Verifikation
+
+Die Staging-CLI meldet fehlende Dateirechte und andere Dateisystemfehler mit Status 1 auf stderr. Der Regressionstest reproduzierte vorher eine ungefangene PermissionError; die Gegenprobe mit einem schreibgeschützten Assets-Ordner ergab nach dem Fix keinen Traceback und keinen JSON-Beleg.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7656c046093ded6034810eead61b814524c5b9bc93f339d2b5dc4c3705a79c50 -->
+
+### 2026-12-20 – Unlesbare Ordner in der Release-Verifikation
+
+Die Suche nach veralteten Prüfquellen bricht bei einem unlesbaren Ordner vor dem Kopieren ab. Der Regressionstest schlug auf der Basis fehl; alle elf Staging-Tests und die Gegenprobe mit fehlenden Leserechten bestanden nach dem Fix.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:566a555bcc53ec57a99faca1cfcba851e5cb7a9bf9de1b0e4ee366f94887ca0e -->
+
+### 2026-12-20 – Vollständige Quellensuche bei der Release-Verifikation
+
+Das Release-Staging bricht ab, wenn ein Quellordner im Checkout nicht lesbar ist. Auf der Basis unterblieb dieser Abbruch; nach dem Fix bestanden alle zwölf Staging-Tests.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlender Dateieintrag im Release-Staging
+
+Das Release-Staging brach bei einer verwaisten Assembly-Referenz fälschlich mit Erfolg ab. Es meldet die fehlende Prüfquelle jetzt vor dem Kopieren. Der Regressionstest war auf der Basis rot; alle 13 Staging-Tests sind grün.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7f659fa4ab8c17a25c07ecd1be3d48106bcc2d5d80fe8af0f15291d4b899002b -->
+
+### 2026-12-20 – Verlinkte Quellordner im Release-Staging
+
+Ein verlinkter Quellordner konnte ohne Fehlermeldung aus dem JSON-Beleg fehlen. Das Staging bricht jetzt vor dem Kopieren ab. Der Reproduktionstest war auf der Basis rot; nach dem Fix bestanden alle 14 Staging-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Zielordner im Release-Staging
+
+Die Bestandsprüfung lehnt verlinkte Ordner im isolierten Prüfprojekt vor dem Kopieren ab. Auf der Basis meldete die CLI Erfolg; mit der Korrektur bestehen alle 15 Staging-Tests.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51240047ab7b2d92f58bd039fcd6e57881168036d1d63df2d5c6f7a8ac491232 -->
+
+### 2026-12-20 – Lesbare Quellen vor dem Release-Staging
+
+Die isolierte Release-Vorbereitung liest alle Compile-Quellen vor dem ersten Kopiervorgang. Die Gegenprobe ließ auf der Basis ein Teilprojekt zurück. Mit der Korrektur bestehen alle 18 Staging-Tests.
+
+### 2026-12-20 – Unvollständige Release-Prüfdateien
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:88180fa2564d77d3ffab0b1d9e657d43c113604d02943b922d8687ed3fe25810 -->
+
+Eine abgebrochene Kopie hinterließ eine unvollständige Assembly-Datei. Die Release-Vorbereitung prüft neue Dateien jetzt vor der Umbenennung in ihren endgültigen Importpfad. Die Gegenprobe war auf der Basis rot; alle 19 Staging-Tests bestanden nach der Änderung.
+
+### 2026-12-20 – Vollständige Kopien vor dem Unity-Import
+
+Scheitert eine spätere Kopie, veröffentlicht die Release-Vorbereitung keine der neuen Compile-Dateien. Die Gegenprobe ließ auf der Basis eine Assembly-Datei zurück; mit dem Fix bestehen alle 20 Staging-Tests.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehler beim Veröffentlichen der Release-Prüfdateien
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b8b03f6712b48cb77b9c18dbbbe4e08b2c8a382249a3df6fbd66e737b15d766e -->
+
+Scheitert eine spätere Umbenennung, entfernt die Release-Vorbereitung bereits veröffentlichte Dateien desselben Laufs. Der Regressionstest ließ vor dem Fix eine C#-Datei zurück. Mit der Korrektur bestehen alle 21 Staging-Tests; vorhandene Dateien bleiben erhalten und die Wiederholung liefert denselben Beleg.
+
+### 2026-12-20 – Zielkonflikt bei Release-Prüfdateien
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:09e982092e0ab4a331261c0150b2bb2d357b2d09c95d42b5698ca533b0ff8cbe -->
+
+Eine zwischen Prüfung und Veröffentlichung angelegte Zieldatei bleibt erhalten. Die Release-Vorbereitung bricht ab und entfernt ihre zuvor veröffentlichten Dateien. Der neue Test war auf der Basis rot; mit dem Fix bestehen 22 Staging-Tests.
+
+### 2026-12-20 – Spät hinzugekommene Compile-Dateien im Release-Staging
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:62f52ca6de7fcbe1a343947e29b797818f6a6008e9e4b604b473b8acf8ba0a39 -->
+
+Der Release-Beleg wird zurückgehalten, wenn nach der Veröffentlichung eine unerwartete Compile-Datei sichtbar ist. Die Gegenprobe war auf der Basis rot; alle 23 Staging-Tests bestanden auf tmpfs, einschließlich Rücknahme neuer Prüfdateien und erfolgreicher Wiederholung.
+
+### 2026-12-20 – Geänderte vorhandene Compile-Dateien im Release-Staging
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4e9f579e86d56e7755cb7893f583585d3ecf30b484f68ff1ddab70f16f4dba86 -->
+
+Nach dem Veröffentlichen neuer Prüfdateien prüft das Skript wiederverwendete Dateien erneut. Der Regressionstest war auf der Basis rot; danach bestanden alle 24 Staging-Tests. Bei einer Änderung nimmt das Skript die von ihm neu veröffentlichten Dateien zurück.
+
+### 2026-12-20 – Fehlende oder ersetzte Compile-Dateien nach dem Staging
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:60d9225c49cd180cf97249a0c34273778b0df766d27f98ce77af66c7e6460fdd -->
+
+Der Release-Beleg setzt voraus, dass auch gerade veröffentlichte Compile-Dateien beim abschließenden Vergleich vorhanden und unverändert sind. Beide Gegenproben waren auf der Basis rot; danach bestanden 25 Staging-Tests. Eine Ersatzdatei eines anderen Schreibers bleibt bei der Rücknahme erhalten.
+
+### 2026-12-20 – Aufräumfehler in der Release-Verifikation (#339)
+
+Die Release-Verifikation nimmt neu bereitgestellte Compile-Dateien auch dann zurück, wenn das Löschen temporärer Dateien scheitert. Auf der Basis blieben fünf Dateien zurück. Danach bestanden die 393 Preflight-Fälle (392 bestanden, ein vorhandener Skip) und der statische Unity-/Android-Vertrag.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:df1c2e728758d76ccb96ac2b43d18097bb68851d47ae201e0a549df17e1a6da9 -->
+
+Basis: `f48158f53d2e0fdba85a7654c3e5365ab2cb5b5e`. SHA-256: Skript `2b8afa10ecb8acda7c710f8399911b0abbbbfda8e3ced2629be8580593034401`, Test `47fd9811bef546bce7377536b9aa391e48ded79bd92e74fe3a059e1984fc04da`. Der lokale Android-&-Release-Berater enthielt sich und führte keine Werkzeuge aus. Kein Unity-Build oder Gerätelauf. GitHub verweigert den Zugriff auf das private Evidenzlogbuch (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+### 2026-12-20 – Paketprüfung vor dem Release-Beleg (#339)
+
+Verschwindet der importierte Memory-Forge-Ordner beim Bereitstellen, verweigert das Skript den Beleg und nimmt seine neuen Compile-Dateien zurück. Der Regressionstest war auf der Basis rot und danach grün; eine wiederverwendete Datei bleibt erhalten und nach erneutem Import liefert die Wiederholung denselben Beleg.
+
+Basis: `a997575772fdfb977fe8acf9542c9260daf63d30`. Python 3.14.4. SHA-256: Skript `953bf7b8798e2741d2ffd08e6c7c6c2e322f5090067eb2a38bded68b61914ce5`, Test `9cbcf8dbc9b13f782f38918277435f200d2075be59f47a821fb7c0e3582fb047`. Der lokale Neuro Director nannte Tools & MCP sowie Android & Release und führte keine Werkzeuge aus. Kein Unity-, APK- oder Gerätelauf. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); PR-, CI- und Merge-Belege bei autorisiertem Zugriff nachtragen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb930c349c6647de9e919a3c08f90ab51aa0a31a9e34490cff7900e1ca836542 -->
+
+### 2026-12-20 – Lokaler Paketimport für Release-Prüfungen
+
+Die isolierte Memory-Forge-Prüfung lehnt symbolische Links im Pfad zum importierten Paket auch beim Erstellen des Belegs ab. Drei Gegenproben waren vorher rot; alle 31 Staging-Tests bestehen auf tmpfs. Bei einem erst während des Stagings ausgetauschten Paket nimmt das Skript seine neuen Compile-Dateien zurück.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Fehlende Assemblies im Release-Prüfprojekt (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1d6ace2780e6eb7459b37ef5cd7c34b32bd7362d7bc9cd0aa4b44f34c2cc005e -->
+
+Ein leerer Memory-Forge-Ordner erzeugte auf Basis `056c974f461c41eacc5f697b232ed1f8ef19bab7` einen Prüfbeleg. Das Skript verlangt jetzt die vier lokalen Assembly-Definitionen des Prüftreibers und prüft sie erneut vor dem Beleg. Die Gegenprobe war zuvor rot; alle 33 Staging-Tests bestehen danach, einschließlich Rückbau bei Verlust der Sample-Assembly. Kein Unity-Build oder Gerätetest.
+
+### 2026-12-20 – Assembly-Namen im Release-Prüfprojekt (#339)
+
+Die Release-Vorbereitung vergleicht jetzt die lokalen Memory-Forge-Assembly-Namen mit den Referenzen des Treibers. Auf Basis `362a572f47675cd4dfca3a187191b0b88115bd14` lieferte die CLI bei ungültigem JSON, einer Liste und einem falschen Namen jeweils noch einen Beleg; der Regressionstest verwirft jetzt alle drei Fälle. Kein Unity-Build oder Gerätetest.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5d55d4eeac85dc1342cfaf5339dd61875bfeac5190e62060e85d31d2124cd36e -->
+
+### 2026-12-20 – Release-Prüftreiber aus Spielkopien fernhalten (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ba4a13069d7eec6a73904ab177cc83d757df548b4a9ef93c01b4aa5622c7b063 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83281d1446e01bf3342f30aeea74cff3b66240661cb21ef106dce144ee763d8d -->
+
+Die Vorbereitung erkennt weitere Kopien des Spiels an der Unity-`productGUID` und stoppt vor dem Staging. Die CLI erzeugte vorher einen Prüfbeleg für die Spielkopie. Der Review ergänzte Normalisierung für alternative Schreibweisen; alle 37 Staging-Tests bestehen.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dd6562e4ad6131be3a5dd27b6f8952f0ab19fb2cb89cbc7a91990af014e79c4c -->
+
+### 2026-12-20 – Verlinkte Prüfpfade in Spielkopien (#339)
+
+Die Release-Vorbereitung prüft auch die Eltern des angegebenen Pfads. Ein Link unter den Assets einer Spielkopie darf kein Staging auslösen. Die neue Gegenprobe lieferte zuvor einen Prüfbeleg; nach der Änderung waren 404 Preflight-Tests ohne Fehler (ein bestehender Skip).
+
+### 2026-12-20 – Verschachtelte Release-Prüfprojekte (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Release-Prüftreiber lehnt nun Ziele innerhalb einer Spielkopie ab, auch wenn das verschachtelte Prüfprojekt eine eigene Unity-GUID besitzt. Die CLI-Gegenprobe war vor dem Fix rot; alle 38 Staging-Tests und der statische Projektcheck bestanden danach.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7b7828ab8c6c459f31db34757775b8f5dd414b6ec2480d499e6645d9565a7aa6 -->
+
+### 2026-12-20 – Verkettete Alias-Pfade beim Release-Staging (#339)
+
+Die Pfadprüfung kontrolliert die Orte symbolischer Links und das endgültige Ziel. Zwei CLI-Gegenproben waren vorher rot. Nach einem Review-Hinweis bleibt auch ein relativer Pfad zu einem Nachbarprojekt vom Spiel-Checkout aus nutzbar. Alle 42 Staging-Tests und der statische Unity-Vertragscheck bestehen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Ungültige Elternpfade beim Release-Staging (#339)
+
+Das Release-Prüfskript lehnt `..` nach einem fehlenden Verzeichnis, einer Datei oder einem verwaisten Link ab, bevor es Dateien kopiert. Drei CLI-Gegenproben waren vorher rot. Danach bestanden 43 Staging-Tests und die Preflight-Suite (408 Tests, einer übersprungen). Der Aufruf von einer Spielkopie aus zu einem benachbarten Prüfprojekt funktioniert weiterhin.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Zu lange Linkketten beim Release-Staging (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:753be8e4e39feb11983f6d8dab19cedfdc55dc40ef6254fdfec7436b3815509a -->
+
+Eine Linkkette, die das Betriebssystem mit `ELOOP` ablehnt, lieferte bisher trotzdem einen Staging-Beleg. Die CLI prüft jetzt zuerst den Originalpfad. Die Gegenprobe war auf der Basis rot; danach bestanden alle 44 Staging-Tests auf tmpfs. Gewöhnliche Aliase bleiben benutzbar.
+
+### 2026-12-20 – Unvollständiger Release-Prüftreiber (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0cd3e320063410e18e3a75c9ccefe10ec921dc45c605de340ec94dc0bb98e79e -->
+
+Fehlen Bestandteile des Release-Prüftreibers, endet die Vorbereitung vor dem Kopieren und ohne Prüfbeleg. Drei CLI-Fälle ergaben vorher fälschlich Erfolg und bestehen jetzt.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4ea140e378d576fd6bf3392573b20ad0bf6ef41b3e45aa46ed5c686465fa67d3 -->
+
+
+### 2026-12-20 – Fehlende PlayMode-Tests beim Release-Staging (#339)
+
+Ohne `PlayerEvidenceCleanupTests.cs` meldete die CLI auf Basis `d90a3681bfeb1d47312ff1bfbdf31bd2dd54eeb9` fälschlich Erfolg. Die Vollständigkeitsprüfung bricht jetzt vor dem Kopieren ab. Die Gegenprobe war vorher rot; danach bestanden alle 45 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--fehlende-playmode-tests-beim-release-staging-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Definitionen beim Release-Staging (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3b844e99634278cca9a90963e3d864f2e7acad6deeb2c0f832e730e0d9bf29de -->
+
+Die Vorbereitung lehnt fehlerhafte oder falsch benannte Definitionen der drei Prüftreiber-Assemblies vor dem Kopieren ab. Alle drei Gegenproben lieferten vorher fälschlich Erfolg und bestehen mit dem Fix. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-definitionen-beim-release-staging-339).
+
+### 2026-12-20 – PlayMode-Konfiguration beim Release-Staging
+
+Die Release-Vorbereitung prüft die beiden festgelegten PlayMode-Einstellungen vor dem Kopieren. Beide Gegenproben meldeten vorher fälschlich Erfolg; danach bestanden alle 47 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Referenzen beim Release-Staging (#339)
+
+Drei Gegenproben zeigten, dass die Release-Vorbereitung bei fehlenden Treiberreferenzen Erfolg meldete. Die CLI bricht jetzt vor dem Kopieren und ohne Beleg ab. Preflight: 412 bestanden, 1 übersprungen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-referenzen-beim-release-staging-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Editor-Plattform beim Release-Staging (#339)
+
+Die CLI prüft vor dem Kopieren, ob der Unity-Editor-Treiber ausschließlich für den Editor konfiguriert ist. Drei Gegenproben waren vorher rot; danach liefen 414 Preflight-Tests mit einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--editor-plattform-beim-release-staging-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – PlayMode-Plattformfilter beim Release-Staging (#339)
+
+Die Release-Vorbereitung weist Plattformfilter ab, die die PlayMode-Tests im Editor ausblenden oder ungültig konfigurieren. Vier CLI-Gegenproben waren auf der Basis rot; danach bestanden alle 50 Staging-Tests. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--playmode-plattformfilter-beim-release-staging-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Laufzeitplattformen beim Release-Staging (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4d64e379bd55197cd53cd3f8d8f78349386db5609540e761a8421c72b785ac35 -->
+
+Die CLI lehnt Plattformfilter ab, die die Laufzeit-Assembly im Editor oder für den Linux-Prüfbuild ausblenden. Drei Gegenproben waren vor dem Fix rot; danach bestanden 415 Preflight-Tests bei einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--laufzeitplattformen-beim-release-staging-339).
+
+### 2026-12-20 – Editor-Ausschlüsse beim Release-Staging (#339)
+
+Die Release-Vorbereitung wendet die vorhandene Plattformprüfung auch auf den Editor-Treiber an. Drei vorher rote CLI-Gegenproben bestehen: widersprüchliche Filter für Editor oder Android und ein ungültiger Ausschlusswert. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--editor-ausschlüsse-beim-release-staging-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Symbolbedingungen beim Release-Staging (#339)
+
+Die Release-Vorbereitung lehnt Symbolbedingungen am Editor- und Laufzeittreiber vor dem Kopieren ab. Vier vorher rote CLI-Gegenproben bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--symbolbedingungen-beim-release-staging-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testkennzeichen an Release-Treibern (#339)
+
+Das Release-Staging weist als Test-Assembly markierte Editor- und Laufzeittreiber vor dem Kopieren zurück. Beide zuvor roten CLI-Gegenproben bestehen; 418 Preflight-Tests bestanden bei einem bestehenden Skip. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--testkennzeichen-an-release-treibern-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4554d2c879d61be5affa1419a72e785f9e43c236f0c4b972a6e0bd1db61bc04b -->
+
+### 2026-12-20 – Unity-Referenzen beim Release-Staging (#339)
+
+Das Release-Staging weist Editor-, Laufzeit- und PlayMode-Assemblies mit abgeschalteten Unity-Referenzen vor dem Kopieren ab. Drei zuvor rote CLI-Gegenproben bestehen; alle 55 Staging-Tests sind grün. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--unity-referenzen-beim-release-staging-339).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:51bf9aec14435b96b77531b5faf044d18a071686e889d28491dd61a91e80225a -->
+
+### 2026-12-20 – Unity-Referenzen beim Memory-Forge-Import (#339)
+
+Das Release-Staging lehnt importierte Integration-, Samples- und Editor-Assemblies mit abgeschalteten Unity-Referenzen vor dem Kopieren ab. Drei zuvor rote CLI-Gegenproben und alle 56 Staging-Tests sind grün. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--unity-referenzen-beim-memory-forge-import-339).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Zielplattformen importierter Release-Assemblies (#339)
+
+Basis: `4698c7acb52d451727dac649bda36fac92e915e5`. Der CLI-Test zeigte vier Fälle, in denen die Vorbereitung trotz ausgeschlossener Zielplattform fälschlich Erfolg meldete. Jetzt prüft sie Editor, Linux und Android für Core, Integration und Samples sowie den Editor für die Editor-Assembly, bevor sie Dateien kopiert und bevor sie den Beleg ausgibt. Der statische Unity/Android-Vertragscheck war grün. SHA-256: Skript `874a96669b54672dd3c30b0528f823c8c7e6bdbeaa769b0be8e8199386e30aaf`, Test `7fa8afa8d37d8268a8ccee0dc6e922274c3b8b76d59558a17a4aeb2874aeb8e7`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1a979166821b6e9b54eae90e0adc313cc248a1e9be04134613ff6e581610446e -->
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff CI- und Merge-Nachweise übernehmen.
+
+### 2026-12-20 – Abhängigkeiten importierter Release-Assemblies (#339)
+
+Basis: `23363b473a0efdf5048af949104d6816b2096f10`. Die CLI meldete bei drei aus dem Memory-Forge-Import entfernten Assembly-Referenzen fälschlich Erfolg. Jetzt prüft sie die benannten Abhängigkeiten des exportierten Pakets vor dem Kopieren und bei der Abschlussprüfung. Alle 58 Staging-Tests bestanden unter Python 3.14.4 mit `TMPDIR=/dev/shm`. SHA-256: Skript `642e158a47a1b25318b7aefdec34b65266ede3ff71b62c87a417bc67c0465564`; Test `7d7739072c5ff5174c03f39717c1c3ebb56bf8400d4073618e37a62bd6438825`.
+
+Der lokale Neuro Director schlug Android & Release vor und führte keine Werkzeuge aus. Kein nativer Unity-Build, Gerätetest oder Importzeitvergleich. Das private Evidenzlogbuch ist nicht zugänglich (HTTP 403); bei autorisiertem Zugriff PR-, CI- und Merge-Belege nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Testbedingungen in importierten Release-Assemblies (#339)
+
+Die Release-Vorprüfung lehnt jetzt Pflicht-Assemblies des Memory-Forge-Imports mit Symbolbedingungen oder Testkennzeichen ab. Vier CLI-Regressionen waren vor dem Fix rot; alle 59 Staging-Tests sind grün. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--testbedingungen-in-importierten-release-assemblies-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5479fe1f50e4ac5ec840574c3273008ef269be8246d3d6548599e6b05775f6bc -->
+
+### 2026-12-20 – Doppelte Assembly-Namen im Memory-Forge-Import (#339)
+
+Basis: `5853d1836eceb60d0c8e7cc4684d4b8f0e43d8d2`. SHA-256: Skript `142740ee9e54f1ee11ff903b479c4e89889247437de55ee6a3eb8d8060832c65`, Regressionstest `66a23c7a94f8be53a0daebf744f18fc3bc045e6921ee1c70726549e2ac7184f6`. Python 3.14.4: Die CLI meldete mit einer zweiten Core-Assembly vorher fälschlich Erfolg. Jetzt meldet sie Exitcode 1 und nennt beide Dateien, bevor sie Treiber kopiert oder einen Beleg ausgibt. Python-Preflight: 426 Tests, einer übersprungen; der statische Unity/Android-Vertragscheck bestand.
+
+Die lokalen Neuro-Director-Berater für Android/Release, Testing und Tooling enthielten sich und führten keine Werkzeuge aus. Kein nativer Unity-Build, Geräte- oder Importzeitvergleich. Das private Evidenzlogbuch verweigert den Zugriff (HTTP 403); bei autorisiertem Zugriff den Eintrag mit PR-, CI- und Merge-Belegen nachtragen.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6074d34773f7abe1b6330ed6bb266d7e481ca87fd76587cfd6d5b09caa1318bd -->
+
+### 2026-12-20 – Namenskollision mit Memory-Forge-Prüftreibern (#339)
+
+Die Release-Vorbereitung weist importierte Assembly-Namen ab, die bereits einem Prüftreiber gehören. Die CLI-Gegenprobe meldete zuvor Erfolg und gibt jetzt beide Pfade an. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--namenskollision-mit-memory-forge-prüftreibern-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Doppelte Assembly-Namen bei zusätzlichen Prüftreibern (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:889725df00bebd6d9f129296c638ac11ef24e6f4d854b5a319f2260c9cb5c45d -->
+
+Die Release-Vorbereitung weist zusätzliche Prüftreiber mit einem bereits vergebenen Assembly-Namen ab. Zwei CLI-Gegenproben zeigten zuvor fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--doppelte-assembly-namen-bei-zusätzlichen-prüftreibern-339).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c5dc02377786002bae3b172120af0d334ef3316a1078a634e505367b5bc6494a -->
+
+
+### 2026-12-20 – Engine-freie Core-Assembly beim Release-Staging (#339)
+
+Die Release-Vorbereitung verlangt für die importierte Memory-Forge-Core-Assembly explizit `noEngineReferences: true`. Drei CLI-Gegenproben meldeten zuvor fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--engine-freie-core-assembly-beim-release-staging-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien in Prüftreiber-Ordnern (#339)
+
+Die Memory-Forge-Release-Vorbereitung lehnt eine zweite Assembly-Datei im selben Prüftreiber-Ordner vor dem Kopieren ab. Die CLI-Gegenprobe zeigte vorher für `.asmdef` und `.asmref` fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-dateien-in-prüftreiber-ordnern-339).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Dateien im importierten Memory-Forge-Paket (#339)
+
+Die Release-Vorbereitung weist eine zweite Assembly-Datei im selben importierten Ordner ab. Beide CLI-Gegenproben meldeten zuvor Erfolg und bestehen jetzt. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-dateien-im-importierten-memory-forge-paket-339).
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5ff31b4410eec6df45d7415a2f92dacc70f8a53e88e104ef4f4e0fd8a7508921 -->
+
+### 2026-12-20 – Dateitypen importierter Assembly-Referenzen (#339)
+
+Die Release-Vorprüfung lehnt importierte `.asmref`-Links und Spezialdateien vor dem Kopieren ab. Beide Gegenproben meldeten vorher Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--dateitypen-importierter-assembly-referenzen-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Format von Memory-Forge-Assembly-Referenzen (#339)
+
+Die Release-Vorprüfung bricht bei fehlerhaften `.asmref`-Dateien im Import und in den Prüftreibern ohne Beleg ab. Zehn CLI-Gegenproben waren vor dem Fix rot und bestehen jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--format-von-memory-forge-assembly-referenzen-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Eindeutige Assembly-Felder bei der Release-Vorprüfung (#339)
+
+Die Memory-Forge-Release-Vorprüfung lehnt doppelte JSON-Felder in Assembly-Definitionen und Assembly-Referenzen ohne Prüfbeleg ab. Drei zuvor rote CLI-Gegenproben bestehen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--eindeutige-assembly-felder-bei-der-release-vorprüfung-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Ungültige JSON-Zahlen in Memory-Forge-Assemblies (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:585dd238464c562f69312721596630c8d211d928119ef23d31b14afb011c6e8d -->
+
+Die Release-Vorbereitung lehnt `NaN`, `Infinity` und `-Infinity` in Assembly-JSON ab. Die CLI-Gegenprobe meldete zuvor fälschlich Erfolg und besteht jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--ungültige-json-zahlen-in-memory-forge-assemblies-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d3b7b7f8ec34e0296b2e78fb0143cc6cecdae6942fe6459b21d96aa52b61fea2 -->
+
+### 2026-12-20 – Dateipfad bei JSON-Decoderfehlern im Release-Staging (#339)
+
+Basis: `f66811d0f1848b371bb9c69b42129aa1a620ff78`. Python 3.14.4: Eine zu große Ganzzahl in einer Assembly-Definition führte auf der Basis zu Exitcode 1 ohne Eingabepfad. Die Gegenprobe bestätigt jetzt Pfad und Exitcode 1 ohne Traceback, Kopien oder Beleg. Der statische Unity/Android-Vertragscheck bestand.
+
+SHA-256: Skript `0d6cb85a26e438fbc2ff805c7ccade3512a9e3693cdcfc2285a8d39a41a46628`, Regressionstest `ec8651e07d04a1ad0f638df041bf3d985db5b12596eb09338d866073609e9008`. Der lokale Neuro Director schlug Tests & Debugging und Android & Release vor; keine Werkzeugausführung. Kein Unity-Build, Gerätetest oder Vergleich der Importzeit. Das private Evidenzlogbuch antwortete mit HTTP 403; Merge- und CI-Belege bei autorisiertem Zugriff dort nachtragen.
+
+### 2026-12-20 – Rekursionstiefe beim Lesen von Memory-Forge-Assemblies (#339)
+
+Die Release-Vorprüfung meldet bei überschrittener JSON-Rekursionstiefe die betroffene Assembly-Datei. Die zuvor rote CLI-Gegenprobe besteht. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--rekursionstiefe-beim-lesen-von-memory-forge-assemblies-339).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Assembly-Ordner im Release-Prüfprojekt (#339)
+
+Die Vorprüfung lehnt Ordner mit Assembly-Endung im Ziel ab. Beide CLI-Gegenproben lieferten zuvor fälschlich einen Erfolgsbeleg und bestehen jetzt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--assembly-ordner-im-release-prüfprojekt-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:78bb03613b0f90f5d4eaebe35233033ed51ce3c4a901af95048b08534bef27a7 -->
+
+### 2026-12-20 – Assembly-Ordner in den Release-Prüfquellen (#339)
+
+Basis: `a911036fbfb47b930939c97c776103789d396a7d`. Mit `Extra.asmdef` bzw. `Extra.ASMREF` als Quellordner brach die CLI erst nach dem Anlegen der Zielordner ab. Die Gegenprobe war für beide Varianten rot; jetzt meldet die CLI den Quellpfad und beendet sich mit Exitcode 1, bevor Zielordner oder Prüfbeleg entstehen. Die Gegenprobe in Python 3.14.4 und der statische Unity/Android-Vertragscheck bestanden.
+
+SHA-256: Skript `5ce94aee998a395a9f334eb815b8cc15582364187844a74d4781bf8f2f773834`, Regressionstest `fd3be9b75fe0e2922a7f1869d7a02b75f875bfd1d6243577605a51f01f1dda0c`. Die lokalen Neuro-Director-Berater für Testing, Tooling und Android/Release enthielten sich (Snapshot `250158a80e6b78e39875fbfc4d06a57b8119508998506540ad961da87dfc368c`); sie führten keine Werkzeuge aus. Das private Evidenzlogbuch ist für diese Integration gesperrt (HTTP 403); bei autorisiertem Zugriff die PR-, CI- und Merge-Belege nachtragen. Kein Unity-Build, Gerätetest oder Importzeitvergleich.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – C#-Ordner in der Release-Vorprüfung (#339)
+
+Die Vorprüfung lehnt nun auch Ordner mit C#-Endung in Quelle und Ziel ab. Beide CLI-Gegenproben meldeten auf dem alten Skript fälschlich Erfolg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--c-ordner-in-der-release-vorprüfung-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte Unterordner im Memory-Forge-Import (#339)
+
+Die Release-Vorprüfung lehnt verlinkte Unterordner im importierten Paket mit Pfadangabe ab. Die CLI-Gegenprobe meldete vorher fälschlich Erfolg; ein lokal kopierter Unterordner bleibt zulässig. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--verlinkte-unterordner-im-memory-forge-import-339).
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-20 – Verlinkte C#-Dateien im Memory-Forge-Import (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1afc48da80345ffa5eff96a2b141c5a0ee7df5382b3a058a9d44f5bc89102c31 -->
+
+Die Release-Vorprüfung meldet verlinkte C#-Quellen im importierten Paket mit Pfad und bricht vor dem Staging ab. Die CLI-Gegenprobe war auf der Basis rot und akzeptiert mit dem Fix weiterhin die lokal kopierte Datei. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--verlinkte-c-dateien-im-memory-forge-import-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:147ffb9f520482f960723682a14f597051f4a6253e1e739835df683d1b5b974b -->
+
+### 2026-12-20 – Leere C#-Treiber in der Release-Vorprüfung
+
+Die CLI bricht vor dem Kopieren ab, wenn ein vorgeschriebener C#-Treiber leer ist. Drei leere Pflichtdateien führten auf der Basis zu Erfolg und werden jetzt mit Pfad gemeldet. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--leere-c-treiber-in-der-release-vorprüfung).
+
+### 2026-12-20 – C#-Ordner im Memory-Forge-Import (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Die Release-Vorprüfung lehnt Ordner mit C#-Endung im Paket ab. Die CLI-Gegenprobe meldete zuvor fälschlich Erfolg; eine reguläre C#-Datei am selben Pfad bleibt zulässig. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-20--c-ordner-im-memory-forge-import-339).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Verweise eingebetteter glTF-Bilder
+
+Der Export-Worker lehnt eingebettete Bilder ohne gültigen Verweis auf einen Pufferausschnitt ab. Fünf ungültige Varianten meldeten vorher `ready`; jetzt werden sie als Auftragsfehler aufgezeichnet. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-view-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Referenzlisten in der Release-Vorprüfung (#339)
+
+Die Vorprüfung lehnt fehlerhafte Referenzlisten in der importierten Memory-Forge-Core-Assembly ab. Drei vorher fälschlich erfolgreiche Varianten werden vor dem Kopieren mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-core-reference-list-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Referenzlisten zusätzlicher Release-Assemblies (#339)
+
+Die Release-Vorprüfung validiert Referenzlisten jetzt auch bei zusätzlichen Assembly-Definitionen im Memory-Forge-Import und in der Treiberquelle. Sechs Gegenproben aus beiden Verzeichnissen lieferten vorher Exitcode 0; nach der Korrektur liefern sie Exitcode 1 mit Dateipfad, ohne Dateien zu kopieren oder einen Erfolgsbeleg auszugeben.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Plattformfilter zusätzlicher Release-Assemblies (#339)
+
+Die Release-Vorprüfung prüft Plattformfilter jetzt auch in zusätzlichen Assembly-Definitionen. Sechs ungültige Fälle lieferten vorher Exitcode 0 und werden nun vor dem Kopieren mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-extra-platform-filters-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<a id="release-define-constraints-20261221"></a>
+
+### 2026-12-21 – Define Constraints in zusätzlichen Release-Assemblies (#339)
+
+Basis: `0d3050f231fcec44cb4aa9013dfb03796aff5faa`. Die CLI akzeptierte `null`, einen einzelnen String und eine Liste mit booleschem Element als `defineConstraints` im Memory-Forge-Import und in der Treiberquelle. Der Regressionstest zeigte sechs falsche Erfolgsmeldungen. Die Vorprüfung erwartet jetzt eine Liste von Strings und weist die sechs Fälle mit Dateipfad zurück, bevor Dateien gestagt werden oder ein Erfolgsbeleg ausgegeben wird. Eine gültige Bedingung mit Negation und Oder bleibt erlaubt. Python 3.14.4: gezielter Regressionstest und statischer Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a8ca566ca40c3c89f14041bcb8a0522592def0f9571cd1f3f2eb91820473817 -->
+
+SHA-256: Skript `f8b4d36ea002f8229b00a6718bdaab85bdf7df8aa0e2728aca2fd032f66606b4`, Regressionstest `bbfbb03ff817b6c420f8bceb7618d147e992b93052991880a4b39b81dc01cd97`. Die lokalen Neuro-Director-Berater für Tests, Tooling und Android/Release enthielten sich (Snapshot `7616a66dec8520cc89cc69de82d712cc75caf3e3d84e2fb99184b9bf380104ab`); keine Werkzeugausführung. Das private Evidenzlogbuch verweigert der Integration den Zugriff (HTTP 403); PR-, CI- und Merge-Belege dort bei autorisiertem Zugriff nachtragen. Kein Unity-Import, AAB-Vergleich oder Importzeitvergleich.
+
+### 2026-12-21 – Optionale Unity-Referenzen im Release-Vorabcheck (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:99b0dee267db18e2d5c112cab839ca447daa60b02f62bf4820e6f44d1ea41b14 -->
+
+Der Release-Vorabcheck weist falsch typisierte `optionalUnityReferences` in zusätzlichen Paket- und Treiber-Assemblies vor dem Kopieren ab. Der CLI-Regressionstest wechselte von sechs Fehlfällen auf grün. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-optional-unity-references-20261221).
+
+### 2026-12-21 – Boolesche Schalter im Release-Vorabcheck (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fba36719ef8acf19d34fd11f6622cb275738daaa2aea88cdd6a27c0aa07625a6 -->
+
+Die Vorprüfung akzeptierte acht fehlerhafte Assembly-Definitionen im importierten Paket und in der Treiberquelle. Sie weist falsch typisierte Schalter jetzt vor dem Kopieren zurück. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-boolean-flags-20261221).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b5d10e9257f785ea15a39cc0f894d9f44193de3c94f2b6e174e73b6f23b9163a -->
+
+
+### 2026-12-21 – DLL-Referenzen im Release-Vorabcheck (#339)
+
+Die Vorprüfung weist falsch typisierte `precompiledReferences` vor dem Kopieren zurück. Der CLI-Regressionstest reproduzierte sechs falsche Erfolgsmeldungen und bestätigt die Korrektur für Paket und Treiberquelle. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-precompiled-references-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Versionssymbole im Release-Vorabcheck (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4038fcfb64c75462a3b93bc82963b70604497a4a454ebbdeeab1a2df9cd641b5 -->
+
+Der Vorabcheck lehnt falsch strukturierte `versionDefines` in Paket und Treiberquelle vor dem Staging ab. Der CLI-Regressionstest reproduzierte zehn falsche Erfolgsmeldungen und enthält gültige Gegenproben. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-version-defines-20261221).
+
+### 2026-12-21 – Leere Assembly-Verweise im Release-Vorabcheck
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:849ed5bf3aadb45077c4189591716eb82025067bf056ae309f201e930c841873 -->
+
+Der CLI-Regressionstest zeigte vier falsche Erfolgsfälle im importierten Paket und in der Treiberquelle. Der Vorabcheck lehnt leere Einträge in `references` jetzt vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-empty-assembly-references-20261221).
+
+### 2026-12-21 – Einheitliche Referenzform im Release-Vorabcheck (#339)
+
+Der Release-Vorabcheck weist Assembly-Definitionen mit gemischten Namens- und GUID-Referenzen vor dem Kopieren ab. Vier zuvor akzeptierte Fälle werden jetzt abgewiesen; beide einheitlichen Formen bleiben erlaubt. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-reference-forms-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – GUID-Format im Release-Vorabcheck (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3d550f0cc912328f27304a86d25c78c3b3bf04774242e46642f213aeac9a2b18 -->
+
+Der Vorabcheck lehnt ungültige GUID-Verweise in `.asmdef` und `.asmref` vor dem Kopieren ab. Zwölf zuvor als erfolgreich gemeldete CLI-Fälle werden jetzt mit Dateipfad abgewiesen. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-guid-format-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:85302878298a368fdb9b7c28fe367845fde04b07423c665154be6e9c6b227c02 -->
+
+### Release-Vorabcheck: Verlinkter Tools-Ordner (#339)
+
+Die CLI akzeptierte einen verlinkten Checkout-Ordner `Tools` und kopierte dadurch externe Treiberquellen. Sie prüft den Ordner jetzt vor dem Kopieren und beim erneuten Quellscan. Der zuvor rote Regressionstest und 175 gezielte Tests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-linked-tools-20261221).
+
+### 2026-12-21 – Doppelte Assembly-Namen im Release-Vorabcheck (#339)
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Vorabcheck erkennt Assembly-Namen auch bei unterschiedlicher Groß- und Kleinschreibung als Duplikate. Drei CLI-Fälle meldeten vorher Erfolg; jetzt nennen sie beide Dateien und brechen vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-assembly-name-case-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### Release-Vorabcheck: kollidierende Treiberpfade (#339)
+
+Der Vorabcheck weist Dateien und Ordner mit kollidierender Groß- und Kleinschreibung vor dem Kopieren ab. Beide CLI-Regressionsfälle meldeten vorher Erfolg und bestehen nach der Korrektur. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-driver-path-case-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Schreibweise des Release-Staging-Ordners (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cc9fb2ca50b6479c7b350cca3539e3ddff8def8abc941e392a7a7772bc2d5f6b -->
+
+Der Vorabcheck weist Dateien und Ordner mit abweichender Schreibweise von `Assets/ForgeReleaseVerification` ab. Beide CLI-Gegenproben lieferten vorher einen Erfolgsbeleg und bestehen nach der Korrektur. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-staging-root-case-20261221).
+
+### 2026-12-21 – Pfadkollisionen im importierten Release-Paket (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:98f27b7e6c6d6c85509c689beda16323efe6abd9599ddb3bb61d1e625c882577 -->
+
+Der Release-Vorabcheck erkennt kollidierende Schreibweisen von Quelldateien und Ordnern im importierten Memory-Forge-Paket. Beide zuvor fälschlich erfolgreichen CLI-Tests brechen vor dem Kopieren ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-imported-compile-path-case-20261221).
+
+### 2026-12-21 – Doppelte Importordner im Release-Vorabcheck (#339)
+
+Der Vorabcheck weist abweichende Schreibweisen von `AshenCrypt` und `MemoryForge` ab. Zwei CLI-Gegenproben lieferten vorher einen Erfolgsbeleg; jetzt nennen sie beide Pfade und brechen vor dem Kopieren ab. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-import-roots-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Alias eines Compiler-Ordners im Release-Import (#339)
+
+Der Vorabcheck meldet zwei nur in der Schreibung verschiedene Pfade auch dann, wenn nur einer Kompilierungsquellen enthält. Der CLI-Regressionstest reproduzierte vor dem Fix einen falschen Erfolgsbeleg; danach bricht die Vorbereitung vor dem Kopieren mit beiden Pfaden ab. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#release-import-compile-folder-alias-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Compilerordner im Release-Quellbaum (#339)
+
+Die Release-Vorabprüfung weist abweichend geschriebene Ordner neben einem Compilerordner zurück. Der CLI-Test reproduzierte zuvor einen falschen Erfolgsbeleg; mit der Korrektur meldet er beide Pfade und bestätigt, dass kein Staging-Ordner angelegt wird.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:271c746d2e46f333c40557369da7b9ceb138e839b520d3643f3b6b14ed217815 -->
+
+### 2026-12-21 – Weniger Ordnerauflistungen im Release-Vorabcheck (#339)
+
+Die Aliasprüfung verwendet die Einträge des bestehenden Quellscans. Bei 128 Treiberordnern wird der gemeinsame Elternordner einmal statt zweimal aufgelistet. Die 184 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Krypta, Beute und Questanzeige (#532)
+
+Verwundete Monster bleiben im Kampf. Regel 9 berücksichtigt Herkunft, Angriffstempo und Jäger. In der Krypta wechselte das Ziel während der Wuchtvorbereitung. Ein Mehrfachtreffer desselben Pfeils ließ sich nicht belegen. Die Questmeldung brauchte 280 statt 212 Einheiten und bricht jetzt um. Zweimal 34.775 Core-Prüfungen und drei Krypta-Fälle in Pallisade bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Schnellere Zielprüfung im Release-Vorabcheck (#339)
+
+Die Aliasprüfung vergleicht Dateinamen je Ordner. Mit 10.000 synthetischen Metadateien sank die mediane Laufzeit des Zielscans von 168,90 auf 31,28 ms. Die Aliasdiagnosen blieben identisch, 99 Vorabtests und der statische Unity/Android-Vertragscheck bestanden. [Prüfprotokoll](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--schnellere-zielprüfung-im-release-vorabcheck-339).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Gemeinsame Elternpfade im Forge-Zielscan (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e8c88146d8525ab6d8266105c41c38b143c5cae0a1754dbf015828e93f5d12f9 -->
+
+Der Zielscan erfasst bereits bekannte Elternpfade nicht erneut. Bei 5.000 synthetischen Dateien sank der Median von 265,86 auf 147,17 ms; Alias- und Altdateimeldungen blieben gleich. Alle 99 gezielten Vorabtests und der statische Unity/Android-Vertragscheck bestanden.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:265a6d178d3d13f75521bb525a4779a8221b9d07f5c0254d0b387c506c4f1f97 -->
+
+### 2026-12-21 – Vorhandene Forge-Zieldateien mit einer Metadatenabfrage prüfen (#339)
+
+Der Forge-Vorabcheck ermittelt Existenz und Dateityp vorhandener Zielquellen in einem Zugriff. Bei 5.006 wiederverwendeten Dateien sank der Median von 1.106,34 auf 1.063,02 ms; alle Vorbereitungsergebnisse stimmten überein. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#2026-12-21--vorhandene-forge-zieldateien-mit-einer-metadatenabfrage-prüfen-339).
+
+### 2026-12-21 – Eine Metadatenabfrage pro Forge-Quelldatei (#339)
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+Der Forge-Vorabcheck ermittelt Links und reguläre C#-Quelldateien mit einer Metadatenabfrage pro Datei. Bei 5.000 synthetischen Dateien sank der Median von 110,741 auf 103,064 ms; Dateilisten und Fehlermeldungen blieben gleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 · Questanzeige und Menütexte auf kleinen Bildschirmen (layout-96c9d547)
+
+Quest- und Lagertexte teilen sich den Platz mit festen Bedienflächen. Die Standardschrifthöhe konnte im englischen Ziel eine Zeile verschlucken. Nach Messung der tatsächlichen Zeichen bestanden in Pallisade drei Layout-Tests für DE/EN, sechs Ansichtsgrößen und sieben Reiter. Kein Gerätetest.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Staging in vorhandener Quellreihenfolge (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ecea9ae64476352566fbb976abb808ea56c260e393594f52229752686fb62c65 -->
+
+Der Release-Vorabcheck behält für fehlende Dateien die sortierte Quellreihenfolge bei. In 24 synthetischen Messpaaren mit 10.000 Pfaden (5.000 fehlend) sank der Median für Auswahl und Nummerierung von 33,185 auf 3,883 ms. Reihenfolge und Nummern blieben gleich.
+
+### 2026-12-21 – Eine Dateitypabfrage pro Forge-Zielordner (#339)
+
+Die Vorabprüfung liest den Dateityp je geplantem Zielordner einmal. Bei 3.000 vorhandenen Ordnern sank der Median von 22,887 auf 14,223 ms. Fehlende Ordner bleiben zulässig; Dateien und Symlinks lösen dieselben Fehler aus.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge prüft Assembly-Ordner ohne zweiten Quelllauf (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:57d1443ecdc9bdae6c6fbcb3a28ec0565f3a9388cfeb3a9cab358b2e42593a32 -->
+
+Der Forge-Vorabcheck sammelt Assembly-Dateien beim Lesen der Quellen und prüft danach deren Ordner in derselben Reihenfolge. Bei 10.006 synthetischen Eingaben sank der Median des Prüfabschnitts von 132,676 auf 124,844 ms; Prüfsummen, Assembly-Zuordnung und die Konfliktdiagnose blieben gleich.
+
+### 2026-12-21 – Forge gruppiert Quellordnernamen in einem Durchgang (#339)
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cab365d8c47614ff96941bc2290ad82376f929421c47e4a26e78b92325f0df7b -->
+
+Der Forge-Vorabcheck berechnet die Schreibweise jedes Eintrags für den Vergleich einmal. In 40 Messpaaren mit 3.500 Quellordnern sank der Median des Quellscans von 50,532 auf 49,461 ms. Die 350 Compile-Pfade und vier Fälle mit abweichender Schreibweise lieferten dieselben Ergebnisse; 99 Staging-Tests und der statische Unity/Android-Vertragscheck bestanden.
+
+### 2026-12-21 – Forge verwendet Quell- und Zielpfade erneut (#339)
+
+Beim Forge-Vorabcheck werden Quell- und Zielpfade einmal gebildet. Bei 5.006 wiederverwendeten Compile-Eingaben sank der Median in 16 synthetischen Messpaaren auf tmpfs von 1.047,320 auf 965,152 ms. Reihenfolge und Prüfsummen blieben in allen Durchläufen gleich.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:72a296c88e963b22829f0c26e4d0dcb76e76ee7eaff6863d4206c7f0ed7edd27 -->
+
+### 2026-12-21 – Forge prüft Zielordner direkt nach Pfadteilen (#339)
+
+Der Forge-Vorabcheck sortiert vorhandene Pfadteile, bevor er Zielpfade erzeugt. Bei 2.020 geplanten Ordnern sank der Median für einen teilweise vorhandenen Baum von 14,585 auf 2,848 ms; fünf Vergleiche mit der Basis lieferten dieselben Ergebnisse oder Diagnosen.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c82d77d1dadc7479c1a72368ecd61de724caf9a5e6edb627102ac4536702c213 -->
+
+### 2026-12-21 – Forge-Importscan verwendet einen Pfadpräfix pro Ordner (#339)
+
+Der Vorabcheck baut relative Namen für den Compile-Index und die Aliasprüfung aus demselben Ordnerpräfix. Der Median im synthetischen Importscan sank von 118,369 auf 81,871 ms; das Ergebnis und sechs Konfliktdiagnosen blieben gleich. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-import-scan-prefix-20261221).
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge-Beleg verwendet einen festen Pfadpräfix (#339)
+
+Der Forge-Vorabcheck serialisiert bereits geprüfte relative Eingabepfade mit einem gemeinsamen Zielpräfix. Die Belege blieben im Vergleich für POSIX- und Windows-Pfadformate identisch; bei 10.000 synthetischen Einträgen sank der Median der Belegerstellung von 72,078 auf 10,662 ms.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1f38fe1b99bc01529d9a140b828ff587b35642ca8edceb3a9d71816edc131793 -->
+
+### 2026-12-21 – Forge weist leere Assembly-Namen ab (#339)
+
+Der Release-Vorabcheck lehnt Assembly-Definitionen mit reinen Leerzeichen im Namen ab. Die CLI-Gegenprobe erhielt vor der Korrektur einen Erfolgsbeleg. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-blank-assembly-name-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – Forge überspringt Pfadpräfixe in reinen Asset-Ordnern (#339)
+
+Der Importscan berechnet den Pfadpräfix erst bei einem Compile-Kandidaten oder einem Namenskonflikt. Im synthetischen Lauf mit wenigen Compile-Dateien sank der Median von 67,329 auf 36,241 ms. Alle 100 Forge-Vorabtests bestanden. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#forge-sparse-import-prefix-20261221).
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge verlangt einen MIME-Typ für eingebettete glTF-Bilder
+
+Vier unvollständige Bilddefinitionen wurden vor der Korrektur als fertige Exporte gemeldet. Der Worker lehnt sie jetzt ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-embedded-image-mime-20261221).
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft die Anzahl der Sparse-Einträge
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:643930dee189b4bbdc2b092f53231df8c28d0855702e740e886b7ee2f39775ec -->
+
+Sechs ungültige glTF-Exporte wurden zuvor als fertig veröffentlicht. Der Worker lehnt ungültige Anzahlen für Sparse Accessors jetzt ab; 32 gezielte Prüfungen bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-count-20261221).
+
+### 2026-12-21 – WorldForge validiert Sparse-Indizes vor der Veröffentlichung
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:77b34e056cc2785bf9d48dee78f8b5a2e9484c1541cf73e222d778f215daa385 -->
+
+Der Worker fängt neun zuvor als fertig gemeldete glTF-Fehlerfälle bei Typ, Offset oder Bytebereich ab. 33 gezielte Tests bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-indices-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Sparse-Pufferansichten
+
+Vier fehlerhafte Exporte wurden zuvor als fertig veröffentlicht. Der Worker weist `byteStride` und `target` in den Pufferansichten der Sparse-Indizes und -Werte ab. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-view-properties-20261221).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+### 2026-12-21 – WorldForge prüft Bytebereiche von Sparse-Werten
+
+Acht ungültige glTF-Exporte wurden zuvor als fertig gemeldet. Der Worker prüft jetzt Offsets und die Länge der Ersatzwerte. 13 Tests der Blender-Warteschlange bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-values-range).
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cccb27b1fb2678e016fca028a60902a45f5caf96cd512fee3407e70fe8790009 -->
+
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d733215625c97911306a77ebc6e1f49310240b264301b903386e0484a0e91590 -->
+
+### 2026-12-22 – WorldForge prüft die Werte von Sparse-Indizes
+
+Drei fehlerhafte Exporte mit doppelten, absteigenden oder zu großen Indizes wurden zuvor als fertig veröffentlicht. Die Warteschlange weist sie jetzt ab. 35 gezielte Prüfungen bestanden. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-index-values-20261222).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – WorldForge akzeptiert glTF-Sparse-Zählwerte wie `1.0`
+
+Vier gültige Prüffälle scheiterten vor der Korrektur und bestehen jetzt. Sparse- und reguläre Accessors verwenden dieselbe Prüfung für positive Ganzzahlen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#worldforge-sparse-integral-counts-20261222).
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+### 2026-12-22 – Alte Mühle, Serachs Funken und die Menschen auf der Aschestraße
+
+Gischt folgt dem Rad, die Flamme dem Queststand und die Figuren ihrer Situation. Im pausierten Test braucht der Jäger den eigenen Straßenschritt und eine eingerichtete Kamera vor dem Dank. 13 verschiedene PlayMode-Fälle auf Pallisade über beide Läufe bestanden. [Prüfbelege zu PR #850](docs/evidence/quality-sky-20261116/logbook-handoff.md#lights-mill-850-20261222).
+
+### 2026-12-22 – Glutklamm mit freiwilligem Duell auf Ebene drei
+
+Der Dämon behält bei der Verwandlung seine Wunden. Der Jäger darf den Hellborn Warlord nicht in den Hauptweg ziehen. Beide Wege bestanden im Unity-Editor auf Pallisade, der zugehörige Quellstand bestand 35.055 Core-Prüfungen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#glutklamm-20261222).
+
+### 2026-12-23 – Pallisade integriert Kampfregeln 10, Kryptagegner und Kamera
+
+Der Wald-Rückweg behält sein Trefferbudget mit höchstens 12,5 % zusätzlichem Schaden; Abwehr und der Bär bleiben unverändert. Drei neue Kryptagegner behalten Altspielstände; die Kamera prüft beide Ausweichseiten und meldet Eingabe und Minimap den sichtbaren Winkel. Original-Pallisade: 37.197 Core-Prüfungen im Play-Profil, 29/29 Kamera, 1/1 Balance und 1/1 Kryptagegner. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#pallisade-whole-integration-20261223).

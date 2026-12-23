@@ -8,8 +8,10 @@ fresh NUnit XML whose test cases match the summary, with at least one passing
 test, no failed/inconclusive results, known failure labels or explicit failure records. Each case must
 identify a test by ID, name or full name. Cases without IDs must not repeat
 the same full name. The log
-and XML must be in the same artifact directory. The log must contain
-non-whitespace UTF-8 text, with no NUL bytes or Unity batchmode failure.
+and XML must be regular files in the same artifact directory. The attempt
+directory itself must not be a symbolic link. The log must contain
+UTF-8 text beyond whitespace and byte order marks (BOMs), with no NUL bytes,
+Unity failure verdict or truncated final test-run exit line.
 When the action failed, it also requires Unity's successful test-run exit marker.
 """
 from __future__ import annotations
@@ -19,6 +21,7 @@ from collections import Counter
 import json
 import os
 import re
+import stat
 import sys
 from itertools import chain
 from pathlib import Path
@@ -33,6 +36,8 @@ SUCCESS_LOG_LINES = {
 }
 NON_EXECUTABLE_RUNSTATES = {"Ignored", "NotRunnable", "Skipped"}
 NUNIT_SKIP_LABELS = {"Ignored", "Explicit"}
+NUNIT_ACCEPTABLE_ASSERTION_RESULTS = {"Passed", "Warning"}
+NUNIT_BAD_ASSERTION_RESULTS = {"Failed", "Error", "Inconclusive"}
 NUNIT_FAILURE_LABELS = {"Error", "Cancelled", "Invalid"}
 NUNIT_EVIDENCE_ATTRIBUTES = {
     "result", "runstate", "label", "total", "passed", "failed", "inconclusive", "skipped",
@@ -40,12 +45,23 @@ NUNIT_EVIDENCE_ATTRIBUTES = {
 }
 UNITY_BATCHMODE_ABORT = "Aborting batchmode due to failure"
 UNITY_TEST_EXIT_PREFIX = "Test run completed. Exiting with code"
+# Match the longest known suffix after the parsed zero code first.
+SUCCESS_LOG_SUFFIXES = tuple(
+    line.removeprefix(UNITY_TEST_EXIT_PREFIX + " 0")
+    for line in sorted(SUCCESS_LOG_LINES, key=len, reverse=True)
+)
 UNITY_VERDICT_PREFIXES = (UNITY_BATCHMODE_ABORT, UNITY_TEST_EXIT_PREFIX)
+UNITY_FAILED_STATUS = "(Failed)"
+LOG_SEGMENT_BOMS = re.compile(r"(?:\ufeff\s*)+")
 # A later log message may begin immediately after the exit code.
-UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}[ \t]+([+-]?[0-9]+)")
+# Match whitespace only after splitting into logical lines below.
+UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}\s+([+-]?[0-9]+)")
 
 
 def _artifact_files(root: Path) -> tuple[Path, Path]:
+    if root.is_symlink():
+        raise ValueError(f"PlayMode attempt directory must not be a symbolic link: {root}")
+
     def fail_scan(error: OSError) -> None:
         # GameCI may leave no output directory at all. Keep the missing artifact diagnostic.
         if isinstance(error, FileNotFoundError) and error.filename == os.fspath(root):
@@ -64,7 +80,11 @@ def _artifact_files(root: Path) -> tuple[Path, Path]:
     for name in names:
         if len(candidates[name]) != 1:
             raise ValueError(f"expected exactly one {name} under {root}, found {len(candidates[name])}")
-    return candidates[names[0]][0], candidates[names[1]][0]
+    result_path, log_path = (candidates[name][0] for name in names)
+    for path in (result_path, log_path):
+        if not stat.S_ISREG(path.lstat().st_mode):
+            raise ValueError(f"expected a regular file for {path}")
+    return result_path, log_path
 
 
 def _read_count(element: ET.Element, counter: str, raw: str) -> int:
@@ -75,6 +95,10 @@ def _read_count(element: ET.Element, counter: str, raw: str) -> int:
         pass  # Python can reject excessively long decimal strings.
     name = element.get("fullname") or element.get("name") or ""
     raise ValueError(f"NUnit {element.tag} {name!r} has invalid {counter} count {raw!r}")
+
+
+def _summary_name(element: ET.Element) -> str:
+    return element.get("fullname") or element.get("name") or ""
 
 
 def _validate_skipped_summary(element: ET.Element, passed: int, skipped: int) -> None:
@@ -118,7 +142,11 @@ def _validate_suite_counts(suites: list[ET.Element]) -> None:
         # Legacy results may omit suite counters. Verify each counter that exists.
         for counter, expected in (("total", passed + skipped), ("passed", passed), ("skipped", skipped)):
             value = suite.get(counter)
-            if value is not None and _read_count(suite, counter, value) != expected:
+            # The normal NUnit spelling can be checked directly against the observed count.
+            # Keep the parser for legacy spellings and the existing invalid-count diagnostic.
+            if value is None or value == str(expected):
+                continue
+            if _read_count(suite, counter, value) != expected:
                 name = suite.get("fullname") or suite.get("name") or ""
                 raise ValueError(f"NUnit test-suite {name!r} counts do not match its test cases: "
                                  f"{counter}={value}, expected {expected}")
@@ -138,7 +166,7 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     # Result nodes belong directly under the run or a suite, never in metadata.
     result_ids: dict[str, str] = {}
     result_tags = {"test-run", "test-suite", "test-case"}
-    namespaced_result_tags = result_tags | {"failure"}
+    namespaced_result_tags = result_tags | {"failure", "assertions", "assertion"}
     result_nodes: list[ET.Element] = []
     suites: list[ET.Element] = []
     cases: list[ET.Element] = []
@@ -147,6 +175,16 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         # ElementTree would otherwise leave these nodes out of NUnit validation.
         if parent.tag.startswith("{") and parent.tag.rsplit("}", 1)[1] in namespaced_result_tags:
             raise ValueError(f"unexpected namespaced NUnit element {parent.tag!r}")
+        # A failing assertion remains evidence even outside the usual container.
+        if parent.tag == "assertion":
+            if any(attr.startswith("{") and attr.rsplit("}", 1)[1] == "result"
+                   for attr in parent.attrib):
+                raise ValueError("unexpected namespaced NUnit assertion result")
+            verdict = parent.get("result", "").strip()
+            if verdict in NUNIT_BAD_ASSERTION_RESULTS:
+                raise ValueError(f"NUnit assertion reported {verdict}")
+            if verdict not in NUNIT_ACCEPTABLE_ASSERTION_RESULTS:
+                raise ValueError(f"invalid NUnit assertion result {verdict!r}")
         if parent.tag in result_tags:
             result_nodes.append(parent)
             for attribute in parent.attrib:
@@ -231,20 +269,20 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
     # OneTimeTearDown may fail at suite level after its cases have passed.
     # Unity also appends labels to run results (for example Skipped:Ignored).
     for element in (test_run, *suites):
-        name = element.get("fullname") or element.get("name") or ""
         result = element.get("result", "")
         status, _, result_label = result.partition(":")
         if status not in {"Passed", "Skipped"}:
-            raise ValueError(f"NUnit {element.tag} {name!r} reported invalid result {result!r}")
+            raise ValueError(f"NUnit {element.tag} {_summary_name(element)!r} reported invalid result {result!r}")
         if status == "Passed":
             for label in (result_label, element.get("label", "")):
                 if label.strip() in NUNIT_SKIP_LABELS:
-                    raise ValueError(f"NUnit {element.tag} {name!r} reported Passed with skip label {label!r}")
+                    raise ValueError(f"NUnit {element.tag} {_summary_name(element)!r} reported Passed with skip label {label!r}")
         if element.tag == "test-suite":
             for counter in ("failed", "inconclusive"):
-                count = _read_count(element, counter, element.get(counter, "0"))
-                if count != 0:
-                    raise ValueError(f"NUnit test-suite {name!r} reported {counter}={count}")
+                raw_count = element.get(counter, "0")
+                # Missing counters and the ordinary NUnit zero need no numeric parsing.
+                if raw_count != "0" and (count := _read_count(element, counter, raw_count)) != 0:
+                    raise ValueError(f"NUnit test-suite {_summary_name(element)!r} reported {counter}={count}")
 
     # A failure record is evidence of failure even if the NUnit metadata disagrees.
     if has_failure_record:
@@ -280,18 +318,66 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
                 line = raw_line.lstrip()
                 if not line:
                     continue
-                has_log_content = True
-                # Most lines cannot carry either Unity verdict.
-                if not line.startswith(UNITY_VERDICT_PREFIXES):
+                # Empty concatenated UTF-8 segments are not editor output.
+                if not has_log_content:
+                    has_log_content = bool(line.replace("\ufeff", "").strip())
+                # Any verdict, including one after a Unicode separator, needs
+                # its complete prefix somewhere on this physical line.
+                if UNITY_BATCHMODE_ABORT not in line and UNITY_TEST_EXIT_PREFIX not in line:
                     continue
-                line = line.rstrip()
-                if line.partition(":")[0].rstrip() == UNITY_BATCHMODE_ABORT:
-                    raise ValueError("Unity reported a batchmode failure")
-                exit_marker = UNITY_EXIT_LINE.match(line)
-                # The regex captures only an optional sign and ASCII digits.
-                if exit_marker and exit_marker[1].strip("+-0"):
-                    raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
-                has_success_marker |= line in SUCCESS_LOG_LINES
+                # Strip only indentation and CR/LF when accepting a physical
+                # success line; Unicode whitespace can include line separators.
+                if line.startswith(UNITY_TEST_EXIT_PREFIX):
+                    has_success_marker |= raw_line.strip(" \t\r\n") in SUCCESS_LOG_LINES
+                # Text streams split on CR/LF only. Also check for failures after
+                # Unicode line separators in text forwarded to the editor log.
+                for part in raw_line.splitlines():
+                    # Record the boundary before removing padding, BOMs or
+                    # an earlier verdict on the same physical line.
+                    is_unterminated_physical_line = part == raw_line
+                    part = part.lstrip()
+                    while True:
+                        # Empty concatenated UTF-8 segments can leave consecutive BOMs.
+                        if boms := LOG_SEGMENT_BOMS.match(part):
+                            part = part[boms.end():]
+                        if not part.startswith(UNITY_VERDICT_PREFIXES):
+                            break
+                        # A failure marker can be followed immediately by more log output.
+                        if part.startswith(UNITY_BATCHMODE_ABORT):
+                            raise ValueError("Unity reported a batchmode failure")
+                        exit_marker = UNITY_EXIT_LINE.match(part)
+                        if not exit_marker:
+                            suffix = part[len(UNITY_TEST_EXIT_PREFIX):]
+                            # Only treat an unterminated physical line as truncated.
+                            # Forwarded text can split a phrase across logical lines.
+                            if (is_unterminated_physical_line
+                                    and (not suffix or suffix[0].isspace())):
+                                raise ValueError("Unity reported a missing or invalid test-run exit code")
+                            break
+                        # The regex captures only an optional sign and ASCII digits.
+                        if exit_marker[1].strip("+-0"):
+                            raise ValueError(f"Unity reported a nonzero test-run exit: {exit_marker[1]}")
+                        # A zero code does not override an explicit failure verdict.
+                        remainder = part[exit_marker.end():]
+                        status = remainder.lstrip()
+                        if status.startswith(UNITY_FAILED_STATUS):
+                            raise ValueError("Unity reported a failed test-run verdict")
+                        # A final partial failure status is not a bare zero
+                        # exit. Require at least "(F" to identify the status.
+                        if (is_unterminated_physical_line and status.startswith("(F")
+                                and UNITY_FAILED_STATUS.startswith(status)):
+                            raise ValueError("Unity reported a truncated test-run failure verdict")
+                        # A complete success message may be immediately followed by
+                        # another verdict. Stop at ordinary text to avoid matching
+                        # incidental mentions, and keep the physical success rule above.
+                        # Normalize padding before a status for failure scanning
+                        # only; this cannot supply the physical success marker.
+                        if status.startswith("("):
+                            remainder = " " + status
+                        for suffix in SUCCESS_LOG_SUFFIXES:
+                            if remainder.startswith(suffix):
+                                part = remainder[len(suffix):].lstrip()
+                                break
     except UnicodeDecodeError as error:
         raise ValueError("PlayMode log contains invalid UTF-8") from error
     if not has_log_content:
@@ -315,6 +401,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::error::{error}")
         # The workflow uploads each attempt directory even if no result passes validation.
         try:
+            # Never attach the failure report to a different attempt.
+            if args.artifact_dir.is_symlink():
+                return 1
             args.artifact_dir.mkdir(parents=True, exist_ok=True)
             report = {"status": "failed", "actionOutcome": args.action_outcome, "problem": str(error)}
             (args.artifact_dir / "playmode-validation-failure.json").write_text(

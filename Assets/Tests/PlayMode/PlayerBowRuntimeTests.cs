@@ -14,6 +14,169 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        [UnityTest]
+        public IEnumerator EntryBalanceTelegraphsWoundsAndSoftCaps()
+        {
+            _runtime.enabled = false;
+            Assert.IsTrue(Game.CombatV2);
+            var p = CharacterProgression.CreateEntryProfile();
+            Assert.IsTrue(p.UseCombatV2());
+            var fresh = new ArenaSimulation(127, p, 1, LootCatalog.Version4);
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { fresh, "Entry duel" });
+            Assert.AreSame(fresh, Game);
+            var ghoul = Game.Monsters[0];
+            ghoul.Xmm = Game.PlayerXmm + 900;
+            ghoul.Zmm = Game.PlayerZmm;
+            var hp = Game.PlayerHealth;
+            Assert.AreEqual(1200, hp);
+            for (int t = 0; t < 40 && ghoul.BossWindupTicks == 0; t++)
+            {
+                Game.Step();
+                Assert.AreEqual(hp, Game.PlayerHealth, "A waiting creature cannot deal damage");
+            }
+            Assert.AreEqual(7, ghoul.BossWindupTicks, "Observe the beginning of the committed swing");
+            for (int tick = 2; tick <= 7; tick++)
+            {
+                Game.Step();
+                Assert.AreEqual(hp, Game.PlayerHealth, "No damage during windup");
+                Assert.AreEqual(8 - tick, ghoul.BossWindupTicks);
+            }
+            Game.Step();
+            Debug.Log($"BALANCE_ENTRY tick={Game.CurrentTick} hp={hp}->{Game.PlayerHealth}");
+            Assert.AreEqual(144, hp - Game.PlayerHealth, "A telegraphed ghoul hit has to matter");
+            p.EarnExperience(CharacterProgression.RequiredExperienceForLevel(100));
+            for (int r = 1; r <= 99; r++)
+            {
+                Assert.IsTrue(p.TrySpendMastery(MasteryPath.Vitality));
+                if (r == 27) Assert.AreEqual(1740, Game.MaxPlayerHealth);
+                if (r == 50) Assert.AreEqual(1970, Game.MaxPlayerHealth);
+            }
+            Assert.AreEqual(2166, Game.MaxPlayerHealth);
+            Assert.AreEqual(hp - 144, Game.PlayerHealth, "A rank purchase never heals a wound");
+            Assert.IsTrue(CharacterProgression.TryLoad(Game.SaveHealthCheckpoint(), out var saved));
+            var resumed = new ArenaSimulation(saved.HealthCheckpointSeedOr(0), saved, 1, LootCatalog.Version4);
+            Assert.IsTrue(resumed.ResumeHealthCheckpoint());
+            Assert.AreEqual(Game.PlayerHealth, resumed.PlayerHealth);
+            Assert.AreEqual(Game.MaxPlayerHealth, resumed.MaxPlayerHealth);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator CryptBowHeavyAndMeleeRespectTheOpeningHealthBudget()
+        {
+            _runtime.enabled = false;
+            Assert.IsTrue(Game.CombatV2);
+            var ghoul = Game.Monsters[0];
+            Assert.AreEqual(320, ghoul.MaxHealth);
+            ghoul.Xmm = Game.PlayerXmm + 900;
+            ghoul.Zmm = Game.PlayerZmm;
+            int before = ghoul.Health;
+            Assert.IsTrue(Game.ActivateSkill(1).Activated);
+            for (int i = 0; i < 16 && Game.Impacts.Count == 0; i++) Game.Step();
+            var heavy = Game.Impacts.Single();
+            Assert.AreEqual(1, heavy.Slot);
+            Assert.AreEqual(1, heavy.Hits);
+            Assert.Greater(heavy.TotalDamage, 0);
+            Assert.AreEqual(before - ghoul.Health, heavy.TotalDamage);
+            Debug.Log($"Entry heavy hp={before}->{ghoul.Health} damage={heavy.TotalDamage} tick={Game.CurrentTick}");
+            Assert.LessOrEqual(heavy.TotalDamage, ghoul.MaxHealth / 4);
+            yield return null;
+        }
+
+        // #532. Exercise the inventory button and the runtime input queue in the entry crypt.
+        private IEnumerator EquipCryptBow()
+        {
+            _runtime.enabled = false;
+            var p = Game.Progression;
+            p.Social.EnableForge();
+            p.Equipment.Enable(p);
+            for (ulong seed = 0; seed < 10000; seed++)
+            {
+                var item = (LootItem)typeof(LootCatalog).GetMethod("Generate", Flags).Invoke(LootCatalog.Version1,
+                    new object[] { seed, System.Numerics.BigInteger.One, 1UL, 1, 0, p.LifetimeKills + 1 });
+                if (p.Equipment.ForItem(item).Definition.Family != WeaponFamily.Bow) continue;
+                p.RecordKill();
+                Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("CollectItem", Flags).Invoke(p, new object[] { item }));
+                yield return EquipPlayerBowTestItem(item);
+                Assert.AreEqual(WeaponFamily.Bow, p.Equipment.Weapon.Definition.Family);
+                yield break;
+            }
+            Assert.Fail("No bow in the real loot catalog.");
+        }
+
+        [UnityTest]
+        public IEnumerator CryptBowWoundedMonstersKeepPursuing()
+        {
+            yield return EquipCryptBow();
+            var enemies = Game.Monsters.Take(2).ToArray();
+            Assert.AreEqual(2, enemies.Length);
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                var m = enemies[i];
+                m.Xmm = Game.PlayerXmm + (i == 0 ? 5000 : -5000);
+                m.Zmm = Game.PlayerZmm;
+                m.Health = m.MaxHealth / 5;
+            }
+            for (int tick = 0; tick < 5; tick++)
+            {
+                Game.Step(); // One 100 ms decision. A rendered frame can advance more than one tick.
+                foreach (var m in enemies)
+                {
+                    Assert.IsNotNull(m.Mind);
+                    var state = m.Mind.DecisionState;
+                    Debug.Log($"Crypt bow tick={Game.CurrentTick} id={m.Id} hp={m.Health} x={m.Xmm} z={m.Zmm} action={state.Action}");
+                    Assert.AreEqual(AshenCrypt.MemoryForge.ForgeAction.Attack, state.Action);
+                    Assert.Less(System.Math.Abs(m.Xmm - Game.PlayerXmm), System.Math.Abs(m.PreviousXmm - Game.PlayerXmm));
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CryptBowSingleArrowLeavesNeighborsUnhurt()
+        {
+            yield return EquipCryptBow();
+            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var target = Game.Monsters[0];
+            var others = Game.Monsters.Skip(1).ToArray();
+            Assert.GreaterOrEqual(others.Length, 2);
+            var health = others.Select(m => m.Health).ToArray();
+            for (int shot = 0; shot < 12; shot++)
+            {
+                target.Xmm = Game.PlayerXmm + 1200;
+                target.Zmm = Game.PlayerZmm;
+                for (int i = 0; i < others.Length; i++)
+                {
+                    others[i].Xmm = Game.PlayerXmm - 3800 - 400 * i;
+                    others[i].Zmm = Game.PlayerZmm;
+                }
+                int before = target.Health;
+                queue.Enqueue(0);
+                SkillResult impact = null;
+                for (int tick = 0; tick < 16 && impact == null; tick++)
+                {
+                    if (tick == 0) TickOnce(); // Submit via the real runtime queue.
+                    else Game.Step(); // Observe each impact before the next tick clears it.
+                    CollectionAssert.AreEqual(health, others.Select(m => m.Health).ToArray());
+                    if (Game.Impacts.Count != 0) impact = Game.Impacts.Single();
+                }
+                Assert.IsNotNull(impact);
+                Debug.Log($"Crypt bow tick={Game.CurrentTick} slot={impact.Slot} ids={string.Join(",", impact.HitMonsterIds)} misses={impact.Misses} kills={impact.Kills}");
+                Assert.AreEqual(0, impact.Slot);
+                if (impact.Misses == 0)
+                {
+                    CollectionAssert.AreEqual(new[] { target.Id }, impact.HitMonsterIds);
+                    Assert.Less(target.Health, before);
+                    Assert.AreEqual(target.IsDead ? 1 : 0, impact.Kills);
+                    Assert.LessOrEqual(before - target.Health, target.MaxHealth / 4);
+                    yield break;
+                }
+                Assert.IsEmpty(impact.HitMonsterIds);
+                Assert.AreEqual(before, target.Health);
+                for (int tick = 0; tick < 20 && Game.ActionKind != CombatActionKind.None; tick++) TickOnce();
+            }
+            Assert.Fail("No confirmed arrow impact.");
+        }
+
         /// <summary>Inspect the shared bow take on the real player after a Core hit, then restore melee through inventory.</summary>
         [UnityTest]
         public IEnumerator PlayerBowShotMovesAfterAcceptedHitAndInventoryRestoresMelee()

@@ -20,7 +20,7 @@ namespace AreArpg.Core
         {
             if(!CompanionIsNearerTarget(enemy,out long distance2))return false;
             var c=Progression.Companion;
-            if(!ForgeCreatureMayAttack(enemy,c.Xmm,c.Zmm))return true;
+            if(!ForgeCreatureMayAttack(enemy))return true;
             // Combat v2: a creature attacks the companion from its role's range, as it does the player; a ranged one
             // announces from afar instead of walking up to melee distance first.
             if(distance2>FixedMath.Square(CombatV2?MonsterRoles.AttackRangeMm(enemy.Role):1650))
@@ -49,7 +49,8 @@ namespace AreArpg.Core
         private bool CompanionIsNearerTarget(MonsterState enemy,out long distance2)
         {
             distance2=0;var c=Progression.Companion;
-            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead||enemy.Kind>=3)return false;
+            if(!CompanionPresent||c.Health<=0||c.Status==CompanionStatus.Dead||
+                (enemy.Kind>=3 && enemy.Rift!=RiftFoe.Warlord) || SleepingWarlord(enemy))return false;
             distance2=DistanceSquared(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
             return distance2<DistanceSquared(enemy.Xmm,enemy.Zmm,PlayerXmm,PlayerZmm)&&distance2<=FixedMath.Square(14000)&&CombatSight(enemy.Xmm,enemy.Zmm,c.Xmm,c.Zmm);
         }

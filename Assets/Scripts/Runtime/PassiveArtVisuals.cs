@@ -12,6 +12,12 @@ namespace AreArpg.UnityClient
     public static class PassiveArtVisuals
     {
         private const string ResourceRoot = "ARE/Visuals/";
+        // A crypt floor can ask for the same reviewed prefab hundreds of times. Resources.Load
+        // performs a path lookup on every call, which made legacy revision-2 saves spend minutes
+        // rebuilding the passive projection on native hardware. Cache both hits and misses for
+        // the lifetime of the loaded player; the resource set is immutable while it is running.
+        private static readonly Dictionary<string, GameObject> PrefabCache = new Dictionary<string, GameObject>();
+        private static readonly HashSet<string> MissingPrefabs = new HashSet<string>();
         /// <summary>Reviewed humanoid idle/move controller already used by the hero and Dorn.</summary>
         public const string SharedHumanoidLocomotionKey = "EntryMelee";
         private static readonly Dictionary<Material, Material> PipelineAdapters = new Dictionary<Material, Material>();
@@ -41,15 +47,25 @@ namespace AreArpg.UnityClient
         /// <summary>True when a private visual exists for this key; presentation code asks before it plans dressing.</summary>
         public static bool Has(string key)
         {
-            return !string.IsNullOrEmpty(key) && Resources.Load<GameObject>(ResourceRoot + key) != null;
+            return LoadPrefab(key) != null;
         }
 
         /// <summary>Keep the fallback primitive when a reviewed private visual is missing.</summary>
         public static bool TryBind(Transform placeholder, string key)
         {
             if (placeholder == null || string.IsNullOrEmpty(key)) return false;
-            GameObject prefab = Resources.Load<GameObject>(ResourceRoot + key);
+            GameObject prefab = LoadPrefab(key);
             return prefab != null && TryBindPrefab(placeholder, prefab);
+        }
+
+        private static GameObject LoadPrefab(string key)
+        {
+            if (string.IsNullOrEmpty(key) || MissingPrefabs.Contains(key)) return null;
+            if (PrefabCache.TryGetValue(key, out GameObject cached)) return cached;
+            GameObject prefab = Resources.Load<GameObject>(ResourceRoot + key);
+            if (prefab == null) MissingPrefabs.Add(key);
+            else PrefabCache[key] = prefab;
+            return prefab;
         }
 
         /// <summary>

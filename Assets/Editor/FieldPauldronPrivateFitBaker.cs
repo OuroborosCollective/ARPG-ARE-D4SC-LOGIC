@@ -15,10 +15,14 @@ namespace AreArpg.Editor
         private const string FitPath = "Assets/Resources/ARE/Visuals/FieldPauldronBodyFit.asset";
         private const string MeshPath = "Assets/PrivateArt/BozoCharacters/hero/hero_FeldschulterBody.asset";
 
+        private static bool IsAdventurer(GameObject hero) => hero && hero.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+            .Any(skin => skin.sharedMesh && skin.sharedMesh.name == AreArpg.EditorTools.AdventurerGearBaker.BodyName);
+
         // The two outputs stay inside the project's ignored private visual folders.
         public static void Bake()
         {
             var hero = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPath);
+            if (IsAdventurer(hero)) { BakeAdventurer(hero); return; }
             var module = AssetDatabase.LoadAssetAtPath<GameObject>(ModulePath);
             if (hero == null || module == null) return;
             var inspection = Object.Instantiate(hero);

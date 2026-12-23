@@ -15,6 +15,7 @@ namespace AreArpg.UnityClient
 
         private readonly List<Renderer> _occluderScan = new List<Renderer>();
         private readonly List<Bounds> _occluderBoxes = new List<Bounds>();
+        private readonly List<Bounds> _lensOccluderBoxes = new List<Bounds>();
         private float _occluderRefresh;
         private Vector2 _orbitMouse;
         private bool _orbitMouseHeld;
@@ -27,7 +28,7 @@ namespace AreArpg.UnityClient
         {
             if (_cameraRig != null) _cameraRig.SetMovementIntent(x);
             if (_cameraRig == null || (x == 0 && z == 0)) return;
-            float yaw = _cameraRig.Yaw * Mathf.Deg2Rad, sin = Mathf.Sin(yaw), cos = Mathf.Cos(yaw);
+            float yaw = _cameraRig.ViewYaw * Mathf.Deg2Rad, sin = Mathf.Sin(yaw), cos = Mathf.Cos(yaw);
             float worldX = x * cos + z * sin, worldZ = z * cos - x * sin;
             // The Core clamps each axis before normalising; keep the turned direction inside that range.
             float scale = Mathf.Min(1f, 10000f / Mathf.Max(Mathf.Abs(worldX), Mathf.Abs(worldZ), 1f));
@@ -66,11 +67,16 @@ namespace AreArpg.UnityClient
         {
             if (_cameraRig == null) return;
             _occluderBoxes.Clear();
+            _lensOccluderBoxes.Clear();
             foreach (Transform part in _chapterScenery)
             {
                 if (part == null || !part.gameObject.activeInHierarchy) continue;
                 bool northGate = _nordbogenArch != null && _nordbogenArch.parent == part;
-                if (northGate) _occluderBoxes.AddRange(_nordbogenCameraBounds);
+                if (northGate)
+                {
+                    _occluderBoxes.AddRange(_nordbogenCameraBounds);
+                    _lensOccluderBoxes.AddRange(_nordbogenCameraBounds);
+                }
                 part.GetComponentsInChildren(false, _occluderScan);
                 foreach (Renderer renderer in _occluderScan)
                 {
@@ -85,14 +91,17 @@ namespace AreArpg.UnityClient
                         if (Mathf.Min(box.size.x, box.size.z) <= 8f) AddWallPieces(box);
                         continue;
                     }
-                    // Most tall props are round (pillars, trunks, towers); trim the box corners.
+                    // Trim round props only for sight framing. Protect the lens against the full renderer bounds.
+                    _lensOccluderBoxes.Add(box);
                     box.extents = new Vector3(box.extents.x * .8f, box.extents.y, box.extents.z * .8f);
                     _occluderBoxes.Add(box);
                 }
             }
             _occluderScan.Clear();
             if (_game != null && _game.InImmergruen) AddImmergruenOccluders(_occluderBoxes);
-            _cameraRig.SetOccluders(_occluderBoxes.ToArray());
+            for (int i = _lensOccluderBoxes.Count; i < _occluderBoxes.Count; i++)
+                _lensOccluderBoxes.Add(_occluderBoxes[i]);
+            _cameraRig.SetOccluders(_occluderBoxes.ToArray(), _lensOccluderBoxes.ToArray());
         }
 
         private void AddWallPieces(Bounds wall)
@@ -106,7 +115,9 @@ namespace AreArpg.UnityClient
                 Vector3 center = wall.center, size = wall.size;
                 if (alongX) { center.x = start + length / pieces * .5f; size.x = length / pieces; }
                 else { center.z = start + length / pieces * .5f; size.z = length / pieces; }
-                _occluderBoxes.Add(new Bounds(center, size));
+                var piece = new Bounds(center, size);
+                _occluderBoxes.Add(piece);
+                _lensOccluderBoxes.Add(piece);
             }
         }
 
@@ -122,8 +133,17 @@ namespace AreArpg.UnityClient
             foreach (var enemy in _game.Monsters)
             {
                 if (enemy.IsDead || !CameraDangerNear(enemy.Xmm, enemy.Zmm)) continue;
+                if (enemy.Rift == RiftFoe.Warlord && !_game.RiftBossAwake) continue;
                 danger = true;
                 if (_game.ChapterId != 2) break;
+                if (enemy.Rift != RiftFoe.None)
+                {
+                    if (!enemy.RiftWarning) continue;
+                    float cx = enemy.RiftTargetXmm * .001f, cz = enemy.RiftTargetZmm * .001f;
+                    float span = enemy.RiftRadiusMm * .002f;
+                    wardenPulse = new Bounds(new Vector3(cx, GroundHeight(cx, cz), cz), new Vector3(span, 0f, span));
+                    break;
+                }
                 if (enemy.Kind != 3) continue;
                 float x = enemy.Xmm * .001f, z = enemy.Zmm * .001f;
                 float diameter = ArenaSimulation.EmberPulseRadiusMm * .002f;

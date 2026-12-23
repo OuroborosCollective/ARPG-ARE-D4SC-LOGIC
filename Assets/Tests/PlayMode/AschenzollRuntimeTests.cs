@@ -16,6 +16,79 @@ namespace AreArpg.PlayMode.Tests
         { yield return VerifyAschenzoll(true); }
 
         [UnityTest]
+        public IEnumerator WaystoneTravellersGiveReadOnlyDirectionsAtTheRealStation()
+        {
+            var guard = Resources.Load<GameObject>("ARE/Visuals/Waystone/PeasantMale");
+            var guide = Resources.Load<GameObject>("ARE/Visuals/Waystone/RangerFemale");
+            if (guard == null && guide == null) Assert.Ignore("Requires the two private Waystone Travellers prefabs.");
+            Assert.IsNotNull(guard, "Both private Waystone variants must be present.");
+            Assert.IsNotNull(guide, "Both private Waystone variants must be present.");
+            InstallJourneyStationFixture();
+            Game.Progression.UseCombatV2(); // Use the current station save contract, like the Nordwechsel fixture below.
+            yield return null;
+            Assert.IsTrue(Game.InAschenzoll);
+            VerifyActor("PeasantMale", -4000, 6200);
+            VerifyActor("RangerFemale", -10750, -6300);
+
+            bool priorLanguage = UiText.English;
+            try
+            {
+                MoveStory(-3200, 5250); DungeonProject();
+                Read(0, false, "Das Frachtpult steht vor dem Unterstand. Lass den Fußweg neben den Schienen frei.");
+                MoveStory(-9600, -6300); DungeonProject();
+                Read(1, true, "The west path leads to the ferry pier for Rotwellen. Beyond the harbour, take the north gate towards Klippenburg.");
+
+                typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, System.Type.EmptyTypes, null).Invoke(_runtime, null);
+                string station = PlayerPrefs.GetString(_keys[0]);
+                Assert.IsTrue(CharacterProgression.TryLoad(station, NativeJourneyMaps, out var saved));
+                yield return ReloadEntryCheckpoint();
+                Assert.IsTrue(Game.InAschenzoll);
+                Assert.IsTrue(Game.Progression.Freight.Reported);
+                Assert.AreEqual(saved.Freight.Choice, Game.Progression.Freight.Choice);
+                VerifyActor("PeasantMale", -4000, 6200);
+                VerifyActor("RangerFemale", -10750, -6300);
+                MoveStory(-10000, -4000); MoveStory(-18000, -4000);
+                Assert.AreEqual(FjordPlace.HarbourRoad, Game.FjordPlace, "The existing ferry route stays walkable.");
+                Assert.IsFalse((bool)CallWorldInteraction("CanSpeakToWaystoneTraveller", 1), "The station ring is not usable from the ferry.");
+            }
+            finally { UiText.SetEnglish(priorLanguage, false); }
+
+            void VerifyActor(string model, long x, long z)
+            {
+                Assert.IsTrue(Game.CanStand(x, z));
+                string name = "Aschenzoll_Waystone_" + model;
+                var actor = Find(name);
+                Assert.IsNotNull(actor, "The accepted passive visual is present: " + name);
+                Assert.That(actor.transform.position.x, Is.EqualTo(x * .001f).Within(.001f));
+                Assert.That(actor.transform.position.z, Is.EqualTo(z * .001f).Within(.001f));
+                Assert.IsEmpty(actor.GetComponentsInChildren<Collider>(true));
+                Assert.IsNotEmpty(actor.GetComponentsInChildren<SkinnedMeshRenderer>());
+                var animators = actor.GetComponentsInChildren<Animator>();
+                Assert.IsTrue(animators.Any(a => a.enabled && !a.applyRootMotion && PassiveArtVisuals.HasPlayableClip(a.runtimeAnimatorController)),
+                    "A complete Generic rig retains a valid authored idle without root motion: " + model);
+            }
+
+            void Read(int id, bool english, string expected)
+            {
+                UiText.SetEnglish(english, false);
+                Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+                string progress = Game.Progression.SaveString();
+                string checkpoint = PlayerPrefs.GetString(_keys[0]);
+                ulong hash = Game.ComputeWorldHash();
+                TapWorldLabel("WaystoneTraveller", id);
+                object dialogue = WorldRuntimeField("_worldConversation");
+                Assert.IsNotNull(dialogue);
+                Assert.AreEqual(expected, CallWorldInteraction("WorldDialogueLine", dialogue));
+                CallWorldInteraction("RefreshWorldAnswers");
+                CallWorldInteraction("SelectWorldAnswer", 0);
+                Assert.IsNull(WorldRuntimeField("_worldConversation"));
+                Assert.AreEqual(progress, Game.Progression.SaveString());
+                Assert.AreEqual(checkpoint, PlayerPrefs.GetString(_keys[0]));
+                Assert.AreEqual(hash, Game.ComputeWorldHash(), "A direction does not advance, reward, or mutate the simulation.");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator NordwechselCommitsChapterTwoBeforeSwitchAndRestoresItInAshenEntry()
         {
             // Arrange the already reported prologue. Walk the new passage, write and reload through the real client.

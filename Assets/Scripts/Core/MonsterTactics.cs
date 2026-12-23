@@ -180,11 +180,11 @@ namespace AreArpg.Core
             int announced = 0;
             foreach (MonsterState enemy in Monsters)
             {
-                if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5) continue;
+                if (enemy.IsDead || enemy.Kind == 4 || enemy.Kind == 5 || SleepingWarlord(enemy)) continue;
                 if (enemy.BossWindupTicks > 0) { if (!enemy.WindupAtCompanion) { announced++; _fighters.Add(enemy); } continue; }
                 if (DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) > FixedMath.Square(MonsterTactics.AggroMm) ||
                     !CombatSight(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm)) continue;
-                // A creature that is not after the player takes no turn: its mind waits or flees, or the companion is nearer.
+                // A creature that is not after the player takes no turn: its mind waits or the companion is nearer.
                 if (enemy.Mind != null && enemy.Mind.DecisionState.Action != AshenCrypt.MemoryForge.ForgeAction.Attack &&
                     enemy.Mind.DecisionState.Action != AshenCrypt.MemoryForge.ForgeAction.None) continue;
                 if (CompanionIsNearerTarget(enemy, out _)) continue;
@@ -219,7 +219,7 @@ namespace AreArpg.Core
         /// <summary>True for the ember warden when his pulse may begin this tick: off cooldown and the player within its range.</summary>
         private bool EmberPulseDue(MonsterState enemy)
         {
-            return (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3 && !enemy.IsDead && enemy.BossWindupTicks == 0 &&
+            return (ChapterId == 2 || InBonusFloor) && enemy.Kind == 3 && enemy.Rift == RiftFoe.None && !enemy.IsDead && enemy.BossWindupTicks == 0 &&
                 enemy.BossPulseCooldownTicks <= 1 &&
                 DistanceSquared(enemy.Xmm, enemy.Zmm, PlayerXmm, PlayerZmm) <= FixedMath.Square(EmberPulseStartRangeMm);
         }
@@ -273,7 +273,7 @@ namespace AreArpg.Core
         private bool PursueOutOfSight(MonsterState enemy)
         {
             if (!InDungeon) return false;
-            // A creature whose mind last chose to wait or to flee is not dragged after the player (review of PR #222).
+            // A creature whose mind last chose to wait is not dragged after the player (review of PR #222).
             // Without the forge there is no mind and the creature follows.
             if (enemy.Mind != null && enemy.Mind.DecisionState.Action != AshenCrypt.MemoryForge.ForgeAction.Attack) return false;
             var layout = Progression.Dungeon.Current.Layout;

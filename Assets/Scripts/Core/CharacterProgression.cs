@@ -162,8 +162,29 @@ namespace AreArpg.Core
 
         // Effects use a bounded gameplay scaling even when character ranks/XP are arbitrarily large.
         // This avoids integer overflow and preserves finite deterministic combat arithmetic.
-        public int MightDamageBonusBp { get { return (int)BigInteger.Min(TotalMightRank, 100) * 100; } }
-        public int VitalityHealthBonus { get { return (int)BigInteger.Min(TotalVitalityRank, 1000) * 20; } }
+        public int MightDamageBonusBp
+        {
+            get
+            {
+                int rank = (int)BigInteger.Min(TotalMightRank, 100);
+                if (CombatVersion < 2 || rank <= 40) return rank * 100;
+                return rank <= 60 ? 4000 + (rank - 40) * 50 : 5000 + (rank - 60) * 25;
+            }
+        }
+
+        internal int LinearVitalityBonus => (int)BigInteger.Min(TotalVitalityRank, 1000) * 20;
+        public int VitalityHealthBonus
+        {
+            get
+            {
+                if (CombatVersion < 2) return LinearVitalityBonus;
+                // Keep earned and equipment ranks, even above 99. Only the marginal gain changes.
+                int rank = (int)BigInteger.Min(TotalVitalityRank, 1000);
+                if (rank <= 27) return rank * 20;
+                if (rank <= 50) return 540 + (rank - 27) * 10;
+                return rank <= 99 ? 770 + (rank - 50) * 4 : 966 + (rank - 99);
+            }
+        }
         public int ResolveHealBonus { get { return (int)BigInteger.Min(TotalResolveRank, 1000) * 10; } }
 
         /// <summary>Record only the consecutively cleared depth, never an arbitrary skip.</summary>

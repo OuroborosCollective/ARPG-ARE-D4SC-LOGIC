@@ -19,37 +19,37 @@ namespace AreArpg.UnityClient
             if(_pendingCompanionAction<0)return;
             int action=_pendingCompanionAction;_pendingCompanionAction=-1;
             var result=action==0?_game.RecruitHunter():action==1?_game.DismissCompanion():_game.FeedCompanion();
-            _message=string.IsNullOrEmpty(result.Text)?"Gehe zum lebenden Jäger, um mit ihm zu sprechen.":result.Text;
+            _message=string.IsNullOrEmpty(result.Text)?UiText.T("Gehe zum lebenden Jäger, um mit ihm zu sprechen."):result.Text;
             _atmosphere.AcceptedSpeech(result);if(result.Accepted)SaveCharacter();
         }
         private void BuildCompanionTab(RectTransform body,Vector2 size)
         {
             var c=_game.Progression.Companion;var p=_game.Progression;bool joined=c.HasJoined;
-            var panel=AshenUiTheme.Frame("CompanionPanel",body,new Rect(0,0,size.x,size.y),"Der gerettete Jäger");
+            var panel=AshenUiTheme.Frame("CompanionPanel",body,new Rect(0,0,size.x,size.y),UiText.T("Der gerettete Jäger"));
             var info=AshenUiTheme.Label("CompanionStats",panel.transform,16,AshenUiTheme.Parchment,TextAnchor.UpperLeft);
             AshenUiTheme.Place(info.rectTransform,new Rect(20,42,size.x-40,size.y-112));
-            if(!joined) info.text=p.Road.Rescued?"Der Jäger hat deine Rettung nicht vergessen. Sprich ihn an der Straße an, damit er dich begleitet.\n\nEr gewinnt eigene Erfahrung durch seine Treffer. Du kannst ihn an einem sicheren Ort warten lassen und später wieder abholen.":"Auf der Straße gerät ein Jäger in Gefahr. Wenn er überlebt, kann er sich dir anschließen.";
+            if(!joined) info.text=p.Road.Rescued?UiText.T("Der Jäger hat deine Rettung nicht vergessen. Sprich ihn an der Straße an, damit er dich begleitet.\n\nEr gewinnt eigene Erfahrung durch seine Treffer. Du kannst ihn an einem sicheren Ort warten lassen und später wieder abholen."):UiText.T("Auf der Straße gerät ein Jäger in Gefahr. Wenn er überlebt, kann er sich dir anschließen.");
             else
             {
                 var r=p.Social.Forge.Archive.Get("hunter").RelationshipTo("player");
-                string state=c.Status==CompanionStatus.Following?"An deiner Seite":c.Status==CompanionStatus.Waiting?"Wartet auf dich":"Verstorben";
-                info.text="<size=22><b>"+state+"</b></size>\nStufe "+c.Level+" · Erfahrung "+c.TotalExperience+"\nGesundheit "+c.Health+" / "+CompanionState.MaximumHealth+" · Hunger "+c.Hunger/10+" % · Müdigkeit "+c.Fatigue/10+" %\n\nWaffenübung: Rang "+c.PracticeLevel(0)+" · "+c.PracticeExperience(0)+" Erfahrung\nWaffe: "+_game.CompanionWeaponDefinition.Name+"\nSchild: "+(_game.CompanionShield?.DisplayName??"Keiner")+"\n\nVertrauen "+r.Trust+" · Dankbarkeit "+r.Gratitude+"\n"+(c.Status==CompanionStatus.Dead?"Sein Tod bleibt Teil eurer Geschichte. Überlassene Ausrüstung kannst du an seinem Leichnam zurücknehmen.":"Waffen und Schilde kannst du ihm in der Tasche übergeben. Proviant versorgt ihn, ohne ihm Erfahrung zu schenken.");
-                if(!_game.CompanionPresent)info.text+="\nAufenthaltsort: "+CompanionAreaName(c.Area)+".";
+                string state=c.Status==CompanionStatus.Following?UiText.T("An deiner Seite"):c.Status==CompanionStatus.Waiting?UiText.T("Wartet auf dich"):UiText.T("Verstorben");
+                info.text="<size=22><b>"+state+UiText.T("</b></size>\nStufe ")+c.Level+UiText.T(" · Erfahrung ")+c.TotalExperience+UiText.T("\nGesundheit ")+c.Health+" / "+CompanionState.MaximumHealth+UiText.T(" · Hunger ")+c.Hunger/10+UiText.T(" % · Müdigkeit ")+c.Fatigue/10+UiText.T(" %\n\nWaffenübung: Rang ")+c.PracticeLevel(0)+" · "+c.PracticeExperience(0)+UiText.T(" Erfahrung\nWaffe: ")+_game.CompanionWeaponDefinition.Name+UiText.T("\nSchild: ")+(_game.CompanionShield?.DisplayName??UiText.T("Keiner"))+UiText.T("\n\nVertrauen ")+r.Trust+UiText.T(" · Dankbarkeit ")+r.Gratitude+"\n"+(c.Status==CompanionStatus.Dead?UiText.T("Sein Tod bleibt Teil eurer Geschichte. Überlassene Ausrüstung kannst du an seinem Leichnam zurücknehmen."):UiText.T("Waffen und Schilde kannst du ihm in der Tasche übergeben. Proviant versorgt ihn, ohne ihm Erfahrung zu schenken."));
+                if(!_game.CompanionPresent)info.text+=UiText.T("\nAufenthaltsort: ")+CompanionAreaName(c.Area)+".";
             }
             float width=(size.x-64)/3;bool near=joined?_game.CanManageCompanionEquipment:CanShowHunterAction();
-            var recruit=AshenUiTheme.MenuButton("CompanionRecruit",panel.transform,new Rect(20,size.y-56,width,38),joined?"WIEDER MITKOMMEN":"MITKOMMEN",()=>QueueCompanionAction(0),fontSize:13);
+            var recruit=AshenUiTheme.MenuButton("CompanionRecruit",panel.transform,new Rect(20,size.y-56,width,38),joined?UiText.T("WIEDER MITKOMMEN"):UiText.T("MITKOMMEN"),()=>QueueCompanionAction(0),fontSize:13);
             recruit.interactable=near&&c.Status!=CompanionStatus.Following&&c.Status!=CompanionStatus.Dead&&p.Road.Rescued;
-            var wait=AshenUiTheme.MenuButton("CompanionWait",panel.transform,new Rect(32+width,size.y-56,width,38),"HIER WARTEN",()=>QueueCompanionAction(1),fontSize:13);
+            var wait=AshenUiTheme.MenuButton("CompanionWait",panel.transform,new Rect(32+width,size.y-56,width,38),UiText.T("HIER WARTEN"),()=>QueueCompanionAction(1),fontSize:13);
             wait.interactable=near&&c.Status==CompanionStatus.Following;
-            var care=AshenUiTheme.MenuButton("CompanionCare",panel.transform,new Rect(44+width*2,size.y-56,width,38),"PROVIANT GEBEN",()=>QueueCompanionAction(2),fontSize:13);
+            var care=AshenUiTheme.MenuButton("CompanionCare",panel.transform,new Rect(44+width*2,size.y-56,width,38),UiText.T("PROVIANT GEBEN"),()=>QueueCompanionAction(2),fontSize:13);
             care.interactable=joined&&near&&c.Health>0&&p.Social.Provisions>0&&(c.Health<CompanionState.MaximumHealth||c.Hunger>=400||c.Fatigue>=300);
         }
-        private static string CompanionAreaName(int area) => area==2?"Die Aschengrenze":area==3?"Waldstraße":area==4?"Alte Mühle":area==10?"Aschenzoll":area==11?"Waldweg jenseits von Aschenzoll":area==12?"Seitenhöhle":"Eure letzte gemeinsame Reise";
+        private static string CompanionAreaName(int area) => area==2?UiText.T("Die Aschengrenze"):area==3?"Waldstraße":area==4?"Alte Mühle":area==10?"Aschenzoll":area==11?UiText.T("Waldweg jenseits von Aschenzoll"):area==12?UiText.T("Seitenhöhle"):UiText.T("Eure letzte gemeinsame Reise");
         private void EquipCompanionInventoryItem(WeaponItem item)
         {
             var c=_game.Progression.Companion;bool worn=c.WeaponOrdinal==item.Ordinal||c.ShieldOrdinal==item.Ordinal;
             bool accepted=worn?_game.TryUnequipCompanionWeapon(item.Definition.Family==WeaponFamily.Shield):_game.TryEquipCompanionWeapon(item.Ordinal);
-            _message=accepted?(worn?"Zurück in deiner Tasche: ":"Jäger ausgerüstet: ")+item.DisplayName:"Gehe zum Jäger. Ein Schild benötigt eine freie Nebenhand.";
+            _message=accepted?(worn?UiText.T("Zurück in deiner Tasche: "):UiText.T("Jäger ausgerüstet: "))+item.DisplayName:UiText.T("Gehe zum Jäger. Ein Schild benötigt eine freie Nebenhand.");
             if(accepted){SaveCharacter();UpdateEquipmentPresentation();UpdateCompanionPresentation(1f);}BuildMenu();
         }
         private void ClearCompanionVisuals()
@@ -70,8 +70,7 @@ namespace AreArpg.UnityClient
             if(_companionVisual==null)
             {
                 _companionVisual=Shape(PrimitiveType.Capsule,"ARE_Companion_Hunter",Vector3.up,new Vector3(.8f,1,.8f),new Color(.27f,.45f,.25f));
-                PassiveArtVisuals.TryBindGrounded(_companionVisual,"RoadHunter",0);
-                RegisterFace(_companionVisual);
+                BindHuntsman(_companionVisual);
                 foreach(var part in _companionVisual.GetComponentsInChildren<Transform>(true))if(part.name=="HunterBow")part.gameObject.SetActive(false);
                 _companionAnimator=_companionVisual.GetComponentInChildren<Animator>();
                 if(_companionAnimator!=null){_companionAnimator.applyRootMotion=false;_companionAnimator.cullingMode=AnimatorCullingMode.AlwaysAnimate;_companionAnimator.runtimeAnimatorController=Resources.Load<RuntimeAnimatorController>("ARE/Visuals/EntryMelee");}

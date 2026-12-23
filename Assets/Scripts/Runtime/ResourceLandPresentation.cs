@@ -61,7 +61,7 @@ namespace AreArpg.UnityClient
         {
             if (_storageFault || !_game.Progression.ResourceLandRoute.HasValue) return;
             if (ResourceLandAvailable) _resourceRequested = true;
-            else FailResourceLand("Der gespeicherte Wildwood-Weg ist nicht verfügbar.");
+            else FailResourceLand(UiText.T("Der gespeicherte Wildwood-Weg ist nicht verfügbar."));
         }
 
 #if UNITY_EDITOR
@@ -143,7 +143,7 @@ namespace AreArpg.UnityClient
         {
             if (_resourceBusy || _resourceRequested || _storageFault || _mansionRequest.HasValue ||
                 _mansionCandleRequested || _mansionTravelerRequested || _mansionGuestBookRequested ||
-                !CanInspectMansionGuestBook) return false;
+                MansionCurseAction() == null) return false;
             _mansionGuestBookRequested = true;
             return true;
         }
@@ -230,8 +230,9 @@ namespace AreArpg.UnityClient
         private bool ResourceLandControlsAt(ArenaHudLayout layout, Vector2 point, bool touch)
         {
             return ResourceLandPanelAt(layout, point, touch) || WildwoodControlAt(layout, point) ||
-                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler ||
-                    ShowMansionGuestBookClue) && MansionTalkRect(layout).Contains(point));
+                ((CanTalkToMansionLanternkeeper || ShowMansionHandover || ShowMansionTraveler) &&
+                    MansionTalkRect(layout).Contains(point)) ||
+                (ShowMansionGuestBookClue && MansionBookRect(layout).Contains(point));
         }
 
         private void HandleResourceLandZoom(ArenaHudLayout layout, Vector2 screenPosition, float steps)
@@ -297,10 +298,12 @@ namespace AreArpg.UnityClient
             if (_mansionGuestBookRequested)
             {
                 _mansionGuestBookRequested = false;
-                if (_mansionGuestBook != null) phaseChanged |= _resourceLand.TryInspectMansionGuestBook();
+                phaseChanged |= UseMansionCurseAction();
             }
             bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
             phaseChanged |= AdvanceWildwoodCombat(x, z);
+            // After combat: a defeat moves an indoor hero back outside without passing the door.
+            _atmosphere?.SyncWildwoodRegion(_resourceLand.UnderMansionRoof);
             moved |= _resourceLand.Xmm != _resourcePreviousXmm || _resourceLand.Zmm != _resourcePreviousZmm;
             // Entering or leaving the forecourt is a fixed point and is written at once. A step only marks the
             // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
@@ -320,7 +323,7 @@ namespace AreArpg.UnityClient
             { Debug.LogError("Ressourcenland input rejected: " + e.Message); }
             if (layout == null)
             {
-                FailResourceLand("Der Weg ins Ressourcenland ist derzeit gesperrt.");
+                FailResourceLand(UiText.T("Der Weg ins Ressourcenland ist derzeit gesperrt."));
                 yield break;
             }
 
@@ -339,7 +342,7 @@ namespace AreArpg.UnityClient
             }
             if (load == null)
             {
-                FailResourceLand("Das Ressourcenland konnte nicht geladen werden.");
+                FailResourceLand(UiText.T("Das Ressourcenland konnte nicht geladen werden."));
                 yield break;
             }
             // The outgoing village is parked. Keep drawing its loading message without rendering
@@ -378,7 +381,7 @@ namespace AreArpg.UnityClient
             if (!_resourceScene.IsValid() || !_resourceScene.isLoaded)
             {
                 SceneManager.sceneLoaded -= CaptureResourceLandScene;
-                FailResourceLand("Das Ressourcenland konnte nicht geladen werden.");
+                FailResourceLand(UiText.T("Das Ressourcenland konnte nicht geladen werden."));
                 yield break;
             }
             // What the village looked like before the entry, so a broken entry can hand it back (#303).
@@ -391,7 +394,7 @@ namespace AreArpg.UnityClient
             Exception fault = null;
             try
             {
-                importedRoots = BindWildwoodRoots();
+                importedRoots = BindWildwoodRoots(layout);
                 bound = !(_game.Progression.ResourceLandRoute?.InMansion == true && _mansionEntrance == null) && layout.TryBind(_game);
             }
             catch (Exception e) { fault = e; }
@@ -401,7 +404,7 @@ namespace AreArpg.UnityClient
                 // A saved route that no expedition can bind would lock the game at every start (owner 2026-12-12): forget it.
                 try { if (ResourceLandExpedition.ForgetRoute(_game)) SaveCharacter(); }
                 catch (Exception e) { Debug.LogException(e); }
-                FailResourceLand("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze.");
+                FailResourceLand(UiText.T("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze."));
                 yield break;
             }
             if (fault == null)
@@ -412,20 +415,20 @@ namespace AreArpg.UnityClient
             if (fault != null)
             {
                 // Play 1.0.3 on the owner's stream (#303): such an exception ended this coroutine with _resourceBusy set, and the
-                // hero stood in the village without HUD behind "Rückkehr nach Aschengrenze …" until the app was closed.
+                // hero stood in the village without HUD behind UiText.T("Rückkehr nach Aschengrenze …") until the app was closed.
                 Debug.LogException(fault);
                 yield return AbandonWildwoodEntry(layout, fault);
             }
         }
 
         /// <summary>Binds the loaded Wildwood's roots (paving, mansion props, lights, offset) and returns them.</summary>
-        private GameObject[] BindWildwoodRoots()
+        private GameObject[] BindWildwoodRoots(ResourceLandExpedition layout)
         {
             ClearMansionBindings();
             var importedRoots = _resourceScene.GetRootGameObjects();
             foreach (var root in importedRoots)
             {
-                if (root.name == "Wildwood") AttachWildwoodPilgerpfad(root.transform);
+                if (root.name == "Wildwood") AttachWildwoodPilgerpfad(root.transform, layout);
                 if (root.name == "Bauwerke")
                 {
                     var entrance = root.transform.Find("HauntedMansion_Seitenpfad/Mansion_Eingang");
@@ -484,6 +487,7 @@ namespace AreArpg.UnityClient
             _hero.rotation = Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
+            _atmosphere?.SyncWildwoodRegion(layout.UnderMansionRoof);
             _resourceBusy = false;
         }
 
@@ -513,8 +517,8 @@ namespace AreArpg.UnityClient
                 if (unload != null) yield return unload;
             }
             // #337: the exception above is kept with its stack; the player can send it from OPTIONEN.
-            FailResourceLand("Das Ressourcenland konnte nicht betreten werden (" + fault.GetType().Name + "). Du bist zurück in Aschengrenze. " +
-                             "Optionen › Fehlerbericht › Teilen schickt uns die Ursache.");
+            FailResourceLand(UiText.T("Das Ressourcenland konnte nicht betreten werden (") + fault.GetType().Name + UiText.T("). Du bist zurück in Aschengrenze. ") +
+                             UiText.T("Optionen › Fehlerbericht › Teilen schickt uns die Ursache."));
             try
             {
                 SaveCharacter();
@@ -566,7 +570,7 @@ namespace AreArpg.UnityClient
         /// private prefab gets nothing, not even an empty holder. The pilgrim scenery (PathDressing.PlanPilgerpfad) hangs under the
         /// same holder and exists exactly when the paving does.
         /// </summary>
-        internal static Transform AttachWildwoodPilgerpfad(Transform wildwood)
+        internal static Transform AttachWildwoodPilgerpfad(Transform wildwood, ResourceLandExpedition layout = null)
         {
             if (wildwood == null || !PassiveArtVisuals.Has(WildwoodPilgerpfadKey)) return null;
             var trail = new GameObject("Wildwood - Pilgerpflaster").transform;
@@ -574,7 +578,12 @@ namespace AreArpg.UnityClient
             if (PassiveArtVisuals.TryBind(trail, WildwoodPilgerpfadKey))
             {
                 // Pilgrim stones, devotion places with cold candle stubs, moss and broken setts beside the paving (pictures only).
-                PathDressing.DressPilgerpfad(trail);
+                // The roots still have their authored positions here; Unity adds ResourceLandOffset after dressing.
+                Func<Vector3, float> ground = null;
+                if (layout != null)
+                    ground = point => .001f * layout.MansionGroundHeight(
+                        Mathf.RoundToInt(point.x * 1000f), Mathf.RoundToInt(point.z * 1000f));
+                PathDressing.DressPilgerpfad(trail, ground);
                 return trail;
             }
             if (Application.isPlaying) Destroy(trail.gameObject);
@@ -656,7 +665,7 @@ namespace AreArpg.UnityClient
             if (_resourceScene.isLoaded || !_resourceLand.TryReturn())
             {
                 if (_resourceScene.isLoaded) SceneManager.SetActiveScene(_resourceScene);
-                FailResourceLand("Der Dorfweg konnte nicht bestätigt werden.");
+                FailResourceLand(UiText.T("Der Dorfweg konnte nicht bestätigt werden."));
                 yield break;
             }
             SaveCharacter();
@@ -672,7 +681,8 @@ namespace AreArpg.UnityClient
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
             _accumulator = 0f;
             _regionFade = 1f;
-            _message = "Zurück in Aschengrenze.";
+            _message = UiText.T("Zurück in Aschengrenze.");
+            _atmosphere?.EnterRegion(_game.CurrentAreaId);
             if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _resourceBusy = false;
@@ -689,7 +699,7 @@ namespace AreArpg.UnityClient
             if (_resourceBusy)
             {
                 var notice = new Rect((layout.Width - 340f) * .5f, (layout.Height - 54f) * .5f, 340f, 54f);
-                GUI.Box(notice, _resourceLand == null ? "Der Weg nach Wildwood öffnet sich …" : "Rückkehr nach Aschengrenze …");
+                GUI.Box(notice, _resourceLand == null ? UiText.T("Der Weg nach Wildwood öffnet sich …") : UiText.T("Rückkehr nach Aschengrenze …"));
                 return true;
             }
             if (_resourceLand != null)
@@ -700,6 +710,10 @@ namespace AreArpg.UnityClient
                 string status = !_resourceLand.InMansion
                     ? "Ressourcenland · Wildwood\nHerrenhaus " + approach + "\nDorfweg " + ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm)
                     : _resourceLand.UnderMansionRoof ? "Herrenhaus · Halle\nAusgang durch die Vorhalle" : "Herrenhaus · Vorplatz\nAusgang " + approach;
+                if (_resourceLand.InMansion && _resourceLand.MansionGuestCount > 0)
+                    status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei:") + " " +
+                        _resourceLand.MansionFreedGuestCount + "/" + _resourceLand.MansionGuestCount +
+                        "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
                 GUI.Box(layout.StatusPanelRect, status);
                 if (Application.isMobilePlatform) GUI.Box(layout.MoveRect, "Bewegen");
                 if (CanTalkToMansionLanternkeeper &&
@@ -712,16 +726,19 @@ namespace AreArpg.UnityClient
                         ? "Hinweis gefunden\nHolzschale · eingeritzt: Elin"
                         : "Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl.");
                 if (ShowMansionGuestBookClue)
-                    GUI.Box(MansionTalkRect(layout), "Gästebuch\nUnter dem Strich steht Elin.\nDerselbe Name wie auf der Schale.");
+                {
+                    _mansionBookStyle ??= new GUIStyle(GUI.skin.box) { wordWrap = true, fontSize = 14 };
+                    GUI.Box(MansionBookRect(layout), MansionBookText(), _mansionBookStyle);
+                }
                 if (CanTalkToMansionTraveler || CanPickUpMansionBowl)
                 {
                     if (GUI.Button(layout.ContextActionRect, CanTalkToMansionTraveler
                         ? "Mit dem Reisenden sprechen" : "Holzschale mitnehmen"))
                         QueueMansionTraveler();
                 }
-                else if (CanInspectMansionGuestBook)
+                else if (MansionCurseAction() is string mansionAction)
                 {
-                    if (GUI.Button(layout.ContextActionRect, "Schale mit Gästebuch vergleichen"))
+                    if (GUI.Button(layout.ContextActionRect, mansionAction))
                         QueueMansionGuestBook();
                 }
                 else if (CanSetMansionCandle)
@@ -729,9 +746,9 @@ namespace AreArpg.UnityClient
                     if (GUI.Button(layout.ContextActionRect, "Kerze absetzen")) QueueMansionCandle();
                 }
                 else if (_mansionEntrance != null && _resourceLand.CanSetMansion &&
-                    GUI.Button(layout.ContextActionRect, _resourceLand.InMansion ? "Zurück nach Wildwood" : "Mansion-Vorplatz betreten"))
+                    GUI.Button(layout.ContextActionRect, _resourceLand.InMansion ? UiText.T("Zurück nach Wildwood") : UiText.T("Mansion-Vorplatz betreten")))
                     QueueResourceLand();
-                else if (_resourceLand.AtReturn && GUI.Button(layout.ContextActionRect, "Zurück nach Aschengrenze"))
+                else if (_resourceLand.AtReturn && GUI.Button(layout.ContextActionRect, UiText.T("Zurück nach Aschengrenze")))
                     QueueResourceLand();
                 return true;
             }

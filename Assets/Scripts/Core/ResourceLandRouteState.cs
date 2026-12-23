@@ -115,6 +115,7 @@ namespace AreArpg.Core
                 (!MansionCandlePlaced || (traveler != "heard" && traveler != "taken"))) return false;
             if (_sections.TryGetValue(MansionGuestBookSection, out var book) &&
                 (!MansionBowlTaken || book != "matched")) return false;
+            if (!ValidMansionCurse || !ValidSkullBearerReceipt) return false;
             if (!_sections.TryGetValue(ResourceLandSection, out var token)) return RestoreWildwoodFight(null);
             if (EntryAct != 2 || Journey.Active || !ResourceLandRouteState.TryRead(token, out var route)) return false;
             var forge = Social.Forge;

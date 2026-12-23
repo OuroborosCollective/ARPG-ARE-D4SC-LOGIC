@@ -109,6 +109,138 @@ namespace AreArpg.UnityClient
             _millLantern.shadows = LightShadows.None;
         }
 
+        internal static readonly Vector3 WheelHub = new Vector3(7.53f, 1.90f, 7f);
+        internal static Vector3 WheelSplash => new Vector3(WheelHub.x, .18f, WheelHub.z);
+        private Transform _axle;
+        private GameObject _moon;
+        private bool _quiet;
+
+        private Material Wash(int pass, string stamp)
+        {
+            var material = new Material(Resources.Load<Shader>("LastLights"));
+            material.SetFloat("_Kind", pass);
+            var map = Resources.Load<Texture2D>("ARE/" + stamp);
+            if (map != null) material.mainTexture = map;
+            _materials.Add(material);
+            return material;
+        }
+
+        internal void DressMill(Transform wheel)
+        {
+            // The host is the centred axle. Its two radial dimensions are identical.
+            // Keep the circular wheel's culling envelope as it turns instead of rotating a square box.
+            var art = wheel.Find("Art_OldMillWaterwheel");
+            if (art != null)
+            {
+                _axle = wheel;
+                foreach (var renderer in art.GetComponentsInChildren<MeshRenderer>())
+                {
+                    Bounds wheelMesh = renderer.bounds;
+                    Vector3 size = wheelMesh.size;
+                    float diameter = Mathf.Max(size.y, size.z);
+                    renderer.bounds = new Bounds(wheelMesh.center, new Vector3(size.x, diameter, diameter));
+                }
+            }
+            var water = Wash(1, "LastLights/Ripples");
+            var foam = Resources.Load<Texture2D>("ARE/Waybook/Mill");
+            if (foam != null) water.SetTexture("_Haze", foam);
+            Shape("Mill_Tailrace", PrimitiveType.Quad, new Vector3(6.78f, .045f, 6.85f),
+                new Vector3(2.4f, 7.4f, 1f), water).localRotation = Quaternion.Euler(90f, 0f, 0f);
+
+            // Ivy follows the west timber face above the wet stones, away from the beds and road.
+            AddIvy();
+
+            var sky = Wash(3, "Waybook/Mist");
+            _moon = new GameObject("Mill_Moonlight"); _moon.transform.SetParent(transform, false);
+            for (int i = 0; i < 3; i++)
+            {
+                var ray = Shape("Mill_Moonbeam", PrimitiveType.Quad, new Vector3(5.85f, 2.45f, 7.5f + i * .68f),
+                    new Vector3(i == 1 ? .57f : 1.1f, 5.3f, 1f), sky);
+                ray.SetParent(_moon.transform, false);
+                ray.localRotation = Quaternion.Euler(0, 58f, -23f);
+            }
+        }
+
+        private Mesh _ivy;
+        private Renderer _ivyFallback;
+        private GameObject _ivyBaked;
+
+        private void AddIvy()
+        {
+            // One mesh and one material for the entire vine on mobile.
+            var ivy = Wash(2, "LastLights/Ivy");
+            if (!ivy.mainTexture) ivy.mainTexture = Resources.Load<Texture2D>("ARE/Waybook/Leaves");
+            var vine = new GameObject("Mill_Ivy");
+            vine.transform.SetParent(transform, false);
+            const int count = 13;
+            var vertices = new Vector3[count * 4];
+            var uv = new Vector2[vertices.Length];
+            var triangles = new int[count * 6];
+            for (int i = 0; i < count; i++)
+            {
+                int v = 4 * i, t = 6 * i;
+                var position = new Vector3(6.91f - i * .002f, .32f + i * .235f, 4.65f + .2f * Mathf.Sin(i * .83f));
+                var turn = Quaternion.Euler(0, 90f, (i % 2 == 0 ? 48f : -33f) + i * 6f);
+                uv[v] = Vector2.zero; uv[v + 1] = Vector2.up; uv[v + 2] = Vector2.one; uv[v + 3] = Vector2.right;
+                for (int j = v; j < v + 4; j++)
+                {
+                    Vector3 corner = uv[j] - Vector2.one * .5f;
+                    vertices[j] = position + turn * corner * (.56f - .012f * i);
+                }
+                triangles[t] = v; triangles[t+1] = v+1; triangles[t+2] = v+2;
+                triangles[t+3] = v; triangles[t+4] = v+2; triangles[t+5] = v+3;
+            }
+            _ivy = new Mesh { name = "West wall ivy", vertices = vertices, uv = uv, triangles = triangles };
+            _ivy.RecalculateBounds();
+            vine.AddComponent<MeshFilter>().sharedMesh = _ivy;
+            var renderer = vine.AddComponent<MeshRenderer>();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.sharedMaterial = ivy;
+            _ivyFallback = renderer;
+
+            // Reviewed private source crop: two static materials, no Ivy Studio component or shader.
+            // Retain the old 26-triangle wall strip in Reduced and when the optional bake is unavailable.
+            var prefab = Resources.Load<GameObject>("ARE/Visuals/MillIvyArch");
+            if (prefab == null || !FitsIvyBudget(prefab) || !PassiveArtVisuals.TryBindPrefab(vine.transform, prefab)) return;
+            _ivyBaked = vine.transform.GetChild(vine.transform.childCount - 1).gameObject;
+            _ivyBaked.transform.localPosition = new Vector3(6.91f, .32f, 4.65f);
+            foreach (var piece in _ivyBaked.GetComponentsInChildren<MeshRenderer>(true))
+                piece.shadowCastingMode = ShadowCastingMode.Off;
+            SetIvyQuality();
+        }
+
+        private static bool FitsIvyBudget(GameObject prefab)
+        {
+            var renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
+            if (renderers.Length == 0 || renderers.Length > 2) return false;
+            ulong indices = 0;
+            foreach (var part in renderers)
+            {
+                var filter = part.GetComponent<MeshFilter>();
+                var mesh = filter == null ? null : filter.sharedMesh;
+                if (mesh == null || mesh.subMeshCount != 1 || part.sharedMaterials.Length != 1 ||
+                    part.sharedMaterial == null || !part.sharedMaterial.shader.isSupported ||
+                    mesh.GetTopology(0) != MeshTopology.Triangles) return false;
+                indices += mesh.GetIndexCount(0);
+            }
+            return indices > 0 && indices <= 720 * 3;
+        }
+
+        private void SetIvyQuality()
+        {
+            if (_ivyBaked == null || _ivyFallback == null) return;
+            _ivyBaked.SetActive(!_quiet);
+            _ivyFallback.enabled = _quiet;
+        }
+
+        private void Update()
+        {
+            if (_axle != null) _axle.Rotate(Vector3.right, 7.5f * Time.deltaTime, Space.Self);
+            if (_quiet || !_millLantern) return;
+            float t = Time.time;
+            _millLantern.intensity = MillLanternIntensity * (1f + .042f * Mathf.Sin(7f * t) + .025f * Mathf.Sin(13.7f * t));
+        }
+
         private void AddCanopy(Material material)
         {
             const int columns = 8, rows = 4;
@@ -177,6 +309,9 @@ namespace AreArpg.UnityClient
 
         public void SetReducedEffects(bool reduced)
         {
+            _quiet = reduced;
+            SetIvyQuality();
+            if (_moon != null) _moon.SetActive(!reduced);
             if (_millLantern != null) _millLantern.intensity = MillLanternIntensity * (reduced ? .45f : 1f);
             if (_emberSurfaces.Count == 0) return;
             if (_emberBlock == null) _emberBlock = new MaterialPropertyBlock();
@@ -209,6 +344,7 @@ namespace AreArpg.UnityClient
 
         private void OnDestroy()
         {
+            if (_ivy != null) Destroy(_ivy);
             if (_canopy != null) Destroy(_canopy);
             foreach (var material in _materials) if (material != null) Destroy(material);
         }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using AreArpg.Core;
+using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -22,7 +23,45 @@ namespace AreArpg.EditMode.Tests
             { RegionalRelic.A_Visierhelm, RegionalRelic.A_Kuerass, RegionalRelic.A_Schulterplatten, RegionalRelic.A_Gliedpanzer };
 
         [Test]
-        public void AschenwachtArmourIsSkinnedToTheHeroesBones() => CheckSet(Names(Aschenwacht), int.MaxValue);
+        public void RegionalCoverKeepsHeadAndSleeveMasksWhenSlotsOverlap()
+        {
+            var profile = ScriptableObject.CreateInstance<RegionalBodyFit>();
+            var meshes = Enumerable.Range(0, 6).Select(_ => new Mesh()).ToArray();
+            try
+            {
+                profile.Original = meshes[0]; profile.OriginalShoulder = meshes[1];
+                profile.Uniform = meshes[2]; profile.HoodOnly = meshes[3];
+                profile.HoodedUniform = meshes[4]; profile.ShoulderWithoutHair = meshes[5];
+                Assert.IsNull(profile.Select(profile.HoodOnly, true, false), "legacy fit cannot accept other skins");
+                profile.Adventurer = true;
+                Assert.AreSame(profile.HoodedUniform, profile.Select(profile.HoodOnly, true, false));
+                Assert.AreSame(profile.HoodedUniform, profile.Select(profile.Uniform, false, true));
+                Assert.AreSame(profile.ShoulderWithoutHair, profile.Select(profile.OriginalShoulder, false, true));
+                Assert.AreSame(profile.HoodOnly, profile.Select(profile.Original, false, true));
+                Assert.IsNull(profile.Select(profile.OriginalShoulder, true, false), "uniform and field pauldron are exclusive");
+            }
+            finally
+            {
+                foreach (var mesh in meshes) UnityEngine.Object.DestroyImmediate(mesh);
+                UnityEngine.Object.DestroyImmediate(profile);
+            }
+        }
+
+        [Test]
+        public void AschenwachtArmourIsSkinnedToTheHeroesBones()
+        {
+            CheckSet(Names(Aschenwacht), int.MaxValue);
+            var face = HairlessHead(out var meshName);
+            if (meshName == "AshenAdventurer_GameMesh")
+            {
+                var helm = AssetDatabase.LoadAssetAtPath<GameObject>(Arsenal + "A_Visierhelm.prefab")
+                    .GetComponentInChildren<SkinnedMeshRenderer>(true).sharedMesh.bounds;
+                Assert.Less(Vector3.Distance(helm.center, face.center), .04f, "Visor centring");
+                for (int axis = 0; axis < 3; axis++)
+                    Assert.That(helm.size[axis] / face.size[axis], Is.InRange(1.05f, 1.65f), "Visor profile " + axis);
+                Debug.Log("ADVENTURER_VISOR " + helm);
+            }
+        }
 
         [Test]
         public void TheNachtvesperIsSkinnedToTheHeroesBonesWithinTheTabletBudget() => CheckSet(Names(NachtvesperSet.Pieces), NachtvesperTriangleBudget);
@@ -63,6 +102,11 @@ namespace AreArpg.EditMode.Tests
             if (!sourcesInstalled && ThreeOrderSet.All.SelectMany(set => set.Pieces)
                 .All(id => AssetDatabase.LoadAssetAtPath<GameObject>(Arsenal + id + ".prefab") == null))
                 Assert.Ignore("Requires the private Three Orders armour overlay");
+            var hero = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/ARE/Visuals/EntryHero.prefab");
+            if (hero && hero.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Any(s => s.sharedMesh && s.sharedMesh.name == "AshenAdventurer_GameMesh"))
+                Type.GetType("AreArpg.EditorTools.AdventurerGearBaker, Assembly-CSharp-Editor", true)
+                    .GetMethod("Verify").Invoke(null, null);
             foreach (var set in ThreeOrderSet.All)
             {
                 foreach (var id in set.Pieces)
@@ -72,7 +116,7 @@ namespace AreArpg.EditMode.Tests
             }
         }
 
-        private static void CheckOrderHead(ThreeOrderSet set)
+        private static Bounds HairlessHead(out string meshName)
         {
             var hero = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/ARE/Visuals/EntryHero.prefab");
             var animator = hero.GetComponentsInChildren<Animator>(true).First(a => a.isHuman);
@@ -86,10 +130,22 @@ namespace AreArpg.EditMode.Tests
             }
             var faces = figure.bones.Select(CoversFace).ToArray();
             var weights = figure.sharedMesh.boneWeights;
-            var vertices = figure.sharedMesh.vertices.Where((v, i) => faces[weights[i].boneIndex0]).ToArray();
+            var hair = new System.Collections.Generic.HashSet<int>();
+            var materials = figure.sharedMaterials;
+            for (int i = 0; i < figure.sharedMesh.subMeshCount; i++)
+                if (materials[i].name.IndexOf("_Hair", StringComparison.OrdinalIgnoreCase) >= 0)
+                    hair.UnionWith(figure.sharedMesh.GetTriangles(i));
+            var vertices = figure.sharedMesh.vertices.Where((v, i) => faces[weights[i].boneIndex0] && !hair.Contains(i)).ToArray();
             Assert.IsNotEmpty(vertices);
             var face = new Bounds(vertices[0], Vector3.zero);
             foreach (var v in vertices) face.Encapsulate(v);
+            meshName = figure.sharedMesh.name;
+            return face;
+        }
+
+        private static void CheckOrderHead(ThreeOrderSet set)
+        {
+            var face = HairlessHead(out _);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Arsenal + set.Pieces[0] + ".prefab");
             var mesh = prefab.GetComponentInChildren<SkinnedMeshRenderer>(true).sharedMesh;
             var garment = mesh.bounds;

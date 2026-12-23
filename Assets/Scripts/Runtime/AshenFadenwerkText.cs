@@ -187,9 +187,31 @@ namespace AreArpg.UnityClient
         private string PresentedTrackerObjective() => _game.InNordwechselRift ? PresentedHungerObjective() :
             PresentedSerachObjective() ?? ObjectiveText(_game);
 
+        private string PresentedRiftObjective(ArenaSimulation game)
+        {
+            if (game.RiftGoal == RiftTask.Warden && !UiText.English &&
+                AuthoredHunger?.nordwechselObjectives?.Length == 3)
+                return AuthoredHunger.nordwechselObjectives[game.NordwechselObjectiveStage];
+            if (!UiText.English) return game.HungerObjective;
+            switch (game.RiftGoal)
+            {
+                case RiftTask.Warden: return "Defeat the Ember Warden and his guards.";
+                case RiftTask.Demon: return "Defeat the demon at the entrance.";
+                case RiftTask.Pair: return "Flank the knight. Strike the mage to break his cast.";
+                case RiftTask.Knight: return "Flank the knight or counter after his rush.";
+                case RiftTask.Mage: return "Strike the archmage to interrupt his cast.";
+                case RiftTask.Destroyer: return "Defeat the Destroyer. The eastern spur is optional.";
+                case RiftTask.Spur: return "North leads out. Optional duel to the east.";
+                case RiftTask.Duel: return "Defeat the Warlord or leave through the north gate.";
+                case RiftTask.Loot: return "Gather your loot before leaving.";
+                default: return "Take the northern exit.";
+            }
+        }
+
         private string PresentedHungerObjective()
         {
             var p = AuthoredHunger;
+            if (_game.RiftFloor > 0) return PresentedRiftObjective(_game);
             int rift = _game.NordwechselObjectiveStage;
             if (rift >= 0 && p?.nordwechselObjectives?.Length == 3) return p.nordwechselObjectives[rift];
             int stage = AuthoredHungerBinding.TextStage(_game.Progression);
