@@ -213,7 +213,7 @@ namespace AreArpg.UnityClient
             bool equip = !_game.Progression.Equipment.IsRegionalRelicEquipped(id);
             if (_game.TrySetRegionalRelicEquipped(id, equip))
             {
-                _message = RegionalRelics.Name(id) + (equip ? " angelegt." : " abgelegt.");
+                _message = UiText.T(RegionalRelics.Name(id)) + (equip ? UiText.T(" angelegt.") : UiText.T(" abgelegt."));
                 SaveCharacter();
                 UpdateEquipmentPresentation();
             }
@@ -247,7 +247,7 @@ namespace AreArpg.UnityClient
                 var label = AshenUiTheme.Label("Name", cell, Mathf.Clamp(Mathf.RoundToInt(size * .23f), 8, 13),
                     AshenUiTheme.Parchment, TextAnchor.MiddleCenter, FontStyle.Bold);
                 label.resizeTextForBestFit = true; label.resizeTextMinSize = 7; label.resizeTextMaxSize = 13;
-                label.text = RegionalRelics.Name(id);
+                label.text = UiText.T(RegionalRelics.Name(id));
                 AshenUiTheme.Stretch(label.rectTransform, 2f);
             }
         }
@@ -273,7 +273,7 @@ namespace AreArpg.UnityClient
             string Progress(RegionalRelic[] pieces)
             {
                 var count = gear.ArmourSetProgress(pieces);
-                return $" ({count.Worn}/{count.Total} angelegt)";
+                return string.Format(UiText.T(" ({0}/{1} angelegt)"), count.Worn, count.Total);
             }
             var order = ThreeOrderSet.For(id);
             if (order != null)
@@ -282,18 +282,18 @@ namespace AreArpg.UnityClient
                 int weight = ArmorRules.SlotWeight(armor.Slot);
                 decimal protection = weight * ArmorRules.MaterialProtection(armor.Material) / 1000000m;
                 decimal penalty = weight * (10000 - ArmorRules.MaterialHealing(armor.Material)) / 1000000m;
-                return place + " · " + order.Name + " (" + order.Worn(gear) + "/5 angelegt)" +
-                    $"\nSchutz +{protection:0.##} % · Heilwirkung −{penalty:0.##} Prozentpunkte" +
-                    "\n3 / 5 Teile: " + order.BonusText;
+                return place + " · " + UiText.T(order.Name) + " (" + order.Worn(gear) + UiText.T("/5 angelegt)") +
+                    string.Format(UiText.T("\nSchutz +{0:0.##} % · Heilwirkung −{1:0.##} Prozentpunkte"), protection, penalty) +
+                    UiText.T("\n3 / 5 Teile: ") + UiText.T(order.BonusText);
             }
-            if (RotfaehrteSet.IsPiece(id)) return place + " · Leder · Set Rotfährte" + Progress(RotfaehrteSet.Pieces) +
-                "\nRuhige Hand mit Setbogen: ab 4 Teilen +2 Prozentpunkte Trefferchance, bei 8 Teilen +4 und Ausweichen für 23 Ausdauer.";
-            if (RusskantorSet.IsPiece(id)) return place + " · Leinen · Set Rußkantor" + Progress(RusskantorSet.Pieces) +
-                "\nFeldnaht mit einem Setstab: ab 4 Teilen +10 Wundschluss-Basisheilung, bei 8 Teilen +20.";
-            if (!NachtvesperSet.IsPiece(id)) return place + " · Platte";
+            if (RotfaehrteSet.IsPiece(id)) return place + UiText.T(" · Leder · Set Rotfährte") + Progress(RotfaehrteSet.Pieces) +
+                UiText.T("\nRuhige Hand mit Setbogen: ab 4 Teilen +2 Prozentpunkte Trefferchance, bei 8 Teilen +4 und Ausweichen für 23 Ausdauer.");
+            if (RusskantorSet.IsPiece(id)) return place + UiText.T(" · Leinen · Set Rußkantor") + Progress(RusskantorSet.Pieces) +
+                UiText.T("\nFeldnaht mit einem Setstab: ab 4 Teilen +10 Wundschluss-Basisheilung, bei 8 Teilen +20.");
+            if (!NachtvesperSet.IsPiece(id)) return place + UiText.T(" · Platte");
             int worn = _game.Progression.NachtvesperPiecesWorn;
-            return place + " · Platte · Set Nachtvesper (" + worn + "/" + NachtvesperSet.Pieces.Length + " angelegt)" +
-                "\nJedes angelegte Teil: +1 % Lebenspunkte\nAlle " + NachtvesperSet.Pieces.Length + " Teile: +25 % Ausdauer";
+            return place + UiText.T(" · Platte · Set Nachtvesper (") + worn + "/" + NachtvesperSet.Pieces.Length + UiText.T(" angelegt)") +
+                UiText.T("\nJedes angelegte Teil: +1 % Lebenspunkte\nAlle ") + NachtvesperSet.Pieces.Length + UiText.T(" Teile: +25 % Ausdauer");
         }
 
         private void RegionalInventoryDetail(RectTransform panel, Text info, Vector2 size, float width, RegionalRelic id)
@@ -304,9 +304,9 @@ namespace AreArpg.UnityClient
             if (definition != null)
             {
                 description = definition.Family == WeaponFamily.Shield ?
-                    "Schild · " + (definition.BasePower / 100f).ToString("0.#") + UiText.T(" % Schadensminderung") :
-                    definition.FamilyName + " · " + (definition.TwoHanded ? "Zweihand" : "Einhand") +
-                    "\nGrundschaden " + (_game.CombatV2 ? WeaponItem.RegionalPower(definition) : definition.BasePower) + " · Reichweite " + (definition.RangeMm / 1000f).ToString("0.0") + " m";
+                    UiText.T("Schild · ") + (definition.BasePower / 100f).ToString("0.#") + UiText.T(" % Schadensminderung") :
+                    UiText.T(definition.FamilyName) + " · " + (definition.TwoHanded ? UiText.T("Zweihand") : UiText.T("Einhand")) +
+                    UiText.T("\nGrundschaden ") + (_game.CombatV2 ? WeaponItem.RegionalPower(definition) : definition.BasePower) + UiText.T(" · Reichweite ") + (definition.RangeMm / 1000f).ToString("0.0") + " m";
             }
             else if (IsBakedArmor(id)) description = ArmourDescription(id);
             else if (id == SerachTrade.Pendant)
@@ -318,11 +318,11 @@ namespace AreArpg.UnityClient
                     slot == RegionalRelicSlot.Shoulders ? UiText.T("Schulterrüstung") : slot == RegionalRelicSlot.Limbs ? UiText.T("Gliedpanzer") :
                     slot == RegionalRelicSlot.Belt ? UiText.T("Gürtellicht") : UiText.T("Werkzeug für die Nebenhand");
             }
-            info.text = "<size=18><b>" + RegionalRelics.Name(id) + "</b></size>\n" + description + "\n\n" +
-                RegionalRelics.Location(id) + "\n\n" + (equipped ? UiText.T("Angelegt") : UiText.T("In der Tasche"));
+            info.text = "<size=18><b>" + UiText.T(RegionalRelics.Name(id)) + "</b></size>\n" + description + "\n\n" +
+                UiText.T(RegionalRelics.Location(id)) + "\n\n" + (equipped ? UiText.T("Angelegt") : UiText.T("In der Tasche"));
             AshenUiTheme.Place(info.rectTransform, new Rect(16,36,width-32,size.y-100));
             AshenUiTheme.MenuButton("EquipRegionalRelic", panel, new Rect(16,size.y-48,width-32,34),
-                equipped ? "ABLEGEN" : "ANLEGEN", () => ToggleRegionalRelic(id), fontSize: 13);
+                equipped ? UiText.T("ABLEGEN") : UiText.T("ANLEGEN"), () => ToggleRegionalRelic(id), fontSize: 13);
         }
     }
 }

@@ -168,6 +168,10 @@ namespace AreArpg.Core
 
         /// <summary>What still has to be brought, in words: "10 Holz und 6 Ascheisen".</summary>
         public static string MissingWords(VillageBuildingState houses, VillagePlace place)
+            => MissingWords(houses, place, null);
+
+        /// <summary>Read-only formatting of the same quantities; null preserves the canonical German output.</summary>
+        public static string MissingWords(VillageBuildingState houses, VillagePlace place, Func<string, string> translate)
         {
             if (houses == null) throw new ArgumentNullException(nameof(houses));
             var b = new StringBuilder();
@@ -175,8 +179,8 @@ namespace AreArpg.Core
             {
                 int missing = houses.Missing(place, i);
                 if (missing == 0) continue;
-                if (b.Length != 0) b.Append(" und ");
-                b.Append(missing.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(GoodName(NeedAt(place, i).Good));
+                if (b.Length != 0) b.Append(translate == null ? " und " : translate(" und "));
+                b.Append(missing.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(translate == null ? GoodName(NeedAt(place, i).Good) : translate(GoodName(NeedAt(place, i).Good)));
             }
             return b.ToString();
         }

@@ -184,8 +184,8 @@ namespace AreArpg.UnityClient
             }
         }
         public string AuthoredHungerHash { get { var p=AuthoredHunger; return p!=null?p.sourceHash:""; } }
-        private string PresentedTrackerObjective() => _game.InNordwechselRift ? PresentedHungerObjective() :
-            PresentedSerachObjective() ?? ObjectiveText(_game);
+        private string PresentedTrackerObjective() => UiText.T(_game.InNordwechselRift ? PresentedHungerObjective() :
+            PresentedSerachObjective() ?? ObjectiveText(_game));
 
         private string PresentedRiftObjective(ArenaSimulation game)
         {
@@ -213,28 +213,28 @@ namespace AreArpg.UnityClient
             var p = AuthoredHunger;
             if (_game.RiftFloor > 0) return PresentedRiftObjective(_game);
             int rift = _game.NordwechselObjectiveStage;
-            if (rift >= 0 && p?.nordwechselObjectives?.Length == 3) return p.nordwechselObjectives[rift];
+            if (rift >= 0 && p?.nordwechselObjectives?.Length == 3) return UiText.T(p.nordwechselObjectives[rift]);
             int stage = AuthoredHungerBinding.TextStage(_game.Progression);
-            return p != null && stage >= 0 ? p.objectives[stage] : _game.HungerObjective;
+            return UiText.T(p != null && stage >= 0 ? p.objectives[stage] : _game.HungerObjective);
         }
         private string PresentedNpcResult(SocialResult result)
         {
             if (result == null) return "";
-            if (string.IsNullOrEmpty(result.ChronicleTextKey)) return result.Text;
+            if (string.IsNullOrEmpty(result.ChronicleTextKey)) return UiText.T(result.Text);
             // The dialogue may only be selected after the Core has supplied
             // an accepted source event, NPC identity and exact KnowledgeOrigin.
             string statement = AuthoredHunger?.ChronicleTextFor(result.ChronicleTextKey);
-            if (string.IsNullOrEmpty(statement)) return result.Text + " Chroniktext nicht freigegeben.";
+            if (string.IsNullOrEmpty(statement)) return UiText.T(result.Text) + UiText.T(" Chroniktext nicht freigegeben.");
             string provenance = result.ChronicleKnowledgeOrigin == AshenCrypt.MemoryForge.KnowledgeOrigin.Reported
-                ? "Mir wurde erzaehlt: " : "Ich war dabei. ";
-            return result.Text + " " + provenance + statement;
+                ? UiText.T("Mir wurde erzaehlt: ") : UiText.T("Ich war dabei. ");
+            return UiText.T(result.Text) + " " + provenance + UiText.T(statement);
         }
 
         private string PresentedStoryResult(HungerAction action, SocialResult result)
         {
             var p=AuthoredHunger;
             // Cost-bearing and consequential choice feedback stays canonical and includes actual transaction details.
-            return p!=null && result.Accepted && action<=HungerAction.InspectShelter && action>=HungerAction.HearIlyan ? p.responses[(int)action] : result.Text;
+            return UiText.T(p!=null && result.Accepted && action<=HungerAction.InspectShelter && action>=HungerAction.HearIlyan ? p.responses[(int)action] : result.Text);
         }
     }
 }

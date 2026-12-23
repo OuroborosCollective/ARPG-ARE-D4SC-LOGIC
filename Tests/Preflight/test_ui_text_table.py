@@ -66,6 +66,16 @@ class UiTextTableTests(unittest.TestCase):
             self.assertEqual(re.findall(r"</?(?:b|size|color)\b[^>]*>", german), re.findall(r"</?(?:b|size|color)\b[^>]*>", english),
                              f"rich text tags differ: {german!r}")
 
+    def test_chronicle_controls_and_hunger_choices_are_localized_at_draw_time(self):
+        source = (RUNTIME / "HungerJourneyPresentation.cs").read_text(encoding="utf-8")
+        page = source.split("private void DrawChroniclePage", 1)[1].split("private static string HungerChoiceLabel", 1)[0]
+        for label in ("ASCHENCHRONIK - NUR BELEGTE ERLEBNISSE", "SPUREN", "AELTER", "NEUER", "Seite ",
+                      "Noch keine selbst erlebte Tat und keine persoenlich gehoerte Aussage."):
+            self.assertIn('UiText.T("' + label + '")', page)
+        choices = source.split("private string HungerActionLabel", 1)[1].split("private bool PollHungerInput", 1)[0]
+        self.assertNotRegex(choices, r'return\s+"[^"]+";')
+        self.assertIn("UiText.T(HungerChoiceLabel(", source)
+
     def test_no_wrapped_text_is_frozen_in_a_constant_or_static_array(self):
         for path in sorted(RUNTIME.glob("*.cs")):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

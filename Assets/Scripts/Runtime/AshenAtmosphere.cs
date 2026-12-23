@@ -192,7 +192,7 @@ namespace AreArpg.UnityClient
             if (_suspended) return; // Keep the bounded queue; begin its audio and subtitle together on resume.
             if (_speech.Count == 0) { Subtitle = ""; _speaker = -1; _currentLine = SpeechLine.None; return; }
             var next = _speech.Dequeue(); _speaker = next.Key; _currentLine = next.Value;
-            Subtitle = (_speaker == 0 ? "Ilyan" : _speaker == 1 ? "Mara" : _speaker == 2 ? "Dorn" : "Jäger") + ": " + NpcSpeech.Text(next.Value);
+            Subtitle = (_speaker == 0 ? "Ilyan" : _speaker == 1 ? "Mara" : _speaker == 2 ? "Dorn" : UiText.T("Jäger")) + ": " + UiText.T(NpcSpeech.Text(next.Value));
             _voice.clip = Clip("voice_" + _speaker + "_" + (int)next.Value);
             _subtitleLeft = _voice.clip != null ? _voice.clip.length + .3f : Mathf.Max(3f, Subtitle.Length / 13f);
             _voice.volume = VoiceVolume; _voice.mute = Muted;

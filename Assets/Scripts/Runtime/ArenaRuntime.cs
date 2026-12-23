@@ -505,7 +505,7 @@ namespace AreArpg.UnityClient
             _serachFigure = null;
             _memorialGrave = null;
             _woodlandFallbackMaterial=null;
-            _woodlandChunks.Clear(); _woodlandPortals.Clear();
+            _woodlandChunks.Clear(); _woodlandPortals.Clear(); _localizedWorldSigns.Clear();
             _campRationVisuals.Clear();
             _worldPassage = null;
             _returnPassage = null;
@@ -1455,7 +1455,7 @@ namespace AreArpg.UnityClient
                 next.RiftFloor > 0 ? PresentedRiftObjective(next) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
                 "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
-                "Du betrittst " + next.ChapterName + ". Der Weg fuehrt tiefer.");
+                string.Format(UiText.T("Du betrittst {0}. Der Weg fuehrt tiefer."), UiText.English ? LocalizedChapterName(next) : next.ChapterName));
         }
 
         private void CommitPassage(ArenaSimulation next, string message)
@@ -1519,7 +1519,7 @@ namespace AreArpg.UnityClient
             _shownLevel = System.Numerics.BigInteger.MinusOne;
             foreach (MonsterState monster in _game.Monsters) SpawnMonster(monster);
             BuildNpcVisuals();
-            _message = message + " / " + DisplayChapterName(next);
+            _message = UiText.Dialogue(message) + " / " + LocalizedChapterName(next);
             RebuildAtmosphere();
             RefreshPostProcessing();
         }
@@ -1528,7 +1528,7 @@ namespace AreArpg.UnityClient
         {
             bool hadFieldPauldron = _game.Progression.Equipment.FieldPauldronOwned;
             bool pickedUp = collect == null ? _game.TryCollectLoot() : collect();
-            _message = pickedUp ? PickupMessage() : "Keine Beute in Reichweite.";
+            _message = pickedUp ? PickupMessage() : UiText.T("Keine Beute in Reichweite.");
             if (!hadFieldPauldron && _game.Progression.Equipment.FieldPauldronOwned)
             {
                 _message = UiText.T("Feldschulter der Heilerin geborgen. Du kannst sie in der Tasche anlegen.");
@@ -1539,7 +1539,7 @@ namespace AreArpg.UnityClient
             {
                 // Aschenwacht's rare gear and the Nachtvesper ride on ordinary loot (owner 2026-11-26).
                 var found = _game.LastGearFind;
-                _message = UiText.T("Unter der Beute: ") + RegionalRelics.Name(found) + UiText.T("! Anlegen kannst du es in der Tasche.");
+                _message = UiText.T("Unter der Beute: ") + UiText.T(RegionalRelics.Name(found)) + UiText.T("! Anlegen kannst du es in der Tasche.");
                 int index = OwnedRegionalRelics().IndexOf(found);
                 _selectedItem = _game.Progression.Items.Count + (_game.Progression.Equipment.FieldPauldronOwned ? 1 : 0) + index;
                 _inventoryPage = _selectedItem / InventoryPageSize;
@@ -1649,7 +1649,7 @@ namespace AreArpg.UnityClient
                 {
                     MasteryPath path = _pendingMastery.Dequeue();
                     bool spent = _game.Progression.TrySpendMastery(path);
-                    _message = spent ? "Meisterschaft verteilt: " + MasteryName(path) : "Keine Meisterschaftspunkte frei.";
+                    _message = spent ? UiText.T("Meisterschaft verteilt: ") + MasteryName(path) : UiText.T("Keine Meisterschaftspunkte frei.");
                     if (spent) SaveCharacter();
                 }
                 // Steering keeps the combo (owner 2026-12-12, #324); a dodge, heal or flask ends it.
@@ -1665,9 +1665,9 @@ namespace AreArpg.UnityClient
                     _atmosphere.Skill(outcome, slot, _game);
                     // Combat v2: the swing starts now; its hit is presented on the impact tick below.
                     if (_game.CombatV2) PresentActionStart(outcome, slot); else PresentAbility(outcome, slot);
-                    _message = outcome.Message;
+                    _message = LocalizedSkillFeedback(outcome, slot, _game.Progression);
                     bool learned = _game.Progression.PracticeLevel(slot) > previousRank;
-                    if (learned) _message += " / Durch Uebung gewachsen: Rang " + _game.Progression.PracticeLevel(slot);
+                    if (learned) _message += UiText.T(" / Durch Uebung gewachsen: Rang ") + _game.Progression.PracticeLevel(slot);
                     if (outcome.Kills > 0 || learned || outcome.WeaponLevelUps > 0) SaveCharacter();
                 }
                 if (_pendingDodge)
@@ -1686,7 +1686,7 @@ namespace AreArpg.UnityClient
                 {
                     _pendingHeal = false;
                     HealResult cast = _game.CastWundschluss();
-                    _message = cast.Message;
+                    _message = LocalizedHealFeedback(cast);
                     if (cast.Activated) PresentCastStart(cast);
                 }
                 if (_pendingLantern)
@@ -1752,6 +1752,7 @@ namespace AreArpg.UnityClient
         /// <summary>Project actual game state as visuals; never create a second stock owner.</summary>
         private void UpdatePresentation(float alpha)
         {
+            RefreshLocalizedWorldSigns();
             RefreshWorldSky();
             RefreshVillageRoomLight();
             RefreshPostProcessing();

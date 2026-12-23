@@ -349,6 +349,24 @@ namespace AreArpg.UnityClient
 
         private string SerachQuestText(string key) => AuthoredHunger?.SerachTextFor(key);
 
+        private string WorldDialogueDisplayLine(WorldTarget target)
+        {
+            if (target.Kind == WorldTargetKind.Memorial) return MemorialPageText(target.MemorialPage, true);
+            if (target.Kind == WorldTargetKind.Serach)
+            {
+                if (target.SerachMemorial) return MemorialSerachText(true);
+                if (target.TradePage != SerachTradePage.None) return SerachTradeText(target, true);
+            }
+            if (target.Kind == WorldTargetKind.Npc && target.Id == SocialLedger.MaraNpcId)
+            {
+                var social = _game.Progression.Social;
+                int missing = SocialLedger.CampCapacity - social.CampProvisions;
+                if (!social.CampRefilled && missing > 1)
+                    return string.Format(UiText.T("Uns fehlen noch {0} Rationen."), missing);
+            }
+            return UiText.Dialogue(WorldDialogueLine(target));
+        }
+
         private string WorldDialogueLine(WorldTarget target)
         {
             if (target.Kind == WorldTargetKind.Memorial) return MemorialPageText(target.MemorialPage);
@@ -606,7 +624,7 @@ namespace AreArpg.UnityClient
                 IsSerachEmberChoice(_worldConversation) && !_game.CanTakeSerachEmber((SerachSite)_worldConversation.Id))
             { _worldConversation = null; return true; }
             RefreshWorldAnswers();
-            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, WorldDialogueLine(_worldConversation));
+            Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, WorldDialogueDisplayLine(_worldConversation));
             for (int i = 0; i < Input.touchCount; i++)
             {
                 Touch touch = Input.GetTouch(i);
@@ -624,7 +642,7 @@ namespace AreArpg.UnityClient
         {
             if (_worldConversation == null) return false;
             RefreshWorldAnswers();
-            string line = WorldDialogueLine(_worldConversation);
+            string line = WorldDialogueDisplayLine(_worldConversation);
             Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, line);
             bool npc = _worldConversation.Kind == WorldTargetKind.Npc || _worldConversation.Kind == WorldTargetKind.Hunter;
             GUI.Box(panel, npc ? WorldNpcName(_worldConversation.Id) :
@@ -632,15 +650,15 @@ namespace AreArpg.UnityClient
                 _worldConversation.Kind == WorldTargetKind.FjordHuntress ? UiText.T("Fährtensucherin") :
                 _worldConversation.Kind == WorldTargetKind.Orsel ? "Orsel" :
                 _worldConversation.Kind == WorldTargetKind.Serach ? CourtLore.SerachName :
-                _worldConversation.Kind == WorldTargetKind.Memorial ? MemorialTitle :
-                IsSerachEmberChoice(_worldConversation) ? SerachEmberTitle : "Entscheidung");
+                _worldConversation.Kind == WorldTargetKind.Memorial ? UiText.T(MemorialTitle) :
+                IsSerachEmberChoice(_worldConversation) ? UiText.T(SerachEmberTitle) : UiText.T("Entscheidung"));
             GUI.Label(new Rect(panel.x + 16, panel.y + 31, panel.width - 32, panel.height - 41 - _worldAnswers.Count * 48), line,
                 _worldConversation.Kind == WorldTargetKind.Memorial ? MemorialStyle() : _smallStyle);
             for (int i = 0; i < _worldAnswers.Count; i++)
             {
                 Rect rect = WorldAnswerRect(panel, i, _worldAnswers.Count);
-                if (Application.isMobilePlatform) GUI.Box(rect, _worldAnswers[i].Label);
-                else if (GUI.Button(rect, _worldAnswers[i].Label)) { SelectWorldAnswer(i); break; }
+                if (Application.isMobilePlatform) GUI.Box(rect, UiText.Dialogue(_worldAnswers[i].Label));
+                else if (GUI.Button(rect, UiText.Dialogue(_worldAnswers[i].Label))) { SelectWorldAnswer(i); break; }
             }
             return true;
         }

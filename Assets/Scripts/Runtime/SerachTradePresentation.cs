@@ -36,8 +36,8 @@ namespace AreArpg.UnityClient
         private string SerachWareLabel(SerachWare ware)
         {
             var offer = _game.SerachWareOffer(ware);
-            return SerachTrade.Name(ware) + " · " + (offer == SerachOffer.AlreadyOwned ? SerachTrade.AlreadyReceived :
-                offer == SerachOffer.FlaskFull ? HealingFlask.FullLabel : SerachTrade.Price(ware) + " Wärme");
+            return UiText.T(SerachTrade.Name(ware)) + " · " + (offer == SerachOffer.AlreadyOwned ? UiText.T(SerachTrade.AlreadyReceived) :
+                offer == SerachOffer.FlaskFull ? UiText.T(HealingFlask.FullLabel) : string.Format(UiText.T("{0} Wärme"), SerachTrade.Price(ware)));
         }
 
         /// <summary>Serach's own words on a trade page; the hero's oil question and the labels are not spoken.</summary>
@@ -53,18 +53,18 @@ namespace AreArpg.UnityClient
             }
         }
 
-        private string SerachTradeText(WorldTarget target)
+        private string SerachTradeText(WorldTarget target, bool localize = false)
         {
-            string warmth = SerachTrade.WarmthLabel(_game.Progression.SerachWarmthLeft);
+            string warmth = localize ? string.Format(UiText.T("Wärme: {0}"), _game.Progression.SerachWarmthLeft) : SerachTrade.WarmthLabel(_game.Progression.SerachWarmthLeft);
             switch (target.TradePage)
             {
-                case SerachTradePage.Wares: return string.Join("\n", SerachTrade.Opening) + "\n\n" + warmth;
-                case SerachTradePage.Decline: return string.Join("\n", SerachTrade.DeclineReply) + "\n\n" + warmth;
+                case SerachTradePage.Wares: return string.Join("\n", localize ? System.Array.ConvertAll(SerachTrade.Opening, UiText.Dialogue) : SerachTrade.Opening) + "\n\n" + warmth;
+                case SerachTradePage.Decline: return string.Join("\n", localize ? System.Array.ConvertAll(SerachTrade.DeclineReply, UiText.Dialogue) : SerachTrade.DeclineReply) + "\n\n" + warmth;
                 case SerachTradePage.Oil:
-                    return "„" + SerachTrade.OilQuestion + "“\n\n" + string.Join("\n", SerachTrade.OilAnswer) + "\n\n" +
+                    return "„" + (localize ? UiText.Dialogue(SerachTrade.OilQuestion) : SerachTrade.OilQuestion) + "“\n\n" + string.Join("\n", localize ? System.Array.ConvertAll(SerachTrade.OilAnswer, UiText.Dialogue) : SerachTrade.OilAnswer) + "\n\n" +
                         SerachWareLabel(SerachWare.LanternOil) + "\n" + warmth;
                 case SerachTradePage.Pendant:
-                    return string.Join("\n", SerachTrade.PendantWords) + "\n\n" + SerachWareLabel(SerachWare.BrassPendant) + "\n" + warmth;
+                    return string.Join("\n", localize ? System.Array.ConvertAll(SerachTrade.PendantWords, UiText.Dialogue) : SerachTrade.PendantWords) + "\n\n" + SerachWareLabel(SerachWare.BrassPendant) + "\n" + warmth;
                 default: return SerachWareLabel(SerachWare.LanternCore) + "\n" + warmth;
             }
         }
@@ -96,7 +96,7 @@ namespace AreArpg.UnityClient
                         if (_game.TryBuyFromSerach(ware))
                         {
                             SaveCharacter();
-                            _message = SerachTrade.Name(ware) + " erhalten.";
+                            _message = UiText.T(SerachTrade.Name(ware)) + UiText.T(" erhalten.");
                             target.TradePage = SerachTradePage.Wares;
                         }
                         else if (_game.CanTradeWithSerach) target.TradePage = SerachTradePage.Wares;

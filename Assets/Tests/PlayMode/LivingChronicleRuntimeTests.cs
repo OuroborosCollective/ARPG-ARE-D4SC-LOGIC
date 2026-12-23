@@ -172,6 +172,22 @@ namespace AreArpg.PlayMode.Tests
                 e.Origin == ChronicleOrigin.Heard && e.SourceNpcId == "ilyan"));
             Assert.AreEqual(saved, world.Progression.SaveString(),
                 "Opening the real Unity Chronicle projection must not change canonical save");
+            var firsthand = projected.Single(e => e.EventId == action.Id && e.Origin == ChronicleOrigin.Performed);
+            var reportedEntry = projected.Single(e => e.EventId == action.Id && e.Origin == ChronicleOrigin.Heard);
+            UiText.SetEnglish(false, false);
+            try
+            {
+                StringAssert.StartsWith("Selbst erlebt: ", (string)CallWorldInteraction("ChronicleStatement", firsthand));
+                UiText.SetEnglish(true, false);
+                Assert.AreEqual("Experienced firsthand: You brought Mara a real ration.", (string)CallWorldInteraction("ChronicleStatement", firsthand));
+                Assert.AreEqual("Only reported by ilyan: You brought Mara a real ration.", (string)CallWorldInteraction("ChronicleStatement", reportedEntry));
+                var englishDialogue = (string)presented.Invoke(_runtime, new object[] { conversation });
+                StringAssert.Contains("I was told:", englishDialogue);
+                StringAssert.Contains("You brought Mara a real ration.", englishDialogue);
+                Assert.AreEqual("AT ILYAN: Ask about his secret", (string)CallWorldInteraction("HungerActionLabel", HungerAction.HearIlyan));
+                Assert.AreEqual(saved, world.Progression.SaveString(), "Changing language must not rewrite provenance or the checkpoint");
+            }
+            finally { UiText.SetEnglish(false, false); }
 
             Assert.IsTrue(CharacterProgression.TryLoad(saved, out var restored));
             Assert.AreEqual(saved, restored.SaveString());

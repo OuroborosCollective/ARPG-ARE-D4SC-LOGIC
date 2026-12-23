@@ -967,6 +967,27 @@ namespace AreArpg.PlayMode.Tests
             string matched = PlayerPrefs.GetString(Slot);
             Assert.IsTrue(CharacterProgression.TryLoad(matched, out var bookProgress) &&
                 bookProgress.MansionGuestBookMatched && bookProgress.MansionBowlTaken);
+            // The real discovered book is rendered in the player's chosen language without rewriting any quest evidence.
+            var bookText = typeof(ArenaRuntime).GetMethod("MansionBookText", Hidden);
+            Assert.IsNotNull(bookText);
+            UiText.SetEnglish(false, false);
+            string germanBook = (string)bookText.Invoke(_runtime, null);
+            StringAssert.StartsWith("Gästebuch", germanBook);
+            StringAssert.Contains("Elin", germanBook);
+            var beforeLanguage = _runtime.Simulation.Progression.SaveString();
+            try
+            {
+                UiText.SetEnglish(true, false);
+                string englishBook = (string)bookText.Invoke(_runtime, null);
+                StringAssert.StartsWith("Guestbook", englishBook);
+                StringAssert.Contains("Elin", englishBook);
+                StringAssert.Contains("bone quill", englishBook);
+                Assert.AreEqual(beforeLanguage, _runtime.Simulation.Progression.SaveString());
+                Assert.AreEqual(matched, PlayerPrefs.GetString(Slot));
+                UiText.SetEnglish(false, false);
+                Assert.AreEqual(germanBook, (string)bookText.Invoke(_runtime, null));
+            }
+            finally { UiText.SetEnglish(false, false); }
             yield return ShutDown();
             Boot();
             yield return WaitForZone();

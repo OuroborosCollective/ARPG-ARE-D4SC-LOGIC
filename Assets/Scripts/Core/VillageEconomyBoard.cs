@@ -18,61 +18,72 @@ namespace AreArpg.Core
 
         private static string N(int value) { return value.ToString(CultureInfo.InvariantCulture); }
 
+        // A pure presentation formatter. The default Core callers retain exactly the previous German text.
+        // No language state, extra observations or gameplay changes are introduced.
+        private static string L(Func<string, string> translate, string text) => translate == null ? text : translate(text);
+        private static string F(Func<string, string> translate, string template, params object[] args)
+            => string.Format(CultureInfo.InvariantCulture, L(translate, template), args);
+
         /// <summary>The stores of the village: workshop, kitchen and the land around.</summary>
         public static List<string> StockLines(CharacterProgression p)
+            => StockLines(p, null);
+
+        public static List<string> StockLines(CharacterProgression p, Func<string, string> translate)
         {
             if (p == null) throw new ArgumentNullException(nameof(p));
             var lines = new List<string>();
             VillageEconomyState e = p.Economy;
-            string camp = "Maras Vorrat " + N(p.Social.CampProvisions) + "/" + N(SocialLedger.CampCapacity);
+            string camp = F(translate, "Maras Vorrat {0}/{1}", p.Social.CampProvisions, SocialLedger.CampCapacity);
             if (!e.Started) { lines.Add(camp); return lines; }
-            lines.Add("Werkstatt: " + Count(e, VillageGood.Wood) + " · " + Count(e, VillageGood.WoodFrame) + " · " + Count(e, VillageGood.Bow) + " · " +
-                Count(e, VillageGood.Axe) + (e.Commons(VillageGood.BrokenAxe) > 0 ? " · " + Count(e, VillageGood.BrokenAxe) : "") + " · " +
-                Count(e, VillageGood.Metal) + " · " + Count(e, VillageGood.ThornBerry));
-            lines.Add("Küche: " + Count(e, VillageGood.Game) + " · " + Count(e, VillageGood.Water) + " · " + Count(e, VillageGood.Ration) + " · " +
-                Count(e, VillageGood.Hide) + " · " + camp);
-            lines.Add(ForestReport(e));
-            string field = e.Source(VillageSource.RipePlot) > 0 ? "erntereif" : e.Source(VillageSource.CropTicks) > 0 ? "wächst" : "frei";
-            lines.Add("Hausgarten (" + field + "): " + Count(e, VillageGood.SeedGrain) + " · " + Count(e, VillageGood.Grain) + " · " +
-                Count(e, VillageGood.Straw) + " · " + Count(e, VillageGood.Compost));
-            lines.Add("Back- und Pflegestube: " + Count(e, VillageGood.Flour) + " · " + Count(e, VillageGood.Herb) + " · " +
-                Count(e, VillageGood.Leather) + " · " + Count(e, VillageGood.Bandage));
-            lines.Add("Bau und Werkzeugpflege: " + Count(e, VillageGood.Ore) + " · " + Count(e, VillageGood.Stone) + " · " + Count(e, VillageGood.Fitting));
-            if (p.Houses.Built(VillagePlace.SickRoom)) lines.Add("Krankenstube: Orsel pflegt die Verletzten im Dorf.");
+            lines.Add(L(translate, "Werkstatt: ") + Count(e, VillageGood.Wood, translate) + " · " + Count(e, VillageGood.WoodFrame, translate) + " · " + Count(e, VillageGood.Bow, translate) + " · " +
+                Count(e, VillageGood.Axe, translate) + (e.Commons(VillageGood.BrokenAxe) > 0 ? " · " + Count(e, VillageGood.BrokenAxe, translate) : "") + " · " +
+                Count(e, VillageGood.Metal, translate) + " · " + Count(e, VillageGood.ThornBerry, translate));
+            lines.Add(L(translate, "Küche: ") + Count(e, VillageGood.Game, translate) + " · " + Count(e, VillageGood.Water, translate) + " · " + Count(e, VillageGood.Ration, translate) + " · " +
+                Count(e, VillageGood.Hide, translate) + " · " + camp);
+            lines.Add(ForestReport(e, translate));
+            string field = e.Source(VillageSource.RipePlot) > 0 ? L(translate, "erntereif") : e.Source(VillageSource.CropTicks) > 0 ? L(translate, "wächst") : L(translate, "frei");
+            lines.Add(F(translate, "Hausgarten ({0}): ", field) + Count(e, VillageGood.SeedGrain, translate) + " · " + Count(e, VillageGood.Grain, translate) + " · " +
+                Count(e, VillageGood.Straw, translate) + " · " + Count(e, VillageGood.Compost, translate));
+            lines.Add(L(translate, "Back- und Pflegestube: ") + Count(e, VillageGood.Flour, translate) + " · " + Count(e, VillageGood.Herb, translate) + " · " +
+                Count(e, VillageGood.Leather, translate) + " · " + Count(e, VillageGood.Bandage, translate));
+            lines.Add(L(translate, "Bau und Werkzeugpflege: ") + Count(e, VillageGood.Ore, translate) + " · " + Count(e, VillageGood.Stone, translate) + " · " + Count(e, VillageGood.Fitting, translate));
+            if (p.Houses.Built(VillagePlace.SickRoom)) lines.Add(L(translate, "Krankenstube: Orsel pflegt die Verletzten im Dorf."));
             else if (p.Village.OrselTeachesUnlocked)
-                lines.Add(e.ReportedMillHerbs < 0 ? "Alte Mühle: Noch kein Bericht von Orsels Vorrat eingetroffen." :
-                    "Alte Mühle · " + ReturningWitness(e.MillReporterOrdinal, e.MillReportTick) + ": " +
-                    N(e.ReportedMillHerbs) + "/" + N(VillageEconomyRules.MillHerbCap) + " Heilkräuter bei Orsel.");
+                lines.Add(e.ReportedMillHerbs < 0 ? L(translate, "Alte Mühle: Noch kein Bericht von Orsels Vorrat eingetroffen.") :
+                    F(translate, "Alte Mühle · {0}: {1}/{2} Heilkräuter bei Orsel.", ReturningWitness(e.MillReporterOrdinal, e.MillReportTick, translate), e.ReportedMillHerbs, VillageEconomyRules.MillHerbCap));
             return lines;
         }
 
-        private static string Count(VillageEconomyState e, VillageGood good)
-        { return VillageEconomyRules.GoodName(good) + " " + N(e.Commons(good)); }
+        private static string Count(VillageEconomyState e, VillageGood good, Func<string, string> translate)
+        { return F(translate, "{0} {1}", L(translate, VillageEconomyRules.GoodName(good)), e.Commons(good)); }
 
-        private static string ForestReport(VillageEconomyState e)
+        private static string ForestReport(VillageEconomyState e, Func<string, string> translate)
         {
-            if (e.ForestReporterOrdinal == 0) return "Umland: Noch kein Bericht vom Waldsaum eingetroffen.";
-            return "Waldsaum · " + ReturningWitness(e.ForestReporterOrdinal, e.ForestReportTick) + ": " +
-                Reported(e, VillageSource.MatureTrees, "Nutzholz") + " · " + Reported(e, VillageSource.Wildlife, "Wild") + " · " +
-                Reported(e, VillageSource.Berries, "Dornbeeren") + " · " + Reported(e, VillageSource.Herbs, "Heilkräuter") + " · " +
-                Reported(e, VillageSource.SeedCrop, "Baumsaat") + " · " + Reported(e, VillageSource.OreVein, "Erz") + " · " +
-                Reported(e, VillageSource.Rubble, "Stein");
+            if (e.ForestReporterOrdinal == 0) return L(translate, "Umland: Noch kein Bericht vom Waldsaum eingetroffen.");
+            return L(translate, "Waldsaum · ") + ReturningWitness(e.ForestReporterOrdinal, e.ForestReportTick, translate) + ": " +
+                Reported(e, VillageSource.MatureTrees, "Nutzholz", translate) + " · " + Reported(e, VillageSource.Wildlife, "Wild", translate) + " · " +
+                Reported(e, VillageSource.Berries, "Dornbeeren", translate) + " · " + Reported(e, VillageSource.Herbs, "Heilkräuter", translate) + " · " +
+                Reported(e, VillageSource.SeedCrop, "Baumsaat", translate) + " · " + Reported(e, VillageSource.OreVein, "Erz", translate) + " · " +
+                Reported(e, VillageSource.Rubble, "Stein", translate);
         }
 
-        private static string ReturningWitness(int ordinal, ulong tick)
+        private static string ReturningWitness(int ordinal, ulong tick, Func<string, string> translate)
         {
             string day = (1UL + tick / WorldSkyClock.TicksPerDay).ToString(CultureInfo.InvariantCulture);
-            return "Rückkehrbericht von Bewohner " + N(ordinal - VillageServicesState.BasePopulation + 1) + ", beobachtet an Tag " + day;
+            return F(translate, "Rückkehrbericht von Bewohner {0}, beobachtet an Tag {1}", ordinal - VillageServicesState.BasePopulation + 1, day);
         }
 
-        private static string Reported(VillageEconomyState e, VillageSource source, string name)
+        private static string Reported(VillageEconomyState e, VillageSource source, string name, Func<string, string> translate)
         {
             int level = e.ReportedSupply(source);
-            return name + (level < 0 ? " unbekannt" : level == 0 ? " nicht verfügbar" : level == 1 ? " knapp" : " reichlich");
+            return L(translate, name) + (level < 0 ? L(translate, " unbekannt") : level == 0 ? L(translate, " nicht verfügbar") : level == 1 ? L(translate, " knapp") : L(translate, " reichlich"));
         }
 
         /// <summary>Requests a player can read at the village. Remote stock levels and the health of absent people stay private.</summary>
         public static List<string> LocalNeeds(CharacterProgression p)
+            => LocalNeeds(p, null);
+
+        public static List<string> LocalNeeds(CharacterProgression p, Func<string, string> translate)
         {
             VillageEconomyState e = p.Economy;
             var needs = new List<string>();
@@ -82,36 +93,35 @@ namespace AreArpg.Core
                 var place = (VillagePlace)i;
                 if (p.Houses.Built(place) || !VillageBuildRules.Offered(p, place)) continue;
                 needs.Add(p.Houses.Stage(place) == BuildStage.Raising ?
-                    VillageBuildRules.Asker(place) + " baut: " + VillagePlaceLayout.Name(place) + ". Komm später wieder ins Dorf." :
-                    VillageBuildRules.Asker(place) + " bittet am Bauplatz (" + VillagePlaceLayout.Name(place) + ") um " +
-                        VillageBuildRules.MissingWords(p.Houses, place) + ".");
+                    F(translate, "{0} baut: {1}. Komm später wieder ins Dorf.", L(translate, VillageBuildRules.Asker(place)), L(translate, VillagePlaceLayout.Name(place))) :
+                    F(translate, "{0} bittet am Bauplatz ({1}) um {2}.", L(translate, VillageBuildRules.Asker(place)), L(translate, VillagePlaceLayout.Name(place)), VillageBuildRules.MissingWords(p.Houses, place, translate)));
             }
             if (!e.Started)
             {
-                needs.Add("Es fehlen freie Arbeitskräfte. Mit den Hauptaufträgen ziehen Bewohner ins Dorf.");
+                needs.Add(L(translate, "Es fehlen freie Arbeitskräfte. Mit den Hauptaufträgen ziehen Bewohner ins Dorf."));
                 return needs;
             }
             if (p.Social.CampProvisions < VillageEconomyRules.FoodTarget)
             {
-                needs.Add("Mara braucht Nachschub. Jagd und Backstube liefern Rationen.");
+                needs.Add(L(translate, "Mara braucht Nachschub. Jagd und Backstube liefern Rationen."));
                 if (e.ReportedSupply(VillageSource.Wildlife) == 0)
-                    needs.Add("Der letzte Rückkehrbericht meldet kein jagdbares Wild.");
+                    needs.Add(L(translate, "Der letzte Rückkehrbericht meldet kein jagdbares Wild."));
                 if (e.Commons(VillageGood.Bow) == 0 && e.Commons(VillageGood.Game) == 0)
-                    needs.Add("An der Werkbank liegt kein freier Bogen. Die Dorftafel nimmt Bögen, Holzrahmen und Dornbeeren an.");
+                    needs.Add(L(translate, "An der Werkbank liegt kein freier Bogen. Die Dorftafel nimmt Bögen, Holzrahmen und Dornbeeren an."));
             }
             if (e.Commons(VillageGood.BrokenAxe) > 0 && e.Commons(VillageGood.Metal) == 0)
-                needs.Add("In der Werkstatt wartet eine defekte Axt auf Metall. Ascheisen kannst du hier abgeben.");
-            else if (e.Commons(VillageGood.Axe) == 0) needs.Add("Am Holzplatz liegt keine freie Axt.");
+                needs.Add(L(translate, "In der Werkstatt wartet eine defekte Axt auf Metall. Ascheisen kannst du hier abgeben."));
+            else if (e.Commons(VillageGood.Axe) == 0) needs.Add(L(translate, "Am Holzplatz liegt keine freie Axt."));
             if (e.ReportedSupply(VillageSource.MatureTrees) == 0)
-                needs.Add("Im letzten Rückkehrbericht blieben nur Samenbäume. Die Forstpflege braucht Nachwuchs.");
-            if (e.Commons(VillageGood.Water) == 0) needs.Add("Der Wasservorrat ist leer. Wasser wird am Dorfbrunnen geholt.");
-            if (e.Source(VillageSource.RipePlot) > 0) needs.Add("Das Korn am Hausgarten ist reif für die Ernte.");
-            if (e.Source(VillageSource.Soil) == 0) needs.Add("Der Hausgarten braucht Kompost aus Stroh und Wasser.");
+                needs.Add(L(translate, "Im letzten Rückkehrbericht blieben nur Samenbäume. Die Forstpflege braucht Nachwuchs."));
+            if (e.Commons(VillageGood.Water) == 0) needs.Add(L(translate, "Der Wasservorrat ist leer. Wasser wird am Dorfbrunnen geholt."));
+            if (e.Source(VillageSource.RipePlot) > 0) needs.Add(L(translate, "Das Korn am Hausgarten ist reif für die Ernte."));
+            if (e.Source(VillageSource.Soil) == 0) needs.Add(L(translate, "Der Hausgarten braucht Kompost aus Stroh und Wasser."));
             if (e.Source(VillageSource.Shelter) < VillageEconomyRules.ShelterCapacity)
-                needs.Add("Für das Dach werden Holz, Stein und Beschlag gebraucht.");
-            if (e.Source(VillageSource.Hearth) == 0) needs.Add("Die Feuerstelle braucht Brennholz.");
+                needs.Add(L(translate, "Für das Dach werden Holz, Stein und Beschlag gebraucht."));
+            if (e.Source(VillageSource.Hearth) == 0) needs.Add(L(translate, "Die Feuerstelle braucht Brennholz."));
             if (p.Social.CampProvisions == SocialLedger.CampCapacity && e.Commons(VillageGood.Ration) > 0)
-                needs.Add("Maras Lager ist voll. Fertige Rationen warten in der Küche.");
+                needs.Add(L(translate, "Maras Lager ist voll. Fertige Rationen warten in der Küche."));
             bool localInjury = false, needsWaterAtHome = false;
             foreach (VillageResidentState r in e.Residents)
                 if (r.Site == VillageSite.Village && !r.Walking && !r.CanWork)
@@ -120,48 +130,54 @@ namespace AreArpg.Core
                     needsWaterAtHome |= r.Thirst >= VillageEconomyState.DrinkThreshold;
                 }
             bool sickRoom = p.Houses.Built(VillagePlace.SickRoom);
-            if (localInjury) needs.Add(sickRoom ? "Im Dorf ist jemand verletzt. Orsel pflegt in der Krankenstube." : p.Village.OrselTeachesUnlocked ?
-                "Im Dorf ist jemand verletzt. Orsel hilft an der alten Mühle." :
-                "Im Dorf ist jemand verletzt und braucht Ruhe und Versorgung zu Hause.");
-            if (needsWaterAtHome) needs.Add("Eine verletzte Person am Haus braucht eine Kanne Wasser aus dem Dorfvorrat.");
-            if (sickRoom && e.Commons(VillageGood.Herb) == 0) needs.Add("Orsel fehlen Heilkräuter in der Krankenstube.");
+            if (localInjury) needs.Add(sickRoom ? L(translate, "Im Dorf ist jemand verletzt. Orsel pflegt in der Krankenstube.") : p.Village.OrselTeachesUnlocked ?
+                L(translate, "Im Dorf ist jemand verletzt. Orsel hilft an der alten Mühle.") :
+                L(translate, "Im Dorf ist jemand verletzt und braucht Ruhe und Versorgung zu Hause."));
+            if (needsWaterAtHome) needs.Add(L(translate, "Eine verletzte Person am Haus braucht eine Kanne Wasser aus dem Dorfvorrat."));
+            if (sickRoom && e.Commons(VillageGood.Herb) == 0) needs.Add(L(translate, "Orsel fehlen Heilkräuter in der Krankenstube."));
             else if (!sickRoom && p.Village.OrselTeachesUnlocked && e.ReportedMillHerbs == 0)
-                needs.Add(ReturningWitness(e.MillReporterOrdinal, e.MillReportTick) + ": Orsel fehlen Heilkräuter an der alten Mühle.");
+                needs.Add(F(translate, "{0}: Orsel fehlen Heilkräuter an der alten Mühle.", ReturningWitness(e.MillReporterOrdinal, e.MillReportTick, translate)));
             return needs;
         }
 
         public static string ResidentNotice(VillageResidentState r)
+            => ResidentNotice(r, null);
+
+        public static string ResidentNotice(VillageResidentState r, Func<string, string> translate)
         {
-            if (r.Site == VillageSite.Village && !r.Walking) return ResidentLine(r);
+            if (r.Site == VillageSite.Village && !r.Walking) return ResidentLine(r, translate);
             if (r.Walking && r.Activity == VillageActivity.Resting && VillageEconomyLayout.Seen(r, out _))
-                return "Bewohner " + N(r.Ordinal - VillageServicesState.BasePopulation + 1) + " wartet am Tor auf einen sicheren Weg.";
-            return "Bewohner " + N(r.Ordinal - VillageServicesState.BasePopulation + 1) + " ist unterwegs.";
+                return F(translate, "Bewohner {0} wartet am Tor auf einen sicheren Weg.", r.Ordinal - VillageServicesState.BasePopulation + 1);
+            return F(translate, "Bewohner {0} ist unterwegs.", r.Ordinal - VillageServicesState.BasePopulation + 1);
         }
 
         /// <summary>One line about a resident: what the person does, where, and whether hunger or an injury is in the way.</summary>
         public static string ResidentLine(VillageResidentState r)
+            => ResidentLine(r, null);
+
+        public static string ResidentLine(VillageResidentState r, Func<string, string> translate)
         {
             if (r == null) throw new ArgumentNullException(nameof(r));
             string what;
             if (r.Walking)
-                what = r.Destination == VillageSite.Village ? "ist auf dem Rückweg ins Dorf" :
-                    r.Destination == VillageSite.Forest ? "ist auf dem Weg in den Wald" : "ist auf dem Weg zur Mühle";
+                what = r.Destination == VillageSite.Village ? L(translate, "ist auf dem Rückweg ins Dorf") :
+                    r.Destination == VillageSite.Forest ? L(translate, "ist auf dem Weg in den Wald") : L(translate, "ist auf dem Weg zur Mühle");
             else
                 switch (r.Activity)
                 {
-                    case VillageActivity.Sleeping: what = "schläft"; break;
-                    case VillageActivity.Eating: what = "isst an Maras Lager"; break;
-                    case VillageActivity.Drinking: what = "trinkt am Dorfbrunnen"; break;
-                    case VillageActivity.Resting: what = "ruht sich aus"; break;
-                    case VillageActivity.Recovering: what = r.Site == VillageSite.Mill ? "wird an der Mühle gepflegt" : "erholt sich"; break;
+                    case VillageActivity.Sleeping: what = L(translate, "schläft"); break;
+                    case VillageActivity.Eating: what = L(translate, "isst an Maras Lager"); break;
+                    case VillageActivity.Drinking: what = L(translate, "trinkt am Dorfbrunnen"); break;
+                    case VillageActivity.Resting: what = L(translate, "ruht sich aus"); break;
+                    case VillageActivity.Recovering: what = r.Site == VillageSite.Mill ? L(translate, "wird an der Mühle gepflegt") : L(translate, "erholt sich"); break;
                     case VillageActivity.Working:
-                        what = VillageEconomyRules.WorkName(r.Work) + (r.Site == VillageSite.Forest ? " (im Wald)" : r.Site == VillageSite.Mill ? " (an der Mühle)" : "");
+                        what = L(translate, VillageEconomyRules.WorkName(r.Work)) + (r.Site == VillageSite.Forest ? L(translate, " (im Wald)") : r.Site == VillageSite.Mill ? L(translate, " (an der Mühle)") : "");
                         break;
-                    default: what = r.Site == VillageSite.Village ? "hat gerade keine Arbeit" : "wartet draußen"; break;
+                    default: what = r.Site == VillageSite.Village ? L(translate, "hat gerade keine Arbeit") : L(translate, "wartet draußen"); break;
                 }
-            string state = !r.CanWork ? ", verletzt" : r.Hunger >= VillageEconomyRules.EatHunger ? ", hungrig" : "";
-            if (r.Thirst >= VillageEconomyState.DrinkThreshold) state += ", durstig";
-            return "Bewohner " + N(r.Ordinal - VillageServicesState.BasePopulation + 1) + " " + what + state + ".";
+            string state = !r.CanWork ? L(translate, ", verletzt") : r.Hunger >= VillageEconomyRules.EatHunger ? L(translate, ", hungrig") : "";
+            if (r.Thirst >= VillageEconomyState.DrinkThreshold) state += L(translate, ", durstig");
+            return F(translate, "Bewohner {0} {1}{2}.", r.Ordinal - VillageServicesState.BasePopulation + 1, what, state);
         }
     }
 }

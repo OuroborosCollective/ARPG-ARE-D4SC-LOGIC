@@ -375,8 +375,8 @@ namespace AreArpg.UnityClient
             {
                 // Once per arrival: what the village lacks most is said aloud, the rest stands on the board.
                 _villageNeedPending = false;
-                List<string> needs = VillageBoard.LocalNeeds(_game.Progression);
-                if (needs.Count > 0) _message += " / Dorftafel: " + needs[0];
+                List<string> needs = VillageBoard.LocalNeeds(_game.Progression, UiText.T);
+                if (needs.Count > 0) _message = UiText.Dialogue(_message) + UiText.T(" / Dorftafel: ") + needs[0];
             }
             Array.Clear(_villageSpotUse, 0, _villageSpotUse.Length);
             for (int i = _residentViews.Count; i < economy.Residents.Count; i++) _residentViews.Add(CreateResidentView(economy.Residents[i]));
@@ -633,7 +633,7 @@ namespace AreArpg.UnityClient
             var good = (VillageGood)_pendingVillageGift;
             _pendingVillageGift = -1;
             SocialResult result = _game.GiveToVillage(good, 1);
-            if (!string.IsNullOrEmpty(result.Text)) _message = result.Text;
+            if (!string.IsNullOrEmpty(result.Text)) _message = UiText.Dialogue(result.Text);
             if (result.Accepted) SaveCharacter();
         }
 
@@ -642,10 +642,10 @@ namespace AreArpg.UnityClient
         {
             CharacterProgression p = _game.Progression;
             var text = new System.Text.StringBuilder();
-            foreach (string line in VillageBoard.StockLines(p)) text.AppendLine(line);
+            foreach (string line in VillageBoard.StockLines(p, UiText.T)) text.AppendLine(line);
             text.AppendLine();
-            foreach (VillageResidentState resident in p.Economy.Residents) text.AppendLine(VillageBoard.ResidentNotice(resident));
-            List<string> needs = VillageBoard.LocalNeeds(p);
+            foreach (VillageResidentState resident in p.Economy.Residents) text.AppendLine(VillageBoard.ResidentNotice(resident, UiText.T));
+            List<string> needs = VillageBoard.LocalNeeds(p, UiText.T);
             text.AppendLine();
             foreach (string need in needs) text.AppendLine(need);
             return text.ToString();
@@ -692,24 +692,24 @@ namespace AreArpg.UnityClient
             bool touch = Application.isMobilePlatform;
             if (!_villageBoardOpen)
             {
-                if (touch) GUI.Box(VillageBoardToggleRect(layout), "DORFTAFEL LESEN");
-                else if (GUI.Button(VillageBoardToggleRect(layout), "N: DORFTAFEL LESEN")) SetVillageBoardOpen(true);
+                if (touch) GUI.Box(VillageBoardToggleRect(layout), UiText.T("DORFTAFEL LESEN"));
+                else if (GUI.Button(VillageBoardToggleRect(layout), UiText.T("N: DORFTAFEL LESEN"))) SetVillageBoardOpen(true);
                 return false;
             }
             Rect panel = VillageBoardPanel(layout);
             GUI.Box(panel, "");
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), "DORFTAFEL VON ASCHENGRENZE", _labelStyle);
-            if (touch) GUI.Box(VillageBoardCloseRect(layout), "SCHLIESSEN");
-            else if (GUI.Button(VillageBoardCloseRect(layout), "SCHLIESSEN (N)")) SetVillageBoardOpen(false);
+            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), UiText.T("DORFTAFEL VON ASCHENGRENZE"), _labelStyle);
+            if (touch) GUI.Box(VillageBoardCloseRect(layout), UiText.T("SCHLIESSEN"));
+            else if (GUI.Button(VillageBoardCloseRect(layout), UiText.T("SCHLIESSEN (N)"))) SetVillageBoardOpen(false);
             List<VillageGood> gifts = VillageGifts();
             DrawBoardText(VillageBoardTextRect(layout, gifts.Count), touch);
             if (gifts.Count == 0)
                 GUI.Label(new Rect(panel.x + 16f, panel.yMax - 54f, panel.width - 32f, 46f),
-                    _game.Progression.Economy.Started ? "Hier kannst du Holz, Dornbeeren, Ascheisen, Heilkräuter, Holzrahmen oder einen Bogen abgeben."
-                        : "Sobald jemand einzieht, kann das Dorf Material für seine Werkstätten annehmen.", _smallStyle);
+                    _game.Progression.Economy.Started ? UiText.T("Hier kannst du Holz, Dornbeeren, Ascheisen, Heilkräuter, Holzrahmen oder einen Bogen abgeben.")
+                        : UiText.T("Sobald jemand einzieht, kann das Dorf Material für seine Werkstätten annehmen."), _smallStyle);
             for (int i = 0; i < gifts.Count; i++)
             {
-                string label = "ABGEBEN: " + VillageEconomyRules.GoodName(gifts[i]) + " (du hast " + _game.Progression.Crafting.VillageGiftCount(gifts[i]) + ")";
+                string label = string.Format(UiText.T("ABGEBEN: {0} (du hast {1})"), UiText.T(VillageEconomyRules.GoodName(gifts[i])), _game.Progression.Crafting.VillageGiftCount(gifts[i]));
                 if (touch) GUI.Box(VillageGiftRect(layout, i), label);
                 else if (GUI.Button(VillageGiftRect(layout, i), label)) _pendingVillageGift = (int)gifts[i];
             }

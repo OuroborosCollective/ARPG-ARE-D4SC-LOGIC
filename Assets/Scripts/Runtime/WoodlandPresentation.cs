@@ -63,12 +63,33 @@ namespace AreArpg.UnityClient
             }
             return _game.InWoodlandRegion?new HungerAction[0]:null;
         }
+        private readonly List<(TextMesh label, string canonical)> _localizedWorldSigns = new List<(TextMesh, string)>();
+        private bool _localizedSignsEnglish;
+
+        private void RegisterLocalizedWorldSign(TextMesh label, string canonical)
+        {
+            label.text = UiText.T(canonical);
+            _localizedWorldSigns.Add((label, canonical));
+        }
+
+        private void RefreshLocalizedWorldSigns()
+        {
+            if (_localizedSignsEnglish == UiText.English) return;
+            _localizedSignsEnglish = UiText.English;
+            for (int i = _localizedWorldSigns.Count - 1; i >= 0; i--)
+            {
+                var sign = _localizedWorldSigns[i];
+                if (sign.label == null) { _localizedWorldSigns.RemoveAt(i); continue; }
+                sign.label.text = UiText.T(sign.canonical);
+            }
+        }
+
         private void WoodlandPortal(string name,float x,float z)
         {
             var t=ChapterShape(PrimitiveType.Cylinder,"Woodland_Passage_"+name,new Vector3(x,GroundHeight(x,z)+.04f,z),new Vector3(3.6f,.02f,3.6f),new Color(.45f,.73f,.78f));
             _woodlandPortals.Add(t);
             var marker=ChapterShape(PrimitiveType.Cube,"Woodland_Sign_"+name,new Vector3(x+2,GroundHeight(x+2,z)+1.2f,z),new Vector3(.12f,2.4f,.12f),new Color(.27f,.21f,.15f));
-            var label=new GameObject("Sign_Text").AddComponent<TextMesh>();label.transform.SetParent(marker,false);label.transform.localScale=new Vector3(1/.12f,1/2.4f,1/.12f)*.07f;label.transform.localPosition=Vector3.up*.35f;label.anchor=TextAnchor.MiddleCenter;label.text=name;label.fontSize=35;label.color=new Color(.87f,.8f,.65f);
+            var label=new GameObject("Sign_Text").AddComponent<TextMesh>();label.transform.SetParent(marker,false);label.transform.localScale=new Vector3(1/.12f,1/2.4f,1/.12f)*.07f;label.transform.localPosition=Vector3.up*.35f;label.anchor=TextAnchor.MiddleCenter;RegisterLocalizedWorldSign(label,name);label.fontSize=35;label.color=new Color(.87f,.8f,.65f);
         }
         private void BuildWoodlandScenery()
         {

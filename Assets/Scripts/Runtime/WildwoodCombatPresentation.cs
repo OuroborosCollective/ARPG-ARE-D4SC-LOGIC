@@ -280,13 +280,13 @@ namespace AreArpg.UnityClient
             if ((events & WildwoodCombatEvent.Reward) != 0 && target >= 0)
             {
                 var guard = _resourceLand.EncounterAt(target);
-                _wildwoodNotice = guard.Name + " besiegt\n+" + guard.Experience + " EP · +" + guard.Coins + " Münzen · +" + guard.Rations + " Proviant";
+                _wildwoodNotice = string.Format(UiText.T("{0} besiegt\n+{1} EP · +{2} Münzen · +{3} Proviant"), UiText.T(guard.Name), guard.Experience, guard.Coins, guard.Rations);
                 _wildwoodNoticeUntil = Time.unscaledTime + 4f;
             }
             if ((events & WildwoodCombatEvent.Routed) != 0)
             {
                 _resourcePreviousXmm = _resourceLand.Xmm; _resourcePreviousZmm = _resourceLand.Zmm; _resourcePreviousYmm = _resourceLand.Ymm;
-                _wildwoodNotice = "Am Dorfweg wieder zu dir gekommen"; _wildwoodNoticeUntil = Time.unscaledTime + 4f;
+                _wildwoodNotice = UiText.T("Am Dorfweg wieder zu dir gekommen"); _wildwoodNoticeUntil = Time.unscaledTime + 4f;
                 if (_cameraRig != null) { ShowResourceLandHero(); _cameraRig.SnapToTarget(); }
             }
             RefreshWildwoodViews();
@@ -310,24 +310,24 @@ namespace AreArpg.UnityClient
                     if (nearest >= 0)
                     {
                         var guard = _resourceLand.EncounterAt(nearest);
-                        GUI.Box(layout.QuestTrackerRect, "Fährte · " + guard.Name + "\n" + ResourceBearing(guard.HomeX, guard.HomeZ));
+                        GUI.Box(layout.QuestTrackerRect, UiText.T("Fährte · ") + UiText.T(guard.Name) + "\n" + ResourceBearing(guard.HomeX, guard.HomeZ));
                     }
                 }
                 return;
             }
             var w = _resourceLand.EncounterAt(active);
-            string action = _resourceLand.EncounterWindup > 0 ? " · Schlag kommt" : "";
-            GUI.Box(layout.QuestTrackerRect, w.Name + " · " + _resourceLand.EncounterHealth(active) + "/" + w.MaxHealth + action +
-                "\nLeben " + _resourceLand.ExpeditionHealth + "/" + _game.MaxPlayerHealth + " · Ausdauer " + _resourceLand.ExpeditionStamina);
+            string action = _resourceLand.EncounterWindup > 0 ? UiText.T(" · Schlag kommt") : "";
+            GUI.Box(layout.QuestTrackerRect, UiText.T(w.Name) + " · " + _resourceLand.EncounterHealth(active) + "/" + w.MaxHealth + action +
+                UiText.T("\nLeben ") + _resourceLand.ExpeditionHealth + "/" + _game.MaxPlayerHealth + UiText.T(" · Ausdauer ") + _resourceLand.ExpeditionStamina);
             if (Application.isMobilePlatform)
             {
-                GUI.Box(layout.SkillRect(0), "Schlagen", GUI.skin.button);
-                GUI.Box(layout.DodgeRect, "Rolle", GUI.skin.button);
+                GUI.Box(layout.SkillRect(0), UiText.T("Schlagen"), GUI.skin.button);
+                GUI.Box(layout.DodgeRect, UiText.T("Rolle"), GUI.skin.button);
             }
             else
             {
-                if (GUI.Button(layout.SkillRect(0), "Schlagen\n[Leertaste]")) QueueWildwoodStrike();
-                if (GUI.Button(layout.DodgeRect, "Rolle\n[Shift]")) QueueWildwoodDodge();
+                if (GUI.Button(layout.SkillRect(0), UiText.T("Schlagen\n[Leertaste]"))) QueueWildwoodStrike();
+                if (GUI.Button(layout.DodgeRect, UiText.T("Rolle\n[Shift]"))) QueueWildwoodDodge();
             }
         }
 

@@ -80,7 +80,7 @@ namespace AreArpg.UnityClient
             {
                 var clip = films[_filmPage * perPage + i];
                 var rect = new Rect(8 + (i % 2) * (w + 12), 36 + (i / 2) * step, w, step - 5);
-                AshenUiTheme.MenuButton("Film_" + clip.code, parent, rect, clip.title, () => PlayFilm(clip.code), fontSize: 15);
+                AshenUiTheme.MenuButton("Film_" + clip.code, parent, rect, UiText.T(clip.title), () => PlayFilm(clip.code), fontSize: 15);
             }
             float button = Mathf.Min(205f, (size.x - 36) / 3);
             float y = size.y - 46;

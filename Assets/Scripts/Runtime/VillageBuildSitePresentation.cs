@@ -223,7 +223,7 @@ namespace AreArpg.UnityClient
                 if (_game == null) return null;
                 VillagePlace place = _game.SiteInReach;
                 return place == VillagePlace.None ? null :
-                    "BAUPLATZ: " + VillagePlaceLayout.Name(place).ToUpperInvariant() + " · " + VillageBuildRules.Asker(place).ToUpperInvariant() + " ANSPRECHEN";
+                    UiText.T("BAUPLATZ: ") + UiText.T(VillagePlaceLayout.Name(place)).ToUpperInvariant() + " · " + VillageBuildRules.Asker(place).ToUpperInvariant() + " ANSPRECHEN";
             }
         }
 
@@ -256,13 +256,12 @@ namespace AreArpg.UnityClient
         {
             CharacterProgression p = _game.Progression;
             var text = new System.Text.StringBuilder();
-            text.AppendLine(_siteThanked == place && p.Houses.Stage(place) == BuildStage.Raising ? VillageBuildRules.Thanks(place) : _game.SiteWords(place));
+            text.AppendLine(UiText.Dialogue(_siteThanked == place && p.Houses.Stage(place) == BuildStage.Raising ? VillageBuildRules.Thanks(place) : _game.SiteWords(place)));
             text.AppendLine();
             for (int need = 0; need < VillageBuildRules.NeedCount; need++)
             {
                 VillageBuildRules.Need n = VillageBuildRules.NeedAt(place, need);
-                text.AppendLine(VillageBuildRules.GoodName(n.Good) + ": " + p.Houses.Delivered(place, need) + " von " + n.Count + " gebracht · du hast " +
-                    VillageBuildRules.Carried(p, n.Good) + " bei dir");
+                text.AppendLine(string.Format(UiText.T("{0}: {1} von {2} gebracht · du hast {3} bei dir"), UiText.T(VillageBuildRules.GoodName(n.Good)), p.Houses.Delivered(place, need), n.Count, VillageBuildRules.Carried(p, n.Good)));
             }
             return text.ToString();
         }
@@ -274,7 +273,7 @@ namespace AreArpg.UnityClient
             if (p.Houses.Stage(place) != BuildStage.Site) return null;
             VillageBuildRules.Need n = VillageBuildRules.NeedAt(place, need);
             int count = Mathf.Min(p.Houses.Missing(place, need), VillageBuildRules.Carried(p, n.Good));
-            return count <= 0 ? null : "ABGEBEN: " + count + " × " + VillageBuildRules.GoodName(n.Good);
+            return count <= 0 ? null : UiText.T("ABGEBEN: ") + count + " × " + UiText.T(VillageBuildRules.GoodName(n.Good));
         }
 
         private bool VillageSiteTouch(ArenaHudLayout layout, TouchPhase phase, Vector2 point)
@@ -320,7 +319,7 @@ namespace AreArpg.UnityClient
             _pendingSiteGift = -1;
             VillagePlace place = _game.SiteInReach;
             SocialResult result = _game.GiveToSite(good);
-            if (!string.IsNullOrEmpty(result.Text)) _message = result.Text;
+            if (!string.IsNullOrEmpty(result.Text)) _message = UiText.Dialogue(result.Text);
             if (!result.Accepted) return;
             if (place != VillagePlace.None && _game.Progression.Houses.Stage(place) == BuildStage.Raising) _siteThanked = place;
             SaveCharacter();
@@ -340,9 +339,9 @@ namespace AreArpg.UnityClient
             }
             Rect panel = VillageSitePanel(layout);
             GUI.Box(panel, "");
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), "BAUPLATZ: " + VillagePlaceLayout.Name(place).ToUpperInvariant(), _labelStyle);
-            if (touch) GUI.Box(VillageSiteCloseRect(layout), "SCHLIESSEN");
-            else if (GUI.Button(VillageSiteCloseRect(layout), "SCHLIESSEN (N)")) _sitePanelOpen = false;
+            GUI.Label(new Rect(panel.x + 16f, panel.y + 10f, panel.width - 160f, 26f), UiText.T("BAUPLATZ: ") + UiText.T(VillagePlaceLayout.Name(place)).ToUpperInvariant(), _labelStyle);
+            if (touch) GUI.Box(VillageSiteCloseRect(layout), UiText.T("SCHLIESSEN"));
+            else if (GUI.Button(VillageSiteCloseRect(layout), UiText.T("SCHLIESSEN (N)"))) _sitePanelOpen = false;
             GUI.Label(VillageSiteTextRect(layout), VillageSiteText(place), _smallStyle);
             for (int need = 0; need < VillageBuildRules.NeedCount; need++)
             {

@@ -88,7 +88,7 @@ namespace AreArpg.UnityClient
         {
             var line = ArrivalScene.Lines[_sceneIndex];
             if (_sceneSpeaker != null) _sceneSpeaker.text = line.SpeakerId == 0 ? "Ilyan" : line.SpeakerId == 1 ? "Mara" : "Dorn";
-            if (_sceneText != null) _sceneText.text = line.Text;
+            if (_sceneText != null) _sceneText.text = UiText.Dialogue(line.Text);
             if (_scenePortrait != null)
             {
                 var layout = CurrentHudLayout();
@@ -101,7 +101,7 @@ namespace AreArpg.UnityClient
                 AshenUiTheme.Place(_sceneSpeaker.rectTransform, new Rect(x, layout.Height - 138f, w, 26f));
                 AshenUiTheme.Place(_sceneText.rectTransform, new Rect(x, layout.Height - 110f, w, 74f));
             }
-            if (_sceneHint != null) _sceneHint.text = Application.isMobilePlatform ? "Tippen zum Weiter" : "Klick / Leertaste zum Weiter";
+            if (_sceneHint != null) _sceneHint.text = Application.isMobilePlatform ? UiText.T("Tippen zum Weiter") : UiText.T("Klick / Leertaste zum Weiter");
         }
 
         private void ShowSceneLine()

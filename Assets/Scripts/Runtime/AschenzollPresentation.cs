@@ -90,7 +90,8 @@ namespace AreArpg.UnityClient
             var post=ChapterShape(PrimitiveType.Cube,name+"_Post",at,new Vector3(.14f,2.4f,.14f),new Color(.3f,.23f,.16f));
             var label=new GameObject(name).AddComponent<TextMesh>();label.transform.position=at+new Vector3(0,1.1f,0);
             label.transform.SetParent(post,true);label.fontSize=40;label.characterSize=.022f;label.anchor=TextAnchor.MiddleCenter;label.alignment=TextAlignment.Center;
-            label.text=text;label.color=new Color(.9f,.84f,.69f);
+            if (name == "Journey_Onward_Sign") label.text = text; else RegisterLocalizedWorldSign(label, text);
+            label.color=new Color(.9f,.84f,.69f);
         }
         private void BuildFreightScenery()
         {
