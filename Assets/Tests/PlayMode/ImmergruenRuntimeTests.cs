@@ -25,6 +25,9 @@ namespace AreArpg.PlayMode.Tests
         {
             InstallJourneyStationFixture(); MoveStory(0, 18000); TravelStory(); yield return null;
             Assert.IsTrue(Game.InJourney);
+            if (Resources.Load<TextAsset>("ARE/JourneyMaps/Immergruen") != null &&
+                Resources.Load<TextAsset>("ARE/Visuals/Immergruen/manifest") != null)
+                Assert.IsNotNull(NativeJourneyMaps.City, "Installed city map and art must match the published pin");
             if (NativeJourneyMaps.City == null)
             {
                 Assert.IsFalse(Game.LongRoadToImmergruen, "Without the city's map and art the road's end stays closed");
@@ -51,6 +54,17 @@ namespace AreArpg.PlayMode.Tests
             Assert.Less(tiles.Count, 64, "Far tiles are not instantiated");
             Assert.IsTrue(tiles.All(t => t.GetComponentsInChildren<MeshRenderer>().Length > 0), "Every shown tile carries its baked art");
             Assert.IsTrue(city.GetComponentsInChildren<Collider>().Length == 0, "The Core owns collision");
+            void AssertTownMesh(string material)
+            {
+                Assert.IsTrue(city.GetComponentsInChildren<MeshRenderer>().Any(r =>
+                    r.enabled && r.sharedMaterial != null && r.sharedMaterial.name == material &&
+                    r.TryGetComponent<MeshFilter>(out var filter) && filter.sharedMesh != null &&
+                    filter.sharedMesh.vertexCount > 0), "Missing streamed town mesh for " + material);
+            }
+            AssertTownMesh("M_gate_c_wall");
+            AssertTownMesh("M_wall_m_stone");
+            string townReview = System.Environment.GetEnvironmentVariable("ASHEN_REVIEW_OUTPUT");
+            if (!string.IsNullOrEmpty(townReview)) yield return StoreGameView(townReview, "immergruen-stadttor");
             var king = GameObject.Find("Immergruen_KingOnThrone");
             if (NativeJourneyMaps.Castle == null) { Assert.IsNotNull(king); Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne"); }
             else Assert.IsNull(king, "With the castle as a scene of its own the king sits in there, not in the streets");
@@ -73,6 +87,9 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             Assert.IsNotNull(GameObject.Find(MarketTileName(market.Xmm, market.Zmm)), "The market's tile streams in");
             AssertTileLodBands(market.Xmm, market.Zmm);
+
+            foreach (string material in new[] { "M_shed_a", "M_shed_b", "M_shed_c" }) AssertTownMesh(material);
+            if (!string.IsNullOrEmpty(townReview)) yield return StoreGameView(townReview, "immergruen-markt");
 
             // Nightfall: the bells, the watch, the way out.
             SetSkyTicks(VillageEconomyRules.NightStart); TickOnce();

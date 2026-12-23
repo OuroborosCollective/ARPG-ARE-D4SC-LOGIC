@@ -15,11 +15,11 @@ namespace AreArpg.Core
     public sealed class ImmergruenLayout : JourneyGeometry
     {
         /// <summary>Content hash of the published private bake; 0 while no bake is published.</summary>
-        public const ulong PublishedMapHash = 0x9B91BE3A456C1BC5UL;   // v2 (2026-12-10): lower town rebuilt from Glimvale, houses on their own ground
+        public const ulong PublishedMapHash = 0xD31CD581AB6B2F57UL;   // Walled lower town. The throne hall uses the separate castle map.
         /// <summary>Resources name under ARE/JourneyMaps.</summary>
         public const string MapAsset = "Immergruen";
-        /// <summary>Anchors the published bake carries: the arrival from the long road, the castle gate, the market, the great hall and the throne.</summary>
-        public static readonly string[] Anchors = { "arrival", "gate", "market", "hall", "throne" };
+        /// <summary>Anchors the published bake carries: the arrival from the long road, the castle gate, the market.</summary>
+        public static readonly string[] Anchors = { "arrival", "gate", "market" };
         private static readonly object CacheLock = new object();
         private static readonly List<ImmergruenLayout> Cache = new List<ImmergruenLayout>();
 

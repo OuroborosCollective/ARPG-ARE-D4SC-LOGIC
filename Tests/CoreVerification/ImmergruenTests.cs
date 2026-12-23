@@ -288,12 +288,21 @@ internal static class ImmergruenTests
         typeof(NpcForgeState).GetProperty("ProcessedTicks").SetValue(w.Progression.Social.Forge, day * WorldSkyClock.TicksPerDay + phase);
     }
 
-    /// <summary>The published private map, where installed: pinned hash, anchors, and the hall reachable on foot from the arrival.</summary>
+    /// <summary>The published private map, where installed: pinned hash, anchors, and the market and castle gate reachable on foot from the arrival.</summary>
     private static void Published(Action<bool, string> require, JourneyMapCatalog plainMaps)
     {
         if (!File.Exists(PublishedPath)) { Console.WriteLine("IMMERGRUEN published map absent (private, gitignored); fixture city only"); return; }
         var map = ForgedWorldMap.FromBytes(File.ReadAllBytes(PublishedPath));
         Console.WriteLine("IMMERGRUEN published map " + map.ContentHash.ToString("X16") + "; anchors and walking run");
+        // Sample six metres into the castle along the bridge axis. The town ends at the gate.
+        var gate = map.FindPoi("gate");
+        require(gate != null && map.FindPoi("market") != null && map.FindPoi("arrival") != null,
+                "immergruen-published-town-anchors");
+        if (gate == null) return;
+        int behindX = (int)((gate.Xmm - 4500 - map.OriginXmm) / map.SpacingMm);
+        int behindZ = (int)((gate.Zmm - 4000 - map.OriginZmm) / map.SpacingMm);
+        require(map.FindPoi("hall") == null && map.FindPoi("throne") == null &&
+                !map.IsWalkableCell(behindX, behindZ), "immergruen-published-castle-lies-behind-its-gate");
         require(ImmergruenLayout.IsPublished(map), "immergruen-published-map-has-the-pinned-hash");
         if (!ImmergruenLayout.IsPublished(map)) return;
         var layout = ImmergruenLayout.For(map);
