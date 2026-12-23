@@ -293,8 +293,9 @@ namespace AreArpg.Core
         /// </summary>
         internal void MoveToCurrentTiming(CharacterProgression p)
         {
-            // The unversioned health field can exceed the new cap only in an older save.
-            if (HeroHealth > CombatRules.MaximumHealth(p)) HeroHealth = CombatRules.ResumeHealth(p, HeroHealth);
+            // The watch token has no health version. Preserve all wounds below the live cap, and
+            // cap only the excess so a healthier old save cannot resume with less health.
+            HeroHealth = Math.Min(HeroHealth, CombatRules.MaximumHealth(p));
             if (!Revision7Timing) return;
             Revision7Timing = false;
             if (Action != 1) return;

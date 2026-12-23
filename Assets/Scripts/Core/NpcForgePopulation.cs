@@ -90,7 +90,8 @@ namespace AreArpg.Core
             // Keep the patrols' original pressure only while they are fighting alongside the bear.
             bool jointFight = Progression.EntryAct == 3 && Progression.Road.Started &&
                 !Progression.Road.Bear.IsDead && Monsters.Contains(Progression.Road.Bear);
-            if (CombatV2 && !jointFight)
+            // Rift strikes already choose damage per telegraph and phase; keep normal guard and protection below.
+            if (CombatV2 && !jointFight && enemy.Rift == RiftFoe.None)
                 amount = CombatRules.CreatureBlow(enemy.Role, enemy.Kind, amount, Progression.WornProtectionBp, forestRoute: InForest);
             ReceiveHit(amount, true, enemy.Xmm, enemy.Zmm);
             LearnCreatureHit(enemy, prior - PlayerHealth, committed);

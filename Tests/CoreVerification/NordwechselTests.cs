@@ -344,7 +344,7 @@ internal static class NordwechselTests
             w.Step();
         }
         check(!mage.RiftCasting && mage.RiftRadiusMm == 0 && !mage.RiftWarning &&
-            (interrupt ? mage.Health < mage.MaxHealth && w.PlayerHealth == hp : w.PlayerHealth < hp),
+            (interrupt ? mage.Health < mage.MaxHealth && w.PlayerHealth == hp : hp - w.PlayerHealth == w.DamageAfterProtection(112)),
             "rift-mage-hit-cancels-only-on-impact-" + interrupt);
         if (interrupt)
         {
@@ -352,7 +352,7 @@ internal static class NordwechselTests
             RiftWait(w, () => mage.RiftWarning, "mage first melee");
             check(!mage.RiftCasting && mage.RiftWarningTicks == 7, "rift-mage-switches-to-melee");
             for (int i = 0; i < 11; i++) w.Step();
-            check(w.PlayerHealth < hp && mage.RiftWarningTicks == 7 && !mage.RiftCasting,
+            check(hp - w.PlayerHealth == w.DamageAfterProtection(62) && mage.RiftWarningTicks == 7 && !mage.RiftCasting,
                 "rift-mage-second-stroke-separately-announced");
         }
     }
@@ -379,7 +379,7 @@ internal static class NordwechselTests
         check(RiftAdvance(cold, check).RiftFloor == 0, "rift-awake-warlord-does-not-lock-exit");
         hp = w.PlayerHealth;
         for (int i = 0; i < 12; i++) w.Step();
-        check(w.PlayerHealth < hp && !boss.RiftWarning, "rift-phase-two-wave-resolves");
+        check(hp - w.PlayerHealth == w.DamageAfterProtection(170) && !boss.RiftWarning, "rift-phase-two-wave-resolves");
         RiftAttack(w, boss, 3);
         RiftWait(w, () => boss.RiftWarningTicks == 7, "warlord combo");
         hp = w.PlayerHealth;
@@ -387,7 +387,7 @@ internal static class NordwechselTests
         {
             check(boss.RiftWarningTicks == 7 && boss.RiftPhase == 3, "rift-phase-three-warning-" + hit);
             for (int i = 0; i < 7; i++) w.Step();
-            check(w.PlayerHealth < hp && boss.RecoveryTicksLeft == (hit == 2 ? 11 : 3),
+            check(hp - w.PlayerHealth == w.DamageAfterProtection(95) && boss.RecoveryTicksLeft == (hit == 2 ? 11 : 3),
                 "rift-phase-three-distinct-hit-recovery-" + hit);
             hp = w.PlayerHealth;
             if (hit != 2) RiftWait(w, () => boss.RiftWarning, "warlord follow-up");
