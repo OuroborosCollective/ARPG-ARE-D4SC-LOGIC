@@ -199,16 +199,13 @@ namespace AreArpg.PlayMode.Tests
             PlaceHero(route.ForwardX, route.ForwardZ);
             TravelStory(); yield return null;
             Assert.IsTrue(Game.InImmergruen, "The long road leads into Immergrün");
+            Assert.AreSame(NativeJourneyMaps, ArenaRuntime.WithImmergruenCastleBytes(NativeJourneyMaps, new byte[] { 1, 2 }, "map invalid"), "A corrupt optional castle cannot discard the valid journey catalog");
             var streets = (ImmergruenLayout)Game.JourneyGeometry;
             Assert.IsTrue(streets.HasGate, "The city's bake names the castle gate");
             Assert.IsNotNull(GameObject.Find("Woodland_Passage_Burgtor"), "The castle gate is marked as a way in");
-            // A player walks up to the gate: the nearest spot where he can stand, within the passage's reach.
-            long standX = 0, standZ = 0, best = long.MaxValue;
-            for (long dz = -ArenaSimulation.PassageRadiusMm; dz <= ArenaSimulation.PassageRadiusMm; dz += 250)
-                for (long dx = -ArenaSimulation.PassageRadiusMm; dx <= ArenaSimulation.PassageRadiusMm; dx += 250)
-                    if (dx * dx + dz * dz < best && dx * dx + dz * dz <= ArenaSimulation.PassageRadiusMm * ArenaSimulation.PassageRadiusMm && streets.CanStand(streets.GateX + dx, streets.GateZ + dz))
-                    { best = dx * dx + dz * dz; standX = streets.GateX + dx; standZ = streets.GateZ + dz; }
-            Assert.AreNotEqual(long.MaxValue, best, "The castle gate can be reached on foot");
+            // Search the actual walked map from the arrival; a point behind a wall is not sufficient.
+            Assert.IsTrue(TryReachTownGate(streets, Game.PlayerXmm, Game.PlayerZmm, out long standX, out long standZ),
+                "A connected walkable route leads from the city arrival to within the castle gate's passage radius");
             // Stepping to the gate by day takes him in, as every passage of the journey does.
             PlaceHero(standX, standZ);
             typeof(ArenaRuntime).GetMethod("StreamImmergruen", Flags).Invoke(_runtime, new object[] { true });
@@ -223,6 +220,9 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Any(t => t.name.StartsWith("Immergruen_Tile_")), "No city tile streams in inside the castle");
             var burg = GameObject.Find("Immergruen_Burg");
             Assert.IsNotNull(burg, "The castle's own scene root");
+            Assert.That(RenderSettings.fogDensity, Is.EqualTo(.004f).Within(1e-5f), "The castle keeps its own stone haze");
+            Assert.AreEqual(FogMode.ExponentialSquared, RenderSettings.fogMode);
+            Assert.IsNotNull(RenderSettings.skybox, "The roofless hall retains Immergrün daylight");
             Assert.AreEqual(0, burg.GetComponentsInChildren<Collider>().Length, "The Core owns collision");
             Assert.IsNotNull(GameObject.Find("Woodland_Passage_Zur Stadt"), "The way back to the city is marked");
             bool publishedHall = ImmergruenCastle.IsPublished(NativeJourneyMaps.Castle);
@@ -276,9 +276,43 @@ namespace AreArpg.PlayMode.Tests
             Assert.Greater(city.transform.childCount, 0);
         }
 
+        private static bool TryReachTownGate(ImmergruenLayout streets, long startX, long startZ, out long standX, out long standZ)
+        {
+            standX = standZ = 0;
+            int Cell(long v) => (int)((v - streets.OriginMm + streets.CellMm / 2) / streets.CellMm);
+            int sx = Cell(startX), sz = Cell(startZ), size = streets.Size;
+            if (!streets.IsFloor(sx, sz)) return false;
+            var seen = new bool[size * size];
+            var queue = new Queue<(int x, int z)>();
+            queue.Enqueue((sx, sz)); seen[sz * size + sx] = true;
+            long reachSquared = ArenaSimulation.PassageRadiusMm * ArenaSimulation.PassageRadiusMm;
+            int[] dx = { 1, -1, 0, 0 }, dz = { 0, 0, 1, -1 };
+            while (queue.Count > 0)
+            {
+                var cell = queue.Dequeue();
+                long x = streets.Centre(cell.x), z = streets.Centre(cell.z);
+                long gx = x - streets.GateX, gz = z - streets.GateZ;
+                if (gx * gx + gz * gz <= reachSquared && streets.CanStand(x, z))
+                {
+                    standX = x; standZ = z; return true;
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    int nx = cell.x + dx[i], nz = cell.z + dz[i];
+                    if (!streets.IsFloor(nx, nz) || seen[nz * size + nx]) continue;
+                    long nextX = streets.Centre(nx), nextZ = streets.Centre(nz);
+                    if (!streets.CanStand(nextX, nextZ) || !streets.HasSight(x, z, nextX, nextZ)) continue;
+                    seen[nz * size + nx] = true; queue.Enqueue((nx, nz));
+                }
+            }
+            return false;
+        }
+
         private static void AssertImmergruenDaylight(float day)
         {
             Assert.IsNotNull(RenderSettings.skybox, "The city has the world sky");
+            Assert.AreEqual(FogMode.ExponentialSquared, RenderSettings.fogMode, "Night must retain the city tile concealment");
+            Assert.That(RenderSettings.fogDensity, Is.EqualTo(.016f).Within(1e-5f));
             Assert.AreEqual(day, RenderSettings.skybox.GetFloat("_Daylight"), 1e-3f, "Sky daylight");
             var sun = RenderSettings.sun;
             Assert.IsNotNull(sun);

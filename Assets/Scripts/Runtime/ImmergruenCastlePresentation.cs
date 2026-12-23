@@ -33,7 +33,19 @@ namespace AreArpg.UnityClient
             var asset = Resources.Load<TextAsset>("ARE/JourneyMaps/" + ImmergruenCastle.MapAsset);
             if (catalog?.City == null || asset == null) return catalog;
             var manifest = Resources.Load<TextAsset>(ImmergruenCastleArtRoot + "manifest");
-            return WithImmergruenCastle(catalog, ForgedWorldMap.FromBytes(asset.bytes), manifest != null ? manifest.text : null);
+            return WithImmergruenCastleBytes(catalog, asset.bytes, manifest != null ? manifest.text : null);
+        }
+
+        /// <summary>A corrupt optional castle bake must not disable the otherwise valid journey catalog.</summary>
+        public static JourneyMapCatalog WithImmergruenCastleBytes(JourneyMapCatalog catalog, byte[] bytes, string manifest)
+        {
+            if (catalog?.City == null || bytes == null) return catalog;
+            try { return WithImmergruenCastle(catalog, ForgedWorldMap.FromBytes(bytes), manifest); }
+            catch (System.FormatException ex)
+            {
+                Debug.LogWarning("Immergrün optional castle map ignored: " + ex.Message);
+                return catalog;
+            }
         }
 
         private void BuildImmergruenCastleScenery()

@@ -161,6 +161,14 @@ namespace AreArpg.UnityClient
                 _worldSkyMaterial.SetVector("_SunDirection", new Vector4(sunDirection.x, sunDirection.y, sunDirection.z, 0f));
                 if (road) _worldSkyMaterial.SetVector("_SunTearDirection", new Vector4(sunDirection.x, sunDirection.y, sunDirection.z, ImmergruenTearRadius));
             }
+            // City streaming concealment stays active after the last sunlight. The castle has its own stone haze.
+            if (city && !_game.InImmergruenCastle)
+            {
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogColor = Color.Lerp(new Color(.10f, .12f, .17f), new Color(.68f, .79f, .90f), day);
+                RenderSettings.fogDensity = .016f;
+            }
             if (!city || day <= 0f) return;
             _worldSkyMaterial?.SetFloat("_CloudAmount", reduced ? 0f : Mathf.Lerp(.94f, .55f, day));
             if (_sun != null)
@@ -176,11 +184,7 @@ namespace AreArpg.UnityClient
             foreach (var backdrop in _worldSkyBackdrops) if (backdrop != null) backdrop.SetDaylight(day);
             RefreshVillageLights(day, reduced);
             RefreshHeroLight(1f - day);
-            // The city's haze: bright day air that hides where the shown tiles end, dark blue at night.
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Color.Lerp(new Color(.10f, .12f, .17f), new Color(.68f, .79f, .90f), day);
-            RenderSettings.fogDensity = .016f;
+
         }
 
 
@@ -347,6 +351,9 @@ namespace AreArpg.UnityClient
                         Destroy(tile.gameObject); _immergruenTiles.Remove(key); _immergruenTileLod.Remove(key); released = true;
                     }
                     else if (tile != null && distance > ImmergruenHideMetres && tile.gameObject.activeSelf) tile.gameObject.SetActive(false);
+                    else if (tile != null && tile.gameObject.activeSelf)
+                        // Visible tiles retained by the 64–88 m hysteresis still need their current LOD and shadow band.
+                        ApplyImmergruenTileLod(key, tile, distance);
                 }
             if (released && Time.unscaledTime >= _immergruenNextUnload)
             {

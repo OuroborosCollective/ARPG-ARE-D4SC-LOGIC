@@ -226,10 +226,14 @@ namespace AreArpg.UnityClient
             RefreshVillageLights(0f,reduced);
             RefreshHeroLight(1f);
             Shader.SetGlobalColor(WorldTintId,new Color(.28f,.33f,.46f,1f));
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(.10f,.12f,.17f);
-            RenderSettings.fogDensity = expedition ? .0045f : .003f;
+            // The castle has authored stone haze; daylight must not replace it.
+            if (!_game.InImmergruenCastle)
+            {
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.Exponential;
+                RenderSettings.fogColor = new Color(.10f,.12f,.17f);
+                RenderSettings.fogDensity = expedition ? .0045f : .003f;
+            }
             ApplyImmergruenSky(phase, reduced, moon);
         }
 
