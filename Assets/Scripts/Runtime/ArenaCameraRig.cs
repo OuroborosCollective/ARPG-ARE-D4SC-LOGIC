@@ -32,6 +32,8 @@ namespace AreArpg.UnityClient
         public bool Automatic { get { return !_manual; } }
         /// <summary>Heading the camera looks along, in degrees clockwise from world north (+Z).</summary>
         public float Yaw { get { return _yaw; } }
+        /// <summary>The visible heading used by navigation; the orbit solver stays on the nominal yaw.</summary>
+        public float ViewYaw => transform.eulerAngles.y;
         /// <summary>The smoothed world point the camera looks at.</summary>
         public Vector3 FocusPoint { get { return _focus; } }
         private float MinimumDistance { get { return _entryProfile ? 2.2f : 7f; } }
@@ -275,12 +277,21 @@ namespace AreArpg.UnityClient
             float halfDepth = Mathf.Abs(forward.x) * e.x + Mathf.Abs(forward.z) * e.z;
             float gap = Mathf.Max(0f, Mathf.Abs(Vector3.Dot(delta, forward)) - halfDepth);
             float clearance = halfWidth + .12f;
-            // Keep the preferred side only when it has room along the obstacle, not just at the current eye.
-            if (LensBlocked(box.center + right * (side * clearance) + Vector3.up * delta.y))
-                side = -side;
-            float needed = clearance - side * lateral - .5f * gap;
-            if (needed > 0f && (Mathf.Sign(_sidestep) != side || needed > Mathf.Abs(_sidestep)))
-                _sidestep = side * needed;
+            float Offset(float direction)
+            {
+                float required = Mathf.Max(0f, clearance - direction * lateral - .5f * gap);
+                float carried = Mathf.Sign(_sidestep) == direction ? Mathf.Abs(_sidestep) : 0f;
+                return direction * Mathf.Max(required, carried);
+            }
+            bool ClearSide(float direction, float offset) =>
+                !LensBlocked(box.center + right * (direction * clearance) + Vector3.up * delta.y) &&
+                !LensBlocked(eye + right * offset);
+
+            float candidate = Offset(side);
+            if (ClearSide(side, candidate)) { _sidestep = candidate; return; }
+            float opposite = Offset(-side);
+            if (ClearSide(-side, opposite)) _sidestep = opposite;
+            // Do not flip repeatedly if both sides are blocked. PlaceCamera still safeguards the final lens position.
         }
 
         private bool LensBlocked(Vector3 eye)

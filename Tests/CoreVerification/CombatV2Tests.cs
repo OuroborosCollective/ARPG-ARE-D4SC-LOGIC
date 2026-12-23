@@ -193,7 +193,7 @@ public static class CombatV2Tests
             check(world.ActivateSkill(slot).Activated && world.CurrentTick == ended && world.ActionSequence == 2,
                 "haste-next-real-action-at-effective-end-" + sample.Item1 + "-" + slot);
         }
-        check(CombatV2Rules.Revision == 9, "haste-action-rule-revision-is-explicit");
+        check(CombatV2Rules.Revision == 10, "haste-action-rule-revision-is-explicit");
     }
 
     private static void HasteKeepsTwoTickRecoveryInputs(Action<bool, string> check)
@@ -1375,7 +1375,7 @@ public static class CombatV2Tests
         for (int i = 0; i < 6; i++) w.Step();
         check(w.PlayerHealth == hp, "combat-v2-ghoul-seven-windup-ticks");
         w.Step();
-        check(w.PlayerHealth == hp - 40 && ghoul.AttackCooldownTicks > 0, "combat-v2-ghoul-hits-on-its-impact-tick");
+        check(w.PlayerHealth == hp - 144 && ghoul.AttackCooldownTicks > 0, "combat-v2-ghoul-hits-on-its-impact-tick");
         var s = V2World(19, out _);
         var slow = s.Monsters[0];
         slow.Kind = 1; slow.Xmm = s.PlayerXmm + 1000; slow.Zmm = s.PlayerZmm; slow.AttackCooldownTicks = 0; slow.Health = slow.MaxHealth = 5000;

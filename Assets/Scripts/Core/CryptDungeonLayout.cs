@@ -12,7 +12,7 @@ namespace AreArpg.Core
         private readonly MonsterState[] _spawns;
         private readonly (long x,long z)[] _chests=new (long,long)[ChestSlots];
         public int Depth { get; }
-        /// <summary>Chest places: 0 and 1 in rooms; 2 the chest of the burial vault (layout revision 3 only).</summary>
+        /// <summary>Chest places: 0 and 1 in rooms; 2 the chest of the burial vault (layout revision 3 onwards).</summary>
         public const int ChestSlots = 3, VaultChestIndex = 2;
         public int ChestMask { get; private set; }
         public int MonsterCount { get { return _spawns.Length; } }
@@ -129,7 +129,7 @@ namespace AreArpg.Core
         public MonsterState Monster(int index)
         {
             var m=_spawns[index];
-            return new MonsterState {Id=m.Id,Kind=m.Kind,Family=m.Family,Role=m.Role,Xmm=m.Xmm,Zmm=m.Zmm,PreviousXmm=m.Xmm,PreviousZmm=m.Zmm,Health=m.Health,MaxHealth=m.MaxHealth};
+            return new MonsterState {Id=m.Id,DefinitionId=m.DefinitionId,Kind=m.Kind,Family=m.Family,Role=m.Role,Xmm=m.Xmm,Zmm=m.Zmm,PreviousXmm=m.Xmm,PreviousZmm=m.Zmm,Health=m.Health,MaxHealth=m.MaxHealth};
         }
     }
 }

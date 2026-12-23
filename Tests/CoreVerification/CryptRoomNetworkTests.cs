@@ -93,12 +93,12 @@ internal static class CryptRoomNetworkTests
         var archer = CryptDungeonLayout.Create(5UL, 1, 2).Monster(1);
         require(archer.Role == MonsterRole.Ranged && archer.TryReadSavedCooldown(30) && !archer.TryReadSavedCooldown(31), "roomnet-saved-archer-cooldown-is-bounded-by-its-role");
 
-        // Saves: a new run writes token 3 and reads it back unchanged; the fixed first crypt (token 2) keeps loading.
+        // Saves: a new run writes token 6 and reads it back unchanged; the fixed first crypt (token 2) keeps loading.
         var w = CryptDungeonTests.Enter();
         var d = w.Progression.Dungeon;
-        require(d.LayoutRevision == CryptDungeonLayout.BurialVaultRevision && d.Current.Layout.HasGate && d.Token().StartsWith("5;", StringComparison.Ordinal), "roomnet-new-run-uses-the-room-network");
+        require(d.LayoutRevision == CryptDungeonLayout.ReaverRevision && d.Current.Layout.HasGate && d.Token().StartsWith("6;", StringComparison.Ordinal), "roomnet-new-run-uses-the-room-network");
         require(CharacterProgression.TryLoad(w.Progression.SaveString(), out var loaded) && loaded.SaveString() == w.Progression.SaveString() &&
-                loaded.Dungeon.LayoutRevision == CryptDungeonLayout.BurialVaultRevision, "roomnet-save-roundtrip");
+                loaded.Dungeon.LayoutRevision == CryptDungeonLayout.ReaverRevision, "roomnet-save-roundtrip");
         var old = new CryptDungeonState(4242UL, 1);
         string oldToken = "2;1;1;0;4242;1;0;" + string.Join("^", Enumerable.Range(1, 3).Select(depth =>
             "0~" + string.Join("/", old.Floor(depth).Monsters.Select(m => m.Xmm + "," + m.Zmm + "," + m.MaxHealth + ",0,0")) + "~"));

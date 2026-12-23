@@ -107,10 +107,9 @@ namespace AreArpg.Core
             if (depth != FinalCryptDepth) return false;
             if (flags == (FinalCryptFlag | BossFlag)) return enemyId == RattlerEnemyId && kind == 2;
             if (flags != FinalCryptFlag) return false;
-            // Either crypt revision: the fixed rooms of old runs or the room network of new runs (#223). Revision 3 adds
-            // only the empty burial vault to revision 2 and places the same creatures. The save reader still binds every
-            // receipt to a creature of the floor it was saved with.
-            for (int revision = 1; revision <= 2; revision++)
+            // Revision 4 retains every network spawn of 2 and 3, plus the Warlord. The floor
+            // reader also requires the killed creature to exist in that run's own revision.
+            foreach (int revision in new[] { CryptDungeonLayout.FixedRevision, CryptDungeonLayout.ReaverRevision })
             {
                 var layout = CryptDungeonLayout.Create(seed, FinalCryptDepth, revision);
                 for (int i = 0; i < layout.MonsterCount; i++)

@@ -86,6 +86,12 @@ namespace AreArpg.Core
         private void ReceiveCreatureHit(MonsterState enemy, int amount, bool committed = false)
         {
             int prior = PlayerHealth;
+            // On the ash road a bear and two patrols can strike in the same roll window.
+            // Keep the patrols' original pressure only while they are fighting alongside the bear.
+            bool jointFight = Progression.EntryAct == 3 && Progression.Road.Started &&
+                !Progression.Road.Bear.IsDead && Monsters.Contains(Progression.Road.Bear);
+            if (CombatV2 && !jointFight)
+                amount = CombatRules.CreatureBlow(enemy.Role, enemy.Kind, amount, Progression.WornProtectionBp, forestRoute: InForest);
             ReceiveHit(amount, true, enemy.Xmm, enemy.Zmm);
             LearnCreatureHit(enemy, prior - PlayerHealth, committed);
         }

@@ -309,13 +309,21 @@ namespace AreArpg.PlayMode.Tests
             trimmed.extents = Vector3.Scale(mesh.extents, new Vector3(.8f, 1f, .8f));
             var wall = new Bounds(new Vector3(wallSide * 1.8f, 1f, -2.5f), new Vector3(2f, 6f, 4f));
             _rig.SetOccluders(new[] { trimmed, wall }, new[] { mesh, wall });
+            bool usedVisibleDetour = false;
             for (int i = 0; i < 30; i++)
             {
                 _rig.AdvancePresentation(dt);
                 Vector3 eye = _camera.transform.position;
                 Assert.IsFalse(mesh.Contains(eye), $"Inside untrimmed mesh at frame {i}: {eye}");
                 Assert.IsFalse(wall.Contains(eye), $"Inside neighbouring wall at frame {i}: {eye}");
+                Assert.AreEqual(0f, Mathf.DeltaAngle(_rig.ViewYaw, _camera.transform.eulerAngles.y), .01f);
+                if (Mathf.Abs(eye.x) > .05f)
+                {
+                    Assert.Less(eye.x * wallSide, 0f, "The lens should use the open side");
+                    usedVisibleDetour |= Mathf.Abs(Mathf.DeltaAngle(_rig.Yaw, _rig.ViewYaw)) > .1f;
+                }
             }
+            Assert.IsTrue(usedVisibleDetour, "Navigation heading must follow the actual detour, not the nominal orbit");
             Assert.Greater(_camera.transform.position.z, mesh.max.z);
         }
 

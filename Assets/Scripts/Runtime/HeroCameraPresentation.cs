@@ -28,7 +28,7 @@ namespace AreArpg.UnityClient
         {
             if (_cameraRig != null) _cameraRig.SetMovementIntent(x);
             if (_cameraRig == null || (x == 0 && z == 0)) return;
-            float yaw = _cameraRig.Yaw * Mathf.Deg2Rad, sin = Mathf.Sin(yaw), cos = Mathf.Cos(yaw);
+            float yaw = _cameraRig.ViewYaw * Mathf.Deg2Rad, sin = Mathf.Sin(yaw), cos = Mathf.Cos(yaw);
             float worldX = x * cos + z * sin, worldZ = z * cos - x * sin;
             // The Core clamps each axis before normalising; keep the turned direction inside that range.
             float scale = Mathf.Min(1f, 10000f / Mathf.Max(Mathf.Abs(worldX), Mathf.Abs(worldZ), 1f));

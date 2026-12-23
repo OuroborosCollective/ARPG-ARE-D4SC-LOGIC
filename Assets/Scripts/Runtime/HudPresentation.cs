@@ -569,7 +569,7 @@ namespace AreArpg.UnityClient
         private void UpdateMinimap()
         {
             const float PerMetre = 3.6f, Radius = 70f;
-            float yaw = _cameraRig != null ? _cameraRig.Yaw : 0f;
+            float yaw = _cameraRig != null ? _cameraRig.ViewYaw : 0f;
             _hudMinimapDots.localEulerAngles = new Vector3(0f, 0f, yaw);
             float rim = _hudNorth.parent is RectTransform ring ? ring.rect.height * 0.5f - 9f : 73f;
             _hudNorth.anchoredPosition = new Vector2(-Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)) * rim;
