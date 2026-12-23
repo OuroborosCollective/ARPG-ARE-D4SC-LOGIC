@@ -1075,12 +1075,25 @@ namespace AreArpg.UnityClient
             Transform root = Shape(primitive, "Enemy_" + monster.Id,
                 new Vector3(monster.Xmm / 1000f, scale.y * 0.6f, monster.Zmm / 1000f), scale, color);
             _monsterVisuals.Add(monster.Id, root);
-            if (_game.InImmergruen && monster.Id >= ArenaSimulation.CityGuardFirstId && monster.Id < ArenaSimulation.CityGuardFirstId + ArenaSimulation.CityGuardCount &&
-                (PassiveArtVisuals.TryBindGrounded(root, "ImmergruenGuard", 0f) ||   // the owner's knight (10 December 2026)
-                 PassiveArtVisuals.TryBindGrounded(root, monster.Id % 2 == 0 ? "Guard1" : "Guard0", 0f))) { }   // the city watch (Torschluss)
-            else if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
-                PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
-            BindRoleArt(root, monster.Role);
+            // Only a named crypt actor owns the generic rig. Unnamed monsters of the same
+            // combat role keep their original bodies and equipment, including in older saves.
+            string reaver = _entryProfile && _game.InDungeon
+                ? monster.DefinitionId switch
+                {
+                    MonsterCatalog.GravebornRavager => "GravebornRavager",
+                    MonsterCatalog.SkullhornReaver => "SkullhornReaver",
+                    MonsterCatalog.DreadclawWarlord => "DreadclawWarlord",
+                    _ => null
+                } : null;
+            if (reaver == null || !PassiveArtVisuals.TryBindGrounded(root, reaver, 0f))
+            {
+                if (_game.InImmergruen && monster.Id >= ArenaSimulation.CityGuardFirstId && monster.Id < ArenaSimulation.CityGuardFirstId + ArenaSimulation.CityGuardCount &&
+                    (PassiveArtVisuals.TryBindGrounded(root, "ImmergruenGuard", 0f) ||   // the owner's knight (10 December 2026)
+                     PassiveArtVisuals.TryBindGrounded(root, monster.Id % 2 == 0 ? "Guard1" : "Guard0", 0f))) { }   // the city watch (Torschluss)
+                else if (!_entryProfile || !PassiveArtVisuals.TryBindGrounded(root, "EntryEnemy" + monster.Kind, 0f))
+                    PassiveArtVisuals.TryBind(root, "Enemy" + monster.Kind);
+                BindRoleArt(root, monster.Role);
+            }
             RegisterActorMotion(root);
             // The blockout crown marks the earlier stand-in only; a figure with clips of its own is the Ember Warden already.
             if (monster.Kind == 3 && EnemyClipsOf(monster.Id, root).Controllers.Length == 0)

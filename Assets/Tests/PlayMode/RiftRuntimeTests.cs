@@ -149,7 +149,9 @@ namespace AreArpg.PlayMode.Tests
             RiftRing(destroyer, 14, 3600);
             yield return RiftFrame(destroyer, duel, "05-destroyer");
             RiftFight(destroyer);
-            Assert.IsTrue(Game.LootOnGround);
+            // The Destroyer awards ore directly; its ordinary gear and supply rolls may both miss.
+            Assert.AreEqual(ore + 1, Game.Progression.Crafting.MaterialCount(MaterialKind.Runenerz),
+                "The guaranteed ore is credited once at the kill, even without a ground drop.");
             if (!duel) yield return RestartRift();
             RiftPickup();
             if (duel) yield return RestartRift();
@@ -190,7 +192,9 @@ namespace AreArpg.PlayMode.Tests
                 yield return RiftFrame(boss, true, "09-combo");
                 RiftFight(boss);
                 Assert.IsFalse(Find("Rift_Awakened").activeInHierarchy);
-                Assert.IsTrue(Game.LootOnGround);
+                Assert.IsTrue(Game.LootOnGround, "The Warlord guarantees a boss drop.");
+                yield return RestartRift();
+                Assert.IsTrue(Game.LootOnGround, "The uncollected boss drop survives the restart.");
                 RiftPickup();
             }
             else Assert.IsFalse(Game.RiftBossAwake || boss.IsDead);

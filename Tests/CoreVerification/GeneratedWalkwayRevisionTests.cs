@@ -273,7 +273,7 @@ internal static class GeneratedWalkwayRevisionTests
         int missing = 0;
         for (ulong seed = 0; seed < 6000; seed++) for (int depth = 1; depth <= 4; depth++) if (!CryptDungeonLayout.Create(new DeterministicRng(seed).Next64(), depth, 3).HasBurialVault) missing++;
         require(missing == 0, "walkway-burial-vault-on-every-floor-of-24000-sampled-layouts");
-        require(Throws(() => CryptDungeonLayout.Create(1, 1, 0)) && Throws(() => CryptDungeonLayout.Create(1, 1, 4)) && !CryptDungeonLayout.IsKnownRevision(4),
+        require(Throws(() => CryptDungeonLayout.Create(1, 1, 0)) && Throws(() => CryptDungeonLayout.Create(1, 1, 5)) && !CryptDungeonLayout.IsKnownRevision(5),
             "walkway-unknown-crypt-revision-throws");
     }
 
@@ -332,17 +332,20 @@ internal static class GeneratedWalkwayRevisionTests
 
         var fresh = CryptDungeonTests.Enter();
         var d = fresh.Progression.Dungeon; string token = d.Token();
-        require(d.LayoutRevision == 3 && Enumerable.Range(1, d.FloorCount).All(i => d.Floor(i).Layout.HasBurialVault) && token.StartsWith("5;", StringComparison.Ordinal),
+        require(d.LayoutRevision == 4 && Enumerable.Range(1, d.FloorCount).All(i => d.Floor(i).Layout.HasBurialVault) && token.StartsWith("6;", StringComparison.Ordinal),
             "walkway-new-crypt-run-carries-the-burial-vault");
-        require(CryptDungeonState.TryRead(token, fresh.Progression.EntryAct, out var back) && back.Token() == token && back.LayoutRevision == 3, "walkway-new-crypt-token-roundtrip");
+        require(CryptDungeonState.TryRead(token, fresh.Progression.EntryAct, out var back) && back.Token() == token && back.LayoutRevision == 4, "walkway-new-crypt-token-roundtrip");
         string Swap(string head) => head + token.Substring(token.IndexOf(';'));
-        require(CryptDungeonState.TryRead(Swap("4"), fresh.Progression.EntryAct, out var asTwo) && asTwo.LayoutRevision == 2 && !asTwo.Current.Layout.HasBurialVault,
+        string prior = CryptReaverTests.BeforeReavers;
+        require(CryptDungeonState.TryRead(prior, 6, out var asThree) && asThree.LayoutRevision == 3 &&
+            asThree.Current.Layout.HasBurialVault && asThree.Token() == prior, "walkway-prior-vault-token-keeps-the-original-roster");
+        require(CryptDungeonState.TryRead("4" + prior.Substring(1), fresh.Progression.EntryAct, out var asTwo) && asTwo.LayoutRevision == 2 && !asTwo.Current.Layout.HasBurialVault,
             "walkway-crypt-token-four-means-the-network-without-vault");
-        require(new[] { "6", "0", "05", "" }.All(h => !CryptDungeonState.TryRead(Swap(h), fresh.Progression.EntryAct, out _)), "walkway-unknown-crypt-token-versions-rejected");
+        require(new[] { "7", "0", "05", "06", "", "4", "5" }.All(h => !CryptDungeonState.TryRead(Swap(h), fresh.Progression.EntryAct, out _)), "walkway-unknown-crypt-token-versions-rejected");
 
         // An old network run that ends lays its next run with the vault.
         p.Dungeon.NextRun();
-        require(p.Dungeon.LayoutRevision == 3 && p.Dungeon.Current.Layout.HasBurialVault && p.Dungeon.Token().StartsWith("5;", StringComparison.Ordinal),
+        require(p.Dungeon.LayoutRevision == 4 && p.Dungeon.Current.Layout.HasBurialVault && p.Dungeon.Token().StartsWith("6;", StringComparison.Ordinal),
             "walkway-next-crypt-run-of-an-old-save-gets-the-burial-vault");
     }
 }

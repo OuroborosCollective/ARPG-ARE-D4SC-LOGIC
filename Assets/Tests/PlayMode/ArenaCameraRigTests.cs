@@ -259,6 +259,74 @@ namespace AreArpg.PlayMode.Tests
                 worstStep.ToString("F2") + " m");
         }
 
+        // #309: the distance limit alone missed frames with the lens inside the renderer.
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(120)]
+        public void CombatCameraPassesOutsideThePillarAtEveryFrame(int hz)
+        {
+            float dt = 1f / hz;
+            _rig.SetContext(false, true, false, Vector3.zero);
+            for (int i = 0; i < 2 * hz; i++) _rig.AdvancePresentation(dt);
+            var pillar = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                pillar.transform.position = new Vector3(0f, 1f, -2.5f);
+                pillar.transform.localScale = new Vector3(.8f, 6f, .8f);
+                Bounds box = pillar.GetComponent<Renderer>().bounds;
+                _rig.SetOccluders(new[] { box });
+                Vector3 previous = _camera.transform.position;
+                float maxStep = 0f, closest = float.PositiveInfinity;
+                int inside = 0;
+                for (int i = 0; i < hz / 2; i++)
+                {
+                    _rig.AdvancePresentation(dt);
+                    Vector3 eye = _camera.transform.position;
+                    if (box.Contains(eye)) inside++;
+                    closest = Mathf.Min(closest, Mathf.Sqrt(box.SqrDistance(eye)));
+                    maxStep = Mathf.Max(maxStep, Vector3.Distance(previous, eye));
+                    previous = eye;
+                }
+                string measured = $"hz={hz} inside={inside} maxStep={maxStep:F4} minGap={closest:F4} end={FocusDistance():F4}";
+                Debug.Log(measured);
+                Assert.AreEqual(0, inside, measured);
+                Assert.Less(maxStep, 36f * dt, measured);
+                Assert.Greater(_camera.transform.position.z, box.max.z, measured);
+                Assert.Less(Mathf.Abs(_camera.transform.position.x), .001f, measured);
+            }
+            finally { Object.DestroyImmediate(pillar); }
+        }
+
+        [TestCase(-1)]
+        [TestCase(1)]
+        public void PillarDetourKeepsTheEyeOutsideAdjacentStoneAndTheUntrimmedMesh(int wallSide)
+        {
+            const float dt = 1f / 60f;
+            _rig.SetContext(false, true, false, Vector3.zero);
+            for (int i = 0; i < 120; i++) _rig.AdvancePresentation(dt);
+            var mesh = new Bounds(new Vector3(0f, 1f, -2.5f), new Vector3(1.6f, 6f, 1.6f));
+            var trimmed = mesh;
+            trimmed.extents = Vector3.Scale(mesh.extents, new Vector3(.8f, 1f, .8f));
+            var wall = new Bounds(new Vector3(wallSide * 1.8f, 1f, -2.5f), new Vector3(2f, 6f, 4f));
+            _rig.SetOccluders(new[] { trimmed, wall }, new[] { mesh, wall });
+            bool usedVisibleDetour = false;
+            for (int i = 0; i < 30; i++)
+            {
+                _rig.AdvancePresentation(dt);
+                Vector3 eye = _camera.transform.position;
+                Assert.IsFalse(mesh.Contains(eye), $"Inside untrimmed mesh at frame {i}: {eye}");
+                Assert.IsFalse(wall.Contains(eye), $"Inside neighbouring wall at frame {i}: {eye}");
+                Assert.AreEqual(0f, Mathf.DeltaAngle(_rig.ViewYaw, _camera.transform.eulerAngles.y), .01f);
+                if (Mathf.Abs(eye.x) > .05f)
+                {
+                    Assert.Less(eye.x * wallSide, 0f, "The lens should use the open side");
+                    usedVisibleDetour |= Mathf.Abs(Mathf.DeltaAngle(_rig.Yaw, _rig.ViewYaw)) > .1f;
+                }
+            }
+            Assert.IsTrue(usedVisibleDetour, "Navigation heading must follow the actual detour, not the nominal orbit");
+            Assert.Greater(_camera.transform.position.z, mesh.max.z);
+        }
+
         private float FocusDistance() => Vector3.Distance(_camera.transform.position, _rig.FocusPoint);
 
         /// <summary>A 200-to-300-unit spread magnifies the hero; touch enumeration order is irrelevant.</summary>

@@ -15,6 +15,53 @@ namespace AreArpg.PlayMode.Tests
     public sealed partial class EntryJourneyRuntimeTests
     {
         [UnityTest]
+        public IEnumerator EntryBalanceTelegraphsWoundsAndSoftCaps()
+        {
+            _runtime.enabled = false;
+            Assert.IsTrue(Game.CombatV2);
+            var p = CharacterProgression.CreateEntryProfile();
+            Assert.IsTrue(p.UseCombatV2());
+            var fresh = new ArenaSimulation(127, p, 1, LootCatalog.Version4);
+            typeof(ArenaRuntime).GetMethod("InstallNewRun", Flags).Invoke(_runtime, new object[] { fresh, "Entry duel" });
+            Assert.AreSame(fresh, Game);
+            var ghoul = Game.Monsters[0];
+            ghoul.Xmm = Game.PlayerXmm + 900;
+            ghoul.Zmm = Game.PlayerZmm;
+            var hp = Game.PlayerHealth;
+            Assert.AreEqual(1200, hp);
+            for (int t = 0; t < 40 && ghoul.BossWindupTicks == 0; t++)
+            {
+                Game.Step();
+                Assert.AreEqual(hp, Game.PlayerHealth, "A waiting creature cannot deal damage");
+            }
+            Assert.AreEqual(7, ghoul.BossWindupTicks, "Observe the beginning of the committed swing");
+            for (int tick = 2; tick <= 7; tick++)
+            {
+                Game.Step();
+                Assert.AreEqual(hp, Game.PlayerHealth, "No damage during windup");
+                Assert.AreEqual(8 - tick, ghoul.BossWindupTicks);
+            }
+            Game.Step();
+            Debug.Log($"BALANCE_ENTRY tick={Game.CurrentTick} hp={hp}->{Game.PlayerHealth}");
+            Assert.AreEqual(144, hp - Game.PlayerHealth, "A telegraphed ghoul hit has to matter");
+            p.EarnExperience(CharacterProgression.RequiredExperienceForLevel(100));
+            for (int r = 1; r <= 99; r++)
+            {
+                Assert.IsTrue(p.TrySpendMastery(MasteryPath.Vitality));
+                if (r == 27) Assert.AreEqual(1740, Game.MaxPlayerHealth);
+                if (r == 50) Assert.AreEqual(1970, Game.MaxPlayerHealth);
+            }
+            Assert.AreEqual(2166, Game.MaxPlayerHealth);
+            Assert.AreEqual(hp - 144, Game.PlayerHealth, "A rank purchase never heals a wound");
+            Assert.IsTrue(CharacterProgression.TryLoad(Game.SaveHealthCheckpoint(), out var saved));
+            var resumed = new ArenaSimulation(saved.HealthCheckpointSeedOr(0), saved, 1, LootCatalog.Version4);
+            Assert.IsTrue(resumed.ResumeHealthCheckpoint());
+            Assert.AreEqual(Game.PlayerHealth, resumed.PlayerHealth);
+            Assert.AreEqual(Game.MaxPlayerHealth, resumed.MaxPlayerHealth);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator CryptBowHeavyAndMeleeRespectTheOpeningHealthBudget()
         {
             _runtime.enabled = false;

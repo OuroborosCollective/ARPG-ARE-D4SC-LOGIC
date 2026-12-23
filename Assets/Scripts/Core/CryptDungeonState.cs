@@ -36,7 +36,7 @@ namespace AreArpg.Core
         public BigInteger Run { get; private set; } = BigInteger.One;
         public bool NeedsNewRun { get; internal set; }
         /// <summary>1: the fixed rooms of the first crypt (saves before issue #223). 2: the room network (saves before the
-        /// burial vault). 3: the room network with its burial vault, laid for new runs (owner decision of 7 December 2026).</summary>
+        /// burial vault). 3: with the burial vault. 4: with an additional named creature on each main floor.</summary>
         public int LayoutRevision { get; private set; } = 1;
         /// <summary>
         /// Bonus floor (#188, owner decisions of 5 December 2026): a room-network run has a fourth floor with the ember
@@ -77,7 +77,15 @@ namespace AreArpg.Core
                 string flags = Network ? "~"+(floor.KeyTaken?"1":"0")+(floor.ShrineUsed?"1":"0")+(floor.PedestalSeen?"1":"0") : "";
                 floors.Add(floor.OpenChests.ToString(CultureInfo.InvariantCulture)+"~"+monsters+"~"+loot+flags);
             }
-            return (LayoutRevision==CryptDungeonLayout.BurialVaultRevision?"5;":Network?"4;":"2;")+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors)+
+            string version = LayoutRevision switch
+            {
+                CryptDungeonLayout.FixedRevision => "2;",
+                CryptDungeonLayout.RoomNetworkRevision => "4;",
+                CryptDungeonLayout.BurialVaultRevision => "5;",
+                CryptDungeonLayout.ReaverRevision => "6;",
+                _ => throw new InvalidOperationException("Unknown crypt roster")
+            };
+            return version+Depth+";"+UnlockedDepth+";"+Tick.ToString(CultureInfo.InvariantCulture)+";"+Seed.ToString(CultureInfo.InvariantCulture)+";"+Run.ToString(CultureInfo.InvariantCulture)+";"+(NeedsNewRun?"1":"0")+";"+string.Join("^",floors)+
                 (Network ? ";"+(BonusFloor?"1":"0")+";0" : ""); // the last field held a guarantee count for a few hours; always 0 now
         }
         private bool Network { get { return LayoutRevision>=CryptDungeonLayout.RoomNetworkRevision; } }
@@ -93,13 +101,23 @@ namespace AreArpg.Core
             result=null; var p=token.Split(';');
             // 2: fixed first crypt. 3: room network (#223). 4: room network with the bonus-floor decision (#188).
             // 5: as 4, with the burial vault of layout revision 3 (owner decision of 7 December 2026).
-            bool v4=p[0]=="4" || p[0]=="5", hasBonus=v4 && p.Length==10 && p[8]=="1";
+            // 6: keep the complete old groups and append exactly one named creature to floors I-III.
+            int revision = p[0] switch
+            {
+                "2" => CryptDungeonLayout.FixedRevision,
+                "3" => CryptDungeonLayout.RoomNetworkRevision,
+                "4" => CryptDungeonLayout.RoomNetworkRevision,
+                "5" => CryptDungeonLayout.BurialVaultRevision,
+                "6" => CryptDungeonLayout.ReaverRevision,
+                _ => 0
+            };
+            if (revision == 0) return false;
+            bool v4=p[0]=="4" || p[0]=="5" || p[0]=="6", hasBonus=v4 && p.Length==10 && p[8]=="1";
             int deepest=hasBonus?4:3;
-            if(p.Length!=(v4?10:8) || (p[0]!="2" && p[0]!="3" && !v4) || !Number(p[1],1,deepest,out var depth) || !Number(p[2],depth,deepest,out var unlocked) ||
+            if(p.Length!=(v4?10:8) || !Number(p[1],1,deepest,out var depth) || !Number(p[2],depth,deepest,out var unlocked) ||
                 !Unsigned(p[3],out var tick) || !Unsigned(p[4],out var seed) ||
                 !BigInteger.TryParse(p[5],NumberStyles.None,CultureInfo.InvariantCulture,out var run) || run<1 || run.ToString(CultureInfo.InvariantCulture)!=p[5] ||
                 (p[6]!="0" && p[6]!="1") || ((act==6 || act==7) && p[6]!="0") || (act==7 && depth!=3) || (act==6 && depth==3)) return false;
-            int revision=p[0]=="2"?CryptDungeonLayout.FixedRevision:p[0]=="5"?CryptDungeonLayout.BurialVaultRevision:CryptDungeonLayout.RoomNetworkRevision;
             // Version 4 carries the bonus decision. Its last field once held a guarantee count (0..8); it is read
             // tolerantly and ignored, since the owner decided against a guarantee.
             if(v4 && ((p[8]!="0" && p[8]!="1") || !Number(p[9],0,8,out _))) return false;

@@ -32,7 +32,11 @@ namespace AreArpg.PlayMode.Tests
             MoveStory(0, 24000); TravelStory(); yield return null;
             Assert.IsTrue(Game.InDungeon);
             var d = Game.Progression.Dungeon; var map = d.Current.Layout;
-            Assert.AreEqual(CryptDungeonLayout.BurialVaultRevision, d.LayoutRevision);
+            Assert.AreEqual(CryptDungeonLayout.ReaverRevision, d.LayoutRevision);
+            var prior = CryptDungeonLayout.Create(d.Seed, d.Depth, CryptDungeonLayout.BurialVaultRevision);
+            Assert.AreEqual(CryptDungeonLayout.BurialVaultRevision, prior.Revision);
+            Assert.AreEqual(prior.BurialVaultCellX, map.BurialVaultCellX);
+            Assert.AreEqual(prior.BurialVaultCellZ, map.BurialVaultCellZ);
             Assert.IsTrue(map.HasBurialVault, "A new run lays its vault");
             string save = Game.Progression.SaveString(); ulong hash = Game.ComputeWorldHash();
             DungeonProject(); yield return null;

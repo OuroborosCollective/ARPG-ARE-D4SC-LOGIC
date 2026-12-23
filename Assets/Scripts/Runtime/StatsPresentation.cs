@@ -100,7 +100,7 @@ namespace AreArpg.UnityClient
                     "Ruin +" + Percent(profile.RuinFocusBp), AshenUiTheme.Magic);
 
             StatRow(right.transform, rows, show, "Crit", new Rect(x1, top, colW, combatRowH), UiText.T("Krit"),
-                Percent(strike.CritChanceBp) + " ×" + CritMultiplier(), AshenUiTheme.Parchment);
+                Percent(strike.CritChanceBp) + " ×" + CritMultiplier(p), AshenUiTheme.Parchment);
             StatRow(right.transform, rows, show, "Hit", new Rect(x1, top + combatRowH, colW, combatRowH), UiText.T("Treffer"), Percent(p.WeaponAccuracyBp),
                 profile.CanMiss && p.WeaponAccuracyBp < 10000 ? AshenUiTheme.Ember : AshenUiTheme.Parchment);
             StatRow(right.transform, rows, show, "Tempo", new Rect(x1, top + 2f * combatRowH, colW, combatRowH), UiText.T("Tempo"),
@@ -149,9 +149,9 @@ namespace AreArpg.UnityClient
                            UiText.T(" aus Waffenkünsten · mit + auf Macht, Vitalität oder Entschlossenheit verteilen");
                 case "Might":
                     return UiText.T("Macht ") + p.TotalMightRank + ": +" + Percent(p.MightDamageBonusBp) +
-                           UiText.T(" Schaden für alle Angriffe · +1 % je Punkt, höchstens +100 %");
+                           (_game.CombatV2 ? UiText.T(" Schaden · ab 41 und 61 weniger Zuwachs") : UiText.T(" Schaden für alle Angriffe · +1 % je Punkt, höchstens +100 %"));
                 case "Vitality":
-                    return UiText.T("Vitalität ") + p.TotalVitalityRank + ": +" + p.VitalityHealthBonus + UiText.T(" Leben · +20 je Punkt");
+                    return UiText.T("Vitalität ") + p.TotalVitalityRank + ": +" + p.VitalityHealthBonus + (_game.CombatV2 ? UiText.T(" Leben · ab 28, 51 und 100 weniger Zuwachs") : UiText.T(" Leben · +20 je Punkt"));
                 case "Resolve":
                     return UiText.T("Entschlossenheit ") + p.TotalResolveRank + ": +" + p.ResolveHealBonus +
                            (_game.CombatV2 ? UiText.T(" Basisheilung für Wundschluss") : UiText.T(" Heilung für ") + SkillName(2)) + UiText.T(" · +10 je Punkt");
@@ -179,11 +179,12 @@ namespace AreArpg.UnityClient
                 case "Focus":
                     return UiText.T("Magiefokus: Ruin +") + Percent(profile.RuinFocusBp) + UiText.T(" Schadensanteil, solange der Stab angelegt ist · verfehlt nie");
                 case "Crit":
-                    return UiText.T("Kritischer Treffer: ") + Percent(new CombatStats(p, 0).CritChanceBp) + UiText.T(" Chance für ×") + CritMultiplier() +
-                           UiText.T(" Schaden · ") + profile.Name;
+                    return UiText.T("Kritischer Treffer: ") + Percent(new CombatStats(p, 0).CritChanceBp) + UiText.T(" Chance für ×") + CritMultiplier(p) +
+                           UiText.T(" Schaden · ") + profile.Name +
+                           (_game.CombatV2 ? UiText.T(" · Schwerer Nahkampftreffer gegen taumelnde Gegner ist kritisch.") : "");
                 case "Hit":
                     return profile.CanMiss
-                        ? UiText.T("Treffsicherheit ") + Percent(profile.Accuracy(0)) + UiText.T(" + 1,25 % je Bogenstufe (Stufe ") + p.WeaponMastery.Level(WeaponFamily.Bow) +
+                        ? UiText.T("Treffsicherheit ") + Percent(p.WeaponAccuracyBp) + UiText.T(" (Bogenstufe") + " " + p.WeaponMastery.Level(WeaponFamily.Bow) +
                           UiText.T("), 100 % ab Stufe 32 · Fehlschüsse verursachen nichts und trainieren nichts")
                         : profile.Name + UiText.T(" verfehlt nie");
                 case "Tempo":
@@ -215,7 +216,8 @@ namespace AreArpg.UnityClient
                    UiText.T(" · Macht ") + Percent(p.MightDamageBonusBp) + UiText.T(" · Ausrüstung") + " " + Percent(p.GearBonus(WeaponAffix.Power)) +
                    UiText.T(" · Waffenkunst ") + Percent(p.WeaponMasteryDamageBonusBp) + UiText.T(" · Disziplin ") + Percent(p.PracticeDamageBonusBp(slot)) +
                    (focus > 0 ? UiText.T(" · Magiefokus ") + Percent(focus) : "") +
-                   UiText.T("\nRitter ") + HitAndCrit(p, slot, 1) + UiText.T(" · Rüstung: Ghul −") + ArmorReduction(0) + UiText.T(", Ritter −") + ArmorReduction(1);
+                   UiText.T("\nRitter ") + HitAndCrit(p, slot, 1) +
+                   (p.CombatVersion >= 2 ? UiText.T(" · Nach Abwehr") : "") + UiText.T(" · Rüstung: Ghul −") + ArmorReduction(0) + UiText.T(", Ritter −") + ArmorReduction(1);
         }
 
         /// <summary>Exact preview of one hit without and with a critical, through the Core's own damage rule.</summary>
@@ -276,6 +278,6 @@ namespace AreArpg.UnityClient
                    UiText.T(" · bei Bruch ") + Percent(CombatV2Rules.GuardBreakChipBp) + UiText.T(" vor Rüstung") + (shield ? UiText.T(" · nur Einhandwaffen") : "");
         }
 
-        private static string CritMultiplier() => Percent(CombatRules.CriticalMultiplierBp / 100).Replace(" %", "");
+        private static string CritMultiplier(CharacterProgression p) => Percent(new CombatStats(p, 0).CriticalDamageBp / 100).Replace(" %", "");
     }
 }

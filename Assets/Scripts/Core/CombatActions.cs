@@ -24,9 +24,9 @@ namespace AreArpg.Core
     /// </summary>
     public static class CombatV2Rules
     {
-        // Revision 9 (#532) changes hit budgets, equipment grades, hunter support and monster decisions.
-        // Version-2 save tokens still load, but old and new combat replays must not share a rule identity.
-        public const int Revision = 9;
+        // Revision 10 changes defense, wound pressure, attribute scaling and stance punishments.
+        // The combat section remains readable. Replay hashes must identify the changed rules.
+        public const int Revision = 10;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         /// <summary>Revision 8: 2.34 m over 9 ticks (2.6 m/s) instead of 2.8 m over 8; the untouchable ticks 2 to 4 stay.</summary>
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 5, 25);

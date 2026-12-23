@@ -88,6 +88,9 @@ namespace AreArpg.Core
         public AshenCrypt.MemoryForge.NpcMind Mind { get; internal set; }
         public int Id;
         public int Kind; // 0: ghoul, 1: knight, 2: boss
+        /// <summary>Named catalog identity, assigned by the spawn definition. Unnamed creatures keep null.
+        /// Like role and family this is reconstructed from the saved layout, never supplied by a save.</summary>
+        public string DefinitionId { get; internal set; }
         /// <summary>Content family; Legacy for every monster spawned before roles existed.</summary>
         public MonsterFamily Family = MonsterFamily.Legacy;
         /// <summary>Explicit combat role; None keeps the legacy behaviour and world hash.</summary>
@@ -1157,7 +1160,7 @@ namespace AreArpg.Core
             if (CombatV2 && enemy.Kind == 5 && enemy.BossWindupTicks == 0 && enemy.AttackCooldownTicks > 0)
                 powerBp = checked(powerBp * 3);
             bool crit;
-            var stats = new CombatStats(Progression, slot, _primaryBaseTicks);
+            var stats = new CombatStats(Progression, slot, _primaryBaseTicks, enemy.Staggered);
             long damage = enemy.Role != MonsterRole.None
                 ? CombatRules.DamageWithArmor(stats, powerBp, RiftArmorBp(enemy), _rng, out crit, enemy.MaxHealth)
                 : CombatRules.Damage(stats, powerBp, enemy.Kind, _rng, out crit, enemy.MaxHealth);

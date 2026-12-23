@@ -693,7 +693,10 @@ namespace AreArpg.EditorTools
                     Vector3 v = vertices[i];
                     index = all.Count;
                     added.Add(i, index);
-                    all.Add(v + .008f * n + .002f * rear);
+                    // Leave the upper shell and visor untouched; give the low rear scalp
+                    // more margin inside the lining when the hero lowers into the idle pose.
+                    float lowerRear = 1f - Mathf.InverseLerp(face.min.y + .15f * face.size.y, face.center.y, v.y);
+                    all.Add(v + (.008f + .020f * lowerRear) * n + .002f * rear);
                     outNormals.Add(n);
                     outUv.Add(new Vector2(.5f, .5f) + new Vector2(v.x - face.center.x, v.y - face.center.y) * 2f);
                     outWeights.Add(new BoneWeight { boneIndex0 = Slot(HumanBodyBones.Head), weight0 = 1f });

@@ -104,6 +104,7 @@ internal static class CombatStatsTests
     public static void Run(Action<bool,string> require)
     {
         DropGrades(require);
+        SoulsBalanceTests.Run(require);
         OpeningDamage(require);
         var progress = new CharacterProgression();
         progress.AddWeaponUpgrade(int.MaxValue);

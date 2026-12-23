@@ -293,6 +293,9 @@ namespace AreArpg.Core
         /// </summary>
         internal void MoveToCurrentTiming(CharacterProgression p)
         {
+            // The watch token has no health version. Preserve all wounds below the live cap, and
+            // cap only the excess so a healthier old save cannot resume with less health.
+            HeroHealth = Math.Min(HeroHealth, CombatRules.MaximumHealth(p));
             if (!Revision7Timing) return;
             Revision7Timing = false;
             if (Action != 1) return;
@@ -368,7 +371,7 @@ namespace AreArpg.Core
                 !ulong.TryParse(parts[2], NumberStyles.AllowHexSpecifier, c, out ulong a) ||
                 !ulong.TryParse(parts[3], NumberStyles.AllowHexSpecifier, c, out ulong b) || (a | b) == 0) return false;
             for (int i = 0; i < v.Length; i++) if (!int.TryParse(fields[i], NumberStyles.AllowLeadingSign, c, out v[i])) return false;
-            if (v[0] < 1 || v[0] > CombatRules.MaximumHealth(p) || v[1] < -1 || v[1] >= hp.Length ||
+            if (v[0] < 1 || v[0] > CombatRules.PreviousHealth(p, p.NachtvesperPiecesWorn) || v[1] < -1 || v[1] >= hp.Length ||
                 v[4] < 0 || v[4] > LongestWatchWindup || v[5] < 0 || v[5] > LongestWatchRecovery || v[8] < 0 || v[8] > 2 || v[9] < 0 ||
                 (v[8] == 0) != (v[9] == 0) || v[10] < 0 || v[10] > CombatV2Rules.StaminaMax ||
                 v[11] < 0 || v[11] > CombatV2Rules.StaminaRegenDelayTicks) return false;

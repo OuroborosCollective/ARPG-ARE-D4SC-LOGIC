@@ -55,6 +55,28 @@ internal static class WildwoodFightTests
             !routeOnly.TryGetSection(FightSection, out _) && routeOnly.WildwoodFight == null,
             "wildwood-watch-section-route-without-fight-byte-identical");
 
+        // The unversioned watch section must not lose more life when the old hero had more.
+        var veteran = CharacterProgression.CreateEntryProfile();
+        require(veteran.UseCombatV2() && veteran.EnterVillage(), "wildwood-watch-legacy-wound-setup");
+        veteran.EarnExperience(CharacterProgression.RequiredExperienceForLevel(110));
+        for (int rank = 0; rank < 99; ++rank)
+            if (!veteran.TrySpendMastery(MasteryPath.Vitality)) throw new InvalidOperationException("Wildwood veteran vitality");
+        veteran.ResourceLandRoute = progress.ResourceLandRoute;
+        int cap = CombatRules.MaximumHealth(veteran);
+        int oldCap = CombatRules.PreviousHealth(veteran, veteran.NachtvesperPiecesWorn);
+        require(cap == 2166 && oldCap == 3180, "wildwood-watch-legacy-wound-caps");
+        foreach (int stored in new[] { cap - 1, cap, cap + 1, oldCap })
+        {
+            veteran.WildwoodFight = new WildwoodFightState(stored, 0x57494C44UL);
+            int expected = Math.Min(cap, stored);
+            require(CharacterProgression.TryLoad(veteran.SaveString(), out var resumed) &&
+                resumed.WildwoodFight?.HeroHealth == expected, "wildwood-watch-legacy-wound-preserves-" + stored);
+            string normalized = resumed.SaveString();
+            require(CharacterProgression.TryLoad(normalized, out var reloaded) &&
+                reloaded.WildwoodFight?.HeroHealth == expected && reloaded.SaveString() == normalized,
+                "wildwood-watch-legacy-wound-idempotent-" + stored);
+        }
+
         // Between two guards: no one engaged, one guard dead, one wounded. This is what a farm outing saves most often.
         int max = CombatRules.MaximumHealth(progress);
         var calm = new WildwoodFightState(max - 300, 0x57494C44UL);

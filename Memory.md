@@ -4405,3 +4405,7 @@ Gischt folgt dem Rad, die Flamme dem Queststand und die Figuren ihrer Situation.
 ### 2026-12-22 – Glutklamm mit freiwilligem Duell auf Ebene drei
 
 Der Dämon behält bei der Verwandlung seine Wunden. Der Jäger darf den Hellborn Warlord nicht in den Hauptweg ziehen. Beide Wege bestanden im Unity-Editor auf Pallisade, der zugehörige Quellstand bestand 35.055 Core-Prüfungen. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#glutklamm-20261222).
+
+### 2026-12-23 – Pallisade integriert Kampfregeln 10, Kryptagegner und Kamera
+
+Der Wald-Rückweg behält sein Trefferbudget mit höchstens 12,5 % zusätzlichem Schaden; Abwehr und der Bär bleiben unverändert. Drei neue Kryptagegner behalten Altspielstände; die Kamera prüft beide Ausweichseiten und meldet Eingabe und Minimap den sichtbaren Winkel. Original-Pallisade: 37.197 Core-Prüfungen im Play-Profil, 29/29 Kamera, 1/1 Balance und 1/1 Kryptagegner. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#pallisade-whole-integration-20261223).

@@ -379,6 +379,11 @@ Rückkehr nach Aschengrenze …	Returning to Aschengrenze …
 Zurück nach Wildwood	Back to Wildwood
 Mansion-Vorplatz betreten	Enter the mansion forecourt
 Zurück nach Aschengrenze	Back to Aschengrenze
+ Schaden · ab 41 und 61 weniger Zuwachs	 damage · smaller gains from 41 and 61
+ Leben · ab 28, 51 und 100 weniger Zuwachs	 health · smaller gains from 28, 51 and 100
+ (Bogenstufe	 (bow level
+ · Schwerer Nahkampftreffer gegen taumelnde Gegner ist kritisch.	 · Heavy melee hits against staggered foes are critical.
+ · Nach Abwehr	 · After defense
 
 # Herrenhaus / Nachtschreiber
 Aufheben:	Pick up:
@@ -399,11 +404,13 @@ Brief	Letter
 Kettenglied	Chain link
 Schlüssel	Key
 
+
 # Waystone travellers / Aschenzoll
 Karawanenwache	Caravan guard
 Wegkundige	Trail guide
 Das Frachtpult steht vor dem Unterstand. Lass den Fußweg neben den Schienen frei.	The freight desk is in front of the shelter. Keep the footpath beside the rails clear.
 Der westliche Weg führt zum Fährsteg nach Rotwellen. Hinter dem Hafen geht es am Nordtor weiter zur Klippenburg.	The west path leads to the ferry pier for Rotwellen. Beyond the harbour, take the north gate towards Klippenburg.
+
 
 # Huntress / Torgefälle
 Fährtensucherin	Tracker

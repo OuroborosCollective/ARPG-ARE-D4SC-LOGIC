@@ -50,7 +50,7 @@ internal static class BonusFloorTests
         var plain = Third(false);
         require(!plain.DungeonForwardOpen, "bonus-plain-run-ends-at-floor-three");
         var deep = Third(true);
-        require(deep.DungeonForwardOpen && deep.Progression.Dungeon.Token().StartsWith("5;", StringComparison.Ordinal), "bonus-run-opens-the-descent-after-the-rattler");
+        require(deep.DungeonForwardOpen && deep.Progression.Dungeon.Token().StartsWith("6;", StringComparison.Ordinal), "bonus-run-opens-the-descent-after-the-rattler");
         require(CharacterProgression.TryLoad(deep.Progression.SaveString(), out var kept) && kept.Dungeon.BonusFloor && kept.Dungeon.FloorCount == 4 &&
                 kept.SaveString() == deep.Progression.SaveString(), "bonus-decision-survives-the-save");
         CryptDungeonTests.WalkFight(deep, 0, 24000);
@@ -192,7 +192,11 @@ internal static class BonusFloorTests
         // Saves of earlier versions: token 3 loads without a bonus floor and stays loadable after the next save.
         string v4 = deep.Progression.Dungeon.Token();
         var p4 = v4.Split(';');
-        var v3Floors = p4[7].Split('^').Take(3).Select(f => f.Substring(0, f.Length - 1)).ToArray();
+        // V3 did not have the additional named enemies. Use the actual earlier room-network roster.
+        var legacy = new CryptDungeonState(deep.Progression.Dungeon.Seed, CryptDungeonLayout.RoomNetworkRevision);
+        for (int i = 1; i <= 3; i++)
+            foreach (var m in legacy.Floor(i).Monsters) { m.Health = 0; m.LootGranted = true; }
+        var v3Floors = legacy.Token().Split(';')[7].Split('^').Select(f => f.Substring(0, f.Length - 1)).ToArray();
         string v3 = "3;" + string.Join(";", p4.Skip(1).Take(6)) + ";" + string.Join("^", v3Floors);
         require(CryptDungeonState.TryRead(v3, 7, out var older) && !older.BonusFloor && older.FloorCount == 3 && older.Token().StartsWith("4;", StringComparison.Ordinal),
             "bonus-token-three-loads-without-bonus-floor");
