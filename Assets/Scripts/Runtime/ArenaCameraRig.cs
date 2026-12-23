@@ -21,12 +21,13 @@ namespace AreArpg.UnityClient
         private Transform _target;
         private Camera _lens;
         private float _defaultDistance, _framingDistance, _pitch, _idleSeconds, _dangerHold;
-        private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold;
+        private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold, _sidestep;
         private bool _entryProfile, _manual, _moving, _danger, _speaking;
         private bool _lateralInput;
         private Vector3 _focus, _speakerPosition;
         private Bounds? _wardenPulse;
         private Bounds[] _occluders = new Bounds[0];
+        private Bounds[] _lensBounds = new Bounds[0];
         public HeroFraming Framing { get; private set; }
         public bool Automatic { get { return !_manual; } }
         /// <summary>Heading the camera looks along, in degrees clockwise from world north (+Z).</summary>
@@ -102,7 +103,11 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>Tall scenery the camera must not sit behind; boxes are world-space and presentation-only.</summary>
-        public void SetOccluders(Bounds[] boxes) { _occluders = boxes ?? new Bounds[0]; }
+        public void SetOccluders(Bounds[] boxes, Bounds[] lensBounds = null)
+        {
+            _occluders = boxes ?? System.Array.Empty<Bounds>();
+            _lensBounds = lensBounds != null && lensBounds.Length == _occluders.Length ? lensBounds : _occluders;
+        }
 
         /// <summary>Camera-relative lateral input must not turn its own coordinate frame through follow.</summary>
         public void SetMovementIntent(long lateral) { _lateralInput = lateral != 0; }
@@ -215,7 +220,8 @@ namespace AreArpg.UnityClient
             SetInteractionFocus(null, false);
             _framingDistance = Distance; _pitch = ClampPitch(RestPitch + _pitchOffset); _focus = TargetFocus;
             Framing = _manual ? HeroFraming.Manual : HeroFraming.Travel;
-            _pullIn = _framingDistance - ClearDistance(out _);
+            _sidestep = 0f;
+            _pullIn = _framingDistance - ClearDistance(out _, out _);
             _releaseHold = 0;
             PlaceCamera();
         }
@@ -229,35 +235,93 @@ namespace AreArpg.UnityClient
 
         /// <summary>How far the camera may sit behind the focus before tall scenery would hide the hero; <paramref name="wide"/>
         /// tells whether the nearest obstruction is wider than a slim prop, such as a wall.</summary>
-        private float ClearDistance(out bool wide)
+        private float ClearDistance(out bool wide, out Bounds blocker)
         {
+            blocker = default;
             float clear = _framingDistance;
             wide = false;
             if (_occluders.Length == 0) return clear;
             var ray = new Ray(_focus, Quaternion.Euler(_pitch, _yaw, 0) * Vector3.back);
-            foreach (Bounds box in _occluders)
+            for (int i = 0; i < _occluders.Length; i++)
             {
+                Bounds box = _occluders[i];
                 if (box.Contains(_focus)) continue; // The hero stands inside it, e.g. a doorway or canopy.
                 float hit;
                 if (box.IntersectRay(ray, out hit) && hit < clear)
                 {
                     clear = hit;
+                    blocker = _lensBounds[i];
                     wide = Mathf.Max(box.size.x, box.size.z) > SlimPropFootprint;
                 }
             }
             return clear < _framingDistance ? Mathf.Max(clear - .25f, clear * .5f) : clear;
         }
 
+        // A capped radial pull can put the lens *inside* a pillar for several frames.
+        // Skirt the nearer side in the camera's horizontal plane. Start moving before the
+        // rear face, keep the same side across the centre line, then ease back to the axis.
+        private void SkirtPillar(Bounds box, float dt, bool passing)
+        {
+            float step = SlimPullInSpeed * .5f * dt;
+            _sidestep = Mathf.MoveTowards(_sidestep, 0f, step);
+            if (!passing) return;
+            Quaternion heading = Quaternion.Euler(0f, _yaw, 0f);
+            Vector3 right = heading * Vector3.right, forward = heading * Vector3.forward;
+            Vector3 eye = _focus - Quaternion.Euler(_pitch, _yaw, 0f) * Vector3.forward * (_framingDistance - _pullIn);
+            Vector3 delta = eye - box.center, e = box.extents;
+            float lateral = Vector3.Dot(delta, right);
+            float side = Mathf.Sign(_sidestep != 0f ? _sidestep : lateral);
+            float halfWidth = Mathf.Abs(right.x) * e.x + Mathf.Abs(right.z) * e.z;
+            float halfDepth = Mathf.Abs(forward.x) * e.x + Mathf.Abs(forward.z) * e.z;
+            float gap = Mathf.Max(0f, Mathf.Abs(Vector3.Dot(delta, forward)) - halfDepth);
+            float clearance = halfWidth + .12f;
+            // Keep the preferred side only when it has room along the obstacle, not just at the current eye.
+            if (LensBlocked(box.center + right * (side * clearance) + Vector3.up * delta.y))
+                side = -side;
+            float needed = clearance - side * lateral - .5f * gap;
+            if (needed > 0f && (Mathf.Sign(_sidestep) != side || needed > Mathf.Abs(_sidestep)))
+                _sidestep = side * needed;
+        }
+
+        private bool LensBlocked(Vector3 eye)
+        {
+            foreach (Bounds box in _lensBounds)
+                if (box.Contains(eye) && !box.Contains(_focus)) return true;
+            return false;
+        }
+
+        private Vector3 ClearLensPosition(Quaternion rotation)
+        {
+            Vector3 direction = rotation * Vector3.back;
+            float clear = _framingDistance - _pullIn;
+            var ray = new Ray(_focus, direction);
+            foreach (Bounds box in _lensBounds)
+            {
+                if (box.Contains(_focus) || !box.IntersectRay(ray, out float hit) || hit >= clear) continue;
+                clear = Mathf.Max(hit - .12f, hit * .5f);
+            }
+            return _focus + direction * clear;
+        }
+
         private void PlaceCamera()
         {
             var rotation = Quaternion.Euler(_pitch, _yaw, 0);
-            transform.SetPositionAndRotation(_focus - rotation * Vector3.forward * (_framingDistance - _pullIn), rotation);
+            Vector3 eye = _focus - rotation * Vector3.forward * (_framingDistance - _pullIn);
+            if (_sidestep != 0f)
+            {
+                eye += rotation * Vector3.right * _sidestep;
+            }
+            if (LensBlocked(eye)) eye = ClearLensPosition(rotation);
+            if (_sidestep != 0f && (_focus - eye).sqrMagnitude > .0001f)
+                rotation = Quaternion.LookRotation(_focus - eye);
+            transform.SetPositionAndRotation(eye, rotation);
             float left = _shakeUntil - Time.unscaledTime;
             if (left > 0f && _shakeSeconds > 0f)
             {
                 float t = Time.unscaledTime * 38f, fade = left / _shakeSeconds;
                 var offset = new Vector3(Mathf.PerlinNoise(t, .3f) - .5f, Mathf.PerlinNoise(.7f, t) - .5f, 0f) * (2f * _shakeAmplitude * fade);
-                transform.position += rotation * offset;
+                Vector3 shaken = eye + rotation * offset;
+                if (!LensBlocked(shaken)) transform.position = shaken;
             }
         }
 
@@ -373,7 +437,7 @@ namespace AreArpg.UnityClient
             _focus = Vector3.Lerp(_focus, focus, 1f - Mathf.Exp(-10f * dt));
             // Scenery pushes the camera in (a wall at once, a slim prop fast) and releases it gently; in a fight only after a
             // short hold, so pillars passing through the view do not pump it in and out.
-            float blocked = _framingDistance - ClearDistance(out bool wide);
+            float blocked = _framingDistance - ClearDistance(out bool wide, out Bounds blocker);
             if (blocked >= _pullIn - .01f)
             {
                 if (blocked > _pullIn) _pullIn = wide ? blocked : Mathf.Min(blocked, _pullIn + SlimPullInSpeed * dt);
@@ -385,6 +449,8 @@ namespace AreArpg.UnityClient
                 if (_releaseHold <= 0f) _pullIn = Mathf.Lerp(_pullIn, blocked, 1f - Mathf.Exp(-5f * dt));
             }
             if (_pullIn < .001f) _pullIn = 0;
+            _pullIn = Mathf.Min(_pullIn, Mathf.Max(blocked, _framingDistance - .05f));
+            SkirtPillar(blocker, dt, !wide && blocked > _pullIn);
             PlaceCamera();
         }
     }

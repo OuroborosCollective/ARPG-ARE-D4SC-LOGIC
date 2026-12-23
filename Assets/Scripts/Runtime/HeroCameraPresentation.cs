@@ -15,6 +15,7 @@ namespace AreArpg.UnityClient
 
         private readonly List<Renderer> _occluderScan = new List<Renderer>();
         private readonly List<Bounds> _occluderBoxes = new List<Bounds>();
+        private readonly List<Bounds> _lensOccluderBoxes = new List<Bounds>();
         private float _occluderRefresh;
         private Vector2 _orbitMouse;
         private bool _orbitMouseHeld;
@@ -66,11 +67,16 @@ namespace AreArpg.UnityClient
         {
             if (_cameraRig == null) return;
             _occluderBoxes.Clear();
+            _lensOccluderBoxes.Clear();
             foreach (Transform part in _chapterScenery)
             {
                 if (part == null || !part.gameObject.activeInHierarchy) continue;
                 bool northGate = _nordbogenArch != null && _nordbogenArch.parent == part;
-                if (northGate) _occluderBoxes.AddRange(_nordbogenCameraBounds);
+                if (northGate)
+                {
+                    _occluderBoxes.AddRange(_nordbogenCameraBounds);
+                    _lensOccluderBoxes.AddRange(_nordbogenCameraBounds);
+                }
                 part.GetComponentsInChildren(false, _occluderScan);
                 foreach (Renderer renderer in _occluderScan)
                 {
@@ -85,14 +91,17 @@ namespace AreArpg.UnityClient
                         if (Mathf.Min(box.size.x, box.size.z) <= 8f) AddWallPieces(box);
                         continue;
                     }
-                    // Most tall props are round (pillars, trunks, towers); trim the box corners.
+                    // Trim round props only for sight framing. Protect the lens against the full renderer bounds.
+                    _lensOccluderBoxes.Add(box);
                     box.extents = new Vector3(box.extents.x * .8f, box.extents.y, box.extents.z * .8f);
                     _occluderBoxes.Add(box);
                 }
             }
             _occluderScan.Clear();
             if (_game != null && _game.InImmergruen) AddImmergruenOccluders(_occluderBoxes);
-            _cameraRig.SetOccluders(_occluderBoxes.ToArray());
+            for (int i = _lensOccluderBoxes.Count; i < _occluderBoxes.Count; i++)
+                _lensOccluderBoxes.Add(_occluderBoxes[i]);
+            _cameraRig.SetOccluders(_occluderBoxes.ToArray(), _lensOccluderBoxes.ToArray());
         }
 
         private void AddWallPieces(Bounds wall)
@@ -106,7 +115,9 @@ namespace AreArpg.UnityClient
                 Vector3 center = wall.center, size = wall.size;
                 if (alongX) { center.x = start + length / pieces * .5f; size.x = length / pieces; }
                 else { center.z = start + length / pieces * .5f; size.z = length / pieces; }
-                _occluderBoxes.Add(new Bounds(center, size));
+                var piece = new Bounds(center, size);
+                _occluderBoxes.Add(piece);
+                _lensOccluderBoxes.Add(piece);
             }
         }
 
