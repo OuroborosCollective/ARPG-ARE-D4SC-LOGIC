@@ -705,7 +705,10 @@ namespace AreArpg.Core
                         {
                             forge.Archive.Recollect(npc.Mind.Id, memory.EventId, forge.ProcessedTicks);
                             result.FollowupSpeech = NpcSpeech.Personal(memory);
-                            result.Text += " " + NpcSpeech.Text(result.FollowupSpeech);
+                            string personal = NpcSpeech.Text(result.FollowupSpeech);
+                            result.Text += " " + personal;
+                            Array.Resize(ref result.GreetingParts, result.GreetingParts.Length + 1);
+                            result.GreetingParts[result.GreetingParts.Length - 1] = personal;
                         }
                     }
                 }

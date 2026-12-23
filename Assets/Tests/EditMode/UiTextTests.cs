@@ -180,6 +180,9 @@ namespace AreArpg.EditMode.Tests
             var greet = new SocialResult { GreetingParts = new[] { "Sei gegruesst, Reisender.",
                 "Der Reisende sah, wie du den toten Jaeger beraubt hast.", "Mir wurde erzählt: Bei Mara wurden Rationen abgeliefert." } };
             greet.Text = string.Join(" ", greet.GreetingParts);
+            var personal = new SocialResult { GreetingParts = new[] { "Sei gegruesst, Reisender.", "", "",
+                NpcSpeech.Text(SpeechLine.RememberedHelp) }, FollowupSpeech = SpeechLine.RememberedHelp };
+            personal.Text = personal.GreetingParts[0] + " " + personal.GreetingParts[3];
             var rest = new CheckpointLanternResult { Accepted = true, Refilled = 2,
                 Text = "Du rastest an der Glockenlaterne. Flasche 3/3 – aufgefüllt." };
             var full = new CheckpointLanternResult { Accepted = true,
@@ -189,12 +192,14 @@ namespace AreArpg.EditMode.Tests
             Assert.AreEqual("You share provisions and tend to the quartermaster.", Social(help));
             Assert.AreEqual("Mara accepts a ration. 2 rations still needed.", Social(ration));
             Assert.AreEqual("Greetings, traveller. The traveller saw you rob the dead hunter. I was told: Rations were delivered to Mara.", Social(greet));
+            Assert.AreEqual("Greetings, traveller. " + UiText.EnglishFor(NpcSpeech.Text(SpeechLine.RememberedHelp)), Social(personal));
+            Assert.IsNotEmpty(UiText.EnglishFor(NpcSpeech.Text(SpeechLine.RememberedHelp)));
             Assert.AreEqual("You rest at the Bell Lantern. Flask 3/3 – refilled.", Lantern(rest, 3, 3));
             Assert.AreEqual("You rest at the Bell Lantern. Flask full; ordinary enemies have returned.", Lantern(full, 3, 3));
             StringAssert.StartsWith("Flask full: 4 excess healing potions", Excess(4));
             Assert.AreEqual("Skeleton Warrior", UiText.T("Skelettkrieger"));
             UiText.SetEnglish(false, false);
-            foreach (var result in new[] { attack, help, ration, greet }) Assert.AreEqual(result.Text, Social(result));
+            foreach (var result in new[] { attack, help, ration, greet, personal }) Assert.AreEqual(result.Text, Social(result));
             Assert.AreEqual(rest.Text, Lantern(rest, 3, 3));
             Assert.AreEqual(full.Text, Lantern(full, 3, 3));
             Assert.AreEqual(HealingFlask.ExcessReturnedLabel(4), Excess(4));
