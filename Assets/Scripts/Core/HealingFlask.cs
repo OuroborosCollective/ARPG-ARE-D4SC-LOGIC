@@ -45,6 +45,44 @@ namespace AreArpg.Core
         public static string ChargesLabel(int charges, int capacity) =>
             "Flasche " + charges.ToString(CultureInfo.InvariantCulture) + "/" + capacity.ToString(CultureInfo.InvariantCulture);
         public static string RefilledLabel(int charges, int capacity) => ChargesLabel(charges, capacity) + " – aufgefüllt.";
+
+        // ---- #277 step 4: the upgrade at the checkpoint (owner material path 2026-12-08; working counts of the issue) ----
+        public const int FirstBernstein = 3, SecondBernstein = 4, SecondShards = 6, WrapperCount = 1;
+        /// <summary>Neutral label of the upgrade interaction; the runtime translates it.</summary>
+        public const string UpgradeLabel = "Flasche verbessern";
+        public const string MaxLevelLabel = "Die Flasche ist ausgebaut.";
+
+        /// <summary>
+        /// What raising the flask from <paramref name="fromLevel"/> to the next level consumes (second entry count 0 = none):
+        /// 1 Bernstein; 4 Bernstein and 6 Raustein shards; 1 Hartfellleinen wrapper. Wolfram 2026-12-23: the level thresholds
+        /// of the side finds (Woodcutting 10, Mining 20, Herbalism 30) set the time (0.96 / 3.73 / 11.14 h), the materials add
+        /// only about eight minutes in total, so the upgrade asks the hero to practise the trades, not to grind drops.
+        /// </summary>
+        public static void UpgradeCost(int fromLevel, out MaterialKind first, out int firstCount, out MaterialKind second, out int secondCount)
+        {
+            switch (fromLevel)
+            {
+                case 0: first = MaterialKind.Bernstein; firstCount = FirstBernstein; second = MaterialKind.Bernstein; secondCount = 0; break;
+                case 1: first = MaterialKind.Bernstein; firstCount = SecondBernstein; second = MaterialKind.RausteinScherben; secondCount = SecondShards; break;
+                case 2: first = MaterialKind.HartfellUmmantelung; firstCount = WrapperCount; second = MaterialKind.Bernstein; secondCount = 0; break;
+                default: throw new ArgumentOutOfRangeException(nameof(fromLevel));
+            }
+        }
+
+        /// <summary>Neutral name of a material for the "missing" list; the runtime may translate it.</summary>
+        public static string MaterialName(MaterialKind kind)
+        {
+            switch (kind)
+            {
+                case MaterialKind.Bernstein: return "Bernstein";
+                case MaterialKind.Raustein: return "Raustein";
+                case MaterialKind.RausteinScherben: return "Raustein-Scherben";
+                case MaterialKind.Hartfell: return "Hartfell";
+                case MaterialKind.Hartfellleinen: return "Hartfellleinen";
+                case MaterialKind.HartfellUmmantelung: return "Hartfellleinen-Ummantelung";
+                default: return kind.ToString();
+            }
+        }
         public static string ExcessReturnedLabel(int potions)
         {
             CraftingRules.PotionRecipe(PotionType.Heal, out _, out int first, out _, out int second);
@@ -59,14 +97,20 @@ namespace AreArpg.Core
         public int FlaskLevel => TryGetSection(HealingFlask.Section, out string token) && HealingFlask.TryReadLevel(token, out int level) ? level : 0;
 
         /// <summary>
-        /// Test hook until the upgrades exist (#277, later steps): sets the level, and level 0 removes the section. It does not
-        /// check the charges, so a test can also rebuild a pack as it was written before the flask.
+        /// Sets the level, and level 0 removes the section. The game's only caller is <see cref="CraftingState.TryUpgradeFlask"/>
+        /// (#277 step 4); tests also rebuild packs with it. It does not check the charges, so a test can also rebuild a pack as
+        /// it was written before the flask.
         /// </summary>
         internal void SetFlaskLevel(int level)
         {
             if (level < 0 || level > HealingFlask.MaxLevel) throw new ArgumentOutOfRangeException(nameof(level));
             if (level == 0) _sections.Remove(HealingFlask.Section);
-            else SetSection(HealingFlask.Section, HealingFlask.Token(level));
+            else
+            {
+                // The crafting section first, as a load writes it: the round trip of a save compares byte for byte.
+                SyncCraftSection();
+                SetSection(HealingFlask.Section, HealingFlask.Token(level));
+            }
         }
 
         /// <summary>Enters the world hash only while the section exists.</summary>
@@ -133,7 +177,8 @@ namespace AreArpg.Core
             Resource = 100;
             Array.Clear(Cooldowns, 0, Cooldowns.Length);
             _directionXbp = _directionZbp = 0;
-            return Progression.Crafting.RefillFlaskAtRest();
+            // #277 step 3: the Wildwood's gathering spots come back at the same rest.
+            return RefillFlaskAndGatherSpots();
         }
     }
 }

@@ -1370,6 +1370,8 @@ namespace AreArpg.UnityClient
                 if (_game.NearCheckpointLantern) _pendingLantern = true;
                 else _pendingPickup = true;
             }
+            // #277 step 4: the flask's upgrade at the same lantern (touch and mouse use its button).
+            if (Input.GetKeyDown(KeyCode.U) && _game.NearCheckpointLantern) _pendingFlaskUpgrade = true;
             if (Input.GetKeyDown(KeyCode.F5)) _pendingMastery.Enqueue(MasteryPath.Might);
             if (Input.GetKeyDown(KeyCode.F6)) _pendingMastery.Enqueue(MasteryPath.Vitality);
             if (Input.GetKeyDown(KeyCode.F7)) _pendingMastery.Enqueue(MasteryPath.Resolve);
@@ -1523,6 +1525,7 @@ namespace AreArpg.UnityClient
             _pendingMastery.Clear();
             _pendingPickup = false;
             _pendingLantern = false;
+            _pendingFlaskUpgrade = false;
             _pendingDodge = false; _pendingFlask = false; _pendingHeal = false; _guardFinger = -1; _guardMouse = false;
             ResetOrselPanel();
             _pendingCampDonation = false;
@@ -1743,6 +1746,12 @@ namespace AreArpg.UnityClient
                     SetMessage(() => PresentedLanternMessage(lantern, flask.FlaskCharges, flask.FlaskCapacity));
                     RefreshCheckpointLantern();
                     if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
+                    if (_storageFault) break;
+                }
+                if (_pendingFlaskUpgrade)
+                {
+                    ProcessFlaskUpgrade();
+                    RefreshCheckpointLantern();
                     if (_storageFault) break;
                 }
                 if (_pendingPickup)
@@ -2006,6 +2015,8 @@ namespace AreArpg.UnityClient
                 if (DrawResourceLandHud(layout)) return;
                 DrawRoadHud(layout);
                 DrawRattlerHud(layout);
+                // #277 step 4: rest and flask upgrade at the checkpoint lantern.
+                DrawLanternUpgradeHud(layout);
                 if (DrawHungerJournal(layout)) { DrawSpeechSubtitle(layout); return; }
                 if (DrawVillageBoard(layout)) return;
                 if (DrawVillageSite(layout)) return;

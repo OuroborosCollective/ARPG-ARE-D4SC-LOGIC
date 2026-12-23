@@ -153,7 +153,10 @@ namespace AreArpg.UnityClient
             if (WaitForWildwoodScene()) return true;
             if (Input.GetKeyDown(KeyCode.J)) QueueResourceLand();
             if (Input.GetKeyDown(KeyCode.E) && !QueueMansionCandle() && !QueueMansionTraveler())
-                QueueMansionGuestBook();
+            {
+                // #277 step 3: the guest book keeps its key; a Wildwood gathering spot takes E when nothing else does.
+                if (!QueueMansionGuestBook()) QueueWildwoodGather();
+            }
             if (_resourceRequested && !_resourceBusy)
             {
                 _resourceRequested = false;
@@ -300,10 +303,17 @@ namespace AreArpg.UnityClient
                 _mansionGuestBookRequested = false;
                 phaseChanged |= UseMansionCurseAction();
             }
+            if (_gatherRequested)
+            {
+                _gatherRequested = false;
+                ProcessWildwoodGather();
+                phaseChanged = true;
+            }
             bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
             phaseChanged |= AdvanceWildwoodCombat(x, z);
             // After combat: a defeat moves an indoor hero back outside without passing the door.
             _atmosphere?.SyncWildwoodRegion(_resourceLand.UnderMansionRoof);
+            RefreshGatherViews();
             moved |= _resourceLand.Xmm != _resourcePreviousXmm || _resourceLand.Zmm != _resourcePreviousZmm;
             // Entering or leaving the forecourt is a fixed point and is written at once. A step only marks the
             // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
@@ -746,6 +756,8 @@ namespace AreArpg.UnityClient
                     if (GUI.Button(layout.ContextActionRect, mansionAction))
                         QueueMansionGuestBook();
                 }
+                else if (GatherSpotAtHand >= 0)
+                    DrawWildwoodGatherHud(layout);
                 else if (CanSetMansionCandle)
                 {
                     if (GUI.Button(layout.ContextActionRect, UiText.T("Kerze absetzen"))) QueueMansionCandle();

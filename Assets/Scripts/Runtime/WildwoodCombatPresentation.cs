@@ -340,6 +340,7 @@ namespace AreArpg.UnityClient
             _wildwoodWickMaterial = _wildwoodBracketMaterial = null; _wildwoodMansionLamp = null;
             _wildwoodActorRoot = null;
             ClearMansionCurseViews();
+            ClearGatherViews();
             _wildwoodViews = null; _wildwoodWarning = null; _wildwoodRingMaterial = null;
             _wildwoodStrike = _wildwoodDodge = false; _wildwoodNotice = null;
         }

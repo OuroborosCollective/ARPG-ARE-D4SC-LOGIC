@@ -306,6 +306,67 @@ namespace AreArpg.Core
             return true;
         }
 
+        // ---- #277 step 2: the flask materials from the owner table (Bernstein from woodcutting, Raustein from mining as a
+        // side product, Hartfell from the Hartfell bushes near the slate town). Counts are working values of the issue. ----
+
+        /// <summary>Raustein is a mining side product; grinding it yields its shards for the flask's second upgrade.</summary>
+        public bool CrushRaustein()
+        {
+            if (!Has(MaterialKind.Raustein, 1)) return false;
+            Take(MaterialKind.Raustein, 1);
+            AddMaterial(MaterialKind.RausteinScherben, CraftingRules.ShardsPerRaustein);
+            RecordExperience(CraftSkill.Mining, CraftingRules.ExperienceFromEffectiveAmount(CraftingRules.ShardsPerRaustein));
+            return true;
+        }
+
+        /// <summary>Hartfell fibres woven into one Hartfellleinen (the owner's Hartfellsträucher).</summary>
+        public bool WeaveHartfellLinen()
+        {
+            if (!Has(MaterialKind.Hartfell, CraftingRules.HartfellPerLinen)) return false;
+            Take(MaterialKind.Hartfell, CraftingRules.HartfellPerLinen);
+            AddMaterial(MaterialKind.Hartfellleinen, 1);
+            RecordExperience(CraftSkill.Herbalism, CraftingRules.ExperienceFromEffectiveAmount(CraftingRules.HartfellPerLinen));
+            return true;
+        }
+
+        /// <summary>The linen becomes the wrapper of the flask's third upgrade.</summary>
+        public bool SewFlaskWrapper()
+        {
+            if (!Has(MaterialKind.Hartfellleinen, CraftingRules.LinenPerWrapper)) return false;
+            Take(MaterialKind.Hartfellleinen, CraftingRules.LinenPerWrapper);
+            AddMaterial(MaterialKind.HartfellUmmantelung, 1);
+            RecordExperience(CraftSkill.FirstAid, CraftingRules.ExperienceFromEffectiveAmount(4));
+            return true;
+        }
+
+        /// <summary>The materials of the next flask level are in the pack; false at the last level.</summary>
+        public bool CanUpgradeFlask
+        {
+            get
+            {
+                int level = FlaskLevel;
+                if (level >= HealingFlask.MaxLevel) return false;
+                HealingFlask.UpgradeCost(level, out MaterialKind a, out int ca, out MaterialKind b, out int cb);
+                return Has(a, ca) && (cb == 0 || Has(b, cb));
+            }
+        }
+
+        /// <summary>
+        /// #277 step 4: the one way to raise the flask. Spends exactly the next level's materials and writes the flask
+        /// section through the owner; refused without any change when materials are missing or the flask is at level 3.
+        /// </summary>
+        public bool TryUpgradeFlask()
+        {
+            if (Owner == null) return false;
+            int level = FlaskLevel;
+            if (level >= HealingFlask.MaxLevel) return false;
+            HealingFlask.UpgradeCost(level, out MaterialKind a, out int ca, out MaterialKind b, out int cb);
+            if (!Has(a, ca) || (cb > 0 && !Has(b, cb))) return false;
+            Take(a, ca); if (cb > 0) Take(b, cb);
+            Owner.SetFlaskLevel(level + 1);
+            return true;
+        }
+
         public WeaponAffix RuneAt(int index) { return index >= 0 && index < AffixRuneCount && index < _runes.Length ? _runes[index] : WeaponAffix.Power; }
 
         /// <summary>Advance running buffs one 100-ms tick; called exactly once per simulation step.</summary>
@@ -330,16 +391,22 @@ namespace AreArpg.Core
 
         internal string Token()
         {
-            // Keep the version-1 layout until a v2-only value exists, so shipped #75 saves round-trip byte-for-byte.
+            // Keep the version-1 layout until a v2-only value exists, so shipped #75 saves round-trip byte-for-byte;
+            // version 3 adds the #277 flask materials at the end of the material run.
             bool v2 = _materials[(int)MaterialKind.Honig] != 0 || ActiveRegenTicks != 0 || RegenPerTick != 0;
             if (!v2)
             {
                 for (int t = 0; t < CraftingRules.TierCount; t++)
                     if (_potions[(int)PotionType.Regen * CraftingRules.TierCount + t] != 0) v2 = true;
             }
-            var b = new StringBuilder(v2 ? "2" : "1");
+            bool v3 = false;
+            for (int i = CraftingRules.MaterialsBeforeFlask; i < CraftingRules.MaterialCount; i++)
+                if (_materials[i] != 0) v3 = true;
+            // Version 3 keeps the version-2 layout and appends only the flask materials.
+            v2 |= v3;
+            var b = new StringBuilder(v3 ? "3" : v2 ? "2" : "1");
             foreach (long xp in _experience) b.Append(',').Append(xp.ToString(CultureInfo.InvariantCulture));
-            int materialCount = v2 ? CraftingRules.MaterialCount : 11;
+            int materialCount = v3 ? CraftingRules.MaterialCount : v2 ? CraftingRules.MaterialsBeforeFlask : 11;
             for (int i = 0; i < materialCount; i++) b.Append(',').Append(_materials[i].ToString(CultureInfo.InvariantCulture));
             int potionCount = v2 ? CraftingRules.PotionTypeCount : 3;
             for (int i = 0; i < potionCount * CraftingRules.TierCount; i++) b.Append(',').Append(_potions[i].ToString(CultureInfo.InvariantCulture));
@@ -351,7 +418,7 @@ namespace AreArpg.Core
             b.Append(',').Append(ActiveWardTicks.ToString(CultureInfo.InvariantCulture));
             b.Append(',').Append(ActiveMightTicks.ToString(CultureInfo.InvariantCulture));
             for (int i = 0; i < _runes.Length; i++) b.Append(',').Append(((int)_runes[i]).ToString(CultureInfo.InvariantCulture));
-            if (v2) { b.Append(',').Append(ActiveRegenTicks.ToString(CultureInfo.InvariantCulture)); b.Append(',').Append(RegenPerTick.ToString(CultureInfo.InvariantCulture)); }
+            if (v3 || v2) { b.Append(',').Append(ActiveRegenTicks.ToString(CultureInfo.InvariantCulture)); b.Append(',').Append(RegenPerTick.ToString(CultureInfo.InvariantCulture)); }
             return b.ToString();
         }
 
@@ -368,12 +435,13 @@ namespace AreArpg.Core
             state = null;
             if (string.IsNullOrEmpty(token)) return false;
             string[] f = token.Split(',');
-            // Version 1 is the shipped #75 form (11 materials, 3 potion types); version 2 adds honey and the regen potion.
-            int materials = f[0] == "1" ? 11 : CraftingRules.MaterialCount;
+            // Version 1 is the shipped #75 form (11 materials, 3 potion types); version 2 adds honey and the regen potion;
+            // version 3 (#277) adds Bernstein, Raustein, its shards, Hartfell, Hartfellleinen and the wrapper.
+            int materials = f[0] == "1" ? 11 : f[0] == "2" ? CraftingRules.MaterialsBeforeFlask : CraftingRules.MaterialCount;
             int potions = f[0] == "1" ? 3 : CraftingRules.PotionTypeCount;
-            if (f[0] != "1" && f[0] != "2") return false;
+            if (f[0] != "1" && f[0] != "2" && f[0] != "3") return false;
             int expected = 1 + CraftingRules.SkillCount + materials + potions * CraftingRules.TierCount +
-                CraftingRules.TierCount + 6 + 8 + (f[0] == "2" ? 2 : 0);
+                CraftingRules.TierCount + 6 + 8 + (f[0] != "1" ? 2 : 0);
             if (f.Length != expected) return false;
             var s = new CraftingState();
             int i = 1;
@@ -388,7 +456,7 @@ namespace AreArpg.Core
             if (!Canonical(f[i++], int.MaxValue, out long wd)) return false; s.ActiveWardTicks = (int)wd;
             if (!Canonical(f[i++], int.MaxValue, out long mt)) return false; s.ActiveMightTicks = (int)mt;
             for (int k = 0; k < 8; k++, i++) if (!Canonical(f[i], 3, out long a)) return false; else s._runes[k] = (WeaponAffix)(int)a;
-            if (f[0] == "2")
+            if (f[0] != "1")
             {
                 if (!Canonical(f[i++], int.MaxValue, out long rg)) return false; s.ActiveRegenTicks = (int)rg;
                 if (!Canonical(f[i++], int.MaxValue, out long rp)) return false; s.RegenPerTick = (int)rp;
@@ -418,14 +486,16 @@ namespace AreArpg.Core
             else _sections.Remove(CraftSectionName);
         }
 
-        private void RestoreCraftSection()
+        private bool RestoreCraftSection()
         {
             string token;
-            if (_sections.TryGetValue(CraftSectionName, out token) && CraftingState.TryRead(token, out var state))
+            if (_sections.TryGetValue(CraftSectionName, out token))
             {
+                if (!CraftingState.TryRead(token, out var state)) return false;
                 state.Owner = this;
                 _crafting = state;
             }
+            return true;
         }
     }
 }

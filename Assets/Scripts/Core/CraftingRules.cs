@@ -11,7 +11,9 @@ namespace AreArpg.Core
     {
         Ashenflieder = 0, Glutklee = 1, Grauwurz = 2, Dornbeere = 3, Nachtbluete = 4,
         Ascheisen = 5, Schlackenkupfer = 6, Grausilber = 7, Glutstein = 8, Runenerz = 9, Holz = 10,
-        Honig = 11
+        Honig = 11,
+        // #277 step 2 (owner material path, 2026-12-08): the healing flask's upgrade materials, side finds of the gather skills.
+        Bernstein = 12, Raustein = 13, RausteinScherben = 14, Hartfell = 15, Hartfellleinen = 16, HartfellUmmantelung = 17
     }
 
     /// <summary>One potion item per type; the tier is the level-based affix, not a separate item.</summary>
@@ -27,7 +29,9 @@ namespace AreArpg.Core
     {
         public const int Revision = 1;
         public const int SkillCount = 7;
-        public const int MaterialCount = 12;
+        public const int MaterialCount = 18;
+        /// <summary>Materials a version-2 crafting token carried (up to honey); version 3 adds the flask materials.</summary>
+        public const int MaterialsBeforeFlask = 12;
         public const int PotionTypeCount = 4;
         public const int TierCount = 3;
 
@@ -39,6 +43,7 @@ namespace AreArpg.Core
         public static BigInteger ExperienceFromEffectiveAmount(int amount) { return PracticeRules.ExperienceFromEffectiveAmount(amount); }
 
         private struct Spot { public int Material, Threshold, Div; public bool Primary; public Spot(int material, int threshold, int div, bool primary) { Material = material; Threshold = threshold; Div = div; Primary = primary; } }
+        private struct SideFind { public int Material, Threshold, ChanceBp; public SideFind(int material, int threshold, int chanceBp) { Material = material; Threshold = threshold; ChanceBp = chanceBp; } }
 
         private static readonly Spot[][] Table =
         {
@@ -51,6 +56,26 @@ namespace AreArpg.Core
             new[] { new Spot((int)MaterialKind.Holz, 0, 8, true) },
             Array.Empty<Spot>(), Array.Empty<Spot>(), Array.Empty<Spot>(), Array.Empty<Spot>()
         };
+
+        /// <summary>
+        /// #277 side finds (owner table, 2026-12-08; working values of the issue, Wolfram-checked 2026-12-23): one roll per
+        /// gather action, at most one side find. Hartfell (Herbalism 30) 50 %, Raustein (Mining 20) 5 %, Bernstein
+        /// (Woodcutting 10) 4 %. The roll depends only on seed and skill, never on level, so a higher level never finds less.
+        /// </summary>
+        private static readonly SideFind[] SideFinds =
+        {
+            new SideFind((int)MaterialKind.Hartfell, 30, 5000), new SideFind((int)MaterialKind.Raustein, 20, 500),
+            new SideFind((int)MaterialKind.Bernstein, 10, 400), new SideFind(-1, 0, 0), new SideFind(-1, 0, 0),
+            new SideFind(-1, 0, 0), new SideFind(-1, 0, 0)
+        };
+
+        /// <summary>The side find of a skill from a threshold level on, or false below it or for skills without one.</summary>
+        public static bool SideFindFor(CraftSkill skill, int level, out MaterialKind material, out int chanceBp)
+        {
+            var find = SideFinds[(int)skill];
+            material = (MaterialKind)find.Material; chanceBp = find.ChanceBp;
+            return find.Material >= 0 && level >= find.Threshold;
+        }
 
         /// <summary>Deterministic gather yields per material. The seed bonus is level-independent, so a higher level
         /// never yields less of any material for the same seed.</summary>
@@ -66,8 +91,17 @@ namespace AreArpg.Core
                 int q = 1 + (level - spot.Threshold) / spot.Div + (spot.Primary ? bonus : 0);
                 yields[spot.Material] += q;
             }
+            // #277: the side find rolls on the same seed and ignores the level, so it never falls with a higher level.
+            if (SideFindFor(skill, level, out MaterialKind side, out int chanceBp) &&
+                (int)(new DeterministicRng(seed ^ 0x5349444546494E53UL ^ (ulong)skill).Next64() % 10000UL) < chanceBp)
+                yields[(int)side] += 1;
             return yields;
         }
+
+        // ---- #277 step 2: recipes from Raustein and Hartfell (owner table; working counts of the issue) ----
+        public const int ShardsPerRaustein = 2;
+        public const int HartfellPerLinen = 12;
+        public const int LinenPerWrapper = 1;
 
         /// <summary>Level-based potion tier: a low skill never yields a large potion, a high skill yields any tier.</summary>
         public static PotionTier RollTier(int level, ulong seed)

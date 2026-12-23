@@ -189,7 +189,8 @@ namespace AreArpg.Core
             foreach (var pair in sections) p._sections[pair.Key] = pair.Value;
             p.RestoreRegionSection();
             p.RestoreContentSection();
-            p.RestoreCraftSection();
+            // An unreadable crafting section is refused like every other forged section instead of being dropped silently.
+            if (!p.RestoreCraftSection()) return false;
             p.RestoreCompanionRecoverySection();
             p.RestoreVillageSection();
             // Jewelry haste participates in Wildwood's action-duration validation, so restore those slots first.
