@@ -67,8 +67,13 @@ namespace AreArpg.PlayMode.Tests
             string townReview = System.Environment.GetEnvironmentVariable("ASHEN_REVIEW_OUTPUT");
             if (!string.IsNullOrEmpty(townReview)) yield return StoreGameView(townReview, "immergruen-stadttor");
             var king = GameObject.Find("Immergruen_KingOnThrone");
-            if (NativeJourneyMaps.Castle == null) { Assert.IsNotNull(king); Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne"); }
-            else Assert.IsNull(king, "With the castle as a scene of its own the king sits in there, not in the streets");
+            var cityHasThrone = ((ImmergruenLayout)Game.JourneyGeometry).Map.FindPoi("throne") != null;
+            if (NativeJourneyMaps.Castle == null && cityHasThrone)
+            {
+                Assert.IsNotNull(king);
+                Assert.Greater(king.GetComponentsInChildren<Renderer>().Length, 0, "The king sits on his throne");
+            }
+            else Assert.IsNull(king, "Without a city throne, or with a separate castle, the king is not in the streets");
             var occluders = (List<Bounds>)typeof(ArenaRuntime).GetField("_occluderBoxes", Flags).GetValue(_runtime);
             Assert.Greater(occluders.Count, 0, "The camera knows the city's tall walls near the hero");
             var neuro = (NeuroWaechter)typeof(ArenaRuntime).GetProperty("Neuro", Flags).GetValue(_runtime);
