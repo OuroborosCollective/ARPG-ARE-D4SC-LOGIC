@@ -4411,3 +4411,7 @@ Der Dämon behält bei der Verwandlung seine Wunden. Der Jäger darf den Hellbor
 ### 2026-12-23 – Pallisade integriert Kampfregeln 10, Kryptagegner und Kamera
 
 Der Wald-Rückweg behält sein Trefferbudget mit höchstens 12,5 % zusätzlichem Schaden; Abwehr und der Bär bleiben unverändert. Drei neue Kryptagegner behalten Altspielstände; die Kamera prüft beide Ausweichseiten und meldet Eingabe und Minimap den sichtbaren Winkel. Original-Pallisade: 37.197 Core-Prüfungen im Play-Profil, 29/29 Kamera, 1/1 Balance und 1/1 Kryptagegner. [Prüfbelege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#pallisade-whole-integration-20261223).
+
+### 2026-12-23 – DuskbaneCastle im Release (#333)
+
+Die Burg kehrt in den Play-Build zurück. Ihr einziges Material mit dem HDRP-ShaderGraph `S_Master.shadergraph` (fehlende SubGraphs, Import-NullReference) nutzt jetzt URP/Lit, der defekte Graph ist gelöscht; der neue EditMode-Test `VisualsShaderImportEditModeTests` prüft die Shader unter `Resources/ARE/Visuals` und DuskbaneCastle. Die Release-Vorlage hält nur noch Immergrün zurück. Offizieller Build 1.0.18 (`f358605c`): AAB 1.238.969.981 Byte, Log-Guard 0, 38.975 private Inputs inkl. 1.472 aus DuskbaneCastle, kein Play-Upload. [Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#duskbanecastle-release-333-20261223).
