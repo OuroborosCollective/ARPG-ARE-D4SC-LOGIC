@@ -62,6 +62,7 @@ namespace AreArpg.PlayMode.Tests
                     filter.sharedMesh.vertexCount > 0), "Missing streamed town mesh for " + material);
             }
             AssertTownMesh("M_gate_c_wall");
+            AssertTownTriangleBudget(city, "city gate");
             AssertTownMesh("M_wall_m_stone");
             string townReview = System.Environment.GetEnvironmentVariable("ASHEN_REVIEW_OUTPUT");
             if (!string.IsNullOrEmpty(townReview)) yield return StoreGameView(townReview, "immergruen-stadttor");
@@ -87,6 +88,7 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             Assert.IsNotNull(GameObject.Find(MarketTileName(market.Xmm, market.Zmm)), "The market's tile streams in");
             AssertTileLodBands(market.Xmm, market.Zmm);
+            AssertTownTriangleBudget(city, "market");
 
             foreach (string material in new[] { "M_shed_a", "M_shed_b", "M_shed_c" }) AssertTownMesh(material);
             if (!string.IsNullOrEmpty(townReview)) yield return StoreGameView(townReview, "immergruen-markt");
@@ -209,6 +211,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreNotEqual(long.MaxValue, best, "The castle gate can be reached on foot");
             // Stepping to the gate by day takes him in, as every passage of the journey does.
             PlaceHero(standX, standZ);
+            typeof(ArenaRuntime).GetMethod("StreamImmergruen", Flags).Invoke(_runtime, new object[] { true });
+            AssertTownTriangleBudget(GameObject.Find("Immergruen_City"), "castle gate");
             for (int i = 0; i < 4 && !Game.InImmergruenCastle; i++) { TickOnce(); yield return null; }
             Assert.IsTrue(Game.InImmergruenCastle, "The gate leads into the castle (hero " + Game.PlayerXmm + "/" + Game.PlayerZmm + ", gate " + streets.GateX + "/" + streets.GateZ +
                 ", stand " + standX + "/" + standZ + ", open " + Game.CityGateOpen + ", watch " + Game.CityGuardsCalled + ")");
@@ -297,6 +301,30 @@ namespace AreArpg.PlayMode.Tests
             var forge = Game.Progression.Social.Forge;
             ulong day = forge.ProcessedTicks / WorldSkyClock.TicksPerDay + 1;
             typeof(NpcForgeState).GetProperty("ProcessedTicks").SetValue(forge, day * WorldSkyClock.TicksPerDay + phase);
+        }
+
+        // Count active tiles including terrain before frustum culling, at their actual forced mesh LOD.
+        private static void AssertTownTriangleBudget(GameObject city, string location)
+        {
+            const long budget = 2_536_000;
+            Assert.IsNotNull(city);
+            long triangles = 0;
+            foreach (Transform tile in city.transform)
+            {
+                if (!tile.name.StartsWith("Immergruen_Tile_") || !tile.gameObject.activeInHierarchy) continue;
+                foreach (var renderer in tile.GetComponentsInChildren<MeshRenderer>())
+                {
+                    if (!renderer.enabled) continue;
+                    var mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
+                    Assert.IsNotNull(mesh, renderer.name);
+                    int level = Mathf.Clamp((int)renderer.forceMeshLod, 0, Mathf.Max(0, mesh.lodCount - 1));
+                    for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                        triangles += mesh.lodCount > 0 ? (long)mesh.GetLod(sub, level).indexCount / 3 : mesh.GetIndexCount(sub) / 3;
+                }
+            }
+            Assert.Greater(triangles, 0, location);
+            Assert.LessOrEqual(triangles, budget, "Active Immergrün tiles at " + location);
+            UnityEngine.Debug.Log("Immergrün " + location + " triangles " + triangles);
         }
 
         /// <summary>
