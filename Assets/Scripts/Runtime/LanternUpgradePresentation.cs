@@ -99,10 +99,8 @@ namespace AreArpg.UnityClient
             switch (recipe)
             {
                 case 0:
-                {
-                    int count = crafting.MaterialCount(MaterialKind.Raustein);
-                    return string.Format(UiText.T("Raustein zerschlagen\n{0} → {1} Scherben"), count, count * CraftingRules.ShardsPerRaustein);
-                }
+                    // One press crushes one Raustein, whatever the stock; the label states the press, not the stock.
+                    return string.Format(UiText.T("Raustein zerschlagen\n1 → {0} Scherben"), CraftingRules.ShardsPerRaustein);
                 case 1:
                     return string.Format(UiText.T("Hartfellleinen weben\n{0}/{1} Fasern"),
                         crafting.MaterialCount(MaterialKind.Hartfell), CraftingRules.HartfellPerLinen);

@@ -1651,7 +1651,7 @@ Flasche verbessert (Stufe {0}): {1}	Flask improved (level {0}): {1}
 Hier ist nichts mehr zu holen.	There is nothing left to gather here.
 nichts gefunden	nothing found
 übrig:	left:
-Raustein zerschlagen\n{0} → {1} Scherben	Crush Raustein\n{0} → {1} shards
+Raustein zerschlagen\n1 → {0} Scherben	Crush Raustein\n1 → {0} shards
 Hartfellleinen weben\n{0}/{1} Fasern	Weave Hartfell linen\n{0}/{1} fibres
 Ummantelung nähen\n1 Leinen → 1 Ummantelung	Sew flask wrapper\n1 linen → 1 wrapper
 Raustein zerschlagen: {0} Scherben	Raustein crushed: {0} shards
