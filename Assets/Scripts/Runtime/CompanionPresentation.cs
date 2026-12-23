@@ -19,7 +19,7 @@ namespace AreArpg.UnityClient
             if(_pendingCompanionAction<0)return;
             int action=_pendingCompanionAction;_pendingCompanionAction=-1;
             var result=action==0?_game.RecruitHunter():action==1?_game.DismissCompanion():_game.FeedCompanion();
-            _message=string.IsNullOrEmpty(result.Text)?UiText.T("Gehe zum lebenden Jäger, um mit ihm zu sprechen."):result.Text;
+            SetMessage(() => string.IsNullOrEmpty(result.Text)?UiText.T("Gehe zum lebenden Jäger, um mit ihm zu sprechen."):result.Text);
             _atmosphere.AcceptedSpeech(result);if(result.Accepted)SaveCharacter();
         }
         private void BuildCompanionTab(RectTransform body,Vector2 size)
@@ -33,7 +33,7 @@ namespace AreArpg.UnityClient
             {
                 var r=p.Social.Forge.Archive.Get("hunter").RelationshipTo("player");
                 string state=c.Status==CompanionStatus.Following?UiText.T("An deiner Seite"):c.Status==CompanionStatus.Waiting?UiText.T("Wartet auf dich"):UiText.T("Verstorben");
-                info.text="<size=22><b>"+state+UiText.T("</b></size>\nStufe ")+c.Level+UiText.T(" · Erfahrung ")+c.TotalExperience+UiText.T("\nGesundheit ")+c.Health+" / "+CompanionState.MaximumHealth+UiText.T(" · Hunger ")+c.Hunger/10+UiText.T(" % · Müdigkeit ")+c.Fatigue/10+UiText.T(" %\n\nWaffenübung: Rang ")+c.PracticeLevel(0)+" · "+c.PracticeExperience(0)+UiText.T(" Erfahrung\nWaffe: ")+_game.CompanionWeaponDefinition.Name+UiText.T("\nSchild: ")+(_game.CompanionShield?.DisplayName??UiText.T("Keiner"))+UiText.T("\n\nVertrauen ")+r.Trust+UiText.T(" · Dankbarkeit ")+r.Gratitude+"\n"+(c.Status==CompanionStatus.Dead?UiText.T("Sein Tod bleibt Teil eurer Geschichte. Überlassene Ausrüstung kannst du an seinem Leichnam zurücknehmen."):UiText.T("Waffen und Schilde kannst du ihm in der Tasche übergeben. Proviant versorgt ihn, ohne ihm Erfahrung zu schenken."));
+                info.text="<size=22><b>"+state+UiText.T("</b></size>\nStufe ")+c.Level+UiText.T(" · Erfahrung ")+c.TotalExperience+UiText.T("\nGesundheit ")+c.Health+" / "+CompanionState.MaximumHealth+UiText.T(" · Hunger ")+c.Hunger/10+UiText.T(" % · Müdigkeit ")+c.Fatigue/10+UiText.T(" %\n\nWaffenübung: Rang ")+c.PracticeLevel(0)+" · "+c.PracticeExperience(0)+UiText.T(" Erfahrung\nWaffe: ")+UiText.T(_game.CompanionWeaponDefinition.Name)+UiText.T("\nSchild: ")+(_game.CompanionShield != null ? LocalizedWeaponName(_game.CompanionShield) : UiText.T("Keiner"))+UiText.T("\n\nVertrauen ")+r.Trust+UiText.T(" · Dankbarkeit ")+r.Gratitude+"\n"+(c.Status==CompanionStatus.Dead?UiText.T("Sein Tod bleibt Teil eurer Geschichte. Überlassene Ausrüstung kannst du an seinem Leichnam zurücknehmen."):UiText.T("Waffen und Schilde kannst du ihm in der Tasche übergeben. Proviant versorgt ihn, ohne ihm Erfahrung zu schenken."));
                 if(!_game.CompanionPresent)info.text+=UiText.T("\nAufenthaltsort: ")+CompanionAreaName(c.Area)+".";
             }
             float width=(size.x-64)/3;bool near=joined?_game.CanManageCompanionEquipment:CanShowHunterAction();
@@ -49,7 +49,7 @@ namespace AreArpg.UnityClient
         {
             var c=_game.Progression.Companion;bool worn=c.WeaponOrdinal==item.Ordinal||c.ShieldOrdinal==item.Ordinal;
             bool accepted=worn?_game.TryUnequipCompanionWeapon(item.Definition.Family==WeaponFamily.Shield):_game.TryEquipCompanionWeapon(item.Ordinal);
-            _message=accepted?(worn?UiText.T("Zurück in deiner Tasche: "):UiText.T("Jäger ausgerüstet: "))+item.DisplayName:UiText.T("Gehe zum Jäger. Ein Schild benötigt eine freie Nebenhand.");
+            SetMessage(() => accepted?(worn?UiText.T("Zurück in deiner Tasche: "):UiText.T("Jäger ausgerüstet: "))+LocalizedWeaponName(item):UiText.T("Gehe zum Jäger. Ein Schild benötigt eine freie Nebenhand."));
             if(accepted){SaveCharacter();UpdateEquipmentPresentation();UpdateCompanionPresentation(1f);}BuildMenu();
         }
         private void ClearCompanionVisuals()

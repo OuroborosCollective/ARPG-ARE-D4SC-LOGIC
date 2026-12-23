@@ -99,6 +99,43 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest]
+        public IEnumerator EnglishLatestCombatFeedbackSwitchesBackWithoutASecondAction()
+        {
+            _runtime.enabled = false;
+            UiText.SetEnglish(true, false);
+            try
+            {
+                foreach (var foe in Game.Monsters)
+                {
+                    foe.Xmm = Game.PlayerXmm + 50000;
+                    foe.Zmm = Game.PlayerZmm + 50000;
+                }
+                CallWorldInteraction("RouteHudControl", ArenaHudControl.Skill0);
+                string canonical = "";
+                for (int i = 0; i < 30; i++)
+                {
+                    TickOnce();
+                    canonical = (string)WorldRuntimeField("_message");
+                    if (canonical.Contains("ins Leere")) break;
+                }
+                StringAssert.Contains("ins Leere", canonical, "The real swing misses and keeps its canonical feedback");
+                string checkpoint = Game.Progression.SaveString();
+                var display = typeof(ArenaRuntime).GetProperty("MessageForDisplay", Flags);
+                Assert.IsNotNull(display);
+                StringAssert.Contains("struck empty air", (string)display.GetValue(_runtime));
+                UiText.SetEnglish(false, false);
+                Assert.AreEqual(canonical, (string)display.GetValue(_runtime));
+                Assert.AreEqual(canonical, (string)WorldRuntimeField("_message"));
+                Assert.AreEqual(checkpoint, Game.Progression.SaveString());
+                UiText.SetEnglish(true, false);
+                StringAssert.Contains("struck empty air", (string)display.GetValue(_runtime));
+                Assert.AreEqual(checkpoint, Game.Progression.SaveString());
+            }
+            finally { UiText.SetEnglish(false, false); }
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator LivingChronicleShowsRealNpcReportOnlyAfterPlayerConversationAndReload()
         {
             EnterVillageAfterScene();
@@ -172,6 +209,22 @@ namespace AreArpg.PlayMode.Tests
                 e.Origin == ChronicleOrigin.Heard && e.SourceNpcId == "ilyan"));
             Assert.AreEqual(saved, world.Progression.SaveString(),
                 "Opening the real Unity Chronicle projection must not change canonical save");
+            var firsthand = projected.Single(e => e.EventId == action.Id && e.Origin == ChronicleOrigin.Performed);
+            var reportedEntry = projected.Single(e => e.EventId == action.Id && e.Origin == ChronicleOrigin.Heard);
+            UiText.SetEnglish(false, false);
+            try
+            {
+                StringAssert.StartsWith("Selbst erlebt: ", (string)CallWorldInteraction("ChronicleStatement", firsthand));
+                UiText.SetEnglish(true, false);
+                Assert.AreEqual("Experienced firsthand: You brought Mara a real ration.", (string)CallWorldInteraction("ChronicleStatement", firsthand));
+                Assert.AreEqual("Only reported by ilyan: You brought Mara a real ration.", (string)CallWorldInteraction("ChronicleStatement", reportedEntry));
+                var englishDialogue = (string)presented.Invoke(_runtime, new object[] { conversation });
+                StringAssert.Contains("I was told:", englishDialogue);
+                StringAssert.Contains("You brought Mara a real ration.", englishDialogue);
+                Assert.AreEqual("AT ILYAN: Ask about his secret", (string)CallWorldInteraction("HungerActionLabel", HungerAction.HearIlyan));
+                Assert.AreEqual(saved, world.Progression.SaveString(), "Changing language must not rewrite provenance or the checkpoint");
+            }
+            finally { UiText.SetEnglish(false, false); }
 
             Assert.IsTrue(CharacterProgression.TryLoad(saved, out var restored));
             Assert.AreEqual(saved, restored.SaveString());

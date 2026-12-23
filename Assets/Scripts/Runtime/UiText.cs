@@ -5,8 +5,8 @@ using UnityEngine;
 namespace AreArpg.UnityClient
 {
     /// <summary>
-    /// Menu, button, hint and option text in German or English (owner decision 2026-12-17: menus first,
-    /// story and dialogue stay German for now, proper names stay German). The German text is the key; the
+    /// Player-facing text in German or English (owner decision 2026-12-23: full English presentation,
+    /// proper names stay German). The German text is the key; the
     /// English line comes from Resources/UiText.en.txt ("German<TAB>English", \n for a line break).
     /// Presentation only: the Core never sees the language, so saves, ticks and hashes stay identical.
     /// </summary>
@@ -14,6 +14,8 @@ namespace AreArpg.UnityClient
     {
         public const string PrefKey = "ashen.language";
         private static Dictionary<string, string> _english;
+        private static Dictionary<string, string> _spokenEnglish;
+        [ThreadStatic] private static bool? _renderEnglish;
         private static int _mode = -1; // -1 not read yet, 0 German, 1 English
 
         /// <summary>True when the player chose English, or on a phone whose system language is not German.
@@ -23,6 +25,7 @@ namespace AreArpg.UnityClient
         {
             get
             {
+                if (_renderEnglish.HasValue) return _renderEnglish.Value;
                 if (_mode < 0 && Application.isEditor) _mode = 0;
                 if (_mode < 0)
                 {
@@ -33,6 +36,16 @@ namespace AreArpg.UnityClient
                 }
                 return _mode == 1;
             }
+        }
+
+        /// <summary>Evaluate a pure presentation in a specific language without changing the saved selection.</summary>
+        public static TResult RenderInLanguage<TResult>(bool english, Func<TResult> render)
+        {
+            if (render == null) throw new ArgumentNullException(nameof(render));
+            var previous = _renderEnglish;
+            _renderEnglish = english;
+            try { return render(); }
+            finally { _renderEnglish = previous; }
         }
 
         /// <summary>Switches the language. remember=false changes it for this session only (tests).</summary>
@@ -49,6 +62,31 @@ namespace AreArpg.UnityClient
         {
             if (string.IsNullOrEmpty(german) || !English) return german;
             return Table.TryGetValue(german, out var english) ? english : german;
+        }
+
+        /// <summary>Translate display-only dialogue after the authoring system has flattened paragraph breaks.
+        /// The unmodified German line remains available for voice, quest keys and evidence.</summary>
+        public static string Dialogue(string canonical)
+        {
+            if (string.IsNullOrEmpty(canonical) || !English) return canonical;
+            if (Table.TryGetValue(canonical, out var direct)) return direct;
+            if (_spokenEnglish == null)
+            {
+                _spokenEnglish = new Dictionary<string, string>(StringComparer.Ordinal);
+                var ambiguous = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var pair in Table)
+                {
+                    if (!pair.Key.Contains("\n\n")) continue;
+                    string flattened = pair.Key.Replace("\n\n", " ");
+                    string english = pair.Value.Replace("\n\n", " ");
+                    if (_spokenEnglish.TryGetValue(flattened, out var previous) && previous != english)
+                        ambiguous.Add(flattened);
+                    else
+                        _spokenEnglish[flattened] = english;
+                }
+                foreach (string key in ambiguous) _spokenEnglish.Remove(key);
+            }
+            return _spokenEnglish.TryGetValue(canonical, out var flattenedEnglish) ? flattenedEnglish : canonical;
         }
 
         /// <summary>"KLINGE" -> "Klinge", "BLADE" -> "Blade": a button label as a sheet row name.</summary>

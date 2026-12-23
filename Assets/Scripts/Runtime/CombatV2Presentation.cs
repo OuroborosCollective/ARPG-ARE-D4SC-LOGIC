@@ -9,22 +9,66 @@ namespace AreArpg.UnityClient
     /// </summary>
     public sealed partial class ArenaRuntime
     {
+        /// <summary>Render the combat result already decided by the Core. Its message and numeric evidence remain intact.</summary>
+        public static string LocalizedSkillFeedback(SkillResult result, int slot, CharacterProgression progression)
+        {
+            if (result == null || !UiText.English) return result?.Message;
+            string message = result.Message ?? "";
+            if (slot < 0 || slot >= SkillCatalog.Count) return UiText.Dialogue(message);
+            string skill = SkillCatalog.Get(slot).DisplayName;
+            if (!message.StartsWith(skill + ": ", System.StringComparison.Ordinal)) return UiText.Dialogue(message);
+            string suffix = "";
+            if (result.WeaponLevelUps > 0 && result.TrainedFamily.HasValue)
+            {
+                string mastery = WeaponMasteryRules.SkillName(result.TrainedFamily.Value);
+                var level = progression.WeaponMastery.Level(result.TrainedFamily.Value);
+                string canonicalSuffix = " · " + mastery + " Stufe " + level;
+                if (message.EndsWith(canonicalSuffix, System.StringComparison.Ordinal))
+                {
+                    message = message.Substring(0, message.Length - canonicalSuffix.Length);
+                    suffix = string.Format(UiText.T(" · {0} Stufe {1}"), UiText.T(mastery), level);
+                }
+            }
+            string description = message.Substring(skill.Length);
+            // The one named-target form comes from an immutable creature display name, not free-form replacement.
+            const string against = ": gegen ";
+            if (description.StartsWith(against, System.StringComparison.Ordinal) && description != ": gegen den Aschbeter")
+                description = UiText.T(against) + UiText.T(description.Substring(against.Length));
+            else description = UiText.T(description);
+            return UiText.T(skill) + description + suffix;
+        }
+
+        public static string LocalizedHealFeedback(HealResult result)
+        {
+            if (result == null || !UiText.English) return result?.Message;
+            string canonicalTarget = ArenaSimulation.HealTargetName(result.Target, result.TargetIndex);
+            string target = result.Target == HealTargetKind.Patient
+                ? string.Format(UiText.T("Verletzte im Bett {0}"), result.TargetIndex + 1)
+                : UiText.T(canonicalTarget);
+            string amount = result.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (result.Message == "Wundschluss: " + canonicalTarget)
+                return string.Format(UiText.T("Wundschluss: {0}"), target);
+            if (result.Message == "Wundschluss: +" + amount + " für " + canonicalTarget)
+                return string.Format(UiText.T("Wundschluss: +{0} für {1}"), amount, target);
+            return UiText.Dialogue(result.Message);
+        }
+
         private void PresentCombatTick(int healthBefore, int potionsBefore, int blockedBefore, bool guardBefore)
         {
             foreach (var impact in _game.Impacts)
             {
                 _atmosphere.Impact(impact, _game);
                 PresentImpact(impact, impact.Slot);
-                _message = impact.Message;
+                SetMessage(() => LocalizedSkillFeedback(impact, impact.Slot, _game.Progression));
                 // The practice rank grows on the impact tick; a rank gained without a kill is saved too.
                 bool learned = impact.Slot >= 0 && impact.Slot < _practiceBefore.Length &&
                     _game.Progression.PracticeLevel(impact.Slot) > _practiceBefore[impact.Slot];
-                if (learned) _message += " / Durch Uebung gewachsen: Rang " + _game.Progression.PracticeLevel(impact.Slot);
+                if (learned) AppendMessage(() => UiText.T(" / Durch Uebung gewachsen: Rang ") + _game.Progression.PracticeLevel(impact.Slot));
                 if (impact.Kills > 0 || impact.WeaponLevelUps > 0 || learned) SaveCharacter();
             }
             if (_game.Progression.Crafting.PotionCount(PotionType.Heal) < potionsBefore)
             {
-                _message = UiText.T("Heiltrank getrunken: +") + Mathf.Max(0, _game.PlayerHealth - healthBefore) + UiText.T(" Lebenspunkte.");
+                SetMessage(() => UiText.T("Heiltrank getrunken: +") + Mathf.Max(0, _game.PlayerHealth - healthBefore) + UiText.T(" Lebenspunkte."));
                 PresentFlask();
                 SaveCharacter(); // the flask is gone for good; the save must know
             }
@@ -32,7 +76,7 @@ namespace AreArpg.UnityClient
             if (_game.BlockedAttacks > blockedBefore) PresentBlock();
             foreach (var heal in _game.Heals)
             {
-                _message = heal.Message;
+                SetMessage(() => LocalizedHealFeedback(heal));
                 if (heal.Amount > 0) PresentHeal(heal);
                 // Practice and closed wounds are kept; a landed heal is saved at once like a drunk flask.
                 if (heal.Amount > 0) SaveCharacter();

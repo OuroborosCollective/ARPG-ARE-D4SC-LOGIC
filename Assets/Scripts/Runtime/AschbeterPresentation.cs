@@ -52,9 +52,9 @@ namespace AreArpg.UnityClient
             // Several rule ticks can pass in one frame: the outcome counter, not the tick's own field, tells a new swing.
             if (a.Outcomes != _aschbeterShownOutcomes)
             {
-                _message = a.LastOutcome == AschbeterSwing.Deflected ? "Der Hieb gleitet an der Kutte ab. Triff ihn, wenn er sich dreht." :
+                SetMessage(() => UiText.Dialogue(a.LastOutcome == AschbeterSwing.Deflected ? "Der Hieb gleitet an der Kutte ab. Triff ihn, wenn er sich dreht." :
                     a.LastOutcome == AschbeterSwing.Staggered ? "Der Aschbeter stürzt, doch er rafft sich wieder auf." :
-                    a.LastOutcome == AschbeterSwing.Fatal ? "Der Hieb trifft die Flanke. Der Aschbeter fällt." : _message;
+                    a.LastOutcome == AschbeterSwing.Fatal ? "Der Hieb trifft die Flanke. Der Aschbeter fällt." : MessageForDisplay));
                 _aschbeterShownOutcomes = a.Outcomes;
             }
         }

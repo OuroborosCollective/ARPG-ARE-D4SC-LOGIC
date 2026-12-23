@@ -251,6 +251,10 @@ internal static class PersonalCognitionTests
         ilyan.Xmm=live.PlayerXmm+900; ilyan.Zmm=live.PlayerZmm;
         var spoken=live.InteractNpc(0,NpcAction.Greet);
         check(spoken.Accepted && spoken.FollowupSpeech==SpeechLine.RememberedHelp && !spoken.Text.Contains("Proviant"),"clock-remembered-help-without-inventing-menu");
+        check(spoken.GreetingParts != null &&
+            spoken.GreetingParts.Last() == NpcSpeech.Text(spoken.FollowupSpeech) &&
+            string.Join(" ", spoken.GreetingParts.Where(part => !string.IsNullOrEmpty(part))) == spoken.Text,
+            "clock-personal-recall-preserved-in-bilingual-presentation-parts");
     }
     private static void CommittedHits(Action<bool,string> check)
     {

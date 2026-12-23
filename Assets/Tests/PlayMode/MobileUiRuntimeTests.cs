@@ -273,6 +273,85 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(save, Game.Progression.SaveString(), "browsing must not change equipment or progression");
         }
 
+
+        [UnityTest]
+        public IEnumerator EnglishInventoryDrawsActualGearAndCountWithoutChangingCheckpoint()
+        {
+            var p = Game.Progression;
+            p.Equipment.Enable(p);
+            var collect = typeof(CharacterProgression).GetMethod("CollectItem", Flags);
+            var generate = typeof(LootCatalog).GetMethod("Generate", Flags);
+            p.RecordKill();
+            var loot = (LootItem)generate.Invoke(LootCatalog.Version1, new object[]
+                { 17UL, System.Numerics.BigInteger.One, 1UL, 1, 0, System.Numerics.BigInteger.One });
+            Assert.IsTrue((bool)collect.Invoke(p, new object[] { loot }));
+            var gear = p.Equipment.ForItem(loot);
+            Assert.IsNotNull(gear, "A collected receipt projects actual equipment");
+            int selected = p.Items.Count - 1;
+            Assert.Less(selected, 30);
+            UiText.SetEnglish(false, false);
+            _runtime.OpenMenu(ArenaRuntime.MenuInventory);
+            yield return null;
+            var menu = GameObject.Find("ARE_Menu");
+            Child(menu.transform, "Cell" + selected).GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            menu = GameObject.Find("ARE_Menu");
+            string german = Child(Child(menu.transform, "Detail"), "Text").GetComponent<Text>().text;
+            StringAssert.Contains(ArenaRuntime.LocalizedWeaponName(gear), german);
+            string save = p.SaveString();
+            try
+            {
+                UiText.SetEnglish(true, false);
+                _runtime.OpenMenu(ArenaRuntime.MenuInventory);
+                yield return null;
+                menu = GameObject.Find("ARE_Menu");
+                string english = Child(Child(menu.transform, "Detail"), "Text").GetComponent<Text>().text;
+                StringAssert.Contains(ArenaRuntime.LocalizedWeaponName(gear), english);
+                Assert.AreNotEqual(german, english);
+                StringAssert.Contains(UiText.T("      Gegenstände ") + p.Items.Count, Child(menu.transform, "Purse").GetComponent<Text>().text);
+                Assert.AreEqual(save, p.SaveString());
+                UiText.SetEnglish(false, false);
+                _runtime.OpenMenu(ArenaRuntime.MenuInventory);
+                yield return null;
+                menu = GameObject.Find("ARE_Menu");
+                Assert.AreEqual(german, Child(Child(menu.transform, "Detail"), "Text").GetComponent<Text>().text);
+                Assert.AreEqual(save, p.SaveString());
+            }
+            finally { UiText.SetEnglish(false, false); }
+        }
+
+
+        [UnityTest]
+        public IEnumerator EnglishWorldSignUpdatesTextWithoutChangingItsCanonicalMarker()
+        {
+            UiText.SetEnglish(false, false);
+            var build = typeof(ArenaRuntime).GetMethod("WoodlandPortal", Flags);
+            var refresh = typeof(ArenaRuntime).GetMethod("RefreshLocalizedWorldSigns", Flags);
+            Assert.IsNotNull(build);
+            Assert.IsNotNull(refresh);
+            build.Invoke(_runtime, new object[] { "Burgtor", 1f, 2f });
+            var marker = GameObject.Find("Woodland_Sign_Burgtor");
+            Assert.IsNotNull(marker);
+            var sign = Child(marker.transform, "Sign_Text").GetComponent<TextMesh>();
+            Assert.AreEqual("Burgtor", sign.text);
+            string save = Game.Progression.SaveString();
+            try
+            {
+                UiText.SetEnglish(true, false);
+                refresh.Invoke(_runtime, null);
+                Assert.AreEqual("Castle Gate", sign.text);
+                Assert.AreSame(marker, GameObject.Find("Woodland_Sign_Burgtor"));
+                Assert.IsNotNull(GameObject.Find("Woodland_Passage_Burgtor"));
+                Assert.AreEqual(save, Game.Progression.SaveString());
+                UiText.SetEnglish(false, false);
+                refresh.Invoke(_runtime, null);
+                Assert.AreEqual("Burgtor", sign.text);
+                Assert.AreEqual(save, Game.Progression.SaveString());
+            }
+            finally { UiText.SetEnglish(false, false); }
+            yield return null;
+        }
+
         [UnityTest]
         public IEnumerator PortraitRestoresMixedHeroLayersWhenClosedOrSwitched()
         {

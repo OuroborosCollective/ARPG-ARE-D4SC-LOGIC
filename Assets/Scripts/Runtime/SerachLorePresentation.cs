@@ -106,7 +106,7 @@ namespace AreArpg.UnityClient
             if (_serachBark == null || _worldConversation != null || _atmosphere != null && _atmosphere.Subtitle.Length > 0) return;
             var rect = SpeechSubtitleRect(layout, _hungerJournalOpen, _game.Progression.UnspentMasteryPoints > 0);
             var style = new GUIStyle(GUI.skin.box) { fontSize = 16, wordWrap = true, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Italic };
-            GUI.Box(rect, CourtLore.SerachName + ": „" + _serachBark + "“", style);
+            GUI.Box(rect, CourtLore.SerachName + ": „" + UiText.Dialogue(_serachBark) + "“", style);
         }
 
         /// <summary>The Core's person state is the only owner of Serach's presence; a dead figure keeps the archive only.</summary>

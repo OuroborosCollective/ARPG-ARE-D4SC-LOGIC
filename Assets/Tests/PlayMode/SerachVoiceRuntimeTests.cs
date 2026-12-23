@@ -72,6 +72,41 @@ namespace AreArpg.PlayMode.Tests
             else Assert.IsFalse(atmosphere.CharacterSpeaking, "A page without a full recording stays silent");
         }
 
+        [UnityTest, Timeout(600000)]
+        public IEnumerator EnglishSerachDisplayPreservesGermanVoiceAndCheckpoint()
+        {
+            _runtime.enabled = false;
+            Assert.AreEqual(3, ArrangeCryptKill().Kills);
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            CallWorldInteraction("AdvanceCrypt");
+            Assert.IsTrue(Game.InCourt);
+            yield return null;
+            Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
+            CallWorldInteraction("UpdatePresentation", 1f);
+            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            TapWorldLabel("Serach", 0);
+            var target = WorldRuntimeField("_worldConversation");
+            Assert.IsNotNull(target);
+            string before = Game.Progression.SaveString();
+            try
+            {
+                UiText.SetEnglish(false, false);
+                Assert.AreEqual(CourtLore.SerachGreeting, CallWorldInteraction("WorldDialogueDisplayLine", target));
+                UiText.SetEnglish(true, false);
+                Assert.AreEqual("Halt. Not because of the fence. Not because of the graves. Because of the flame.",
+                    CallWorldInteraction("WorldDialogueDisplayLine", target));
+                Assert.AreEqual(CourtLore.SerachGreeting, CallWorldInteraction("SerachSpokenPage", target));
+                CollectionAssert.AreEqual(SerachVoice.Clips(CourtLore.SerachGreeting),
+                    SerachVoice.Clips((string)CallWorldInteraction("SerachSpokenPage", target)));
+                Assert.AreEqual(before, Game.Progression.SaveString(), "Language switching is presentation only");
+            }
+            finally
+            {
+                UiText.SetEnglish(false, false);
+            }
+        }
+
         /// <summary>
         /// The figure voice with two short synthetic sentences (no private recordings needed): a page given while the app is
         /// suspended starts on resume instead of keeping the music lowered for good (review of PR #293), then the second

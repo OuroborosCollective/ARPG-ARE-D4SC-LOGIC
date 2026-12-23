@@ -44,7 +44,8 @@ namespace AreArpg.UnityClient
         public float EffectsVolume { get; private set; }
         public bool Muted { get; private set; }
         public bool ReducedEffects { get; private set; }
-        public string Subtitle { get; private set; } = "";
+        public string Subtitle => _currentLine == SpeechLine.None ? "" :
+            (_speaker == 0 ? "Ilyan" : _speaker == 1 ? "Mara" : _speaker == 2 ? "Dorn" : UiText.T("Jäger")) + ": " + UiText.T(NpcSpeech.Text(_currentLine));
         public int SpeakerId { get { return _speaker; } }
         public string LastEffectKey { get; private set; } = "";
         /// <summary>The last effect keys asked for, newest last (bounded); recorded even without the private clips.</summary>
@@ -190,9 +191,8 @@ namespace AreArpg.UnityClient
         private void NextSpeech()
         {
             if (_suspended) return; // Keep the bounded queue; begin its audio and subtitle together on resume.
-            if (_speech.Count == 0) { Subtitle = ""; _speaker = -1; _currentLine = SpeechLine.None; return; }
+            if (_speech.Count == 0) { _speaker = -1; _currentLine = SpeechLine.None; return; }
             var next = _speech.Dequeue(); _speaker = next.Key; _currentLine = next.Value;
-            Subtitle = (_speaker == 0 ? "Ilyan" : _speaker == 1 ? "Mara" : _speaker == 2 ? "Dorn" : "Jäger") + ": " + NpcSpeech.Text(next.Value);
             _voice.clip = Clip("voice_" + _speaker + "_" + (int)next.Value);
             _subtitleLeft = _voice.clip != null ? _voice.clip.length + .3f : Mathf.Max(3f, Subtitle.Length / 13f);
             _voice.volume = VoiceVolume; _voice.mute = Muted;
@@ -200,7 +200,7 @@ namespace AreArpg.UnityClient
         }
 
         public void CancelSpeech()
-        { _speech.Clear(); _voice.Stop(); _subtitleLeft = 0; Subtitle = ""; _speaker = -1; _currentLine = SpeechLine.None; }
+        { _speech.Clear(); _voice.Stop(); _subtitleLeft = 0; _speaker = -1; _currentLine = SpeechLine.None; }
 
         /// <summary>Speak these recorded sentences in order, replacing whatever the figure was saying; none means silence.</summary>
         public void SpeakCharacter(IList<AudioClip> clips)

@@ -48,7 +48,7 @@ namespace AreArpg.UnityClient
             var marker = new GameObject("ARE Ressourcenland · Wegweiser");
             marker.transform.position = position;
             var text = marker.AddComponent<TextMesh>();
-            text.text = "Ressourcenland";
+            text.text = UiText.T("Ressourcenland");
             text.color = new Color(1f, .82f, .55f);
             text.anchor = TextAnchor.MiddleCenter;
             text.characterSize = .26f;
@@ -61,7 +61,7 @@ namespace AreArpg.UnityClient
         {
             if (_storageFault || !_game.Progression.ResourceLandRoute.HasValue) return;
             if (ResourceLandAvailable) _resourceRequested = true;
-            else FailResourceLand(UiText.T("Der gespeicherte Wildwood-Weg ist nicht verfügbar."));
+            else FailResourceLand(() => UiText.T("Der gespeicherte Wildwood-Weg ist nicht verfügbar."));
         }
 
 #if UNITY_EDITOR
@@ -69,10 +69,10 @@ namespace AreArpg.UnityClient
         private static Action _resourceEntryFaultForTests;
 #endif
 
-        private void FailResourceLand(string message)
+        private void FailResourceLand(System.Func<string> message)
         {
             _resourceBusy = false;
-            _message = message;
+            SetMessage(message);
             // Keep a saved excursion intact if its required layout or destination cannot be loaded.
             if (_game.Progression.ResourceLandRoute.HasValue) _storageFault = true;
         }
@@ -323,7 +323,7 @@ namespace AreArpg.UnityClient
             { Debug.LogError("Ressourcenland input rejected: " + e.Message); }
             if (layout == null)
             {
-                FailResourceLand(UiText.T("Der Weg ins Ressourcenland ist derzeit gesperrt."));
+                FailResourceLand(() => UiText.T("Der Weg ins Ressourcenland ist derzeit gesperrt."));
                 yield break;
             }
 
@@ -342,7 +342,7 @@ namespace AreArpg.UnityClient
             }
             if (load == null)
             {
-                FailResourceLand(UiText.T("Das Ressourcenland konnte nicht geladen werden."));
+                FailResourceLand(() => UiText.T("Das Ressourcenland konnte nicht geladen werden."));
                 yield break;
             }
             // The outgoing village is parked. Keep drawing its loading message without rendering
@@ -381,7 +381,7 @@ namespace AreArpg.UnityClient
             if (!_resourceScene.IsValid() || !_resourceScene.isLoaded)
             {
                 SceneManager.sceneLoaded -= CaptureResourceLandScene;
-                FailResourceLand(UiText.T("Das Ressourcenland konnte nicht geladen werden."));
+                FailResourceLand(() => UiText.T("Das Ressourcenland konnte nicht geladen werden."));
                 yield break;
             }
             // What the village looked like before the entry, so a broken entry can hand it back (#303).
@@ -404,7 +404,7 @@ namespace AreArpg.UnityClient
                 // A saved route that no expedition can bind would lock the game at every start (owner 2026-12-12): forget it.
                 try { if (ResourceLandExpedition.ForgetRoute(_game)) SaveCharacter(); }
                 catch (Exception e) { Debug.LogException(e); }
-                FailResourceLand(UiText.T("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze."));
+                FailResourceLand(() => UiText.T("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze."));
                 yield break;
             }
             if (fault == null)
@@ -517,7 +517,7 @@ namespace AreArpg.UnityClient
                 if (unload != null) yield return unload;
             }
             // #337: the exception above is kept with its stack; the player can send it from OPTIONEN.
-            FailResourceLand(UiText.T("Das Ressourcenland konnte nicht betreten werden (") + fault.GetType().Name + UiText.T("). Du bist zurück in Aschengrenze. ") +
+            FailResourceLand(() => UiText.T("Das Ressourcenland konnte nicht betreten werden (") + fault.GetType().Name + UiText.T("). Du bist zurück in Aschengrenze. ") +
                              UiText.T("Optionen › Fehlerbericht › Teilen schickt uns die Ursache."));
             try
             {
@@ -665,7 +665,7 @@ namespace AreArpg.UnityClient
             if (_resourceScene.isLoaded || !_resourceLand.TryReturn())
             {
                 if (_resourceScene.isLoaded) SceneManager.SetActiveScene(_resourceScene);
-                FailResourceLand(UiText.T("Der Dorfweg konnte nicht bestätigt werden."));
+                FailResourceLand(() => UiText.T("Der Dorfweg konnte nicht bestätigt werden."));
                 yield break;
             }
             SaveCharacter();
@@ -681,7 +681,7 @@ namespace AreArpg.UnityClient
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
             _accumulator = 0f;
             _regionFade = 1f;
-            _message = UiText.T("Zurück in Aschengrenze.");
+            SetMessage(() => UiText.T("Zurück in Aschengrenze."));
             _atmosphere?.EnterRegion(_game.CurrentAreaId);
             if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
@@ -696,6 +696,11 @@ namespace AreArpg.UnityClient
 
         private bool DrawResourceLandHud(ArenaHudLayout layout)
         {
+            if (_resourceSign != null && _resourceSign.TryGetComponent<TextMesh>(out var signText))
+            {
+                string label = UiText.T("Ressourcenland");
+                if (signText.text != label) signText.text = label;
+            }
             if (_resourceBusy)
             {
                 var notice = new Rect((layout.Width - 340f) * .5f, (layout.Height - 54f) * .5f, 340f, 54f);
@@ -708,23 +713,23 @@ namespace AreArpg.UnityClient
                 // Under the roof a straight-line bearing would point through walls; the way out leads back through the vestibule.
                 string approach = ResourceBearing(ResourceLandExpedition.MansionApproachXmm, ResourceLandExpedition.MansionApproachZmm);
                 string status = !_resourceLand.InMansion
-                    ? "Ressourcenland · Wildwood\nHerrenhaus " + approach + "\nDorfweg " + ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm)
-                    : _resourceLand.UnderMansionRoof ? "Herrenhaus · Halle\nAusgang durch die Vorhalle" : "Herrenhaus · Vorplatz\nAusgang " + approach;
+                    ? string.Format(UiText.T("Ressourcenland · Wildwood\nHerrenhaus {0}\nDorfweg {1}"), approach, ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm))
+                    : _resourceLand.UnderMansionRoof ? UiText.T("Herrenhaus · Halle\nAusgang durch die Vorhalle") : string.Format(UiText.T("Herrenhaus · Vorplatz\nAusgang {0}"), approach);
                 if (_resourceLand.InMansion && _resourceLand.MansionGuestCount > 0)
                     status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei:") + " " +
                         _resourceLand.MansionFreedGuestCount + "/" + _resourceLand.MansionGuestCount +
                         "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
                 GUI.Box(layout.StatusPanelRect, status);
-                if (Application.isMobilePlatform) GUI.Box(layout.MoveRect, "Bewegen");
+                if (Application.isMobilePlatform) GUI.Box(layout.MoveRect, UiText.T("Bewegen"));
                 if (CanTalkToMansionLanternkeeper &&
-                    GUI.Button(MansionTalkRect(layout), "Mit dem Laternenmeister sprechen"))
+                    GUI.Button(MansionTalkRect(layout), UiText.T("Mit dem Laternenmeister sprechen")))
                     QueueMansionCandle();
                 if (ShowMansionHandover)
-                    GUI.Box(MansionTalkRect(layout), "Laternenmeister\nNimm diese Kerze. Bring meiner\nSchwester Licht in die Vorhalle.");
+                    GUI.Box(MansionTalkRect(layout), UiText.T("Laternenmeister\nNimm diese Kerze. Bring meiner\nSchwester Licht in die Vorhalle."));
                 if (ShowMansionTraveler)
                     GUI.Box(MansionTalkRect(layout), _game.Progression.MansionBowlTaken
-                        ? "Hinweis gefunden\nHolzschale · eingeritzt: Elin"
-                        : "Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl.");
+                        ? UiText.T("Hinweis gefunden\nHolzschale · eingeritzt: Elin")
+                        : UiText.T("Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl."));
                 if (ShowMansionGuestBookClue)
                 {
                     _mansionBookStyle ??= new GUIStyle(GUI.skin.box) { wordWrap = true, fontSize = 14 };
@@ -733,7 +738,7 @@ namespace AreArpg.UnityClient
                 if (CanTalkToMansionTraveler || CanPickUpMansionBowl)
                 {
                     if (GUI.Button(layout.ContextActionRect, CanTalkToMansionTraveler
-                        ? "Mit dem Reisenden sprechen" : "Holzschale mitnehmen"))
+                        ? UiText.T("Mit dem Reisenden sprechen") : UiText.T("Holzschale mitnehmen")))
                         QueueMansionTraveler();
                 }
                 else if (MansionCurseAction() is string mansionAction)
@@ -743,7 +748,7 @@ namespace AreArpg.UnityClient
                 }
                 else if (CanSetMansionCandle)
                 {
-                    if (GUI.Button(layout.ContextActionRect, "Kerze absetzen")) QueueMansionCandle();
+                    if (GUI.Button(layout.ContextActionRect, UiText.T("Kerze absetzen"))) QueueMansionCandle();
                 }
                 else if (_mansionEntrance != null && _resourceLand.CanSetMansion &&
                     GUI.Button(layout.ContextActionRect, _resourceLand.InMansion ? UiText.T("Zurück nach Wildwood") : UiText.T("Mansion-Vorplatz betreten")))
@@ -753,7 +758,7 @@ namespace AreArpg.UnityClient
                 return true;
             }
             if (ResourceLandAvailable && ResourceLandExpedition.CanDepart(_game) &&
-                GUI.Button(layout.ContextActionRect, "Ressourcenland betreten"))
+                GUI.Button(layout.ContextActionRect, UiText.T("Ressourcenland betreten")))
                 QueueResourceLand();
             return false;
         }
@@ -763,7 +768,7 @@ namespace AreArpg.UnityClient
             long dx = x - _resourceLand.Xmm, dz = z - _resourceLand.Zmm;
             long metres = FixedMath.IntegerSqrt(dx * dx + dz * dz) / 1000;
             string north = Math.Abs(dz) < 2600 ? "" : dz > 0 ? "N" : "S";
-            string east = Math.Abs(dx) < 2600 ? "" : dx > 0 ? "O" : "W";
+            string east = Math.Abs(dx) < 2600 ? "" : dx > 0 ? (UiText.English ? "E" : "O") : "W";
             return metres + " m " + north + east;
         }
 

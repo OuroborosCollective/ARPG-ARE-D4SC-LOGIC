@@ -90,60 +90,62 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>Show the consequence and real replacement cost before the player commits the branch.</summary>
+        private static string ResidenceLicenceDisplayGold() => ArenaSimulation.ResidenceLicenceGold.ToString("N0",
+            System.Globalization.CultureInfo.GetCultureInfo(UiText.English ? "en-US" : "de-DE"));
+
         private string HungerActionLabel(HungerAction action)
         {
             var authored=AuthoredHunger;
-            if(authored!=null && ((int)action>=0 && (int)action<=2 || action==HungerAction.InspectBeds)) return authored.labels[(int)action];
+            if(authored!=null && ((int)action>=0 && (int)action<=2 || action==HungerAction.InspectBeds)) return UiText.T(authored.labels[(int)action]);
             switch (action)
             {
                 case HungerAction.ClaimRegionalRelic:
-                    return _game.TryGetClaimableRegionalRelic(out var relic) ? RegionalRelics.Name(relic) + " mitnehmen" : "Fundstück mitnehmen";
-                case HungerAction.HearIlyan: return "BEI ILYAN: Nach seinem Geheimnis fragen";
-                case HungerAction.InspectTrail: return "AM WEGZEICHEN: Verband und Spuren untersuchen";
-                case HungerAction.InspectShelter: return "IM LAGER: Verbandszeug und Essensreste untersuchen";
-                case HungerAction.Reveal: return "BEI MARA: Hilfe offenlegen - Mara erfaehrt das Geheimnis";
-                case HungerAction.Protect: return "BEI ILYAN: Schweigen zusagen - Fehlbestand bleibt";
-                case HungerAction.Replace: return "BEI MARA: Geheimnis bewahren, Lager auffuellen (" +
-                    (SocialLedger.CampCapacity - _game.Progression.Social.CampProvisions) + " Rationen)";
-                case HungerAction.InspectBeds: return "AN DEN BETTEN: Das Verschwinden untersuchen";
-                case HungerAction.StoreBandage: return "AM WESTLICHEN VERBAND: Stoff und Knoten untersuchen";
-                case HungerAction.StoreTracks: return "AN DER SCHLEIFSPUR: Fugen und Staub untersuchen";
-                case HungerAction.InspectSeal: return "AM SIEGEL: Mechanismus und Gefahr untersuchen";
-                case HungerAction.ReadCourtTrace: return "SPUR: " + (_game.NearCourtTrace.HasValue ? _game.NearCourtTrace.Value.Title : "Untersuchen");
-                case HungerAction.OpenKilnGate: return KilnYard.OnLatchSide(_game.PlayerXmm, _game.PlayerZmm) ? "AM GITTER: Riegel zurückziehen" : "AM GITTER: Untersuchen";
-                case HungerAction.BreakKilnVase: return "VASE: Zerschlagen";
-                case HungerAction.OpenDungeonSeal: return "SIEGEL ENTLASTEN: Drei Kryptaebenen erkunden";
-                case HungerAction.BeginDungeonRun: return "AM OFFENEN SIEGEL: Neuen Dungeon-Run beginnen";
-                case HungerAction.BreakDungeonSeal: return "SIEGEL BRECHEN: Krypta betreten - Steinschlaggefahr!";
-                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: case HungerAction.OpenVaultChest: return "AN DER TRUHE: Oeffnen und Beute freilegen";
-                case HungerAction.InspectEmberPedestal: return "AM SOCKEL: Inschrift lesen";
-                case HungerAction.LeaveImmergruen: return "TORSCHLUSS: Mit den Ausgesperrten die Stadt verlassen";
-                case HungerAction.DefyImmergruenCurfew: return "TORSCHLUSS: Bleiben – die Wachen stellen sich dir";
-                case HungerAction.BuyImmergruenLicence: return "TORSCHLUSS: Bleiberecht kaufen (350.000 Gold)";
-                case HungerAction.OpenSeal: return "SIEGEL ENTLASTEN: Zugang kontrolliert oeffnen";
-                case HungerAction.BreakSeal: return "SIEGEL BRECHEN: Gefahr durch lose Deckensteine!";
-                case HungerAction.InspectCryptTrace: return "AN DER INNEREN TUER: Frische Spuren untersuchen";
-                case HungerAction.OpenInnerDoor: return "AM VERBAND: Inneren Riegel loesen und weitergehen";
-                case HungerAction.InspectRoyalBrand: return "AM HALS: Koenigliches Brandmal untersuchen";
-                case HungerAction.ReportRoyalBrand: return "BEI ILYAN: Das Brandmal von Immergruen melden";
-                case HungerAction.ReportCrypt: return "BEI ILYAN: Persoenlich von der Krypta berichten";
-                case HungerAction.AcceptTransportLead: return "BEI ILYAN: Transportspur nach Aschenzoll aufnehmen";
-                case HungerAction.ForestChest0: case HungerAction.ForestChest1: case HungerAction.ForestChest2: case HungerAction.ForestChest3: return "AN DER WALDTRUHE: Öffnen und Beute freilegen";
-                case HungerAction.InspectCubs: return "AM NEST: Bärenjunge und Spuren untersuchen";
-                case HungerAction.SpareCubs: return "VERSCHONEN: Junge am Leben lassen, Mara um Schutz bitten";
-                case HungerAction.SkinCubs: return "TÖTEN UND HÄUTEN: 3 Felle; keine geretteten Jungen";
-                case HungerAction.ReportCubs: return "BEI MARA: Standort der lebenden Jungen melden";
-                case HungerAction.OrganizeCubProtection: return "BEI MARA: Futter und Schutz für die Jungen vereinbaren";
-                case HungerAction.CraftPeltArmor: return "BEI MARA: 3 Felle verarbeiten – Rüstung, 10 % Schutz";
-                case HungerAction.InspectFreightNotice: return "AM AUSHANG: Handels- und Aufenthaltsregeln lesen";
-                case HungerAction.InspectFreightCage: return "AM KÄFIG: Leere Rückfracht und Sendungsnummer prüfen";
-                case HungerAction.ReadFreightManifest: return "AM PULT: Den Frachtbeleg lesen";
-                case HungerAction.SecureFreight: return "FESTSETZEN: Original bleibt hier; Weiterfahrt entfällt";
-                case HungerAction.ReleaseFreight: return "FREIGEBEN: Original fährt mit; oben Spur prüfen";
-                case HungerAction.TakeFreightOriginal: return "AM PULT: Originalbeleg tatsächlich mitnehmen";
-                case HungerAction.InspectFreightArrival: return "OBERE RAMPE: Sendung und Abladezeichen prüfen";
-                case HungerAction.ReportFreightEvidence: return "BEI ILYAN: Persönlich die Transportspur berichten";
-                default: return "Unbekannte Handlung";
+                    return _game.TryGetClaimableRegionalRelic(out var relic) ? string.Format(UiText.T("{0} mitnehmen"), UiText.T(RegionalRelics.Name(relic))) : UiText.T("Fundstück mitnehmen");
+                case HungerAction.HearIlyan: return UiText.T("BEI ILYAN: Nach seinem Geheimnis fragen");
+                case HungerAction.InspectTrail: return UiText.T("AM WEGZEICHEN: Verband und Spuren untersuchen");
+                case HungerAction.InspectShelter: return UiText.T("IM LAGER: Verbandszeug und Essensreste untersuchen");
+                case HungerAction.Reveal: return UiText.T("BEI MARA: Hilfe offenlegen - Mara erfaehrt das Geheimnis");
+                case HungerAction.Protect: return UiText.T("BEI ILYAN: Schweigen zusagen - Fehlbestand bleibt");
+                case HungerAction.Replace: return string.Format(UiText.T("BEI MARA: Geheimnis bewahren, Lager auffuellen ({0} Rationen)"), SocialLedger.CampCapacity - _game.Progression.Social.CampProvisions);
+                case HungerAction.InspectBeds: return UiText.T("AN DEN BETTEN: Das Verschwinden untersuchen");
+                case HungerAction.StoreBandage: return UiText.T("AM WESTLICHEN VERBAND: Stoff und Knoten untersuchen");
+                case HungerAction.StoreTracks: return UiText.T("AN DER SCHLEIFSPUR: Fugen und Staub untersuchen");
+                case HungerAction.InspectSeal: return UiText.T("AM SIEGEL: Mechanismus und Gefahr untersuchen");
+                case HungerAction.ReadCourtTrace: return UiText.T("SPUR: ") + UiText.T(_game.NearCourtTrace.HasValue ? _game.NearCourtTrace.Value.Title : "Untersuchen");
+                case HungerAction.OpenKilnGate: return KilnYard.OnLatchSide(_game.PlayerXmm, _game.PlayerZmm) ? UiText.T("AM GITTER: Riegel zurückziehen") : UiText.T("AM GITTER: Untersuchen");
+                case HungerAction.BreakKilnVase: return UiText.T("VASE: Zerschlagen");
+                case HungerAction.OpenDungeonSeal: return UiText.T("SIEGEL ENTLASTEN: Drei Kryptaebenen erkunden");
+                case HungerAction.BeginDungeonRun: return UiText.T("AM OFFENEN SIEGEL: Neuen Dungeon-Run beginnen");
+                case HungerAction.BreakDungeonSeal: return UiText.T("SIEGEL BRECHEN: Krypta betreten - Steinschlaggefahr!");
+                case HungerAction.OpenWestChest: case HungerAction.OpenEastChest: case HungerAction.OpenVaultChest: return UiText.T("AN DER TRUHE: Oeffnen und Beute freilegen");
+                case HungerAction.InspectEmberPedestal: return UiText.T("AM SOCKEL: Inschrift lesen");
+                case HungerAction.LeaveImmergruen: return UiText.T("TORSCHLUSS: Mit den Ausgesperrten die Stadt verlassen");
+                case HungerAction.DefyImmergruenCurfew: return UiText.T("TORSCHLUSS: Bleiben – die Wachen stellen sich dir");
+                case HungerAction.BuyImmergruenLicence: return string.Format(UiText.T("TORSCHLUSS: Bleiberecht kaufen ({0} Gold)"), ResidenceLicenceDisplayGold());
+                case HungerAction.OpenSeal: return UiText.T("SIEGEL ENTLASTEN: Zugang kontrolliert oeffnen");
+                case HungerAction.BreakSeal: return UiText.T("SIEGEL BRECHEN: Gefahr durch lose Deckensteine!");
+                case HungerAction.InspectCryptTrace: return UiText.T("AN DER INNEREN TUER: Frische Spuren untersuchen");
+                case HungerAction.OpenInnerDoor: return UiText.T("AM VERBAND: Inneren Riegel loesen und weitergehen");
+                case HungerAction.InspectRoyalBrand: return UiText.T("AM HALS: Koenigliches Brandmal untersuchen");
+                case HungerAction.ReportRoyalBrand: return UiText.T("BEI ILYAN: Das Brandmal von Immergruen melden");
+                case HungerAction.ReportCrypt: return UiText.T("BEI ILYAN: Persoenlich von der Krypta berichten");
+                case HungerAction.AcceptTransportLead: return UiText.T("BEI ILYAN: Transportspur nach Aschenzoll aufnehmen");
+                case HungerAction.ForestChest0: case HungerAction.ForestChest1: case HungerAction.ForestChest2: case HungerAction.ForestChest3: return UiText.T("AN DER WALDTRUHE: Öffnen und Beute freilegen");
+                case HungerAction.InspectCubs: return UiText.T("AM NEST: Bärenjunge und Spuren untersuchen");
+                case HungerAction.SpareCubs: return UiText.T("VERSCHONEN: Junge am Leben lassen, Mara um Schutz bitten");
+                case HungerAction.SkinCubs: return UiText.T("TÖTEN UND HÄUTEN: 3 Felle; keine geretteten Jungen");
+                case HungerAction.ReportCubs: return UiText.T("BEI MARA: Standort der lebenden Jungen melden");
+                case HungerAction.OrganizeCubProtection: return UiText.T("BEI MARA: Futter und Schutz für die Jungen vereinbaren");
+                case HungerAction.CraftPeltArmor: return UiText.T("BEI MARA: 3 Felle verarbeiten – Rüstung, 10 % Schutz");
+                case HungerAction.InspectFreightNotice: return UiText.T("AM AUSHANG: Handels- und Aufenthaltsregeln lesen");
+                case HungerAction.InspectFreightCage: return UiText.T("AM KÄFIG: Leere Rückfracht und Sendungsnummer prüfen");
+                case HungerAction.ReadFreightManifest: return UiText.T("AM PULT: Den Frachtbeleg lesen");
+                case HungerAction.SecureFreight: return UiText.T("FESTSETZEN: Original bleibt hier; Weiterfahrt entfällt");
+                case HungerAction.ReleaseFreight: return UiText.T("FREIGEBEN: Original fährt mit; oben Spur prüfen");
+                case HungerAction.TakeFreightOriginal: return UiText.T("AM PULT: Originalbeleg tatsächlich mitnehmen");
+                case HungerAction.InspectFreightArrival: return UiText.T("OBERE RAMPE: Sendung und Abladezeichen prüfen");
+                case HungerAction.ReportFreightEvidence: return UiText.T("BEI ILYAN: Persönlich die Transportspur berichten");
+                default: return UiText.T("Unbekannte Handlung");
             }
         }
 
@@ -186,7 +188,7 @@ namespace AreArpg.UnityClient
         private bool DrawHungerJournal(ArenaHudLayout layout)
         {
             if (!StoryJournalAvailable) return false;
-            string toggle = _hungerJournalOpen ? "SCHLIESSEN" : (Application.isMobilePlatform ? "SPUREN" : "SPUREN (J)");
+            string toggle = _hungerJournalOpen ? UiText.T("SCHLIESSEN") : (Application.isMobilePlatform ? UiText.T("SPUREN") : UiText.T("SPUREN (J)"));
             if (Application.isMobilePlatform) GUI.Box(HungerToggleRect(layout), toggle);
             else if (GUI.Button(HungerToggleRect(layout), toggle)) ToggleStoryJournal();
             if (!_hungerJournalOpen) return false;
@@ -196,16 +198,16 @@ namespace AreArpg.UnityClient
                 DrawChroniclePage(layout, panel);
                 return true;
             }
-            string title = _game.InNordwechselRift ? "GLUTKLAMM · TIEFE " + _game.CryptDepth :
-                _game.InJourney ? _game.ChapterName : _game.InDungeon ? "KRYPTA - RUN " + _game.Progression.Dungeon.Run + " / EBENE " + _game.Progression.Dungeon.Depth :
-                _game.InAschenzoll ? "ASCHENZOLL — DIE TRANSPORTSPUR" : (AuthoredHunger!=null?AuthoredHunger.title:"HUNGER HINTER DEN MAUERN");
+            string title = _game.InNordwechselRift ? UiText.T("GLUTKLAMM · TIEFE ") + _game.CryptDepth :
+                _game.InJourney ? UiText.T(_game.ChapterName) : _game.InDungeon ? UiText.T("KRYPTA - RUN ") + _game.Progression.Dungeon.Run + UiText.T(" / EBENE ") + _game.Progression.Dungeon.Depth :
+                _game.InAschenzoll ? UiText.T("ASCHENZOLL — DIE TRANSPORTSPUR") : (AuthoredHunger!=null?UiText.T(AuthoredHunger.title):UiText.T("HUNGER HINTER DEN MAUERN"));
             GUI.Box(panel, title);
-            if (Application.isMobilePlatform) GUI.Box(ChronicleTabRect(layout), "CHRONIK");
-            else if (GUI.Button(ChronicleTabRect(layout), "CHRONIK")) _chroniclePageOpen = true;
+            if (Application.isMobilePlatform) GUI.Box(ChronicleTabRect(layout), UiText.T("CHRONIK"));
+            else if (GUI.Button(ChronicleTabRect(layout), UiText.T("CHRONIK"))) _chroniclePageOpen = true;
             GUI.Label(new Rect(panel.x + 15, panel.y + 30, 530, 70), PresentedHungerObjective(), _smallStyle);
-            GUI.Label(new Rect(panel.x + 15, panel.y + 105, 530, 30), "Proviant: " + _game.Progression.Social.Provisions +
-                "  |  Entscheidung: " + HungerChoiceLabel(_game.Progression.SupplyChoice), _smallStyle);
-            GUI.Label(new Rect(panel.x + 15, panel.y + 140, 530, 75), _message, _smallStyle);
+            GUI.Label(new Rect(panel.x + 15, panel.y + 105, 530, 30), UiText.T("Proviant: ") + _game.Progression.Social.Provisions +
+                UiText.T("  |  Entscheidung: ") + UiText.T(HungerChoiceLabel(_game.Progression.SupplyChoice)), _smallStyle);
+            GUI.Label(new Rect(panel.x + 15, panel.y + 140, 530, 75), MessageForDisplay, _smallStyle);
             var actions = HungerActions();
             for (int i = 0; i < actions.Length; i++)
             {
@@ -239,47 +241,48 @@ namespace AreArpg.UnityClient
             // The authored Fadenwerk text is a separately checksummed, terminal
             // dialogue; a missing or invalid published key must fail closed.
             var text = AuthoredHunger?.ChronicleTextFor(entry.TextKey);
-            if (string.IsNullOrEmpty(text)) return "Chroniktext nicht freigegeben.";
-            if (entry.Origin == ChronicleOrigin.Performed) return "Selbst erlebt: " + text;
+            if (string.IsNullOrEmpty(text)) return UiText.T("Chroniktext nicht freigegeben.");
+            text = UiText.T(text);
+            if (entry.Origin == ChronicleOrigin.Performed) return UiText.T("Selbst erlebt: ") + text;
             string origin = entry.KnowledgeOrigin == AshenCrypt.MemoryForge.KnowledgeOrigin.Reported ?
-                "Nur berichtet von " : "Von einem Augenzeugen gehoert: ";
+                UiText.T("Nur berichtet von ") : UiText.T("Von einem Augenzeugen gehoert: ");
             return origin + entry.SourceNpcId + ": " + text;
         }
 
         private void DrawChroniclePage(ArenaHudLayout layout, Rect panel)
         {
-            GUI.Box(panel, "ASCHENCHRONIK - NUR BELEGTE ERLEBNISSE");
-            if (Application.isMobilePlatform) GUI.Box(ChronicleTabRect(layout), "SPUREN");
-            else if (GUI.Button(ChronicleTabRect(layout), "SPUREN")) _chroniclePageOpen = false;
+            GUI.Box(panel, UiText.T("ASCHENCHRONIK - NUR BELEGTE ERLEBNISSE"));
+            if (Application.isMobilePlatform) GUI.Box(ChronicleTabRect(layout), UiText.T("SPUREN"));
+            else if (GUI.Button(ChronicleTabRect(layout), UiText.T("SPUREN"))) _chroniclePageOpen = false;
             var entries = CachedPlayerChronicle();
             int pages = Math.Max(1, (entries.Count + 3) / 4);
             _chroniclePage = Math.Min(_chroniclePage, pages - 1);
             if (entries.Count == 0)
                 GUI.Label(new Rect(panel.x + 16f, panel.y + 65f, 524f, 75f),
-                    "Noch keine selbst erlebte Tat und keine persoenlich gehoerte Aussage.", _smallStyle);
+                    UiText.T("Noch keine selbst erlebte Tat und keine persoenlich gehoerte Aussage."), _smallStyle);
             for (int i = 0; i < 4; i++)
             {
                 int index = entries.Count - 1 - _chroniclePage * 4 - i;
                 if (index < 0) break;
                 var entry = entries[index];
                 GUI.Label(new Rect(panel.x + 16f, panel.y + 53f + i * 61f, 526f, 60f),
-                    "Tick " + entry.Tick + " / #" + entry.EventId + ": " +
+                    UiText.T("Tick ") + entry.Tick + " / #" + entry.EventId + ": " +
                     ChronicleStatement(entry), _smallStyle);
             }
             if (Application.isMobilePlatform)
             {
-                GUI.Box(ChroniclePreviousRect(layout), "AELTER");
-                GUI.Box(ChronicleNextRect(layout), "NEUER");
+                GUI.Box(ChroniclePreviousRect(layout), UiText.T("AELTER"));
+                GUI.Box(ChronicleNextRect(layout), UiText.T("NEUER"));
             }
             else
             {
-                if (GUI.Button(ChroniclePreviousRect(layout), "AELTER"))
+                if (GUI.Button(ChroniclePreviousRect(layout), UiText.T("AELTER")))
                     _chroniclePage = Math.Min(pages - 1, _chroniclePage + 1);
-                if (GUI.Button(ChronicleNextRect(layout), "NEUER"))
+                if (GUI.Button(ChronicleNextRect(layout), UiText.T("NEUER")))
                     _chroniclePage = Math.Max(0, _chroniclePage - 1);
             }
             GUI.Label(new Rect(panel.center.x - 65f, panel.yMax - 45f, 130f, 38f),
-                "Seite " + (_chroniclePage + 1) + "/" + pages, _smallStyle);
+                UiText.T("Seite ") + (_chroniclePage + 1) + "/" + pages, _smallStyle);
         }
 
         /// <summary>Translate only the persisted branch, without inventing offscreen social knowledge.</summary>

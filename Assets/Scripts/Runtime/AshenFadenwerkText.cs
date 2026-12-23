@@ -184,8 +184,8 @@ namespace AreArpg.UnityClient
             }
         }
         public string AuthoredHungerHash { get { var p=AuthoredHunger; return p!=null?p.sourceHash:""; } }
-        private string PresentedTrackerObjective() => _game.InNordwechselRift ? PresentedHungerObjective() :
-            PresentedSerachObjective() ?? ObjectiveText(_game);
+        private string PresentedTrackerObjective() => UiText.T(_game.InNordwechselRift ? PresentedHungerObjective() :
+            PresentedSerachObjective() ?? ObjectiveText(_game));
 
         private string PresentedRiftObjective(ArenaSimulation game)
         {
@@ -213,28 +213,63 @@ namespace AreArpg.UnityClient
             var p = AuthoredHunger;
             if (_game.RiftFloor > 0) return PresentedRiftObjective(_game);
             int rift = _game.NordwechselObjectiveStage;
-            if (rift >= 0 && p?.nordwechselObjectives?.Length == 3) return p.nordwechselObjectives[rift];
+            if (rift >= 0 && p?.nordwechselObjectives?.Length == 3) return UiText.T(p.nordwechselObjectives[rift]);
             int stage = AuthoredHungerBinding.TextStage(_game.Progression);
-            return p != null && stage >= 0 ? p.objectives[stage] : _game.HungerObjective;
+            return UiText.T(p != null && stage >= 0 ? p.objectives[stage] : _game.HungerObjective);
         }
+        private static string PresentedSocialText(SocialResult result)
+        {
+            if (result == null) return "";
+            if (!UiText.English) return result.Text;
+            if (result.AttackDamage.HasValue)
+                return string.Format(UiText.T("Uebergriff: {0} Schaden. Diese Tat bleibt in Erinnerung."), result.AttackDamage.Value);
+            if (result.HelpedRole != null)
+                return string.Format(UiText.T("Du teilst Proviant und versorgst {0}."), UiText.T(result.HelpedRole));
+            if (result.MissingCampRations.HasValue)
+            {
+                int count = result.MissingCampRations.Value;
+                return string.Format(UiText.T(count == 1 ? "Mara nimmt eine echte Ration an. Noch {0} Ration fehlt." :
+                    "Mara nimmt eine echte Ration an. Noch {0} Rationen fehlen."), count);
+            }
+            if (result.GreetingParts != null)
+            {
+                var parts = new System.Collections.Generic.List<string>();
+                foreach (string part in result.GreetingParts)
+                {
+                    if (string.IsNullOrEmpty(part)) continue;
+                    string localized = UiText.Dialogue(part);
+                    foreach (string prefix in new[] { "Mir wurde erzählt: ", "Ich war dabei. " })
+                        if (part.StartsWith(prefix, StringComparison.Ordinal))
+                        { localized = UiText.T(prefix) + UiText.Dialogue(part.Substring(prefix.Length)); break; }
+                    parts.Add(localized);
+                }
+                return string.Join(" ", parts);
+            }
+            return UiText.Dialogue(result.Text);
+        }
+
         private string PresentedNpcResult(SocialResult result)
         {
             if (result == null) return "";
-            if (string.IsNullOrEmpty(result.ChronicleTextKey)) return result.Text;
+            string text = PresentedSocialText(result);
+            if (string.IsNullOrEmpty(result.ChronicleTextKey)) return text;
             // The dialogue may only be selected after the Core has supplied
             // an accepted source event, NPC identity and exact KnowledgeOrigin.
             string statement = AuthoredHunger?.ChronicleTextFor(result.ChronicleTextKey);
-            if (string.IsNullOrEmpty(statement)) return result.Text + " Chroniktext nicht freigegeben.";
+            if (string.IsNullOrEmpty(statement)) return text + UiText.T(" Chroniktext nicht freigegeben.");
             string provenance = result.ChronicleKnowledgeOrigin == AshenCrypt.MemoryForge.KnowledgeOrigin.Reported
-                ? "Mir wurde erzaehlt: " : "Ich war dabei. ";
-            return result.Text + " " + provenance + statement;
+                ? UiText.T("Mir wurde erzaehlt: ") : UiText.T("Ich war dabei. ");
+            return text + " " + provenance + UiText.T(statement);
         }
 
         private string PresentedStoryResult(HungerAction action, SocialResult result)
         {
             var p=AuthoredHunger;
+            if (action == HungerAction.BuyImmergruenLicence && !result.Accepted &&
+                result.Text == ArenaSimulation.ResidenceLicenceCostMessage)
+                return string.Format(UiText.T("Das Bleiberecht von Immergrün kostet {0} Gold."), ResidenceLicenceDisplayGold());
             // Cost-bearing and consequential choice feedback stays canonical and includes actual transaction details.
-            return p!=null && result.Accepted && action<=HungerAction.InspectShelter && action>=HungerAction.HearIlyan ? p.responses[(int)action] : result.Text;
+            return UiText.T(p!=null && result.Accepted && action<=HungerAction.InspectShelter && action>=HungerAction.HearIlyan ? p.responses[(int)action] : result.Text);
         }
     }
 }

@@ -201,8 +201,20 @@ namespace AreArpg.PlayMode.Tests
             var touch = typeof(ArenaRuntime).GetMethod("VillageBoardTouch", Flags);
             touch.Invoke(_runtime, new object[] {layout, 2, TouchPhase.Began, ArenaRuntime.VillageBoardToggleRect(layout).center});
             touch.Invoke(_runtime, new object[] {layout, 2, TouchPhase.Ended, ArenaRuntime.VillageBoardToggleRect(layout).center});
-            touch.Invoke(_runtime, new object[] {layout, 2, TouchPhase.Began, ArenaRuntime.VillageGiftRect(layout, 0).center});
-            yield return RunFrames(3);
+            UiText.SetEnglish(true, false);
+            try
+            {
+                touch.Invoke(_runtime, new object[] {layout, 2, TouchPhase.Began, ArenaRuntime.VillageGiftRect(layout, 0).center});
+                yield return RunFrames(3);
+                string canonical = Message(), giftSave = Game.Progression.SaveString();
+                var display = typeof(ArenaRuntime).GetProperty("MessageForDisplay", Flags);
+                Assert.AreEqual("1 × Wood is now in the village stores.", (string)display.GetValue(_runtime));
+                StringAssert.Contains("Dorflager", canonical);
+                UiText.SetEnglish(false, false);
+                Assert.AreEqual(canonical, (string)display.GetValue(_runtime));
+                Assert.AreEqual(giftSave, Game.Progression.SaveString());
+            }
+            finally { UiText.SetEnglish(false, false); }
             Assert.GreaterOrEqual(Economy.Commons(VillageGood.Wood), wood + 1, "The hand-over at the board reached the commons");
             Assert.AreEqual(1, Economy.Received(VillageGood.Wood), "Exactly one unit was handed over");
             Assert.AreEqual(2, Game.Progression.Crafting.MaterialCount(MaterialKind.Holz), "The pack lost exactly that unit");

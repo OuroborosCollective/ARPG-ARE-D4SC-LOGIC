@@ -1,6 +1,6 @@
 # English menu, button, hint and option text (owner decision 2026-12-17). German<TAB>English per line.
 # The German text is the key, exactly as in the C# source (\n = line break). Proper names stay German.
-# Story and dialogue stay German for now. Tests: UiTextTests (EditMode), Tests/Preflight/test_ui_text_table.py.
+# English story and dialogue are authored separately; original German stays canonical. Tests: UiTextTests (EditMode), Tests/Preflight/test_ui_text_table.py.
 CHARAKTER	CHARACTER
 TASCHE	BAG
 QUESTS	QUESTS
@@ -415,3 +415,1233 @@ Der westliche Weg führt zum Fährsteg nach Rotwellen. Hinter dem Hafen geht es 
 # Huntress / Torgefälle
 Fährtensucherin	Tracker
 Ich habe Spuren vom Nordtor bis zur Torbrücke verfolgt. Bleib auf dem Klippenweg durch die Kehre. Hinter der Brücke liegt die Vorburg.	I followed tracks from the north gate to the gate bridge. Stay on the cliff path through the bend. The outer bailey is beyond the bridge.
+
+# Authored narrative coverage, DE remains authoritative (2026-12-23)
+HUNGER HINTER DEN MAUERN	HUNGER BEHIND THE WALLS
+Ilyan verbirgt etwas. Sprich mit ihm in der Aschengrenze.	Ilyan is hiding something. Speak to him in Aschengrenze.
+Folge dem Nordweg. Untersuche das Wegzeichen auf der Aschestrasse.	Follow the northern road. Examine the waymarker on Aschestraße.
+Die Spur fuehrt zur alten Muehle. Untersuche das Verbandszeug westlich des Weges.	The trail leads to Alte Mühle. Examine the bandages west of the road.
+Kehre ins Dorf zurueck: Mara informieren, Ilyan schuetzen oder Maras Fehlbestand aus eigenem Proviant ersetzen.	Return to the village: inform Mara, protect Ilyan, or replace Mara's missing stock from your own provisions.
+Kehre zur Muehle zurueck. Untersuche die verlassenen Lagerstaetten nordwestlich des Weges.	Return to Alte Mühle. Examine the abandoned camps northwest of the road.
+BEI ILYAN: Nach seinem Geheimnis fragen	AT ILYAN: Ask about his secret
+AM WEGZEICHEN: Verband und Spuren untersuchen	AT THE WAYMARKER: Examine the bandage and tracks
+IM LAGER: Verbandszeug und Essensreste untersuchen	AT THE CAMP: Examine the bandages and food scraps
+BEI MARA: Hilfe offenlegen – Mara erfährt das Geheimnis	AT MARA: Reveal the aid – Mara learns the secret
+BEI ILYAN: Schweigen zusagen – Fehlbestand bleibt	AT ILYAN: Promise silence – the shortage remains
+BEI MARA: Geheimnis bewahren, Lager auffüllen	AT MARA: Keep the secret and replenish the stock
+AN DEN BETTEN: Das Verschwinden untersuchen	AT THE BEDS: Investigate the disappearance
+Ilyan: Ich bringe Verwundeten heimlich Essen. Folge der Aschestrasse zur alten Muehle.	Ilyan: I secretly bring food to the wounded. Follow Aschestraße to Alte Mühle.
+Ein Verband haengt am Wegzeichen. Fussspuren fuehren nach Norden zur Muehle.	A bandage hangs from the waymarker. Footprints lead north towards Alte Mühle.
+Verbandszeug und Essensreste belegen Ilyans Hilfe. Kehre zurueck: offenlegen, schuetzen oder Vorrat ersetzen.	Bandages and food scraps confirm Ilyan's help. Return: reveal it, protect him, or replace the provisions.
+Mara erfährt von Ilyans Versorgung.	Mara learns about Ilyan's supplies.
+Ilyans Geheimnis bleibt bewahrt.	Ilyan's secret remains safe.
+Der Core prüft und verbraucht die tatsächlich fehlenden Rationen.	The game checks and consumes the exact number of missing rations.
+Im Verletztenlager fehlt ein Patient.	A patient is missing from the wounded camp.
+Du hast eine Ration aus Maras Lager genommen.	You took a ration from Mara's stock.
+Du hast Mara eine echte Ration gebracht.	You brought Mara a real ration.
+Die Wahl ist gefallen: Der Vorrat wurde gestohlen.	The choice has been made: the provisions were stolen.
+Das Lager wurde nach der letzten Spende vollstaendig aufgefuellt.	The stock was completely replenished after the last donation.
+Du hast Ilyans vertrauliche Geschichte gehoert.	You heard Ilyan's confidential story.
+Du hast den Verband und die Spur am Wegzeichen untersucht.	You examined the bandage and trail at the waymarker.
+Du hast Verbandszeug und Essensreste im Lager untersucht.	You examined the bandages and food scraps in the camp.
+Du hast Mara von Ilyans Versorgung erzaehlt.	You told Mara about Ilyan's supplies.
+Du hast Ilyan dein Schweigen zugesagt.	You promised Ilyan your silence.
+Du hast die Ersatzversorgung beschlossen.	You chose to replace the missing provisions.
+Du hast die Verletztenbetten untersucht.	You examined the beds of the wounded.
+Der Reisende erzaehlt, du haettest den Jaeger vor dem Baeren gerettet.	The traveller says you saved the hunter from the bear.
+Ein Jaeger wurde auf der Aschestrasse von einem Baeren getoetet.	A hunter was killed by a bear on Aschestraße.
+Der Reisende sagt, du sahst den Angriff und hast nicht geholfen.	The traveller says you saw the attack and did not help.
+Der Reisende sah, wie du den toten Jaeger beraubt hast.	The traveller saw you rob the dead hunter.
+Glutklamm: Besiege den Ember Warden und seine Wächter.	Glutklamm: Defeat the Ember Warden and his guards.
+Sichere die zurückgelassene Beute in der Glutklamm.	Collect the loot left behind in Glutklamm.
+Folge dem nördlichen Ausgang in die nächste Tiefe.	Take the northern exit into the next depth.
+Meine Flamme wird kleiner.\n\nNicht schwächer. Kleiner.\n\nDas ist schlimmer.	My flame is getting smaller.\n\nNot weaker. Smaller.\n\nThat is worse.
+Drei Namen wurden aus der Erde gerissen. Ihre Erinnerung brennt noch, aber sie hat keinen Ort mehr.\n\nBring mir die Funken zurück.	Three names were torn from the earth. Their memory still burns, but it no longer has a home.\n\nBring the sparks back to me.
+Weil die Toten mich kennen.\n\nUnd weil sie mir noch zuhören.\n\nDich kennen sie nicht. Das macht dich für sie gefährlicher.	Because the dead know me.\n\nAnd because they still listen to me.\n\nThey do not know you. That makes you more dangerous to them.
+Das sagen alle, die bald keine Sorgen mehr haben werden.\n\nGeh. Aber nimm dich vor den Wegen in Acht.\n\nManche führen zurück. Manche führen nur tiefer.	That is what everyone says who will soon have no worries left.\n\nGo. But beware the paths.\n\nSome lead back. Others only lead deeper.
+Dann sprich jeden Namen laut aus, bevor du die Glut berührst.\n\nNicht, weil es die Toten beruhigt.\n\nWeil es dich daran erinnert, was du gerade rettest.	Then speak each name aloud before you touch the embers.\n\nNot because it soothes the dead.\n\nBecause it reminds you of what you are saving.
+Deine Laterne?	Your lantern?
+Was fehlt ihr?	What is it missing?
+Warum tust du es nicht selbst?	Why don't you do it yourself?
+Ich habe andere Sorgen.	I have other worries.
+Ich hole dir die Funken.	I will bring you the sparks.
+Du hast den ersten gefunden.\n\nIch sehe es am Licht. Es zittert nicht mehr.	You have found the first.\n\nI can tell by the light. It no longer trembles.
+Ein Name muss nicht gut lesbar sein, um wahr zu sein.\n\nManchmal genügt ein einziger Buchstabe, den jemand nicht vergessen wollte.	A name need not be legible to be true.\n\nSometimes a single letter someone refused to forget is enough.
+Nein.\n\nDas waren die Räume, die sich an Kinder erinnerten.\n\nDas ist ein Unterschied.	No.\n\nThose were the rooms remembering children.\n\nThere is a difference.
+Manche sind dort.\n\nManche sind nur noch in uns.\n\nUnd manche warten darauf, dass wir den Unterschied vergessen.	Some are there.\n\nSome remain only within us.\n\nAnd some are waiting for us to forget the difference.
+Dann war das Grab nicht leer.	Then the grave was not empty.
+Ein Körper ist nicht das Einzige, was man begraben kann.	A body is not the only thing that can be buried.
+Drei Funken. Drei Namen.\n\nDu hast sie nicht getragen wie Beute.\n\nDu hast sie getragen wie Gewicht.\n\nDas ist der erste Unterschied zwischen einem Erwachten und einem Verlorenen.	Three sparks. Three names.\n\nYou did not carry them like loot.\n\nYou carried them like a burden.\n\nThat is the first difference between an Awakened and a Lost One.
+Ein Erwachter fragt, wohin die Flamme führt.\n\nEin Verlorener fragt nur, ob sie ihm gehört.\n\nDie Laterne wird dir den Weg zum Glockenturm zeigen.\n\nAber sie wird dir nicht sagen, was dort auf dich wartet.	An Awakened asks where the flame leads.\n\nA Lost One asks only whether it belongs to him.\n\nThe lantern will show you the way to the bell tower.\n\nBut it will not tell you what awaits you there.
+Die Flamme brennt wieder.\n\nNicht hell. Aber ehrlich.\n\nDas muss für heute genügen.	The flame burns again.\n\nNot brightly. But honestly.\n\nThat will have to suffice for today.
+Etwas, das bereits wach war.\n\nDu hast ihm nur gezeigt, wo du stehst.	Something that was already awake.\n\nYou have merely shown it where you stand.
+Ein Funke fehlt.\n\nDie Laterne brennt, aber sie kennt jetzt eine Lüge.	One spark is missing.\n\nThe lantern burns, but it now knows a lie.
+Nein.\n\nEs war die Tür, die der Name geschlossen hielt.\n\nJetzt weißt du, was hinter ihr liegt.	No.\n\nIt was the door the name kept shut.\n\nNow you know what lies behind it.
+Der Name auf dem Grab war kaum noch zu lesen.	The name on the grave was barely legible.
+In der Kapelle waren Kinderstimmen.	There were children's voices in the chapel.
+Du redest, als wären die Toten noch dort.	You speak as though the dead were still there.
+Der dritte Funke lag in einem offenen Grab. Darunter war kein Körper.	The third spark lay in an open grave. There was no body beneath it.
+Es war leer.	It was empty.
+Was ist der zweite?	What is the second?
+Was habe ich damit geweckt?	What have I awakened with it?
+Es war nur ein Name.	It was only a name.
+Lies den Namen am zerbrochenen Nordgrab.	Read the name on the broken northern grave.
+Hole den ersten Erinnerungsfunken aus der Glockenwacht.	Retrieve the first memory spark from the Glockenwacht.
+Berge den zweiten Funken aus der versiegelten Kinderkapelle.	Recover the second spark from the sealed Kinderkapelle.
+Nimm den dritten Funken aus dem offenen Grab, ohne den Namen auszulöschen.	Take the third spark from the open grave without erasing the name.
+Kehre zur Laterne des Dochtpilgers zurück.	Return to the lantern of the Wick Pilgrim.
+Ich habe Fragen.	I have questions.
+Eine Flamme zeigt den Weg. Sie entscheidet nicht, wohin du gehst.	A flame shows you the path. It does not decide where you walk.
+Was weißt du über mich?	What do you know about me?
+Wenig genug, um dich nicht zu fürchten.\n\nMehr als genug, um dich nicht allein zu lassen.	Little enough not to fear you.\n\nMore than enough not to leave you alone.
+Ich erinnere mich an nichts.	I remember nothing.
+Erinnerung ist kein Beweis für Unschuld.\n\nAuch die Asche erinnert sich nicht an den Brand.\n\nSie zeigt nur, dass etwas gebrannt hat.	Memory is no proof of innocence.\n\nAsh does not remember the fire either.\n\nIt merely shows that something burned.
+War ich schon einmal hier?	Have I been here before?
+Deine Schritte kennen den Hof.\n\nDeine Hände kennen den Stein.\n\nAber dein Name weicht der Flamme aus.\n\nDas gefällt mir nicht.	Your footsteps know the courtyard.\n\nYour hands know the stone.\n\nBut your name shies away from the flame.\n\nI do not like that.
+Ich bin hier, um die Ascheländer zu retten.	I am here to save the Ashen Lands.
+Dann beginne damit, einen Toten nicht zu vergessen.\n\nRettung, die keine Namen kennt, ist nur ein anderer Name für Herrschaft.	Then begin by refusing to forget one of the dead.\n\nSalvation that knows no names is merely another name for dominion.
+Wer ist die Aschekönigin?	Who is the Ash Queen?
+Eine Königin ohne Krone.\n\nEine Mutter ohne Kinder.\n\nEine Flamme, die gelernt hat, dass sie keine Hand mehr braucht, um zu brennen.	A queen without a crown.\n\nA mother without children.\n\nA flame that has learned it no longer needs a hand to burn.
+Ist sie in der Krypta?	Is she in the crypt?
+Nein.\n\nAber etwas in der Krypta hat ihren Hunger geerbt.	No.\n\nBut something in the crypt has inherited her hunger.
+Warum bewacht der Ritter den Hof?	Why does the knight guard the courtyard?
+Weil er den letzten Befehl noch trägt.\n\nNicht im Herzen. Im Metall.	Because he still carries his final command.\n\nNot in his heart. In the metal.
+Kann man ihn erlösen?	Can he be freed?
+Man kann eine Glocke zum Schweigen bringen.\n\nMan kann aber nicht ungeschehen machen, was sie bereits verkündet hat.	You can silence a bell.\n\nBut you cannot undo what it has already proclaimed.
+Und was hat sie verkündet?	And what did it proclaim?
+Dass jemand zurückkehren würde.\n\nDie Glocke nannte keinen Namen.\n\nDarum fürchtet sie euch beide.	That someone would return.\n\nThe bell spoke no name.\n\nThat is why she fears you both.
+Nicht auf die frische Asche treten. Sie merkt sich Gesichter.	Do not tread on fresh ash. It remembers faces.
+Die Glocke ist still. Das heißt nicht, dass sie schläft.	The bell is silent. That does not mean it sleeps.
+Wenn du Schritte hörst, zähle nicht mit. Manche zählen zurück.	If you hear footsteps, do not count them. Some count back.
+Eine Laterne zeigt dir den Weg. Der Schatten zeigt dir, wer ihn bereits gegangen ist.	A lantern shows you the way. The shadow shows you who has already walked it.
+Heute riecht der Wind nach Eisen. Morgen vielleicht nach Namen.	Today the wind smells of iron. Tomorrow, perhaps of names.
+Die Gräber sind älter als die Mauern. Vergiss das nicht.	The graves are older than the walls. Do not forget that.
+Du hast wieder diesen Blick. Den Blick von jemandem, der sich an etwas erinnern möchte, das ihn töten könnte.	You have that look again. The look of someone who wants to remember something that might kill them.
+Die Flamme neigt sich zu dir. Ich hoffe, sie irrt sich.	The flame leans towards you. I hope it is mistaken.
+Wenn der Donner dreimal kommt, schließ das Fenster. Beim vierten Mal ist es kein Donner mehr.	When thunder comes three times, shut the window. The fourth time, it is no longer thunder.
+Dein Schatten ist heute zu spät.	Your shadow is late today.
+ Chroniktext nicht freigegeben.	 Chronicle text not published.
+Chroniktext nicht freigegeben.	Chronicle text not published.
+Mir wurde erzaehlt: 	I was told: 
+Ich war dabei. 	I was there. 
+Selbst erlebt: 	Experienced firsthand: 
+Nur berichtet von 	Only reported by 
+Von einem Augenzeugen gehoert: 	Heard from an eyewitness: 
+
+# Opening journey, lore and NPC speech
+Immergrün	Immergrün
+Seitenhöhle – Ebene 	Side cavern – Level 
+Der Wald nach Aschenzoll	The forest beyond Aschenzoll
+Die Bärenhöhle	The Bear's Cave
+Krypta unter der Muehle - Ebene 	Crypt beneath Alte Mühle – Level 
+Das Rattlernest	The Rattler Nest
+Die verborgene Krypta	The hidden crypt
+Der alte Speicher	The old granary
+Die alte Muehle	Alte Mühle (Old Mill)
+Die Aschestrasse	Aschestraße
+Aschenwacht – Der Glockenhof	Aschenwacht – The Bell Court
+Aschenwacht – Der entweihte Vorhof	Aschenwacht – The desecrated forecourt
+ von Aschengrenze	 of Aschengrenze
+Nur in der Aschengrenze gibt es Maras Lager.	Mara's stock is only available in Aschengrenze.
+Du bist kampfunfaehig und kannst nichts abgeben.	You are incapacitated and cannot hand anything over.
+Mara ist hier nicht anzutreffen.	Mara cannot be found here.
+Mara ist bewusstlos und kann nichts annehmen.	Mara is unconscious and cannot accept anything.
+Warte, Mara braucht einen Moment vor der naechsten Uebergabe.	Wait; Mara needs a moment before the next handover.
+Nur direkt bei Mara kannst du eine Lagerration abgeben.	You can only hand over a ration when standing beside Mara.
+Maras Lager ist voll. Keine Ration verbraucht.	Mara's stock is full. No ration consumed.
+Du hast keinen Proviant zum Uebergeben.	You have no provisions to hand over.
+Mara: Das Lager ist wieder voll. Danke, das vergesse ich dir nicht. Nebenaufgabe erledigt.	Mara: The stock is full again. Thank you. I won't forget this. Side quest completed.
+Mara nimmt eine echte Ration an. Noch 	Mara accepts a ration. Still needed: 
+Mara nimmt eine echte Ration an. Das Lager ist voll.	Mara accepts a ration. The stock is full.
+Nur unmittelbar bei Mara kannst du nach ihren Vorräten greifen.	You must be directly beside Mara to take her provisions.
+Das Lager ist leer. Du nimmst nichts.	The stock is empty. You take nothing.
+Du nimmst eine Ration. Mara protestiert; Dorn hat den Diebstahl gesehen und greift ein.	You take a ration. Mara protests; Dorn saw the theft and intervenes.
+Du nimmst eine Ration. Mara merkt sich den Übergriff; Dorn hat ihn nicht gesehen.	You take a ration. Mara remembers the wrongdoing; Dorn did not see it.
+Diese Person ist bewusstlos.	This person is unconscious.
+Kein Bedarf oder kein Proviant.	No need for aid, or no provisions available.
+Du teilst Proviant und versorgst 	You share your provisions and treat 
+ Schaden. Diese Tat bleibt in Erinnerung.	 damage. This deed will be remembered.
+Der Beutel ist leer.	The pouch is empty.
+Du raubst den vorhandenen Muenzbeutel. Vertrauen zerbricht.	You rob the coin pouch. Trust is broken.
+: gegen den Aschbeter	: against the Aschbeter
+Halt. Nicht wegen des Zauns. Nicht wegen der Gräber. Wegen der Flamme.	Halt. Not because of the fence. Not because of the graves. Because of the flame.
+AKT I: Du erwachst in der alten Krypta unter Aschenwacht. Über dir schweigt die Glocke, und die Toten haben sich erhoben. Besiege ihre Wächter und sichere die Beute.	ACT I: You awaken in the old crypt beneath Aschenwacht. Above you, the bell is silent, and the dead have risen. Defeat their guardians and secure the loot.
+Du trittst durch das Kryptenportal in den entweihten Vorhof von Aschenwacht. Sieh dich um: Der Pilgerweg führt durch das Tor zum Glockenhof und von dort hinab zum Dorf.	You step through the crypt portal into the desecrated forecourt of Aschenwacht. Look around: the pilgrim's path leads through the gate to the Bell Court and then down to the village.
+Erkunde Aschenwacht und folge dem Pilgerweg durch das Tor und den Glockenhof hinab zum Dorf.	Explore Aschenwacht. Follow the pilgrim's path via the gate and Bell Court to the village.
+Das Kryptenportal	The Crypt Portal
+Das Portal, durch das du gekommen bist. Außen hängt ein zerbrochener Eisenriegel: Jemand hat die Krypta von außen verschlossen. Die Toten sollten drinnen bleiben, und du mit ihnen.	The portal through which you came. A broken iron bolt hangs outside: someone sealed the crypt from the outside. The dead were meant to stay within, and you with them.
+Das Banner des Ordens	The Order's Banner
+Eine Glocke unter einem Spitzbogen, Rot auf Grau: das Zeichen des Glockenordens von Aschenwacht. Du erkennst es, bevor du weißt, woher.	A bell beneath a pointed arch, red on grey: the sign of the Bell Order of Aschenwacht. You recognise it before you know why.
+Die entweihte Taufschale	The Desecrated Baptismal Bowl
+Hier weihte der Orden seine Läuter mit Wasser aus der Glockenschale. Die Schale ist geborsten und voller Asche, ringsum stehen Kerzen. Jemand hat hier zur Asche gebetet statt zur Glocke.	Here, the Order consecrated its Purifiers with water from the bell bowl. The bowl is cracked and full of ash, surrounded by candles. Someone prayed here to the ash instead of the bell.
+Das leere Grab	The Empty Grave
+Eine Grabplatte ohne Namen, nur eine Glocke ist eingemeißelt, und darunter liegt niemand. Der Orden legte seinen letzten Läuter nicht ins Grab, sondern in den Aschenschlaf: Er sollte erwachen, wenn die Glocke verstummt. Die Glocke ist verstummt. Du bist erwacht.	A nameless gravestone bears only a carved bell, and no one lies beneath. The Order laid its last Purifier not in a grave but in the Ashen Sleep, to awaken when the bell fell silent. The bell has fallen silent. You have awakened.
+Der Aschbeter	The Aschbeter (Ash Worshipper)
+Eine verhüllte Gestalt in schwarzer Kutte, das Gesicht zur Krypta gewandt. Sie murmelt immer dieselben Worte: „Lass die Glocke schweigen, lass die Asche kommen.“ Die Aschbeter haben den Vorhof entweiht und das Portal verriegelt. Komm ihr nicht zu nahe: Von vorn tötet ihre Klaue. Nur wenn sie sich dreht, ist ihre Flanke offen.	A shrouded figure in a black robe faces the crypt. It murmurs the same words over and over: “Let the bell fall silent, let the ash come.” The Aschbeter desecrated the forecourt and barred the portal. Do not come too close: its claw kills from the front. Only when it turns is its flank exposed.
+Die Steinwächter am Tor	The Stone Guardians at the Gate
+Zwei steinerne Wächter bewachen die Treppe zum Tor. Sie sollten Pilger hereinlassen und die Asche draußen halten. In ihren Augen glimmt nur noch ein Rest der alten Glut.	Two stone guardians watch over the steps to the gate. They were meant to admit pilgrims and keep the ash outside. Only a remnant of the old embers glows in their eyes.
+Die letzte Wache	The Last Watch
+Ein Glockenwächter in voller Rüstung steht reglos am Pilgerweg. Neben ihm trägt Serach Vey eine Laterne. Beide stehen noch dort, wo sie standen, als die Glocke verstummte.	A fully armoured bell guard stands motionless by the pilgrim's path. Beside him, Serach Vey carries a lantern. Both still stand where they stood when the bell fell silent.
+Die schweigende Glocke	The Silent Bell
+Oben im Turm hängt die Glocke von Aschenwacht. Ihr Klöppel ist herausgebrochen. Solange sie läutete, blieb der Ascheregen jenseits des Grats. Durch die Turmtür führt der Pilgerweg hinab nach Aschengrenze, in das Dorf, das der Orden einst schützte.	The bell of Aschenwacht hangs high in the tower. Its clapper has been broken away. As long as it rang, the ashfall remained beyond the ridge. Through the tower door, the pilgrim's path leads down to Aschengrenze, the village the Order once protected.
+Hier gibt es nichts zu lesen.	There is nothing to read here.
+Hier gibt es dafuer noch keinen neuen Hinweis.	There is no new clue for this yet.
+Sprich direkt mit Ilyan, wenn er ansprechbar ist.	Speak directly to Ilyan when he is available.
+Diese Entscheidung braucht ein direktes Gespraech mit Ilyan bzw. Mara.	This decision requires a direct conversation with Ilyan or Mara.
+Zum Auffuellen fehlen dir Rationen. Kosten: 	You lack the rations needed to replenish the stock. Cost: 
+Das Lager ist versorgt. Mara kennt Ilyans Geheimnis nicht. Kehre zum Verletztenlager zurueck.	The stock is replenished. Mara does not know Ilyan's secret. Return to the wounded camp.
+Ilyan dankt dir fuer dein Schweigen. Der Fehlbestand bleibt. Kehre zum Verletztenlager zurueck.	Ilyan thanks you for your silence. The shortage remains. Return to the wounded camp.
+Du berichtest Mara von Ilyans Hilfe. Sie weiss es jetzt; Dorn wurde nicht informiert. Kehre zur Muehle zurueck.	You tell Mara about Ilyan's help. She knows now; Dorn was not informed. Return to Alte Mühle.
+Eine Lagerstatt ist leer. Die anderen berichten von weiteren Vermissten. Verband und Schleifspuren weisen zum alten Speicher. Orsel nickt dir zu: Ab jetzt nimmt sie auch Verletzte aus dem Dorf auf.	One bed is empty. The others speak of more missing people. Bandages and drag marks point to the old granary. Orsel nods to you: from now on she will also take in wounded villagers.
+ Ihre Heilkunst zeigt sie dir, wenn du ihr hilfst.	 She will show you her healing art if you help her.
+Besiege den Ember Warden und seine Wächter in der Glutklamm.	Defeat the Ember Warden and his guards in Glutklamm.
+Sammle die Beute in der Glutklamm ein.	Collect the loot in Glutklamm.
+Der nördliche Ausgang führt in die nächste Tiefe.	The northern exit leads into the next depth.
+Beim naechsten Abstieg beginnt ein neuer Dungeon-Run mit neuen Wegen, Gegnern und Beute. Deine Storyfortschritte bleiben erhalten.	On your next descent, a new dungeon run begins with new paths, enemies and loot. Your story progress is preserved.
+Bleib weg. Deine Taten sind nicht vergessen.	Stay away. Your deeds have not been forgotten.
+Sei gegrüßt, Reisender.	Greetings, traveller.
+Wir sind uns schon begegnet. Was führt dich her?	We have met before. What brings you here?
+Deinen Beistand vergesse ich nicht. Danke.	I will not forget your aid. Thank you.
+Ich erinnere mich an deinen Übergriff. Halte Abstand.	I remember your wrongdoing. Keep your distance.
+Hör auf! Was soll das?	Stop! What are you doing?
+Lass meinen Beutel! Das werde ich mir merken.	Leave my pouch alone! I'll remember this.
+Ich bringe Verwundeten heimlich Essen. Folge der Aschestraße zur alten Mühle.	I secretly bring food to the wounded. Follow Aschestraße to Alte Mühle.
+Danke, dass du schweigst. Aber das fehlende Essen wird auffallen.	Thank you for keeping quiet. But the missing food will be noticed.
+Ilyan versorgt also die Verwundeten. Jetzt verstehe ich den Fehlbestand.	So Ilyan is supplying the wounded. Now I understand the shortage.
+Das Lager ist wieder versorgt. Danke für die Rationen.	The stock is replenished. Thank you for the rations.
+Eine Krypta unter dem Speicher? Und frische Verbände? Wir müssen herausfinden, was mit den Vermissten geschehen ist.	A crypt beneath the granary? And fresh bandages? We must find out what happened to the missing people.
+Du hast mir das Leben gerettet. Nimm meinen Beutel. Das vergesse ich dir nicht.	You saved my life. Take my pouch. I will not forget this.
+Der Reisende erzählt, du hättest den Jäger vor dem Bären gerettet.	The traveller says you saved the hunter from the bear.
+Ein Jäger wurde auf der Aschestraße von einem Bären getötet.	A hunter was killed by a bear on Aschestraße.
+Der Reisende sah, wie du den toten Jäger beraubt hast.	The traveller saw you rob the dead hunter.
+Du hast deinen Proviant mit mir geteilt. Das hat mir gutgetan.	You shared your provisions with me. It did me good.
+Du hast mir damals etwas zu essen gebracht.	You brought me something to eat back then.
+Als ich Hilfe brauchte, warst du da.	When I needed help, you were there.
+Ich habe gesehen, was du getan hast. Ich behalte dich im Auge.	I saw what you did. I'll keep an eye on you.
+Von dir halte ich lieber Abstand.	I'd rather keep my distance from you.
+Mir wurde von deinem Übergriff erzählt.	I was told about your wrongdoing.
+Ich habe gehört, dass du geholfen hast.	I heard you helped.
+Ich habe gesehen, wie du geholfen hast.	I saw you help.
+Das Kryptenportal: Das Portal, durch das du gekommen bist. Außen hängt ein zerbrochener Eisenriegel: Jemand hat die Krypta von außen verschlossen. Die Toten sollten drinnen bleiben, und du mit ihnen.	The Crypt Portal: The portal through which you came. A broken iron bolt hangs outside: someone sealed the crypt from the outside. The dead were meant to stay within, and you with them.
+Das Banner des Ordens: Eine Glocke unter einem Spitzbogen, Rot auf Grau: das Zeichen des Glockenordens von Aschenwacht. Du erkennst es, bevor du weißt, woher.	The Order's Banner: A bell beneath a pointed arch, red on grey: the sign of the Bell Order of Aschenwacht. You recognise it before you know why.
+Die entweihte Taufschale: Hier weihte der Orden seine Läuter mit Wasser aus der Glockenschale. Die Schale ist geborsten und voller Asche, ringsum stehen Kerzen. Jemand hat hier zur Asche gebetet statt zur Glocke.	The Desecrated Baptismal Bowl: Here, the Order consecrated its Purifiers with water from the bell bowl. The bowl is cracked and full of ash, surrounded by candles. Someone prayed here to the ash instead of the bell.
+Das leere Grab: Eine Grabplatte ohne Namen, nur eine Glocke ist eingemeißelt, und darunter liegt niemand. Der Orden legte seinen letzten Läuter nicht ins Grab, sondern in den Aschenschlaf: Er sollte erwachen, wenn die Glocke verstummt. Die Glocke ist verstummt. Du bist erwacht.	The Empty Grave: A nameless gravestone bears only a carved bell, and no one lies beneath. The Order laid its last Purifier not in a grave but in the Ashen Sleep, to awaken when the bell fell silent. The bell has fallen silent. You have awakened.
+Der Aschbeter: Eine verhüllte Gestalt in schwarzer Kutte, das Gesicht zur Krypta gewandt. Sie murmelt immer dieselben Worte: „Lass die Glocke schweigen, lass die Asche kommen.“ Die Aschbeter haben den Vorhof entweiht und das Portal verriegelt. Komm ihr nicht zu nahe: Von vorn tötet ihre Klaue. Nur wenn sie sich dreht, ist ihre Flanke offen.	The Aschbeter (Ash Worshipper): A shrouded figure in a black robe faces the crypt. It murmurs the same words over and over: “Let the bell fall silent, let the ash come.” The Aschbeter desecrated the forecourt and barred the portal. Do not come too close: its claw kills from the front. Only when it turns is its flank exposed.
+Die Steinwächter am Tor: Zwei steinerne Wächter bewachen die Treppe zum Tor. Sie sollten Pilger hereinlassen und die Asche draußen halten. In ihren Augen glimmt nur noch ein Rest der alten Glut.	The Stone Guardians at the Gate: Two stone guardians watch over the steps to the gate. They were meant to admit pilgrims and keep the ash outside. Only a remnant of the old embers glows in their eyes.
+Die letzte Wache: Ein Glockenwächter in voller Rüstung steht reglos am Pilgerweg. Neben ihm trägt Serach Vey eine Laterne. Beide stehen noch dort, wo sie standen, als die Glocke verstummte.	The Last Watch: A fully armoured bell guard stands motionless by the pilgrim's path. Beside him, Serach Vey carries a lantern. Both still stand where they stood when the bell fell silent.
+Die schweigende Glocke: Oben im Turm hängt die Glocke von Aschenwacht. Ihr Klöppel ist herausgebrochen. Solange sie läutete, blieb der Ascheregen jenseits des Grats. Durch die Turmtür führt der Pilgerweg hinab nach Aschengrenze, in das Dorf, das der Orden einst schützte.	The Silent Bell: The bell of Aschenwacht hangs high in the tower. Its clapper has been broken away. As long as it rang, the ashfall remained beyond the ridge. Through the tower door, the pilgrim's path leads down to Aschengrenze, the village the Order once protected.
+Erkunde den Brennerhof. Durch das Südtor geht es zurück nach Aschenwacht.	Explore Brennerhof. The south gate leads back to Aschenwacht.
+SPUR: 	TRACE: 
+Diese Spur ist nicht mehr verfügbar.	This trace is no longer available.
+Welche Flamme?	Which flame?
+Die, die du mitgebracht hast.	The one you brought with you.
+Ich trage kein Feuer.	I carry no fire.
+Noch nicht.	Not yet.
+
+# Gear, relics, jewelry and dynamic affix presentation
+Visierhelm der Glockenwacht	Bell Watch Visor Helm
+Kürass der Glockenwacht	Bell Watch Cuirass
+Schulterplatten der Glockenwacht	Bell Watch Shoulder Plates
+Gliedpanzer der Glockenwacht	Bell Watch Armour
+Fährtengugel der Rotfährte	Red Trail Tracker's Hood
+Lederwams der Rotfährte	Red Trail Leather Jerkin
+Jagdhandschuhe der Rotfährte	Red Trail Hunting Gloves
+Beinkleid der Rotfährte	Red Trail Leggings
+Jagdstiefel der Rotfährte	Red Trail Hunting Boots
+Kantorenkapuze des Rußkantors	Soot Cantor's Hood
+Leinenkittel des Rußkantors	Soot Cantor's Linen Tunic
+Leinenhandschuhe des Rußkantors	Soot Cantor's Linen Gloves
+Leinenbeinkleid des Rußkantors	Soot Cantor's Linen Leggings
+Kantorenstiefel des Rußkantors	Soot Cantor's Boots
+Schaller der Nachtvesper	Night Vespers Sallet
+Kürass der Nachtvesper	Night Vespers Cuirass
+Panzerhandschuhe der Nachtvesper	Night Vespers Gauntlets
+Beinzeug der Nachtvesper	Night Vespers Leg Armour
+Panzerschuhe der Nachtvesper	Night Vespers Sabatons
+Montur der Schlackengarde	Slag Guard Equipment
+Aschestraße · bei der Schlackengarde	Aschestraße · by the Slag Guard
+Montur der Glockenträgerin	Bell Bearer's Equipment
+Alte Mühle · bei der Glockenträgerin	Alte Mühle · by the Bell Bearer
+Rattlernest · am Halsband des gefallenen Tiefscharrers	Rattler Nest · on the fallen Deep Scratcher's collar
+Kluft der Scharrgräber	Grave Diggers' Garb
+Alter Speicher · Gestell am Nordgang	Old Granary · rack by the northern passage
+Verborgene Krypta · Nordsaal beim alten Riegel	Hidden Crypt · northern hall by the old bolt
+Verborgene Krypta · westliche Nische des Nordsaals	Hidden Crypt · western alcove of the northern hall
+Alter Speicher · unter den Bindegurten	Old Granary · beneath the binding straps
+Aschenzoll · neben dem Frachtkäfig	Aschenzoll · beside the cargo cage
+Aschestraße · Stellplatz des Kohlenkarrens	Aschestraße · coal cart stand
+Aschestraße · alte Zahlstelle	Aschestraße · old toll booth
+Aschestraße · Schutt des Ofenplatzes	Aschestraße · rubble by the furnace
+Aschenzoll · beim Frachtanschlag	Aschenzoll · by the freight notice
+Aschestraße · Feuerstelle am Westrand	Aschestraße · fire pit on the western edge
+Wehrsäbel	Weir Sabre
+Alte Mühle · südlicher Wehrzugang	Alte Mühle · southern weir entrance
+Alte Mühle · Lot am Mehlsteg	Alte Mühle · plumb weight at the flour footbridge
+Alte Mühle · vor der Wehrmauer	Alte Mühle · in front of the weir wall
+Alte Mühle · alter Glockenplatz	Alte Mühle · old bell site
+Aschestraße · Ziegelvorrat neben der Hut	Aschestraße · brick stock beside the guard post
+Handglocke vom Mühlwehr	Handbell of the Mill Weir
+Alte Mühle · Meldeplatz am Nordweg	Alte Mühle · reporting post on the northern road
+Schürhaken	Fire Poker
+Aschestraße · seitliche Ofenklappe	Aschestraße · side furnace flap
+Alte Mühle · von Orsel nach ihrer Unterweisung	Alte Mühle · from Orsel after her instruction
+Brennerhof · an der Waffenbank	Brennerhof · at the weapon bench
+Schulterstücke der Nachtvesper	Night Vespers Pauldrons
+Armschienen der Nachtvesper	Night Vespers Vambraces
+Gürtung der Nachtvesper	Night Vespers Girdle
+Wetterkragen der Rotfährte	Red Trail Weather Collar
+Lederärmel der Rotfährte	Red Trail Leather Sleeves
+Feldkoppel der Rotfährte	Red Trail Field Belt
+Aschenpelerine des Rußkantors	Soot Cantor's Ashen Mantle
+Leinenärmel des Rußkantors	Soot Cantor's Linen Sleeves
+Knotengurt des Rußkantors	Soot Cantor's Knotted Belt
+Keilhelm des Rostkeils	Rust Wedge Helm
+Keilkürass des Rostkeils	Rust Wedge Cuirass
+Panzerhandschuhe des Rostkeils	Rust Wedge Gauntlets
+Beinzeug des Rostkeils	Rust Wedge Leg Armour
+Eisenstiefel des Rostkeils	Rust Wedge Iron Boots
+Lederhut des Moorvogts	Moor Reeve's Leather Hat
+Wald vor Aschenzoll	Forest before Aschenzoll
+Lederwams des Moorvogts	Moor Reeve's Leather Jerkin
+Jagdhandschuhe des Moorvogts	Moor Reeve's Hunting Gloves
+Beinzeug des Moorvogts	Moor Reeve's Leg Armour
+Jagdstiefel des Moorvogts	Moor Reeve's Hunting Boots
+Aschenkapuze des Konvents der Roten Glut	Ashen Hood of the Convent of Red Embers
+Skapulier des Konvents der Roten Glut	Scapular of the Convent of Red Embers
+Leinenhandschuhe des Konvents der Roten Glut	Linen Gloves of the Convent of Red Embers
+Ordensrock des Konvents der Roten Glut	Habit of the Convent of Red Embers
+Ordensschuhe des Konvents der Roten Glut	Shoes of the Convent of Red Embers
+Serachs Messinganhänger	Serach's Brass Pendant
+Aschenwacht · von Serach gegen Wärme	Aschenwacht · from Serach in exchange for warmth
+Seltene Beute · oft in den Wäldern	Rare loot · often found in forests
+Hier ist kein Fundstück in Reichweite.	No relic is within reach.
+Jägerbogen 1	Hunter's Bow 1
+Jägerbogen 2	Hunter's Bow 2
+Jägerbogen 3	Hunter's Bow 3
+Waldläuferdolch 1	Ranger's Dagger 1
+Waldläuferdolch 2	Ranger's Dagger 2
+Waldläuferdolch 3	Ranger's Dagger 3
+Dämonenklinge	Demon Blade
+Hölzernes Übungsschwert	Wooden Practice Sword
+Großschwert 1	Greatsword 1
+Großschwert 2	Greatsword 2
+Eid im Ruß	Oath in Soot
+Chor der Asche	Chorus of Ash
+Sichelmond von Nareth	Crescent of Nareth
+Schrein der Buße	Shrine of Penance
+Standarte der Verlorenen	Standard of the Lost
+Dämmerbogen	Twilight Bow
+Krone der Esse	Crown of the Forge
+Tor der Heimkehr	Gate of Homecoming
+Die erste Lüge	The First Lie
+Des Königs Nachturteil	The King's Night Judgment
+Die stille Bürde des Königs	The King's Silent Burden
+Mondsichel der Regentin	The Regent's Crescent
+Ernte des Schattenkönigs	Harvest of the Shadow King
+Nadel des stummen Hofs	Needle of the Silent Court
+Mondpächter	Moon Tenant
+Die geteilte Krone	The Divided Crown
+Drei Siegel des Königs	Three Seals of the King
+Die dritte Zinke	The Third Prong
+Banner des leeren Throns	Banner of the Empty Throne
+Bogen der Schleierwitwe	Bow of the Veiled Widow
+Schwingen des Nachtkönigs	Wings of the Night King
+Der verfinsterte Hof	The Darkened Court
+Rosette der Nacht	Rosette of the Night
+Wappen des letzten Raben	Crest of the Last Raven
+<size=18><b>Feldschulter der Heilerin</b></size>\nLinke Schulter · Gewandstück\n\nRuß sitzt in den Kerben der drei Stahlplatten. Eine Kante hat das Tragen der Verwundeten blank gerieben.\n\n	<size=18><b>Healer's Field Pauldron</b></size>\nLeft shoulder · armour piece\n\nSoot lies in the grooves of the three steel plates. One edge has been polished bare by carrying the wounded.\n\n
+ · Leder · Set Rotfährte	 · Leather · Red Trail Set
+\nRuhige Hand mit Setbogen: ab 4 Teilen +2 Prozentpunkte Trefferchance, bei 8 Teilen +4 und Ausweichen für 23 Ausdauer.	\nSteady hand with the set bow: 4 or more pieces grant +2 percentage points hit chance; 8 pieces grant +4 and dodging costs 23 stamina.
+ · Leinen · Set Rußkantor	 · Linen · Soot Cantor Set
+\nFeldnaht mit einem Setstab: ab 4 Teilen +10 Wundschluss-Basisheilung, bei 8 Teilen +20.	\nField stitching with a set staff: 4 or more pieces grant +10 base Mend healing; 8 pieces grant +20.
+Waldaxt 1	Forest Axe 1
+Waldaxt 2	Forest Axe 2
+Waldaxt 3	Forest Axe 3
+Spaltaxt 1	Splitting Axe 1
+Wachschild 1	Watch Shield 1
+Wachschild 2	Watch Shield 2
+Wachschild 3	Watch Shield 3
+Windstab	Wind Staff
+Erdenstab	Earth Staff
+Glutstab	Ember Staff
+Froststab	Frost Staff
+Totenstab	Death Staff
+Wanderstab 1	Wanderer's Staff 1
+Wanderstab 2	Wanderer's Staff 2
+Wanderstab 3	Wanderer's Staff 3
+Wanderstab 4	Wanderer's Staff 4
+Reliktklinge	Relic Blade
+Knochenschwert	Bone Sword
+Dunkeleisenklinge	Dark Iron Blade
+Grabesklinge	Grave Blade
+Drachenklinge	Dragon Blade
+Geschwungene Klinge	Curved Blade
+Gezahnte Klinge	Serrated Blade
+Wandererschwert	Wanderer's Sword
+Wachschwert 1	Watch Sword 1
+Wachschwert 2	Watch Sword 2
+Witwenfunke	Widow's Spark
+Aschenklinge	Ash Blade
+Schlackentide	Slag Tide
+Roter Nachhall	Crimson Echo
+Vespernadel	Vesper Needle
+Wachtbeil	Watch Hatchet
+Zwillingsesse	Twin Forges
+Achtfaches Schweigen	Eightfold Silence
+Kohlenlilie	Coal Lily
+Grenzvogt	Border Reeve
+Witwenrippe	Widow's Rib
+Glutauge	Ember Eye
+Gebrochener Eid	Broken Oath
+Rabenvogt	Raven Reeve
+Schwarzschleier	Black Veil
+Gefangener Stern	Captive Star
+Vogtrecht	Reeve's Right
+Schwarzschleiers Thronpforte	Black Veil's Throne Gate
+Schwert	Sword
+Dolch	Dagger
+Axt	Axe
+Keule	Mace
+Stab	Staff
+Bogen	Bow
+Speer	Spear
+der Kraft	of Power
+der Eile	of Haste
+der Wacht	of Guarding
+des Zehrens	of Leeching
+Schaden +	Damage +
+Abklingzeit −	Cooldown −
+Schadensminderung +	Damage Reduction +
+Lebensraub 	Life Steal 
+Schaden	Damage
+Abklingzeit	Cooldown
+Schadensminderung	Damage Reduction
+Lebensraub	Life Steal
+Ring 	Ring 
+Halskette 	Necklace 
+Amulett 	Amulet 
+Splitter	Shard
+Kronensplitter	Crown Shard
+Eisensplitter	Iron Shard
+Aschensplitter	Ash Shard
+Gegenstand	Item
+Abgelegt: 	Unequipped: 
+Ausgerüstet: 	Equipped: 
+Mit Schild nur Einhandwaffen. Lege zuerst den Schild ab.	Only one-handed weapons can be used with a shield. Unequip the shield first.
+Ein Schild benötigt eine freie Nebenhand. Lege zuerst die Zweihandwaffe ab.	A shield needs a free off-hand. Unequip the two-handed weapon first.
+ angelegt.	 equipped.
+ abgelegt.	 unequipped.
+Zweihand	Two-handed
+Einhand	One-handed
+Schild · 	Shield · 
+\nGrundschaden 	\nBase damage 
+ · Reichweite 	 · Range 
+ ({0}/{1} angelegt)	 ({0}/{1} equipped)
+\nSchutz +{0:0.##} % · Heilwirkung −{1:0.##} Prozentpunkte	\nProtection +{0:0.##}% · Healing effect −{1:0.##} percentage points
+\n3 / 5 Teile: 	\n3 / 5 pieces: 
+ · Platte	 · Plate
+ · Platte · Set Nachtvesper (	 · Plate · Night Vespers Set (
+ angelegt)	 equipped)
+\nJedes angelegte Teil: +1 % Lebenspunkte\nAlle 	\nEach equipped piece: +1% health\nAll 
+ Teile: +25 % Ausdauer	 pieces: +25% stamina
+Grubenlicht	Mine Light
+Brandreif	Ember Circlet
+Gratkeule	Ridge Mace
+Splitterzahn	Splinter Tooth
+Scharrbeil	Scratcher's Axe
+Rippenschild	Rib Shield
+Grabschild	Grave Shield
+Ofengabel	Furnace Fork
+Zollmesser	Toll Knife
+Hammerbeil	Hammer Axe
+Zollbuckler	Toll Buckler
+Zunderpfanne	Tinder Pan
+Lotklinge	Plumb Blade
+Jochbeil	Yoke Axe
+Wehrschild	Weir Shield
+Glockenring	Bell Ring
+Ziegelschild	Brick Shield
+Orsels Heilerstab	Orsel's Healing Staff
+Brennerspeer	Burner Spear
+Scherbenhellebarde	Shard Halberd
+Klauenstab	Claw Staff
+Langer Klauenstab	Long Claw Staff
+Schwarzschiefer-Langbogen	Black Slate Longbow
+Schwarzschieferholz-Kurzstab	Black Slatewood Short Staff
+Dunkelbuchen-Langstab	Dark Beech Long Staff
+Seltene Beute	Rare loot
+Krypta I	Crypt I
+Krypta III	Crypt III
+Seltene Beute · oft bei Ghulen	Rare loot · often from ghouls
+Seltene Beute · oft bei Rittern	Rare loot · often from knights
+Alter Speicher · westliches Frachtregal	Old Granary · western cargo rack
+Alter Speicher · Kerbe im Ladeboden	Old Granary · notch in the loading floor
+Alter Speicher · zerbrochenes Tragejoch	Old Granary · broken carrying yoke
+Brennerhof · im Scherbenschlupf	Brennerhof · in the shard hollow
+Rostkeil	Rust Wedge
+Moorvogt	Moor Reeve
+Konvent der Roten Glut	Convent of Red Embers
++2 / +4 Prozentpunkte Schutz	+2 / +4 percentage points protection
+−1 / −2 Ausdauer je Ausweichen	−1 / −2 stamina per dodge
++5 / +10 Wundschluss-Basisheilung	+5 / +10 base Mend healing
+/5 angelegt)	/5 equipped)
+
+# Dialogue, journey, memorial and remaining presentation authoring (DE canonical)
+Du riechst nach kaltem Stein und ungelebtem Morgen. Das ist selten.	You smell of cold stone and a morning yet unlived. That is rare.
+Die meisten, die hierherkommen, bringen Blut, Gold oder einen Namen mit.	Most who come here bring blood, gold or a name with them.
+Du bringst Leere.	You bring emptiness.
+Gestern war ich ein Sohn, ein Glockengießer, ein Mann mit warmen Händen.	Yesterday I was a son, a bell founder, a man with warm hands.
+Morgen bin ich vielleicht nur noch der Docht in dieser Laterne.	Tomorrow I may be nothing more than the wick in this lantern.
+Das ist eine Frage für jene, die noch an klare Grenzen glauben.	That is a question for those who still believe in clear boundaries.
+Ein Grab, das sich an seinen Besitzer nicht mehr erinnert.	A grave that no longer remembers its occupant.
+Und etwas, das gerade versucht, sich selbst wieder einen Namen zu geben.	And something that is trying to give itself a name again.
+Du hast mir das Leben gerettet. Ich stehe in deiner Schuld.	You saved my life. I am in your debt.
+Beim toten Jäger liegt ein Münzbeutel.	A coin pouch lies beside the dead hunter.
+Das Siegel hält einen alten Mechanismus. Wie willst du den Zugang öffnen?	The seal holds an ancient mechanism. How will you open the passage?
+Drei Junge drängen sich im Nest zusammen. Was willst du tun?	Three cubs huddle together in the nest. What will you do?
+Der Frachtbeleg ist geprüft. Wie soll es mit der Sendung weitergehen?	The cargo receipt has been checked. What should happen to the shipment?
+Dank deiner Rationen konnten wir das Lager wieder auffüllen.	Thanks to your rations, we were able to replenish the stock.
+Uns fehlt noch eine Ration.	We still need one ration.
+Uns fehlen noch 	We still need 
+ Rationen.	 rations.
+Die Vorräte sind im Lager. Was führt dich zu mir?	The provisions are in stock. What brings you to me?
+Du wolltest mich sprechen? Hier können wir leise reden.	You wanted to speak to me? We can talk quietly here.
+Du bist zurück. Was hast du herausgefunden?	You're back. What have you discovered?
+Was führt dich zu mir?	What brings you to me?
+Wer bist du?	Who are you?
+Was ist dort drinnen?	What is in there?
+Bist du tot?	Are you dead?
+Eine Ration übergeben	Hand over a ration
+Grüßen	Greet
+Den Münzbeutel nehmen	Take the coin pouch
+Für den Münzbeutel danken	Thank him for the coin pouch
+Fundstück mitnehmen	Take the relic
+BEI MARA: Hilfe offenlegen - Mara erfaehrt das Geheimnis	AT MARA: Reveal the aid – Mara learns the secret
+AM WESTLICHEN VERBAND: Stoff und Knoten untersuchen	AT THE WESTERN BANDAGE: Examine the cloth and knots
+AN DER SCHLEIFSPUR: Fugen und Staub untersuchen	AT THE DRAG MARKS: Examine the joints and dust
+AM SIEGEL: Mechanismus und Gefahr untersuchen	AT THE SEAL: Examine the mechanism and danger
+AM GITTER: Riegel zurückziehen	AT THE GRILLE: Pull back the bolt
+AN DER TRUHE: Oeffnen und Beute freilegen	AT THE CHEST: Open and uncover the loot
+TORSCHLUSS: Mit den Ausgesperrten die Stadt verlassen	GATE CLOSURE: Leave the city with those locked out
+TORSCHLUSS: Bleiben – die Wachen stellen sich dir	GATE CLOSURE: Stay – the guards confront you
+AN DER INNEREN TUER: Frische Spuren untersuchen	AT THE INNER DOOR: Examine fresh tracks
+AM VERBAND: Inneren Riegel loesen und weitergehen	AT THE BANDAGE: Release the inner bolt and continue
+BEI ILYAN: Das Brandmal von Immergruen melden	AT ILYAN: Report the brand of Immergrün
+BEI ILYAN: Persoenlich von der Krypta berichten	AT ILYAN: Report the crypt in person
+BEI ILYAN: Transportspur nach Aschenzoll aufnehmen	AT ILYAN: Follow the transport trail to Aschenzoll
+AN DER WALDTRUHE: Öffnen und Beute freilegen	AT THE FOREST CHEST: Open and uncover the loot
+AM NEST: Bärenjunge und Spuren untersuchen	AT THE NEST: Examine the bear cubs and tracks
+TÖTEN UND HÄUTEN: 3 Felle; keine geretteten Jungen	KILL AND SKIN: 3 pelts; no cubs saved
+BEI MARA: Standort der lebenden Jungen melden	AT MARA: Report the location of the living cubs
+BEI MARA: Futter und Schutz für die Jungen vereinbaren	AT MARA: Arrange food and protection for the cubs
+BEI MARA: 3 Felle verarbeiten – Rüstung, 10 % Schutz	AT MARA: Process 3 pelts – armour, 10% protection
+AM AUSHANG: Handels- und Aufenthaltsregeln lesen	AT THE NOTICE: Read the trade and residence rules
+AM KÄFIG: Leere Rückfracht und Sendungsnummer prüfen	AT THE CAGE: Examine the empty return cargo and shipment number
+AM PULT: Den Frachtbeleg lesen	AT THE DESK: Read the cargo receipt
+FESTSETZEN: Original bleibt hier; Weiterfahrt entfällt	DETAIN: The original stays here; onward transport is cancelled
+FREIGEBEN: Original fährt mit; oben Spur prüfen	RELEASE: The original travels with the shipment; check the trail above
+AM PULT: Originalbeleg tatsächlich mitnehmen	AT THE DESK: Take the original receipt
+OBERE RAMPE: Sendung und Abladezeichen prüfen	UPPER RAMP: Check the shipment and unloading marks
+BEI ILYAN: Persönlich die Transportspur berichten	AT ILYAN: Report the transport trail in person
+ASCHENZOLL — DIE TRANSPORTSPUR	ASCHENZOLL — THE TRANSPORT TRAIL
+Noch keine selbst erlebte Tat und keine persoenlich gehoerte Aussage.	No firsthand deed or personally heard statement yet.
+Noch offen	Still unresolved
+Uns fehlen noch {0} Rationen.	We still need {0} rations.
+BEI MARA: Geheimnis bewahren, Lager auffuellen ({0} Rationen)	AT MARA: Keep the secret and replenish the stock ({0} rations)
+Gehe zum geoeffneten Siegel im alten Speicher.	Go to the opened seal in the old granary.
+Ein neuer Vorstoss beginnt. Drei Kryptaebenen liegen vor dir. Bereits entdeckte Storyspuren bleiben erhalten.	A new expedition begins. Three crypt levels lie ahead. Previously discovered story clues are preserved.
+Gehe nahe an den Sockel im Nordsaal.	Approach the pedestal in the northern hall.
+Ein Sockel mit achtkantigem Einlass. Die Inschrift endet: "Denn einst waren es vier."	A pedestal with an octagonal recess. The inscription ends: “For once there were four.”
+Gehe nahe an eine noch geschlossene Truhe.	Approach a chest that is still closed.
+In der Truhe liegen Schmiedefragmente. Sammle die Beute ein, um deine Waffe zu verbessern.	The chest contains smithing fragments. Collect the loot to improve your weapon.
+Ebene IV, verborgen: Der Nordsaal mit dem Glutwaechter ist verriegelt. Finde den Schluessel in der Schuetzenkammer.	Hidden Level IV: The northern hall with the Ember Warden is locked. Find the key in the archers' chamber.
+Ebene IV, verborgen: Besiege den Glutwaechter im Nordsaal.	Hidden Level IV: Defeat the Ember Warden in the northern hall.
+Ebene IV, verborgen: Der Glutwaechter ist besiegt. Untersuche seinen Sockel im Nordsaal.	Hidden Level IV: The Ember Warden is defeated. Examine his pedestal in the northern hall.
+Sichere die gefallene Beute, bevor du die Ebene verlaesst.	Secure the fallen loot before leaving the level.
+Die verborgene Ebene ist bezwungen. Im Sueden liegt dein Rueckweg.	The hidden level is conquered. Your way back lies to the south.
+Der Rattler ist besiegt. Im Norden fuehrt ein verborgener Abstieg in eine vierte Ebene; im Sueden liegt dein Rueckweg.	The Rattler is defeated. A hidden descent to a fourth level lies to the north; your way back is to the south.
+Ebene III: Der Nordsaal mit dem MaulwurfRattler ist verriegelt. Finde den Schluessel in der Schuetzenkammer.	Level III: The northern hall with the Mole Rattler is locked. Find the key in the archers' chamber.
+Ebene III: Erkunde die Kammern und besiege den MaulwurfRattler im Nordsaal.	Level III: Explore the chambers and defeat the Mole Rattler in the northern hall.
+Der Rattler ist besiegt. Sichere deine Beute. Ein neuer Run beginnt nach dem Rueckzug in den Speicher und erneutem Abstieg.	The Rattler is defeated. Secure your loot. A new run begins after returning to the granary and descending again.
+/3: Der Nordsaal ist verriegelt. Finde den Schluessel in der Schuetzenkammer; Schrein, Fallenkammer und Schatzkammer liegen am Weg.	/3: The northern hall is locked. Find the key in the archers' chamber; the shrine, trap chamber and treasure chamber lie along the way.
+/3: Erkunde die Seitenkammern und besiege die Waechter. Halte nach Truhen mit optionaler Beute Ausschau.	/3: Explore the side chambers and defeat the guardians. Look for chests containing optional loot.
+Untersuche den frischen Verband im Nordsaal und oeffne den Riegel zur dritten Ebene.	Examine the fresh bandage in the northern hall and open the bolt to Level III.
+Die Waechter sind besiegt. Der Abstieg im Norden fuehrt tiefer; im Sueden liegt dein Rueckweg.	The guardians are defeated. The northern descent leads deeper; your way back lies to the south.
+Grabenplünderer	Ditch Raider
+Wurzelwächter	Root Guard
+Köhlerwache	Charcoal Watch
+Hüter der Seitenkammer	Keeper of the Side Chamber
+Schädelträger	Skull Bearer
+Küche: 	Kitchen: 
+wächst	growing
+Back- und Pflegestube: 	Bakery and Care Room: 
+Bau und Werkzeugpflege: 	Building and Tool Maintenance: 
+Krankenstube: Orsel pflegt die Verletzten im Dorf.	Infirmary: Orsel tends the wounded in the village.
+Alte Mühle: Noch kein Bericht von Orsels Vorrat eingetroffen.	Alte Mühle: No report on Orsel's stock has arrived yet.
+Alte Mühle · 	Alte Mühle · 
+ Heilkräuter bei Orsel.	 healing herbs at Orsel's.
+Umland: Noch kein Bericht vom Waldsaum eingetroffen.	Surroundings: No report from the woodland edge has arrived yet.
+Heilkräuter	Healing Herbs
+Rückkehrbericht von Bewohner 	Return report from resident 
+ nicht verfügbar	 unavailable
+. Komm später wieder ins Dorf.	. Return to the village later.
+ bittet am Bauplatz (	 asks for assistance at the building site (
+Es fehlen freie Arbeitskräfte. Mit den Hauptaufträgen ziehen Bewohner ins Dorf.	There are no available workers. Residents move into the village as the main quests progress.
+Mara braucht Nachschub. Jagd und Backstube liefern Rationen.	Mara needs more supplies. Hunting and the bakery provide rations.
+Der letzte Rückkehrbericht meldet kein jagdbares Wild.	The latest return report mentions no huntable game.
+An der Werkbank liegt kein freier Bogen. Die Dorftafel nimmt Bögen, Holzrahmen und Dornbeeren an.	There is no spare bow on the workbench. The village board accepts bows, wooden frames and Dornbeeren (thornberries).
+In der Werkstatt wartet eine defekte Axt auf Metall. Ascheisen kannst du hier abgeben.	A broken axe in the workshop needs metal. You can hand in ash iron here.
+Am Holzplatz liegt keine freie Axt.	There is no spare axe at the wood yard.
+Im letzten Rückkehrbericht blieben nur Samenbäume. Die Forstpflege braucht Nachwuchs.	The latest return report mentions that only seed trees remain. Forest stewardship needs new growth.
+Der Wasservorrat ist leer. Wasser wird am Dorfbrunnen geholt.	The water stock is empty. Water is collected at the village well.
+Das Korn am Hausgarten ist reif für die Ernte.	The grain in the home garden is ready to harvest.
+Der Hausgarten braucht Kompost aus Stroh und Wasser.	The home garden needs compost made from straw and water.
+Für das Dach werden Holz, Stein und Beschlag gebraucht.	The roof needs wood, stone and metal fittings.
+Die Feuerstelle braucht Brennholz.	The hearth needs firewood.
+Maras Lager ist voll. Fertige Rationen warten in der Küche.	Mara's stock is full. Finished rations are waiting in the kitchen.
+Im Dorf ist jemand verletzt. Orsel pflegt in der Krankenstube.	Someone in the village is injured. Orsel is tending them in the infirmary.
+Im Dorf ist jemand verletzt. Orsel hilft an der alten Mühle.	Someone in the village is injured. Orsel is helping at Alte Mühle.
+Im Dorf ist jemand verletzt und braucht Ruhe und Versorgung zu Hause.	Someone in the village is injured and needs rest and care at home.
+Eine verletzte Person am Haus braucht eine Kanne Wasser aus dem Dorfvorrat.	An injured person at home needs a jug of water from the village stock.
+Orsel fehlen Heilkräuter in der Krankenstube.	Orsel is short of healing herbs in the infirmary.
+: Orsel fehlen Heilkräuter an der alten Mühle.	: Orsel is short of healing herbs at Alte Mühle.
+ wartet am Tor auf einen sicheren Weg.	 is waiting at the gate for a safe route.
+ ist unterwegs.	 is on the road.
+ist auf dem Rückweg ins Dorf	is on the way back to the village
+ist auf dem Weg in den Wald	is on the way to the forest
+ist auf dem Weg zur Mühle	is on the way to Alte Mühle
+schläft	sleeping
+trinkt am Dorfbrunnen	drinking at the village well
+ruht sich aus	resting
+wird an der Mühle gepflegt	receiving care at Alte Mühle
+ (an der Mühle)	 (at Alte Mühle)
+hat gerade keine Arbeit	has no work at the moment
+wartet draußen	waiting outside
+Häute	Hides
+Beschläge	Fittings
+Verbände	Bandages
+fällt einen Baum	felling a tree
+pflanzt einen Setzling	planting a sapling
+baut einen Holzrahmen	building a wooden frame
+baut einen Bogen	making a bow
+repariert eine Axt	repairing an axe
+geht ins Dorf zurück	returning to the village
+sammelt Heilkräuter	gathering healing herbs
+bringt Heilkräuter zu Orsel	bringing healing herbs to Orsel
+geht zu Orsel an die Mühle	going to Orsel at Alte Mühle
+bestellt das Feld	tending the field
+backt Brot für Maras Lager	baking bread for Mara's stock
+verhüttet Erz	smelting ore
+schmiedet Beschläge	forging fittings
+gerbt eine Haut	tanning a hide
+bindet einen Verband	binding a bandage
+repariert das Dach	repairing the roof
+schürt das Herdfeuer	tending the hearth
+bringt Wasser zur Krankenstube	bringing water to the infirmary
+Fundstück · 	Relic · 
+Fingerknochen des Nachtschreibers	Finger Bone of the Night Scribe
+Herrenhaus · Halle\nAusgang durch die Vorhalle	Mansion · Hall\nExit through the entrance hall
+Mit dem Laternenmeister sprechen	Speak to the Lantern Keeper
+Laternenmeister\nNimm diese Kerze. Bring meiner\nSchwester Licht in die Vorhalle.	Lantern Keeper\nTake this candle. Bring my\nsister light in the entrance hall.
+Reisender\nAuf der Schale steht Elin.\nSo heiße ich wohl.	Traveller\nThe bowl reads Elin.\nI suppose that's my name.
+Mit dem Reisenden sprechen	Speak to the traveller
+DORFTAFEL VON ASCHENGRENZE	VILLAGE BOARD OF ASCHENGRENZE
+Hier kannst du Holz, Dornbeeren, Ascheisen, Heilkräuter, Holzrahmen oder einen Bogen abgeben.	You can hand in wood, Dornbeeren (thornberries), ash iron, healing herbs, wooden frames or a bow here.
+Sobald jemand einzieht, kann das Dorf Material für seine Werkstätten annehmen.	Once someone moves in, the village can accept materials for its workshops.
+ (du hast 	 (you have 
+Robe der Feldheilerin	Field Healer's Robe
+Gehe zur angegebenen Fundstelle. Die Rückfracht ist ein leerer Tierkäfig.	Go to the indicated location. The return cargo is an empty animal cage.
+Ilyan: Alte Mühle. Nordwechsel. Jetzt haben wir eine Strecke auf dem Originalbeleg. Wer die Lebendfracht bestellt hat, wissen wir noch nicht.	Ilyan: Alte Mühle. Nordwechsel. Now we have a route on the original receipt. We still don't know who ordered the live cargo.
+Ilyan: Du hast dieselbe Sendung an der oberen Rampe geprüft, dem Nordwechsel zugeordnet. Der Auftraggeber bleibt unbekannt.	Ilyan: You verified the same shipment at the upper ramp, assigned to Nordwechsel. The client remains unknown.
+Aushang: Handel bis zum Schlusszeichen. Aufenthalt oberhalb der Station nur mit Wohnrecht oder Erlaubnis.	Notice: Trade until the closing signal. Stay above the station only with residence rights or permission.
+Der Tierkäfig ist leer. Schwere Beschläge, von innen verbogene Streben. Am Rahmen steht Sendung 17. Das identifiziert noch nicht den Rattler.	The animal cage is empty. Heavy fittings, bars bent from within. The frame bears shipment 17. This does not yet identify the Rattler.
+Sendung 17. Lebendfracht: eine Einheit. Abladeort: Alte Mühle. Leerbehälter zurück über Aschenzoll. Weitergabe: Nordwechsel. Das Auftraggeberfeld fehlt. Du hast den Beleg nur gelesen.	Shipment 17. Live cargo: one unit. Unloading point: Alte Mühle. Empty container returned via Aschenzoll. Forwarded to Nordwechsel. The client field is missing. You have only read the receipt.
+Der Notriegel hält die Plattform fest. Nimm jetzt den Originalbeleg vom Pult. Der seitliche Rückweg bleibt frei.	The emergency bolt holds the platform in place. Now take the original receipt from the desk. The side path back remains clear.
+Der leere Käfig fährt mit dem verschlossenen Originalbeleg zur oberen Rampe. Folge dem seitlichen Fußweg und prüfe dort die Zuordnung.	The empty cage travels to the upper ramp with the sealed original receipt. Follow the side footpath and verify its destination there.
+Du sicherst den Originalbeleg der Sendung 17. Bringe Ilyan persönlich die Transportspur.	You secure the original receipt for shipment 17. Bring the transport trail to Ilyan in person.
+Obere Rampe: derselbe leere Käfig, Sendung 17, Abladezeichen Nordwechsel. Die Weitergabe ist vor Ort geprüft; den Originalbeleg besitzt du nicht. Berichte Ilyan persönlich.	Upper ramp: the same empty cage, shipment 17, unloading mark Nordwechsel. The forwarding has been verified on site; you do not possess the original receipt. Report to Ilyan in person.
+Überprüfte Weitergabe	Verified forwarding
+ an Ilyan gemeldet. In Aschenzoll führt der westliche Nordbogen am Nordwechsel zur Glutklamm. Geradeaus liegt der Waldweg.	 reported to Ilyan. In Aschenzoll, the western northern arch at Nordwechsel leads to Glutklamm. The forest path lies straight ahead.
+Bringe Ilyan persönlich die Transportspur. Rückweg: Wald → Mühle → Aschestraße → Dorf.	Bring the transport trail to Ilyan in person. Return route: forest → Alte Mühle → Aschestraße → village.
+Die Fracht ist festgesetzt. Sichere den Originalbeleg am Pult; die Weiterfahrt kann nicht mehr beobachtet werden.	The cargo has been detained. Secure the original receipt at the desk; onward transport can no longer be observed.
+Der leere Käfig fährt zur oberen Rampe. Folge dem freien Fußweg; der Originalbeleg bleibt bei der Fracht.	The empty cage travels to the upper ramp. Follow the clear footpath; the original receipt remains with the cargo.
+Prüfe Sendungsnummer und Abladezeichen am Käfig an der oberen Rampe. Ankunft allein ist noch kein Beweis.	Check the shipment number and unloading mark on the cage at the upper ramp. Arrival alone is not evidence.
+Am Pult wählen: Fracht festsetzen und Original sichern ODER Fracht freigeben und die Weitergabe prüfen. Die Wahl bleibt dauerhaft.	Choose at the desk: detain the cargo and secure the original OR release the cargo and verify its forwarding. The choice is permanent.
+Untersuche den Aushang im Süden, den leeren Käfig im Osten und den Frachtbeleg am Pult. Die Reihenfolge ist frei.	Examine the notice in the south, the empty cage in the east and the cargo receipt on the desk. The order is up to you.
+Diese Autorenaktion ist nicht an das Spiel gebunden.	This authored action is not bound to the game.
+Kein freies Heilen mehr: Halte den Schutz-Knopf, um zu blocken.	Free healing is no longer available: hold the guard button to block.
+Noch mitten in einer Bewegung	Still in the middle of a move
+Nicht genug Ausdauer	Not enough stamina
+: holt aus	: winding up
+Gehe zum passenden Hinweis.	Go to the relevant clue.
+Der Verband traegt denselben Knoten wie im Verletztenlager.	The bandage bears the same knot as in the wounded camp.
+Die Schleifspur endet nicht hier: Staub rieselt durch die Fugen unter dem Speicher.	The drag marks do not end here: dust trickles through the joints beneath the granary.
+Das Siegel haelt einen alten Zugmechanismus. Gewaltsames Brechen kann lose Deckensteine ausloesen. Erst untersuchen oder das Risiko bewusst eingehen.	The seal restrains an ancient tension mechanism. Forcing it open could dislodge ceiling stones. Examine it first or accept the risk.
+Untersuche zuerst Verband und Schleifspur. Der Mechanismus ist noch unklar.	Examine the bandage and drag marks first. The mechanism is not yet understood.
+Du entlastest den Zugmechanismus. Der Abstieg oeffnet sich kontrolliert.	You release the tension mechanism. The descent opens in a controlled manner.
+Das Siegel bricht. Ein Ruck geht durch das Mauerwerk. Achte unten auf Staub und markierte Fallstellen!	The seal breaks. A jolt runs through the masonry. Watch for dust and marked falling-stone zones below!
+Frischer Verbandsstoff liegt vor einer verriegelten inneren Tuer. Von dahinter kommen dumpfe Schlaege. Die Spur endet nicht im Speicher. Berichte Ilyan; wer dahinter ist, bleibt ungeklaert.	Fresh bandage cloth lies before a barred inner door. Muffled blows come from beyond. The trail does not end at the granary. Report to Ilyan; who is behind the door remains unknown.
+Ilyan hoert deinen Bericht: Eine verborgene Krypta und frische Spuren. Er weiss nun davon. Ob dort Vermisste leben oder ein Menschenfresser lauert, ist noch nicht bewiesen.	Ilyan hears your report: a hidden crypt and fresh traces. He knows about it now. Whether missing people are alive there or a man-eater lurks within is still unproven.
+Folge der Spur vom Verletztenlager durch den Nordweg zum alten Speicher.	Follow the trail from the wounded camp along the northern road to the old granary.
+Ilyan kennt die Spuren. Untersuche nun den Riegel der inneren Kryptatuer.	Ilyan knows about the traces. Now examine the bolt on the inner crypt door.
+Berichte Ilyan persoenlich oder oeffne am frischen Verband den Riegel der inneren Kryptatuer.	Report to Ilyan in person, or open the bolt on the inner crypt door by the fresh bandage.
+Steige in die Krypta. Der Siegelbruch hat Steine geloest: weiche roten Fallstellen aus. Untersuche den Verband vor der inneren Tuer.	Descend into the crypt. Breaking the seal loosened stones: avoid the red falling-stone zones. Examine the bandage before the inner door.
+Der Zugang ist gesichert. Steige in die Krypta und untersuche den Verband vor der inneren Tuer.	The entrance is secured. Descend into the crypt and examine the bandage before the inner door.
+Im Speicher: Verband im Westen, Schleifspur im Suedosten und Siegel im Norden untersuchen. Dann kontrolliert oeffnen oder gewaltsam brechen.	In the granary: examine the bandage in the west, drag marks in the southeast and seal in the north. Then open it safely or break it by force.
+Der Fährsteg nach Rotwellen	The ferry jetty to Rotwellen
+Rotwellen – Hafen des roten Klans	Rotwellen – Harbour of the Red Clan
+Rotwellen – Weg zur Klippenburg	Rotwellen – Road to Klippenburg
+Klippenburg – der Burghof	Klippenburg – The castle courtyard
+Klippenburg – der Rittersaal	Klippenburg – The knights' hall
+Die Glockenlaterne ist außer Reichweite.	The Bell Lantern is out of reach.
+Die Glockenlaterne wartet auf deinen Neustart.	The Bell Lantern awaits your restart.
+Die Glockenlaterne brennt bereits.	The Bell Lantern is already burning.
+Die Glockenlaterne entzündet sich. Der Checkpoint ist gesetzt.	The Bell Lantern catches fire. Checkpoint set.
+Du rastest an der Glockenlaterne. 	You rest at the Bell Lantern. 
+, die normalen Gegner sind zurück.	, ordinary enemies have returned.
+Orsel: Wenn du helfen willst, halt die Schüssel. Fragen kannst du hinterher. Sieh dir erst an, was hier fehlt.	Orsel: If you want to help, hold the bowl. You can ask questions later. First look at what is missing here.
+Orsel: Du hast es in den Händen. Übe weiter, an dir und an anderen. Und bring mir keine Leute, die du selbst aufgeschlitzt hast.	Orsel: You have it in your hands. Keep practising, on yourself and others. And don't bring me people you've cut open yourself.
+Orsel: Hand auf die Wunde, Stab fest, ruhig atmen. Versuch's an einem von denen in den Betten.	Orsel: Hand on the wound, staff held firm, breathe calmly. Try it on one of those in the beds.
+Orsel: Gut. Dann zeig ich dir, wie man eine Wunde schließt. Komm her.	Orsel: Good. Then I'll show you how to close a wound. Come here.
+Orsel: Mir fehlt alles. Brot für die Verletzten, Geld für Verbände, Aschenflieder für Umschläge. Hilf mir mit einem davon, dann zeig ich dir, wie man eine Wunde schließt. Mit einem Stab, nicht mit dem Schwert.	Orsel: I'm short of everything. Bread for the wounded, money for bandages, ash lilac for poultices. Help me with one of those, then I'll show you how to close a wound. With a staff, not a sword.
+Orsel ist nicht in Reichweite.	Orsel is out of reach.
+Orsel: Du hast schon geholfen. Mehr brauche ich nicht von dir.	Orsel: You've already helped. I need nothing more from you.
+Dir fehlen Rationen. Orsel braucht 	You are short of rations. Orsel needs 
+Dir fehlen Münzen. Orsel braucht 	You are short of coins. Orsel needs 
+Dir fehlt Aschenflieder. Orsel braucht 	You are short of ash lilac. Orsel needs 
+Orsel: Brot. Endlich. Die da hinten haben seit gestern nichts gegessen.	Orsel: Bread. At last. Those back there haven't eaten since yesterday.
+Orsel: Dafür bekomme ich Leinen für eine Woche. Gut.	Orsel: That will buy me linen for a week. Good.
+Orsel: Frisches Aschenflieder. Daraus mache ich Umschläge. Du hast ein Auge dafür.	Orsel: Fresh ash lilac. I'll make poultices from it. You have an eye for that.
+Orsel: Das habe ich dir schon gezeigt.	Orsel: I've already shown you that.
+Orsel: Hand auf die Wunde, Stab fest, ruhig atmen. So schließt du sie. Nimm meinen alten Stab und die Robe. In Eisen geht dir die Hälfte verloren. Versuch's an einem von denen in den Betten.	Orsel: Hand on the wound, staff held firm, breathe calmly. That is how you close it. Take my old staff and robe. In iron armour you lose half the effect. Try it on one of those in the beds.
+Wundschluss ist noch nicht erlernt	Mend has not been learned
+Wundschluss braucht einen Stab in der Hand	Mend requires a staff in hand
+Niemand in Reichweite ist verletzt	No one in range is injured
+du selbst	yourself
+dein Begleiter	your companion
+Wundschluss verpufft: kein Stab in der Hand	Mend failed: no staff in hand
+Wundschluss verpufft: das Ziel ist außer Reichweite	Mend failed: target out of reach
+ für 	 for 
+Die Flasche ist leer.	The flask is empty.
+ – aufgefüllt.	 – replenished.
+ überzählige Heiltränke wieder zu Zutaten (je 	 excess healing potions returned as ingredients (each 
+Du nimmst die 12 Muenzen aus dem Beutel des toten Jaegers.	You take the 12 coins from the dead hunter's pouch.
+Jaeger: Du hast mir das Leben gerettet. Nimm meinen Beutel. Das vergesse ich dir nicht.	Hunter: You saved my life. Take my pouch. I will not forget this.
+Mit den Ausgesperrten gehst du zum Tor. Einer von ihnen raunt von einem Meisteralchemisten, der mehr über die Transporte wissen könnte. Hinter euch fällt das Tor ins Schloss.	You go to the gate with those who have been locked out. One of them whispers of a master alchemist who may know more about the shipments. The gate slams shut behind you.
+Das gilt nur in Immergrün.	This applies only in Immergrün.
+Du besitzt das Bleiberecht bereits.	You already hold residence rights.
+Das Bleiberecht von Immergrün kostet {0} Gold.	Residence rights in Immergrün cost {0} gold.
+Du erwirbst das Bleiberecht von Immergrün. Die Tore bleiben dir nun auch nachts offen.	You acquire residence rights in Immergrün. The gates will remain open to you even at night.
+Die Tore stehen offen; niemand weist dich hinaus.	The gates are open; no one is forcing you to leave.
+Niemand verlangt, dass du gehst.	No one requires you to leave.
+Du bleibst. Die Wachen von Immergrün ziehen die Klingen.	You stay. The guards of Immergrün draw their blades.
+Besiege den Dämon am Eingang.	Defeat the demon at the entrance.
+Umgehe den Schild. Unterbrich den Magier mit einem Treffer.	Flank around the shield. Interrupt the mage with a hit.
+Umgehe den Ritter oder kontere nach seinem Ansturm.	Flank the knight or counter after his charge.
+Unterbrich den Erzmagier mit einem Treffer.	Interrupt the archmage with a hit.
+Besiege den Zerstörer. Der Ostweg ist freiwillig.	Defeat the Destroyer. The eastern path is optional.
+Im Norden geht es weiter. Im Osten wartet ein freiwilliges Duell.	The route continues north. An optional duel awaits to the east.
+Besiege den Kriegsherrn oder verlasse die Kammer nach Norden.	Defeat the Warlord or leave the chamber to the north.
+Sammle vor dem Aufbruch die Beute ein.	Collect the loot before leaving.
+Verlasse die Glutklamm im Norden.	Leave Glutklamm to the north.
+Gehe an eine geschlossene Truhe.	Approach a closed chest.
+Die Truhe enthält 	The chest contains 
+ Schmiedepunkte. Hebe die Beute auf.	 smithing points. Pick up the loot.
+Torschluss! Ohne Bleiberecht musst du Immergrün verlassen: zum Tor gehen oder dich den Wachen stellen.	Gate closure! Without residence rights you must leave Immergrün: go to the gate or face the guards.
+Immergrün. Am Ankunftsplatz beginnt der lange Rückweg zum Waldweg.	Immergrün. The long return path to the forest road begins at the arrival point.
+Erkunde die Kammern und besiege ihre Wächter. Truhen liegen in den Seitenkammern.	Explore the chambers and defeat their guardians. Chests lie in the side chambers.
+Sichere deine Beute.	Secure your loot.
+Im Norden führt der Abstieg tiefer. Der Rückweg liegt im Süden.	The descent continues north. The way back lies to the south.
+Die tiefste Ebene ist frei. Kehre über die Aufgänge zum Wald zurück.	The deepest level is clear. Return to the forest via the stairs.
+Folge dem Waldweg weiter nach Norden. Westlich der Rastlichtung liegt eine optionale Höhle mit vier Ebenen; im Osten wartet eine Schatzabzweigung. Erkunde die Rastlichtung und sichere deine Beute.	Follow the forest path farther north. An optional four-level cave lies west of the resting glade; a treasure side path awaits to the east. Explore the glade and secure your loot.
+Aschenwacht – Der verschleierte Brennerhof	Aschenwacht – The Veiled Kiln Yard
+Hinter dem Seitentor liegt der Brennerhof des Glockenordens. Hier brannten die Brüder den Ton für die Glockenformen; die Öfen sind kalt, doch unter dem Nebel glimmt noch Glut.	Beyond the side gate lies the Bell Order's kiln yard. Here the brothers fired clay for their bell moulds. The kilns are cold, yet embers still glow beneath the fog.
+Das Gitter des Ofengangs ist verriegelt. Der Riegel sitzt auf der anderen Seite.	The kiln passage gate is locked. The bolt is on the other side.
+Du ziehst den Riegel zurück. Das Gitter hebt sich, der Ofengang ist offen.	You draw back the bolt. The gate rises, opening the kiln passage.
+Der Ton zerbricht.	The clay shatters.
+Hier ist kein Gitter in Reichweite.	No gate is within reach.
+Hier steht keine Vase in Reichweite.	No vase is within reach.
+Zentaur-Schütze	Centaur Archer
+Zentaur-Stürmer	Centaur Charger
+Zwei Rationen fehlen. Gestern Abend habe ich jede einzelne gezählt – und heute Morgen ist das Lager wieder leichter.	Two rations are missing. I counted every one last night – and this morning the stores are lighter again.
+Dann ist ein Dieb unter uns. Wer in Hungerzeiten stiehlt, nimmt den anderen das Leben. Ich finde ihn.	Then there is a thief among us. To steal in times of hunger is to take another's life. I will find them.
+Ohne die Vorräte stehen wir den nächsten Ascheregen nicht durch. Jede Ration zählt.	Without our supplies, we won't survive the next ashfall. Every ration counts.
+Seht mich nicht so an. Seit die Händler die Wege meiden, braucht niemand mehr einen Pfadleser. Ja, ich bettle – aber ich bin kein Dieb.	Don't look at me like that. Since the traders began avoiding the roads, nobody needs a tracker anymore. Yes, I beg – but I am no thief.
+Hunger macht aus jedem einen Dieb, Ilyan. Auch aus dir.	Hunger makes thieves of us all, Ilyan. Even you.
+Du da – du kommst aus der alten Krypta? Wenn du Proviant hast, hilf uns aus. Oder finde heraus, wohin unsere Rationen verschwinden, bevor Dorn den Falschen bestraft.	You there – did you come from the old crypt? If you have provisions, help us. Or find out where our rations are going before Dorn punishes the wrong person.
+Zwei Wege: Gib Mara sofort Ersatz aus deinem Proviant – das Lager ist versorgt, doch wer die Rationen nahm, bleibt offen. Oder finde heraus, wer sie nahm und warum: Sprich mit Ilyan.	Two paths: replace Mara's missing rations with your own provisions – the camp will have food, but the thief remains unknown. Or find out who took them and why: speak to Ilyan.
+Hör zuerst zu, was im Lager geschehen ist.	First listen to what happened in the camp.
+Über Maras fehlende Rationen ist bereits entschieden.	The fate of Mara's missing rations has already been decided.
+Eine Ration fehlt.	One ration is missing.
+ Gib Mara Ersatz – oder finde heraus, wer sie nahm.	 Give Mara a replacement – or find out who took it.
+Der Jäger muss in deiner Nähe sein, Hilfe benötigen und du musst Proviant besitzen.	The Hunter must be nearby, in need of help, and you must have provisions.
+Jäger: Danke für den Proviant. Ich erinnere mich an deine Hilfe.	Hunter: Thank you for the provisions. I remember your help.
+Jäger: Du hast mich gerettet. Ich komme mit dir. Meine Erfahrung werde ich mir selbst verdienen.	Hunter: You saved me. I'll come with you. I'll earn my own experience.
+Bringe den Jäger zuerst an einen sicheren Ort im Dorf, an der Straße, der Mühle oder der Handelsstation.	First bring the Hunter somewhere safe in the village, on the road, at the mill, or at the trading post.
+Jäger: Ich warte hier auf dich.	Hunter: I'll wait here for you.
+Jäger: Du bist zurückgekommen. Kaum jemand tut das. Ich bin in 	Hunter: You came back. Few ever do. I am in 
+Orsel: Er hat es überstanden. Nimm ihn mit, aber bring ihn mir nicht zu oft.	Orsel: He made it through. Take him with you, but don't bring him back to me too often.
+Das heilige Tuch wirkt. Der Jäger atmet wieder.	The holy cloth takes effect. The Hunter breathes again.
+Ich erinnere mich an deinen Uebergriff. Halte Abstand.	I remember your aggression. Keep your distance.
+Deine Hilfe habe ich nicht vergessen. Es ist gut, dich wiederzusehen.	I have not forgotten your help. It is good to see you again.
+Da bist du wieder. Deinen Beistand vergesse ich nicht.	There you are again. I shall not forget your aid.
+Wir sind uns schon begegnet. Was fuehrt dich her?	We have met before. What brings you here?
+Der Hunger hinter den Mauern	The Hunger Behind the Walls
+Der Riegel gibt nach. Dahinter scharrt etwas. Leise Schritte vermeiden Laerm; aus der Naehe kann es dich riechen.	The bolt yields. Something scrapes beyond it. Move quietly to avoid noise; at close range it can smell you.
+Du schleichst. Naher Geruch und Angriffe verraten dich weiterhin.	You are sneaking. Close-range scent and attacks will still give you away.
+Du gehst wieder schnell. Deine Schritte sind hoerbar.	You move quickly again. Your footsteps can be heard.
+Am Hals des blinden MaulwurfRattlers: das genaue Koenigswappen Immergruens. Das Tier stammt aus den tiefen Aschenglutfällen. Seine Anwesenheit und das Mal deuten auf Abrichtung. Ein Auftraggeber ist damit noch nicht bewiesen.	On the blind Mole Rattler's neck: the exact royal crest of Immergrün. The creature comes from the deep Ashen Ember Falls. Its presence and the mark suggest training. This does not yet prove who commissioned it.
+Ilyan: Immergruen? Oben gruene Wiesen, unten Asche. Alle duerfen handeln; wohnen nur die Reichen oder vom Koenig Erlaubte. Abends werfen sie selbst hungernde Kinder hinaus. Das Brandmal ist eine Spur. Wer das Tier auf wen abgerichtet hat, muessen wir erst beweisen.	Ilyan: Immergrün? Green meadows above, ash below. All may trade there; only the wealthy or those permitted by the king may live there. At night they cast out even starving children. The brand is a clue. We must still prove who trained the creature and against whom.
+Ilyan kennt das koenigliche Brandmal. Die Spur fuehrt nach Immergruen ueber den Aschenglutfällen. Abrichter, Zielgeruch und Auftrag bleiben unbewiesen.	Ilyan recognizes the royal brand. The trail leads to Immergrün above the Ashen Ember Falls. Trainer, target scent, and commission remain unproven.
+Das Halsbrandmal stimmt mit dem Wappen des Koenigs von Immergruen ueberein. Berichte Ilyan persoenlich.	The brand on its neck matches the crest of the King of Immergrün. Report to Ilyan in person.
+Untersuche das Brandmal am Hals des MaulwurfRattlers.	Examine the brand on the Mole Rattler's neck.
+Hinter der inneren Tuer lauert ein blinder MaulwurfRattler. Schleichen vermeidet Schrittlaerm. Naher Geruch und Angriffe verraten dich. Weiche dem angekuendigten Hieb aus.	A blind Mole Rattler lurks beyond the inner door. Sneaking avoids footstep noise. Close-range scent and attacks reveal you. Dodge the telegraphed strike.
+Laternenöl	Lantern Oil
+Ich besitze keine Dinge, die du brauchst.	I possess nothing that you need.
+Nur Dinge, die dich länger leben lassen könnten.	Only things that might keep you alive a little longer.
+Das ist nicht dasselbe.	That is not the same thing.
+Was ist das für ein Öl?	What kind of oil is this?
+Aus den Tränen einer Stadt, die niemand mehr findet.	From the tears of a city no one can find anymore.
+Es brennt nicht lange.	It does not burn for long.
+Aber lange genug, um eine falsche Tür zu erkennen.	But long enough to recognize a false door.
+Trag es nicht am Herzen.	Do not carry it near your heart.
+Dort ist es zu nah an deinen eigenen Lügen.	There it lies too close to your own lies.
+Dann bezahle mit Zeit.	Then pay with time.
+Zeit ist die Währung, die jeder besitzt und niemand zählen kann.	Time is the currency everyone possesses and no one can count.
+Zurück	Back
+Bereits erhalten	Already received
+Wärme: 	Warmth: 
+Ein Herz, das niemals aufhörte zu lieben	A Heart That Never Stopped Loving
+Sie gab, ohne je zu fordern.	She gave without ever asking for anything.
+Sie trug den Schmerz der Ihren, damit ihre Herzen leichter wurden.	She bore the pain of those she loved so their hearts might be lighter.
+In ihrer Güte lebte das Herz einer liebenden Mutter, in ihrer Nähe fand die Seele ein Zuhause.	In her kindness lived a loving mother's heart; in her presence the soul found a home.
+Als sie von uns ging, weinte selbst die Welt.	When she left us, even the world wept.
+Doch selbst der Tod vermochte nicht zu nehmen, was ihre Liebe hinterließ.	Yet not even death could take what her love left behind.
+Auf ewig geliebt. Auf ewig unvergessen.	Forever loved. Forever remembered.
+Ihre Geschichte – Das Herz von Immergrün	Her Story – The Heart of Immergrün
+Lange bevor die Asche das Land bedeckte, lebte in Immergrün eine Frau namens Petra Markgraf.	Long before ash covered the land, a woman named Petra Markgraf lived in Immergrün.
+Sie besaß weder eine Krone noch ein Schwert. Dennoch war ihr Herz reicher als die Schatzkammern eines jeden Königs. Sie schenkte Trost, wo Hoffnung verloren ging, und Wärme, wo die Welt kalt geworden war. Für jene, die sie liebte, hätte sie selbst die schwersten Bürden getragen, ohne jemals etwas dafür zu verlangen.	She possessed neither crown nor sword. Yet her heart was richer than any king's treasury. She brought comfort where hope was lost and warmth where the world had grown cold. For those she loved, she would have borne even the heaviest burdens without ever asking for anything in return.
+Als ihre Lebensflamme erlosch, schien selbst der Wind für einen Augenblick zu verstummen. Die Menschen trauerten, die Glocken klagten, und es heißt, dass selbst die Blumen Immergrüns ihre Häupter neigten.	When the flame of her life went out, even the wind seemed to fall silent for a moment. The people mourned, the bells tolled, and it is said that even the flowers of Immergrün bowed their heads.
+Viele Jahre später zerbrach ihr Grabstein im Totenhain. Doch ihr Name blieb lesbar. Nicht einmal die Asche vermochte ihn auszulöschen.	Many years later, her gravestone broke in the Totenhain. Yet her name remained legible. Not even the ash could erase it.
+Petra Markgraf … Ja, ich erinnere mich.	Petra Markgraf … Yes, I remember.
+Es gibt Menschen, die hinterlassen der Welt ein Königreich. Andere hinterlassen ihr nichts als Schmerz.	Some people leave a kingdom to the world. Others leave it nothing but pain.
+Doch sie hinterließ Liebe.	But she left love.
+Und glaube mir, Wanderer: Es gibt keine Flamme auf dieser Welt, die heller brennt als die Liebe einer Mutter.	Believe me, wanderer: there is no flame in this world that burns brighter than a mother's love.
+Bewahre ihren Namen. Manche Menschen verdienen es, die Ewigkeit zu überdauern.	Keep her name safe. Some deserve to endure eternity.
+Rostiger Wiedergänger	Rusty Revenant
+Der Schmied	The Blacksmith
+Der Bauer	The Farmer
+An der Mühle liegen meine Kranken im Zug und im Dreck. Hilf mir, dann verlege ich die Krankenstube ins Dorf. Hier ist es sauberer und sicherer, für sie und für ihre Behandlung.	My patients lie in dirt and drafts by the mill. Help me, and I'll move the infirmary into the village. It will be cleaner and safer for them and their treatment.
+Ich schmiede unter freiem Himmel, und bei jedem Wind geht mir die Glut aus. Hilf mir, dann baue ich eine richtige Schmiede. Drinnen geht die Arbeit schneller und sicherer von der Hand.	I forge beneath the open sky, and every gust extinguishes my embers. Help me, and I'll build a proper forge. Inside, the work will be faster and safer.
+Korn und Saat liegen offen, die Asche verdirbt sie. Hilf mir, dann baue ich eine Scheune. Mit trockenem Lager und Gerät unter Dach schaffen wir auf dem Feld mehr.	Grain and seed lie exposed; the ash spoils them. Help me build a barn. With dry stores and tools under cover, we'll achieve more in the fields.
+ und 	 and 
+Das Haus steht. Danke für deine Hilfe.	The house is finished. Thank you for your help.
+Ich bin an der Arbeit. Komm später wieder.	I'm working on it. Come back later.
+ Mir fehlen noch 	 I still need 
+: Vielen Dank. Ich mache mich an die Arbeit. Komm später wieder.	: Thank you. I'll get to work. Come back later.
+Hier nimmt niemand Baumaterial an.	Nobody here accepts building materials.
+ will von dir nichts annehmen.	 will not accept anything from you.
+: Das kann ich für den Bau nicht brauchen.	: I can't use that for construction.
+: Davon habe ich genug.	: I have enough of that.
+Du hast kein 	You have no 
+ bei dir. Nichts wurde übergeben.	 with you. Nothing was handed over.
+Davon hast du nicht genug bei dir. Nichts wurde übergeben.	You don't have enough of that. Nothing was handed over.
+ übergeben. 	 handed over. 
+: Mir fehlen noch 	: I still need 
+Hier nimmt niemand Material für das Dorf an.	Nobody accepts village materials here.
+Material für das Dorf gibst du an der Dorftafel ab.	Deliver village materials at the village board.
+Diese Menge passt nicht ins Dorflager.	This quantity will not fit in the village stores.
+Die Reisende hat Material für das Dorf gebracht.	The traveller brought materials for the village.
+Ein Nachbar hat den Kranken Wasser gebracht.	A neighbour brought water to the sick.
+Orsel hat sich um einen Verletzten gekümmert.	Orsel tended to an injured person.
+Mir wurde erzählt: 	I was told: 
+Orsel: Erst muss die Mühle versorgt sein.	Orsel: The mill must be supplied first.
+Orsel: Merk es dir gut.	Orsel: Remember this well.
+Orsel: Ihn kann ich nicht mehr zurückholen. Nur das heilige Tuch vermag es.	Orsel: I cannot bring him back anymore. Only the holy cloth can.
+Orsel: Ich habe ihn zurückgeholt. Er wartet im Krankenbett auf dich.	Orsel: I brought him back. He is waiting for you in the infirmary bed.
+Orsel: Darüber reden wir später.	Orsel: We will speak of that later.
+Orsel: Bitte hilf meinem stumpfsinnigen Halbbruder Orkel. Er ist in eine Höhle gegangen, um Honig zu holen.	Orsel: Please help my simple-minded half-brother Orkel. He went into a cave to fetch honey.
+Orsel: Du hast ihn heimgebracht. Danke. Wenn du willst, kommt Orkel mit dir.	Orsel: You brought him home. Thank you. If you like, Orkel will accompany you.
+Orkel ist noch nicht bereit.	Orkel is not ready yet.
+Orkel: Ich komme mit! Ich passe auf ... meistens.	Orkel: I'm coming with you! I'll be careful ... mostly.
+Die Spuren führen zur Bärin an der Aschestraße. Über ihr Schicksal weißt du noch nichts.	The tracks lead to the mother bear on the Aschestraße. You do not yet know her fate.
+Es sind die Jungen der Bärin von der Aschestraße. Ihre Mutter ist tot.	These are the cubs of the mother bear from the Aschestraße. Their mother is dead.
+Es sind die Jungen der Bärin von der Aschestraße. Ihre Mutter lebt.	These are the cubs of the mother bear from the Aschestraße. Their mother is alive.
+Gehe zur passenden Person oder Fundstelle.	Go to the appropriate person or discovery site.
+Ilyan: Verfolge den Transportweg. Westlich der Mühle führt der Waldpfad nach Aschenzoll. Dort werden die Frachtwagen abgefertigt.	Ilyan: Follow the transport route. West of the mill, the forest path leads to Aschenzoll. Freight wagons are processed there.
+Unter dem verrotteten Deckel liegen Schmiedefragmente. Hebe sie auf.	Smithing fragments lie beneath the rotten lid. Pick them up.
+ Drei Junge drängen sich im Nest zusammen.	 Three cubs huddle together in the nest.
+Du lässt die Jungen leben. Sprich persönlich mit Mara, um ihren Schutz zu organisieren.	You spare the cubs. Speak to Mara in person to arrange their protection.
+Du tötest und häutest die drei Jungen. Du erhältst einmalig drei Felle. Mara kann daraus eine Fellrüstung herstellen; diese Jungen werden niemals Kriegsbären.	You kill and skin the three cubs. You receive three pelts once. Mara can fashion fur armour from them; these cubs will never become war bears.
+Mara kennt nun den Standort der lebenden Jungen. Vereinbare noch ihre Versorgung.	Mara now knows where the living cubs are. Arrange for their care.
+Mara organisiert Futter und Schutz für die Jungen. Diese Hilfe kann später einer Fraktion Zugang zu Kriegsbären eröffnen.	Mara organizes food and protection for the cubs. This aid may later grant a faction access to war bears.
+Mara verarbeitet deine drei Felle. Die Fellrüstung ist angelegt und verringert erlittenen Schaden um 10 %.	Mara works your three pelts into fur armour. It is equipped and reduces damage taken by 10%.
+Untersuche das Nest in der Bärenhöhle.	Examine the nest in the bear cave.
+Entscheide am Nest: Junge verschonen und Schutz suchen oder töten und Felle nehmen.	Decide at the nest: spare the cubs and seek protection, or kill them and take their pelts.
+Die Entscheidung bleibt bestehen. Kehre über den Höhleneingang in denselben Wald zurück.	The decision stands. Return through the cave entrance to the same forest.
+Vereinbare bei Mara den Schutz der Bärenjungen.	Arrange protection for the bear cubs with Mara.
+Berichte Mara persönlich von den verschonten Bärenjungen.	Tell Mara in person about the spared bear cubs.
+Bringe Mara die drei Felle und lasse eine Fellrüstung herstellen.	Bring Mara the three pelts and have fur armour crafted.
+Folge dem Waldweg nach Norden bis Aschenzoll. Eine Bärenhöhle liegt westlich der mittleren Lichtungen. Erkunde Abzweige und sichere Beute.	Follow the forest path north to Aschenzoll. A bear cave lies west of the middle clearings. Explore side paths and secure loot.
+Folge von der Mühle dem westlichen Waldpfad nach Aschenzoll.	From the mill, follow the western forest path to Aschenzoll.
+Diese Vase ist nicht mehr in Reichweite.	This vase is no longer within reach.
+Dieses Fundstück ist nicht mehr in Reichweite.	This discovery is no longer within reach.
+Erkunde die Krypta. Was du tust, darin wirst du besser.	Explore the crypt. You improve at what you do.
+Wald nach Aschenzoll	Forest to Aschenzoll
+Aschenwacht - Schiff der Wachenden	Aschenwacht – Nave of the Watchers
+Zurück im Vorhof von Aschenwacht.	Back in Aschenwacht's forecourt.
+Du kehrst in den Glockenhof von Aschenwacht zurück.	You return to the bell courtyard of Aschenwacht.
+AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen.	ACT II: Follow the village path to Ilyan, Mara and Dorn. Two rations are missing.
+Du betrittst 	You enter 
+. Der Weg fuehrt tiefer.	. The path leads deeper.
+Keine Beute in Reichweite.	No loot within reach.
+Gehe direkt zum Jaeger.	Go directly to the Hunter.
+Zu erschöpft zum Ausweichen.	Too exhausted to dodge.
+Erst die laufende Bewegung beenden.	Finish the current movement first.
+Ein Luftzug streicht durch den Nordbogen. Folge dem Weg.	A draught sweeps through the northern arch. Follow the path.
+Die Krypta wird still. Sichere deine Beute; der Nordbogen fuehrt weiter.	The crypt falls silent. Secure your loot; the northern arch leads onward.
+Tippen zum Weiter	Tap to continue
+Klick / Leertaste zum Weiter	Click / Space to continue
+Der Hieb gleitet an der Kutte ab. Triff ihn, wenn er sich dreht.	The blow glances off the robe. Strike when he turns.
+Der Aschbeter stürzt, doch er rafft sich wieder auf.	The Ash Supplicant falls, then gathers himself and rises again.
+Der Hieb trifft die Flanke. Der Aschbeter fällt.	The blow strikes his flank. The Ash Supplicant falls.
+Rückfracht 17	Return Freight 17
+Film wird geladen …	Loading film …
+Film nicht verfügbar. Schließen führt zurück.	Film unavailable. Close to return.
+Häuser	Houses
+Untergründe	Ground surfaces
+Gewölbewand	Vault wall
+Säule	Column
+Mühlenhaus	Mill house
+Mühlrad	Mill wheel
+Höhlenmund	Cave mouth
+Steg auf Steinlagern	Walkway on stone supports
+Gewölbepfeiler	Vault pillar
+Händler	Merchant
+Grasbüschel	Grass tuft
+Gewölbeboden-Platte	Vault floor tile
+Die Aschengrenze (Dorf)	The Aschengrenze (Village)
+Die Aschestraße	The Aschestraße
+Die alte Mühle	The Old Mill
+Bauplan ist kein gültiges JSON: 	Blueprint is not valid JSON: 
+Bauplan ist leer.	Blueprint is empty.
+Bauplan gehört zu '	Blueprint belongs to '
+', nicht zu '	', not to '
+Ungültige Revision.	Invalid revision.
+Zu viele Teile (höchstens 	Too many parts (maximum 
+Ungültige Teil-ID '	Invalid part ID '
+Ungültige Zahl bei '	Invalid number for '
+' liegt außerhalb des Baugebiets (±	' is outside the building area (±
+Drehung muss zwischen 0 und 360 Grad liegen.	Rotation must be between 0 and 360 degrees.
+Größe muss zwischen 30 % und 300 % liegen.	Scale must be between 30% and 300%.
+Fläche muss zwischen 0,5 und 80 m groß sein.	Area must be between 0.5 and 80 m.
+Nur Untergründe haben eine Flächengröße.	Only ground surfaces have an area size.
+Waldstraße	Forest Road
+Alte Mühle	Alte Mühle (Old Mill)
+Gerät: 	Device: 
+\nNeuro-Wächter: 	\nNeuro-Warden: 
+\nKeine Fehler gespeichert.\n	\nNo errors saved.\n
+ ältere Fehler gekürzt\n	 older errors truncated\n
+Prüfung	Check
+nicht lesbar	unreadable
+Die erste Nacht	The First Night
+Vor der Kapelle	Before the Chapel
+Die Ration	The Ration
+Eine Handbreit Staub	A Handspan of Dust
+Hinter dem Siegel	Beyond the Seal
+Das Tier und das Zeichen	The Beast and the Mark
+Der vierte Absatz	The Fourth Landing
+Die blinde Ader	The Blind Vein
+Die stille Burg	The Silent Castle
+Ein Name im Glas	A Name in Glass
+Erinnerungen · Filme auf Deutsch	Memories · Films in German
+Fjord und Außenburg	Fjord and Outer Castle
+Saal und Seitenkammern	Hall and Side Chambers
+Rotwellen und Klippenburg	Red Waves and Cliff Castle
+Laterne am Nordtor	Lantern at the North Gate
+Glut unter dem Wehrgang	Embers beneath the Rampart
+Wachtfeuer der Saalpforte	Watchfire at the Hall Gate
+Feuer der Rüstkammer	Armoury Fire
+Felsmassiv am Fährsteg	Rock Mass at the Ferry Landing
+AM GITTER: Untersuchen	AT THE GATE: Examine
+AM OFFENEN SIEGEL: Neuen Dungeon-Run beginnen	AT THE OPEN SEAL: Begin a new dungeon run
+AM SOCKEL: Inschrift lesen	AT THE PEDESTAL: Read inscription
+AM HALS: Koenigliches Brandmal untersuchen	AT THE NECK: Examine royal brand
+VERSCHONEN: Junge am Leben lassen, Mara um Schutz bitten	SPARE: Leave the cubs alive, ask Mara for protection
+JAEGER IN GEFAHR  	HUNTER IN DANGER  
+\nAngreifen lenkt ihn ab. Dem roten Prankenhieb ausweichen!	\nAttacking distracts it. Dodge the red paw strike!
+H: JÄGER ALS BEGLEITER	H: RECRUIT HUNTER AS COMPANION
+H: MIT DEM JAEGER SPRECHEN	H: SPEAK TO THE HUNTER
+Jaeger: Hilfe! Halt ihn von mir fern, dann kann ich schiessen!	Hunter: Help! Keep it away from me so I can shoot!
+König auf dem Thron	King on the Throne
+Zur Stadt	To the City
+Lange Straße zum Waldweg	Long Road to the Forest Path
+Lange Straße nach Immergrün\nBald geöffnet	Long Road to Immergrün\nOpening soon
+Lange Straße nach Immergrün	Long Road to Immergrün
+Lange Straße nach Immergrün\nDie Tore sind bis zum Morgen geschlossen	Long Road to Immergrün\nThe gates are closed until morning
+Immergrün-Kachel 	Immergrün Tile 
+Zurück nach Aschenzoll	Back to Aschenzoll
+Seitenhöhle · vier Ebenen	Side Cave · Four Levels
+wieder in Ordnung	working again
+Spielstand liest sich zurück	Save can be read back
+Spielstand liest sich nicht zurück	Save cannot be read back
+Speicher über 	Memory above 
+ von 	 of 
+ über 	 over 
+Spielstand liest sich nach dem Schreiben nicht zurück	Save cannot be read back after writing
+ MÜNZEN ZAHLEN	 PAY COINS
+Du hast 	You have 
+ Münzen · 	 coins · 
+ Aschenflieder bei dir.	 Ash Lilac with you.
+Einhandstab 80 %, Zweihandstab 100 %; Rüstung senkt die Heilung, Stoff gar nicht.	One-handed staff 80%, two-handed staff 100%; armour reduces healing, cloth does not.
+Das Brandmal ist bekannt. Sichere deine Beute.	The brand is known. Secure your loot.
+\nBlind: Laerm / naher Geruch. Zum Ausweichen SCHLEICHEN AUS!	\nBlind: noise / nearby scent. To dodge, TURN SNEAKING OFF!
+SCHLEICHEN: AUS	SNEAKING: OFF
+Du liest den Namen am zerbrochenen Nordgrab.	You read the name on the broken northern grave.
+Hier glimmt ein Erinnerungsfunke.	A spark of remembrance glows here.
+Namen aussprechen und Funken nehmen	Speak the name and take the spark
+Namen auslöschen	Erase the name
+Du sprichst den Namen laut aus und nimmst den Erinnerungsfunken.	You speak the name aloud and take the spark of remembrance.
+Du nimmst den Erinnerungsfunken, ohne den Namen auszusprechen.	You take the spark of remembrance without speaking the name.
+Der Name ist ausgelöscht. Der Erinnerungsfunke ist verloren.	The name is erased. The spark of remembrance is lost.
+ Wärme	 Warmth
+Zur Inschrift	To the Inscription
+ · Körper	 · Body
+ gebracht · du hast 	 delivered · you have 
+ bei dir	 with you
+Du betrittst: 	You enter: 
+Du trittst wieder hinaus ins Dorf.	You step outside into the village again.
+TÜR: 	DOOR: 
+ · BLEIBT DIR VERSCHLOSSEN	 · REMAINS CLOSED TO YOU
+TÜR: HINAUS INS DORF	DOOR: OUT TO THE VILLAGE
+Wo der Faden abreißt	Where the Thread Breaks
+Die Asche deckt die Spuren auf der Straße zu. Im Aufgabenbuch bleiben sie stehen. Lies nach einer Pause zuerst die letzte Nachricht und dann dein Ziel.	Ash covers the tracks on the road. They remain in your quest journal. After a break, read the last message first, then your objective.
+Eine Handbreit Platz	A Handspan of Space
+Wenn ein Gegner zum Schlag ausholt, schau auf den Boden hinter dir. Eine freie Seite ist mehr wert als ein zweiter Hieb vor einer Mauer.	When an enemy winds up to strike, look at the ground behind you. An open flank is worth more than a second blow against a wall.
+Zu zweit auf der Straße	Two on the Road
+Öffne das Inventar, bevor du mit dem Jäger aufbrichst. An der ausgewählten Waffe siehst du, ob du sie ihm geben oder von ihm zurücknehmen kannst.	Open your inventory before leaving with the Hunter. The selected weapon tells you whether you can give it to him or take it back.
+Der Waldrand	The Forest's Edge
+Merke dir an der alten Mühle den Abzweig zum Waldweg. Wer dort weiterzieht, kann zur Bärenhöhle oder zum Aschenzoll gelangen. Prüfe vor dem Aufbruch dein Ziel.	Remember the turn towards the forest path at the old mill. Travellers who continue that way can reach the bear cave or Aschenzoll. Check your destination before leaving.
+Eine letzte Ration	One Last Ration
+Hör Ilyan, Mara und Dorn zu, ehe du über die Vorräte entscheidest. Was dem einen durch die Nacht hilft, fehlt am nächsten Morgen vielleicht einem anderen.	Listen to Ilyan, Mara and Dorn before deciding about the supplies. What helps one person through the night may be missing for another the next morning.
+Mit leeren Händen	Empty-Handed
+Nach einem Kampf lohnt sich der Blick zurück. Prüfe, was die Gefallenen hinterlassen haben, und sieh im Inventar nach, was du wirklich trägst.	After a fight, it is worth looking back. Check what the fallen left behind and see in your inventory what you actually carry.
+Ein neuer Fund ersetzt deine Ausrüstung erst, wenn du ihn anlegst. Wähle das Stück im Inventar und vergleiche deine Werte vor dem nächsten Kampf.	A new find only replaces your gear when you equip it. Select the piece in your pack and compare your stats before the next fight.
+Die Engstelle	The Choke Point
+Bleib beim ersten Gegner, wenn mehrere hinter ihm stehen. Lockst du den ganzen Saal zu dir, wird selbst ein breites Tor zu eng zum Ausweichen.	Stay with the first enemy when others stand behind it. If you draw the whole hall towards you, even a wide gate becomes too narrow to dodge.
+Der Rückweg	The Way Back
+Behalte in einer Höhle den letzten Durchgang im Blick. Präge dir vor dem Abstieg ein, auf welcher Seite der Kammer du angekommen bist.	Keep the last passage in sight underground. Before you descend, remember which side of the chamber you came in on.
+Durch die Glut	Through the Embers
+Wenn Funken die Sicht auf den Boden verdecken, reduziere die Effekte in den Einstellungen. Achte beim nächsten Angriff auf die Bewegung der Gegner.	If sparks obscure the ground, reduce effects in the settings. Watch the enemy's movements as the next attack begins.
+Dreh die Musik leiser und lass die Stimmen hörbar. Ein Gespräch im Dorf kann dir den nächsten Schritt verraten, ehe du die Straße wieder betrittst.	Turn down the music and keep voices audible. A conversation in the village can tell you your next step before you set foot on the road again.
+Was von uns bleibt	What Remains of Us
+In der Aschenchronik kannst du deinen Weg nachlesen. Unter Filme findest du die bereits freigeschalteten Erinnerungen. Dieses Wegbuch verrät dir ihren Ausgang nicht.	Retrace your journey in the Aschenchronik. Films holds the memories you have unlocked. This guide leaves their endings to you.
+Mansion · Wandleuchte der Wache	Mansion · Watchman's Wall Lantern
+Eisenarm an der Nordwand	Iron Arm on the Northern Wall
+ Münzen · +	 coins · +
+Am Dorfweg wieder zu dir gekommen	Rejoined you on the village path
+Fährte · 	Trail · 
+Zur Mühle	To the Mill
+Bärenhöhle	Bear Cave
+Zurück zum Wald	Back to the Forest
+BEI ILYAN: Schweigen zusagen - Fehlbestand bleibt	AT ILYAN: Promise silence – the shortage remains
+SIEGEL BRECHEN: Gefahr durch lose Deckensteine!	BREAK THE SEAL: Beware of loose ceiling stones!
+SIEGEL BRECHEN: Krypta betreten - Steinschlaggefahr!	BREAK THE SEAL: Enter the crypt – danger of falling rocks!
+SIEGEL ENTLASTEN: Drei Kryptaebenen erkunden	RELEASE SEAL PRESSURE: Explore three crypt levels
+SIEGEL ENTLASTEN: Zugang kontrolliert oeffnen	RELEASE SEAL PRESSURE: Open the entrance safely
+TORSCHLUSS: Bleiberecht kaufen ({0} Gold)	CURFEW: Buy the right to stay ({0} gold)
+Unbekannte Handlung	Unknown action
+VASE: Zerschlagen	VASE: Smash
+{0} mitnehmen	Take {0}
+  |  Entscheidung: 	  |  Decision: 
+ / EBENE 	 / LEVEL 
+AELTER	OLDER
+ASCHENCHRONIK - NUR BELEGTE ERLEBNISSE	ASCHENCHRONIK – VERIFIED EXPERIENCES ONLY
+CHRONIK	CHRONICLE
+Ersatzversorgung	Replaced supplies
+GLUTKLAMM · TIEFE 	GLUTKLAMM · DEPTH 
+Ilyan geschuetzt	Ilyan protected
+KRYPTA - RUN 	CRYPT – RUN 
+NEUER	NEWER
+Offengelegt	Revealed
+Proviant: 	Provisions: 
+SCHLIESSEN	CLOSE
+SPUREN	TRACES
+SPUREN (J)	TRACES (J)
+Seite 	Page 
+Tick 	Tick 
+ ANSPRECHEN	 SPEAK
+ABGEBEN: 	DELIVER: 
+BAUPLATZ: 	BUILDING SITE: 
+ · HINEINGEHEN	 · ENTER
+SCHLIESSEN (N)	CLOSE (N)
+ erhalten.	 received.
+Wärme: {0}	Warmth: {0}
+{0} Wärme	{0} warmth
+{0}: {1} von {2} gebracht · du hast {3} bei dir	{0}: {1} of {2} delivered · you carry {3}
+Du betrittst: {0}.	You enter: {0}.
+
+# Field healer, film, hunter, rattle and village presentation
+ORSEL ANSPRECHEN	SPEAK TO ORSEL
+UNTERWEISUNG: WUNDSCHLUSS LERNEN	LESSON: LEARN WOUND CLOSURE
+ RATIONEN GEBEN	 GIVE RATIONS
+ ASCHENFLIEDER BRINGEN	 BRING ASH LILAC
+ (FEHLT)	 (MISSING)
+ORSEL · FELDHEILERIN	ORSEL · FIELD HEALER
+Du hast {0} Rationen · {1} Münzen · {2} Aschenflieder bei dir.	You carry {0} rations · {1} coins · {2} ash lilac.
+Wundschluss: {0} Basisheilung · {1} Fokus · {2} s Abklingzeit. 	Mend: {0} base healing · {1} focus · {2} s cooldown. 
+Drei Erinnerungsorte	Three Places of Remembrance
+Drei Stockwerke Wasser	Three Floors of Water
+/700  |  BAER  	/700  |  BEAR  
+H: LEICHNAM BERAUBEN (12 Muenzen)	H: LOOT BODY (12 COINS)
+TIEFSCHARRER BESIEGT\n	DEEP RATTLER DEFEATED\n
+TIEFSCHARRER  	DEEP RATTLER  
+Untersuche seinen Hals unter SPUREN.	Examine its neck under TRACES.
+SCHLEICHEN: AN	SNEAKING: ON
+Namen lesen	Read name
+Funke	Spark
+Erinnerungsfunke	Spark of remembrance
+Funken ohne Aussprechen nehmen	Take spark without speaking the name
+DORFTAFEL LESEN	READ VILLAGE BOARD
+N: DORFTAFEL LESEN	N: READ VILLAGE BOARD
+ABGEBEN: {0} (du hast {1})	GIVE: {0} (you have {1})
+Maras Vorrat {0}/{1}	Mara's stock {0}/{1}
+Werkstatt: 	Workshop: 
+Hausgarten ({0}): 	Garden ({0}): 
+erntereif	ready to harvest
+frei	empty
+Alte Mühle · {0}: {1}/{2} Heilkräuter bei Orsel.	Alte Mühle · {0}: {1}/{2} healing herbs with Orsel.
+{0} {1}	{0} {1}
+Waldsaum · 	Forest edge · 
+Nutzholz	Timber
+Wild	Game
+Dornbeeren	Dornbeeren (thornberries)
+Baumsaat	Tree seed
+Erz	Ore
+Stein	Stone
+Rückkehrbericht von Bewohner {0}, beobachtet an Tag {1}	Returning report from resident {0}, observed on day {1}
+ unbekannt	 unknown
+ knapp	 scarce
+ reichlich	 plentiful
+{0} baut: {1}. Komm später wieder ins Dorf.	{0} is building: {1}. Return to the village later.
+{0} bittet am Bauplatz ({1}) um {2}.	{0} requests {2} at the building site ({1}).
+{0}: Orsel fehlen Heilkräuter an der alten Mühle.	{0}: Orsel lacks healing herbs at the old mill.
+Bewohner {0} wartet am Tor auf einen sicheren Weg.	Resident {0} waits at the gate for a safe route.
+Bewohner {0} ist unterwegs.	Resident {0} is on the road.
+Bewohner {0} {1}{2}.	Resident {0} {1}{2}.
+isst an Maras Lager	is eating at Mara's camp
+erholt sich	is recovering
+ (im Wald)	 (in the forest)
+, verletzt	, injured
+, hungrig	, hungry
+, durstig	, thirsty
+
+# Village stock, supplies, work and residents
+Holz	Wood
+Holzrahmen	Wooden frames
+defekte Axt	Broken axe
+Rationen	Rations
+Metall	Metal
+Setzlinge	Saplings
+Wasser	Water
+Saatgut	Seed grain
+Getreide	Grain
+Mehl	Flour
+Stroh	Straw
+Kompost	Compost
+Bruchstein	Rubble stone
+Leder	Leather
+Ascheisen	Ash iron
+Aschenflieder	Ash lilac
+Schmiede	Smithy
+Feldscheune	Field Barn
+Krankenstube	Infirmary
+sammelt Setzlinge	is collecting saplings
+sammelt Dornbeeren	is collecting Dornbeeren (thornberries)
+jagt	is hunting
+holt Wasser	is fetching water
+bereitet Rationen zu	is preparing rations
+bringt Rationen zu Mara	is bringing rations to Mara
+erntet Getreide	is harvesting grain
+mahlt Getreide	is milling grain
+setzt Kompost an	is preparing compost
+bringt Kompost aufs Feld	is spreading compost on the field
+birgt Erz	is recovering ore
+sammelt Bruchstein	is collecting rubble stone
+wartet	is waiting
+ / Dorftafel: 	 / Village board: 
+
+# Combat feedback and passage text
+Du betrittst {0}. Der Weg fuehrt tiefer.	You enter {0}. The path leads deeper.
+ / Durch Uebung gewachsen: Rang 	 / Improved through practice: Rank 
+: gegen 	: against 
+: verfehlt	: missed
+: ins Leere	: struck empty air
+ · {0} Stufe {1}	 · {0} level {1}
+Schwertkunst	Sword skill
+Dolchkunst	Dagger skill
+Axtkunst	Axe skill
+Stabkunst	Staff skill
+Bogenkunst	Bow skill
+Schildkunst	Shield skill
+Waffenkunst	Weapon skill
+Wundschluss: {0}	Mend: {0}
+Wundschluss: +{0} für {1}	Mend: +{0} for {1}
+Verletzte im Bett {0}	Patient in bed {0}
+niemand	nobody
+Besiegt	Defeated
+Wundschluss gibt es nur im neuen Kampfsystem	Mend is only available in the new combat system
+Wundschluss klingt ab	Mend is cooling down
+Zu wenig Fokus	Not enough focus
+Wundschluss unterbrochen	Mend interrupted
+
+# Arrival and Wildwood visible text
+Ressourcenland	Resource land
+Ressourcenland · Wildwood\nHerrenhaus {0}\nDorfweg {1}	Resource land · Wildwood\nMansion {0}\nVillage path {1}
+Herrenhaus · Vorplatz\nAusgang {0}	Mansion · Forecourt\nExit {0}
+Bewegen	Move
+Hinweis gefunden\nHolzschale · eingeritzt: Elin	Clue found\nWooden bowl · carved: Elin
+Holzschale mitnehmen	Take wooden bowl
+Kerze absetzen	Place candle
+Ressourcenland betreten	Enter resource land
+{0} besiegt\n+{1} EP · +{2} Münzen · +{3} Proviant	{0} defeated\n+{1} XP · +{2} coins · +{3} provisions
+ · Schlag kommt	 · Strike incoming
+Schlagen	Strike
+Rolle	Roll
+Schlagen\n[Leertaste]	Strike\n[Space]
+Rolle\n[Shift]	Roll\n[Shift]
+Leben 	Health 
+ · Ausdauer 	 · Stamina 
+\nLeben 	\nHealth 
+Aschstreuner	Ash Stray
+Moorhenker	Mire Executioner
+Nachtschreiber	Night Scribe
+
+# Live world signage and castle chapter
+Burgtor	Castle Gate
+Immergrün – Die Burg	Immergrün – The Castle
+Frachtpult	Freight desk
+Obere Rampe	Upper ramp
+Aushang	Notice
+
+# Final journal and conversation labels
+Gedenkgrab	Memorial grave
+Entscheidung	Decision
+BAUPLATZ: {0} · {1} ANSPRECHEN	BUILDING SITE: {0} · SPEAK TO {1}
+{0} × {1} liegt jetzt im Dorflager.	{0} × {1} is now in the village stores.
+
+# Event-local gameplay feedback
+Skelettkrieger	Skeleton Warrior
+Uebergriff: {0} Schaden. Diese Tat bleibt in Erinnerung.	Assault: {0} damage. This deed will be remembered.
+Du teilst Proviant und versorgst {0}.	You share provisions and tend to the {0}.
+Abenteurer	adventurer
+Versorger	quartermaster
+Wache	guard
+Mara nimmt eine echte Ration an. Noch {0} Ration fehlt.	Mara accepts a ration. {0} ration still needed.
+Mara nimmt eine echte Ration an. Noch {0} Rationen fehlen.	Mara accepts a ration. {0} rations still needed.
+Bei Mara wurden Rationen abgeliefert.	Rations were delivered to Mara.
+Flasche {0}/{1} – aufgefüllt.	Flask {0}/{1} – refilled.
+Du rastest an der Glockenlaterne. Flasche voll, die normalen Gegner sind zurück.	You rest at the Bell Lantern. Flask full; ordinary enemies have returned.
+Flasche voll: {0} überzählige Heiltränke wieder zu Zutaten (je {1} Aschenflieder, {2} Glutklee).	Flask full: {0} excess healing potions returned as ingredients ({1} ash lilac and {2} ember clover each).
+Sei gegruesst, Reisender.	Greetings, traveller.
+Krypta neu gestartet – Charakterfortschritt bleibt erhalten.	Crypt restarted – character progression retained.

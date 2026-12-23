@@ -107,6 +107,16 @@ namespace AreArpg.PlayMode.Tests
             StringAssert.Contains("Der Schmied: Ich schmiede unter freiem Himmel", SiteText(smithy));
             StringAssert.Contains("Holz: 0 von 10 gebracht · du hast 0 bei dir", SiteText(smithy));
             StringAssert.Contains("Ascheisen: 0 von 6 gebracht · du hast 0 bei dir", SiteText(smithy));
+            string beforeLanguage = Game.Progression.SaveString();
+            UiText.SetEnglish(true, false);
+            try
+            {
+                Assert.AreEqual("BUILDING SITE: SMITHY · SPEAK TO THE BLACKSMITH", _runtime.VillageSiteHint);
+                StringAssert.Contains("The Blacksmith: I forge beneath the open sky", SiteText(smithy));
+                StringAssert.Contains("10 Wood", SiteText(smithy));
+                Assert.AreEqual(beforeLanguage, Game.Progression.SaveString());
+            }
+            finally { UiText.SetEnglish(false, false); }
 
             // Handing over goes through the panel and the game tick; the Core takes what the pack holds.
             var layout = new ArenaHudLayout(Screen.width, Screen.height, Screen.safeArea);
@@ -115,8 +125,21 @@ namespace AreArpg.PlayMode.Tests
             TouchSite(layout, ArenaRuntime.VillageSiteGiftRect(layout, 1).center);
             yield return RunFrames(3);
             Assert.AreEqual(0, VillageHouses.Delivered(smithy, 1), "A button for something the pack does not hold does nothing");
-            TouchSite(layout, ArenaRuntime.VillageSiteGiftRect(layout, 0).center);
-            yield return RunFrames(3);
+            UiText.SetEnglish(true, false);
+            try
+            {
+                TouchSite(layout, ArenaRuntime.VillageSiteGiftRect(layout, 0).center);
+                yield return RunFrames(3);
+                string canonical = Message(), giftSave = Game.Progression.SaveString();
+                var display = typeof(ArenaRuntime).GetProperty("MessageForDisplay", Flags);
+                StringAssert.Contains("4 × Wood handed over.", (string)display.GetValue(_runtime));
+                StringAssert.Contains("The Blacksmith: I still need 6 Wood", (string)display.GetValue(_runtime));
+                StringAssert.Contains("4 × Holz", canonical);
+                UiText.SetEnglish(false, false);
+                Assert.AreEqual(canonical, (string)display.GetValue(_runtime));
+                Assert.AreEqual(giftSave, Game.Progression.SaveString());
+            }
+            finally { UiText.SetEnglish(false, false); }
             Assert.AreEqual(4, VillageHouses.Delivered(smithy, 0), "The four logs lie at the lot");
             Assert.AreEqual(0, Game.Progression.Crafting.MaterialCount(MaterialKind.Holz), "The pack lost exactly those");
             StringAssert.Contains("4 × Holz", Message());
@@ -141,8 +164,15 @@ namespace AreArpg.PlayMode.Tests
             yield return RunFrames(3);
             Assert.AreEqual(10, VillageHouses.Delivered(smithy, 0));
             Assert.AreEqual(3, Game.Progression.Crafting.MaterialCount(MaterialKind.Holz), "Nothing is taken beyond the need");
-            TouchSite(layout, ArenaRuntime.VillageSiteGiftRect(layout, 1).center);
-            yield return RunFrames(3);
+            UiText.SetEnglish(true, false);
+            try
+            {
+                TouchSite(layout, ArenaRuntime.VillageSiteGiftRect(layout, 1).center);
+                yield return RunFrames(3);
+                StringAssert.Contains("The Blacksmith: Thank you. I'll get to work. Come back later.", (string)typeof(ArenaRuntime).GetProperty("MessageForDisplay", Flags).GetValue(_runtime));
+                StringAssert.Contains("The Blacksmith: Thank you.", SiteText(smithy));
+            }
+            finally { UiText.SetEnglish(false, false); }
             Assert.AreEqual(BuildStage.Raising, VillageHouses.Stage(smithy));
             Assert.AreEqual("Der Schmied: Vielen Dank. Ich mache mich an die Arbeit. Komm später wieder.", Message());
             StringAssert.Contains("Vielen Dank. Ich mache mich an die Arbeit. Komm später wieder.", SiteText(smithy));

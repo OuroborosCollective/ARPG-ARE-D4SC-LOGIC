@@ -68,7 +68,7 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>Page 0: the inscription as it is set on the stone. Page 1: her story.</summary>
-        private static string MemorialPageText(int page)
+        private static string MemorialPageText(int page, bool localize = false)
         {
             var text = new System.Text.StringBuilder();
             if (page == 0)
@@ -78,17 +78,22 @@ namespace AreArpg.UnityClient
                 {
                     // The name and its line stand together, the closing line stands apart.
                     if (i == 2 || i == lines.Length - 1) text.Append('\n');
-                    text.Append(lines[i].Emphasis ? "<i>" + lines[i].Text + "</i>" : lines[i].Text);
+                    string line = localize ? UiText.Dialogue(lines[i].Text) : lines[i].Text;
+                    text.Append(lines[i].Emphasis ? "<i>" + line + "</i>" : line);
                     if (i < lines.Length - 1) text.Append('\n');
                 }
                 return text.ToString();
             }
-            text.Append(TotenhainMemorial.StoryTitle);
-            foreach (string paragraph in TotenhainMemorial.Story) text.Append("\n\n").Append(paragraph);
+            text.Append(localize ? UiText.T(TotenhainMemorial.StoryTitle) : TotenhainMemorial.StoryTitle);
+            foreach (string paragraph in TotenhainMemorial.Story) text.Append("\n\n").Append(localize ? UiText.Dialogue(paragraph) : paragraph);
             return text.ToString();
         }
 
-        private static string MemorialSerachText() => string.Join("\n\n", TotenhainMemorial.SerachRemembrance);
+        private static string MemorialSerachText(bool localize = false)
+        {
+            if (!localize) return string.Join("\n\n", TotenhainMemorial.SerachRemembrance);
+            return string.Join("\n\n", System.Array.ConvertAll(TotenhainMemorial.SerachRemembrance, UiText.Dialogue));
+        }
 
         private void AddMemorialAnswers(WorldTarget target)
         {

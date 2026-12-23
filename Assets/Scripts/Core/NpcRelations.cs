@@ -15,6 +15,11 @@ namespace AreArpg.Core
         public int SpeakerId = -1;
         public SpeechLine Speech, FollowupSpeech;
         public string Text = "";
+        // Event-local presentation data: canonical Text and save state stay unchanged.
+        public string[] GreetingParts;
+        public string HelpedRole;
+        public int? AttackDamage;
+        public int? MissingCampRations;
         // Read-only projection metadata for an accepted and witnessed Core conversation.
         // The Unity client resolves the text key exclusively through checksummed Fadenwerk.
         public string ChronicleTextKey = "";
