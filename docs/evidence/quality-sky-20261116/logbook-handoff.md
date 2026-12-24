@@ -6445,3 +6445,7 @@ PR #864 bleibt bis zum Dokumentationscommit und den zugehörigen finalen PR-Gate
 ### 2026-12-24 · Serachs Chronik und Folgeentscheidungen · PR #866
 
 [Prüfbericht](../serach-180-20261224/acceptance.md) zur Revision `f9850646225d7e8ce974609af87fe6ad61e0f74d`. 37.147 Core-Assertions und Guard grün. Privater Logbuchschlüssel `20261224-serach-180-chronik-pr866`. Die PlayMode-Abnahme am finalen PR-Head und die Sichtkontrolle des privaten Buchs getrennt nachhalten.
+
+### 2026-12-24 – Serachs Chronik: Quellvariante und Glockenquest
+
+Der Blue-Olive-URP-Quellpfad und das offene Buch auf dem Pult sind identifiziert; frühere Namensprüfung RED, neue Pfadprüfung 8/8 GREEN. Der reale Core-Weg durch die Schmiede ersetzt den vorbereiteten Gussbeleg. 37.154 Core-Assertions bestanden. Private Modellabnahme und Sprachaufnahmen bleiben offen. [Prüfbeleg](../serach-180-20261224/acceptance.md#fortsetzung-20261224).

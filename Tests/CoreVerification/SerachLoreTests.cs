@@ -445,11 +445,36 @@ internal static class SerachLoreTests
             !world.TryFollowSerachLead(SerachLead.Ring), "vey-no-free-bell");
         check(CourtTests.WalkTo(world, 0, 49000, 1500) && world.TryFollowSerachLead(SerachLead.Clapper) &&
             !world.TryFollowSerachLead(SerachLead.Cast), "vey-cast-only-in-smithy");
-        // Fixture for the smithy receipt; no village resources are minted in this test.
-        var forge = world.Progression.Social.Forge;
-        forge.Archive.Append(MemoryKind.Visit, "player", "player", forge.ProcessedTicks, SerachLore.TopicImportance,
-            true, "ashen.vey.cast", new RelationshipChange());
-        string prepared = world.Progression.SaveString();
+        // The smithy building is a setup fixture; every subsequent movement and quest receipt
+        // is produced by the actual passage, room-door and interaction APIs.
+        check(CourtTests.WalkTo(world, CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500),
+            "vey-walk-clapper-to-village-passage");
+        var village = world.TryTraversePassage();
+        if (village == null || !village.IsVillage) throw new Exception("vey village passage unavailable");
+        if (village.ArrivalScenePending) check(village.CompleteArrivalScene(), "vey-village-arrival");
+        village.Progression.Houses.Complete(VillagePlace.Smithy);
+        var smithy = VillagePlace.Smithy;
+        VillagePlaceTests.Walk(village, VillagePlaceLayout.LeaveXmm(smithy), VillagePlaceLayout.LeaveZmm(smithy));
+        check(!village.TryFollowSerachLead(SerachLead.Cast) && !village.TryEnterPlace(), "vey-no-cast-outside-door");
+        village.SetMoveInput(-VillagePlaceLayout.DoorOutX(smithy) * 10000, -VillagePlaceLayout.DoorOutZ(smithy) * 10000);
+        for (int tick = 0; tick < 12 && village.WalkingIntoHouse == VillagePlace.None; tick++) village.Step();
+        check(village.WalkingIntoHouse == smithy && village.TryEnterPlace() &&
+            village.InsidePlace == smithy, "vey-enter-smithy-with-clapper");
+        // The smith can be addressed from the walkable room entrance, not from inside the forge furniture.
+        check(village.TryLocateSerachLead(SerachLead.Cast, out long smithX, out long smithZ) &&
+            smithX == VillageEconomyLayout.StandXmm(VillageSpot.Smithy) &&
+            smithZ == VillageEconomyLayout.StandZmm(VillageSpot.Smithy) &&
+            village.TryFollowSerachLead(SerachLead.Cast) && !village.TryFollowSerachLead(SerachLead.Cast),
+            "vey-real-smithy-cast-once");
+        VillagePlaceTests.Walk(village, VillagePlaceLayout.EnterXmm(smithy), VillagePlaceLayout.EnterZmm(smithy));
+        village.SetMoveInput(VillagePlaceLayout.RoomOutX * 10000, VillagePlaceLayout.RoomOutZ * 10000);
+        for (int tick = 0; tick < 12 && !village.WalkingOutOfRoom; tick++) village.Step();
+        check(village.WalkingOutOfRoom && village.TryLeavePlace(), "vey-leave-smithy");
+        VillagePlaceTests.Walk(village, 0, ArenaSimulation.ReturnPassageZmm);
+        var returnCourt = village.TryTraversePassage();
+        if (returnCourt == null || !returnCourt.InCourt) throw new Exception("vey return passage unavailable");
+        string prepared = returnCourt.Progression.SaveString();
+        check(Load(prepared).HasSerachLead(SerachLead.Cast), "vey-real-cast-persisted-after-return");
         foreach (var choice in new[] { SerachLead.Ring, SerachLead.Silence, SerachLead.Shatter })
         {
             var branch = World(prepared);
