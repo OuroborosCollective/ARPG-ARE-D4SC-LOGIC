@@ -385,6 +385,36 @@ namespace AreArpg.UnityClient
             rays.Build(shader, Verge(7, -1, 2.0f), Verge(16, 1, 2.1f), Verge(22, -1, 2.3f));
         }
 
+        // The acquired palette-textured props can display the whole colour atlas on these meshes.
+        // Rebind only the actual offending renderer slots of Wildwood's decorative stone pieces.
+        // The source vendor meshes/materials and all other regions retain their authored assets.
+        internal static int ApplyWildwoodStoneSurfaces(Transform holder)
+        {
+            if(holder==null)return 0;
+            var slate=Resources.Load<Material>("ARE/Borderland/RoughSlate");
+            if(slate==null||slate.shader==null||!slate.shader.isSupported)return 0;
+            int replaced=0;
+            foreach(var renderer in holder.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var materials=renderer.sharedMaterials;
+                bool changed=false,moss=false;
+                for(int i=0;i<materials.Length;i++)
+                {
+                    var src=materials[i];
+                    if(src==null||src.mainTexture==null||src.mainTexture.name!="TEXTURE")continue;
+                    if(src.name!="WegStein"&&!src.name.StartsWith("BASIC MATERIAL",System.StringComparison.Ordinal))continue;
+                    moss|=src.name.StartsWith("BASIC MATERIAL",System.StringComparison.Ordinal);
+                    materials[i]=slate;changed=true;replaced++;
+                }
+                if(!changed)continue;
+                renderer.sharedMaterials=materials;
+                var block=new MaterialPropertyBlock();renderer.GetPropertyBlock(block);
+                block.SetVector("_StoneTint",moss?new Vector4(.48f,.55f,.42f,1):new Vector4(.65f,.62f,.57f,1));
+                block.SetFloat("_Metres",.7f);renderer.SetPropertyBlock(block);
+            }
+            return replaced;
+        }
+
         /// <summary>Lay the pilgrim scenery under the bound paving holder. Returns the new holder, or null without the paving.</summary>
         public static Transform DressPilgerpfad(Transform pavingHolder, System.Func<Vector3, float> ground = null)
         {
@@ -398,6 +428,7 @@ namespace AreArpg.UnityClient
             // The paving art sits at identity under its holder, so paving vertices are holder-local positions.
             foreach (var piece in plan) Place(holder, piece, null, true);
             DressMansionApproach(holder, filter.sharedMesh, ground);
+            ApplyWildwoodStoneSurfaces(holder);
             return holder;
         }
     }
