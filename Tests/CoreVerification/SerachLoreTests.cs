@@ -27,6 +27,7 @@ internal static class SerachLoreTests
         string warned = PlainCourtChain(portal, check);
         RecognisedCourtChain(portal, check);
         WrongKnowledgeSources(warned, check);
+        ChronicleSource(warned, check);
         TrustProjection(warned, check);
         RejectedSaves(warned, check);
         LegacySavesUnchanged(check);
@@ -423,6 +424,26 @@ internal static class SerachLoreTests
         check(LivingChronicle.VisibleToPlayer(everything.Progression).All(e => e.SourceNpcId != SerachLore.Speaker &&
             !everything.Progression.Social.Forge.Archive.Events[(int)e.EventId - 1].Context.StartsWith(SerachLore.TopicPrefix, StringComparison.Ordinal)),
             "serach-wrong-source-serachs-memory-is-not-the-players-chronicle");
+    }
+
+    private static void ChronicleSource(string warned, Action<bool, string> check)
+    {
+        var world = AtSerach(warned);
+        check(!world.TryFollowSerachLead(SerachLead.Chronicle) && !world.Progression.HeroKnowsAshQueenName,
+            "chronicle-cannot-read-at-serach");
+        check(CourtTests.WalkTo(world, 0, 47000, 1500) && !world.Progression.HeroKnowsAshQueenName,
+            "chronicle-proximity-grants-nothing");
+        check(world.TryFollowSerachLead(SerachLead.Chronicle) && world.Progression.HeroKnowsAshQueenName &&
+            !world.TryFollowSerachLead(SerachLead.Chronicle), "chronicle-read-exactly-once");
+        var back = AtSerach(world.Progression.SaveString());
+        check(back.TryAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskQueen, out var line) &&
+            line == SerachLoreLine.QueenWho && back.TryAnswerSerachLore(line, SerachLoreAnswer.AskQueenCrypt, out _),
+            "chronicle-opens-original-dialogue-after-load");
+        check(Load(back.Progression.SaveString()).SerachRemembers(SerachLore.QueenContext),
+            "chronicle-talking-is-separate-from-reading");
+        var forged = Load(warned);
+        Tell(forged.Social.Forge, SerachLore.QueenContext);
+        check(!CharacterProgression.TryLoad(forged.SaveString(), out _), "chronicle-rejects-queen-topic-without-book");
     }
 
     private static void TrustProjection(string warned, Action<bool, string> check)
