@@ -16,7 +16,7 @@ namespace AreArpg.UnityClient
         private int _pendingFlaskRecipe = -1;
 
         private bool CanShowLanternAtHand => _game != null && !_game.GameOver && _game.NearCheckpointLantern &&
-            !_storageFault && _resourceLand == null;
+            !_storageFault && !_hungerJournalOpen && _resourceLand == null;
 
         private static Rect LanternRestRect(ArenaHudLayout layout)
         {

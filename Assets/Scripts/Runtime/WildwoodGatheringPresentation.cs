@@ -14,6 +14,8 @@ namespace AreArpg.UnityClient
         private const int GatherSpotSlots = ResourceLandExpedition.GatherSpotsPerKind * 3;
         private readonly GameObject[] _gatherViews = new GameObject[GatherSpotSlots];
         private bool _gatherRequested;
+        private System.Func<string> _wildwoodGatherResult;
+        private float _wildwoodGatherResultUntil;
 
         private int GatherSpotAtHand => _resourceLand != null && !_resourceBusy && !_storageFault ? _resourceLand.NearGatherSpot : -1;
 
@@ -80,6 +82,7 @@ namespace AreArpg.UnityClient
             // The views hang under the Wildwood actor root, which is destroyed with the outing; only forget them here.
             for (int i = 0; i < _gatherViews.Length; i++) _gatherViews[i] = null;
             _gatherRequested = false;
+            _wildwoodGatherResult = null;
         }
 
         private static string GatherYieldText(int[] yields)
@@ -99,14 +102,28 @@ namespace AreArpg.UnityClient
             int index = GatherSpotAtHand;
             if (index < 0 || !_resourceLand.TryGatherSpot(index, out int[] yields))
             {
-                SetMessage(() => UiText.T("Hier ist nichts mehr zu holen."));
+                SetWildwoodGatherResult(() => UiText.T("Hier ist nichts mehr zu holen."));
                 return;
             }
-            string label = UiText.T(ResourceLandExpedition.GatherLabel(_resourceLand.GatherSpotKind(index)));
+            string label = ResourceLandExpedition.GatherLabel(_resourceLand.GatherSpotKind(index));
             int left = ResourceLandExpedition.GatherActionsPerSpot - _resourceLand.GatherSpotUses(index);
             // The caller (StepResourceLand) saves the step because it changed the spot.
-            SetMessage(() => label + ": " + GatherYieldText(yields) +
+            SetWildwoodGatherResult(() => UiText.T(label) + ": " + GatherYieldText(yields) +
                 (left > 0 ? "" : " – " + UiText.T(ResourceLandExpedition.GatherSpentLabel)));
+        }
+
+        private void SetWildwoodGatherResult(System.Func<string> result)
+        {
+            SetMessage(result);
+            _wildwoodGatherResult = result;
+            _wildwoodGatherResultUntil = Time.unscaledTime + 4f;
+        }
+
+        private void DrawWildwoodGatherResult(ArenaHudLayout layout)
+        {
+            if (_wildwoodGatherResult == null || Time.unscaledTime >= _wildwoodGatherResultUntil || _resourceLand.InMansion) return;
+            var action = layout.ContextActionRect;
+            GUI.Box(new Rect(action.x, action.y - 82f, action.width, 76f), _wildwoodGatherResult());
         }
 
         private void DrawWildwoodGatherHud(ArenaHudLayout layout)

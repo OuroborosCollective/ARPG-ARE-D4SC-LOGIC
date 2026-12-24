@@ -725,6 +725,7 @@ namespace AreArpg.UnityClient
             if (_resourceLand != null)
             {
                 DrawWildwoodCombat(layout);
+                DrawWildwoodGatherResult(layout);
                 // Under the roof a straight-line bearing would point through walls; the way out leads back through the vestibule.
                 string approach = ResourceBearing(ResourceLandExpedition.MansionApproachXmm, ResourceLandExpedition.MansionApproachZmm);
                 string status = !_resourceLand.InMansion
