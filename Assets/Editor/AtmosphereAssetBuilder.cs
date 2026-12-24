@@ -14,12 +14,51 @@ namespace AreArpg.EditorTools
     {
         public const string SourceRoot = "Assets/PrivateArt/AshenAudio";
         private const string Target = "Assets/PrivateArt/Resources/AshenAtmosphere.asset";
+        // Purchased local SFX; never synthesize or publish the vendor recording.
+        private const string CourtBellSource = "Assets/PrivateArt/FantasyKingdom3D/Audio/AudioFiles/05_sfx/church.wav";
+        private const string CourtBellKey = "court_bell";
         static AtmosphereAssetBuilder() { EditorApplication.delayCall += BuildIfAbsent; }
 
         private static void BuildIfAbsent()
         {
-            if (!Directory.Exists(SourceRoot) || AssetDatabase.LoadAssetAtPath<AtmosphereLibrary>(Target) != null) return;
-            Build();
+            if (!Directory.Exists(SourceRoot)) return;
+            var library = AssetDatabase.LoadAssetAtPath<AtmosphereLibrary>(Target);
+            if (library == null) { Build(); return; }
+            BindCourtBell(library);
+        }
+
+        private static void BindCourtBell(AtmosphereLibrary library)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(CourtBellSource);
+            if (!UpsertCourtBellClip(library, clip)) return;
+            EditorUtility.SetDirty(library); AssetDatabase.SaveAssets();
+        }
+
+        // Mutate only this reviewed key: repair a missing reference in place, never append past it.
+        public static bool UpsertCourtBellClip(AtmosphereLibrary library, AudioClip clip)
+        {
+            if (library == null || clip == null) return false;
+            var entries = new List<AtmosphereLibrary.ClipEntry>(library.Clips);
+            int index = entries.FindIndex(e => e.Key == CourtBellKey);
+            bool changed = false;
+            if (index < 0)
+            {
+                entries.Add(new AtmosphereLibrary.ClipEntry { Key = CourtBellKey, Clip = clip });
+                changed = true;
+            }
+            else
+            {
+                if (entries[index].Clip == null)
+                {
+                    entries[index] = new AtmosphereLibrary.ClipEntry { Key = CourtBellKey, Clip = clip };
+                    changed = true;
+                }
+                // Repair duplicates left by an older binder without changing the first valid reference.
+                for (int i = entries.Count - 1; i > index; i--)
+                    if (entries[i].Key == CourtBellKey) { entries.RemoveAt(i); changed = true; }
+            }
+            if (changed) library.Clips = entries.ToArray();
+            return changed;
         }
 
         [MenuItem("Ashen Crypt/Build reviewed audio library")]
@@ -51,7 +90,8 @@ namespace AreArpg.EditorTools
             var library = AssetDatabase.LoadAssetAtPath<AtmosphereLibrary>(Target);
             if (library == null) { library = ScriptableObject.CreateInstance<AtmosphereLibrary>(); AssetDatabase.CreateAsset(library, Target); }
             library.Clips = entries.ToArray(); EditorUtility.SetDirty(library); AssetDatabase.SaveAssets();
-            Debug.Log("Ashen audio library: " + entries.Count + " reviewed local clips.");
+            BindCourtBell(library);
+            Debug.Log("Ashen audio library: " + library.Clips.Length + " reviewed local clips.");
         }
     }
 }

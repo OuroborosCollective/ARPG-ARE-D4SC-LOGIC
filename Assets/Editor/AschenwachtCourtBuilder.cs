@@ -112,6 +112,8 @@ namespace AreArpg.EditorTools
             finally { UnityEngine.Object.DestroyImmediate(root); }
             AssetDatabase.SaveAssets();
             Debug.Log("ARE_ASCHENWACHT_BUILT placements=" + count + " groups=" + groups.Count);
+            // The authored tower may have been imported after the domain load; prepare its private bell projection now.
+            if (!CourtBellArtBuilder.BuildIfAvailable()) Debug.LogWarning("Court bell: no verified bronze split for this tower.");
         }
 
         private static List<Placement> Read(string path)

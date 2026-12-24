@@ -19,6 +19,16 @@ namespace AreArpg.UnityClient
         private void RebuildAtmosphere()
         {
             if (_atmosphere == null) return;
+            CourtBellVisual bell = null;
+            if (_game.InCourt)
+                foreach (Transform root in _chapterScenery)
+                {
+                    if (root == null) continue;
+                    Transform tower = root.Find("Art_EntryCourtWorld/Glockenhof/Glockenturm");
+                    if (tower == null) continue;
+                    bell = CourtBellVisual.Bind(tower); break;
+                }
+            _atmosphere.BindCourtBell(_game, bell);
             _atmosphere.EnterRegion(_game.InCourt || _game.InKilnYard ? 2 : _game.CurrentAreaId); // Aschenwacht lies under the same open ash sky as the village
             int act = _game.CurrentAreaId;
             if (act == 3)

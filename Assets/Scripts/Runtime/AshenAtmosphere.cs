@@ -227,9 +227,44 @@ namespace AreArpg.UnityClient
         }
 
         private bool _bellShelter;
+        private BellState _observedBell;
+        private ulong _observedBellPhase, _observedBellDay;
+        private bool _courtBellBound;
+        private CourtBellVisual _courtBellVisual;
+
+        /// <summary>Bind the saved court state before scenery is shown; never replay a past toll on load or travel.</summary>
+        public void BindCourtBell(ArenaSimulation game, CourtBellVisual visual)
+        {
+            _courtBellVisual = visual;
+            _observedBell = game.Progression.Bell;
+            _observedBellPhase = WorldSkyClock.CurrentPhaseTicks(game);
+            _observedBellDay = WorldSkyClock.CurrentDay(game);
+            _courtBellBound = true;
+            _bellShelter = game.BellSheltersHero;
+            if (_courtBellVisual != null) _courtBellVisual.Project(_observedBell);
+        }
+
+        private void ObserveCourtBell(ArenaSimulation game)
+        {
+            if (!_courtBellBound) { BindCourtBell(game, null); return; }
+            BellState bell = game.Progression.Bell;
+            ulong phase = WorldSkyClock.CurrentPhaseTicks(game), day = WorldSkyClock.CurrentDay(game);
+            // The existing sky clock starts at noon. Its half-orbit marks midnight, even in permanent night.
+            bool restored = _observedBell != BellState.Ringing && bell == BellState.Ringing;
+            bool midnight = phase == WorldSkyClock.TicksPerDay / 2 &&
+                (phase != _observedBellPhase || day != _observedBellDay);
+            bool changed = _observedBell != bell;
+            _observedBell = bell; _observedBellPhase = phase; _observedBellDay = day;
+            if (_courtBellVisual != null && changed) _courtBellVisual.Project(bell);
+            if (!game.InCourt || game.GameOver || bell != BellState.Ringing || (!restored && !midnight) || _suspended) return;
+            // A shared bounded world-effect voice, never a new sound source or a new saved clock.
+            Effect("court_bell", new Vector3(-6f, 6f, 61.23f), .85f);
+            if (_courtBellVisual != null) _courtBellVisual.Toll();
+        }
 
         public void ObserveTick(ArenaSimulation game, long oldX, long oldZ, int oldHealth)
         {
+            ObserveCourtBell(game);
             if (_bellShelter != game.BellSheltersHero)
             {
                 _bellShelter = game.BellSheltersHero;
@@ -420,7 +455,13 @@ namespace AreArpg.UnityClient
             if (_suspended) return; // Transient world effects are dropped while the app is inactive.
             _requested.Add(key); if (_requested.Count > RequestMemory) _requested.RemoveAt(0);
             var clip = Clip(key); if (clip == null) return;
-            int index = _effectIndex; _effectIndex = (_effectIndex + 1) % EffectVoices;
+            // Preserve a playing bell only. All other effects keep the existing round-robin reuse policy.
+            var toll = Clip("court_bell");
+            int index = _effectIndex, scanned = 0;
+            while (scanned < EffectVoices && toll != null && _effects[index].clip == toll && _effects[index].isPlaying)
+            { index = (index + 1) % EffectVoices; scanned++; }
+            if (scanned == EffectVoices) return;
+            _effectIndex = (index + 1) % EffectVoices;
             _effectGains[index] = volume; var source = _effects[index]; source.Stop(); source.transform.position = position;
             source.clip = clip; source.volume = volume * EffectsVolume; source.mute = Muted || _suspended; source.Play();
             LastEffectKey = key;
