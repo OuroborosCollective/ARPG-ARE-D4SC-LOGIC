@@ -346,6 +346,67 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        [UnityTest, Timeout(600000)]
+        public IEnumerator WildwoodStorageReadbackFaultShowsOnlyTheFaultHud()
+        {
+            var previous=SceneManager.GetActiveScene();
+            var roots=previous.GetRootGameObjects().Where(root=>root.GetComponent<ArenaRuntime>()!=null ||
+                root.GetComponentsInChildren<Camera>(true).Length!=0 || root.GetComponentsInChildren<Light>(true).Length!=0 ||
+                root.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();
+            var active=roots.Select(root=>root.activeSelf).ToArray();
+            var had=SlotKeys.Select(PlayerPrefs.HasKey).ToArray();
+            var saved=SlotKeys.Select(key=>PlayerPrefs.GetString(key,"")).ToArray();
+            try
+            {
+                foreach(var root in roots)root.SetActive(false);
+                var fixture=CharacterProgression.CreateEntryProfile();
+                Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("EnterVillage",Hidden).Invoke(fixture,null));
+                fixture.Social.EnableForge();
+                Assert.IsTrue(new ArenaSimulation(9863,fixture).CompleteArrivalScene());
+                PlayerPrefs.SetString(TestSlot,fixture.SaveString());
+                PlayerPrefs.DeleteKey(SlotKeys[1]);
+                _villageUnderTest=SceneManager.CreateScene("AshenEntry");
+                SceneManager.SetActiveScene(_villageUnderTest);
+                var host=new GameObject("ARE Wildwood storage fault QA");
+                host.SetActive(false);
+                var runtime=host.AddComponent<ArenaRuntime>();
+                _runtimeUnderTest=runtime;
+                typeof(ArenaRuntime).GetField("EditorTestSaveKey",Hidden).SetValue(runtime,TestSlot);
+                host.SetActive(true);
+                yield return null;
+                var game=runtime.Simulation;
+                typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(game,ResourceLandExpedition.EntranceXmm);
+                typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(game,ResourceLandExpedition.EntranceZmm);
+                Assert.IsTrue(Queue(runtime));
+                for(int i=0;i<1500&&(Read(runtime,"_resourceLand")==null||(bool)Read(runtime,"_resourceBusy"));i++)yield return null;
+                Assert.IsInstanceOf<ResourceLandExpedition>(Read(runtime,"_resourceLand"));
+                var canvas=(Canvas)Read(runtime,"_resourceHudCanvas");
+                Assert.IsTrue(canvas.isActiveAndEnabled);
+                string valid=PlayerPrefs.GetString(TestSlot),backup=PlayerPrefs.GetString(SlotKeys[1],"");
+                LogAssert.Expect(LogType.Error,"ARPG character save readback failed; no further overwrites allowed.");
+                typeof(ArenaRuntime).GetMethod("WriteCharacterCheckpoint",Hidden).Invoke(runtime,new object[]{game.Progression,"invalid QA checkpoint"});
+                Assert.IsTrue((bool)Read(runtime,"_storageFault"));
+                Assert.AreEqual(valid,PlayerPrefs.GetString(TestSlot),"Failed write restores the valid primary");
+                Assert.AreEqual(backup,PlayerPrefs.GetString(SlotKeys[1],""),"Failed write restores the backup");
+                yield return null;
+                Assert.IsFalse(canvas.isActiveAndEnabled,"The expedition HUD must not suggest playable input after a storage fault");
+                Assert.IsTrue(((Canvas)Read(runtime,"_hudCanvas")).isActiveAndEnabled);
+                Assert.IsTrue(((GameObject)Read(runtime,"_hudFault")).activeInHierarchy,"The actual failure panel remains visible");
+                Assert.IsFalse(((GameObject)Read(runtime,"_hudGameplay")).activeInHierarchy,"Do not project parked village gameplay");
+            }
+            finally
+            {
+                _restoreVillageFixture=()=>
+                {
+                    if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
+                    for(int i=0;i<roots.Length;i++)if(roots[i]!=null)roots[i].SetActive(active[i]);
+                    for(int i=0;i<SlotKeys.Length;i++)
+                        if(had[i])PlayerPrefs.SetString(SlotKeys[i],saved[i]);else PlayerPrefs.DeleteKey(SlotKeys[i]);
+                    PlayerPrefs.Save();
+                };
+            }
+        }
+
         // This verifies the gameplay round trip. Cold load time is measured independently below.
         /// <summary>
         /// Owner's TikTok stream of Play 1.0.3 (#303, second video 4:27–5:09): after "Der Weg nach Wildwood öffnet sich …" the

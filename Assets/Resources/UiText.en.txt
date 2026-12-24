@@ -231,6 +231,7 @@ Krit	Crit
 Kritischer Treffer: 	Critical hit:
 LAGER VOLL	CAMP FULL
 Leben	Health
+Ausdauer	Stamina
 Legendär	Legendary
 Lernen durch Tun · alle 5 Stufen +1 Wertepunkt und +2,5 % Schaden · 	Learning by doing · every 5 levels +1 stat point and +2.5 % damage ·
 Lesen	Read

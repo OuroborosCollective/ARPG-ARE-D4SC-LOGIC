@@ -1623,7 +1623,15 @@ namespace AreArpg.UnityClient
         {
             // Each step of the frame is contained by its own circuit breaker (FrameStepBreaker.cs, open beta 2026-12-16).
             if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); RescaleWorldIfResized(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
-            if (_storageFault) { UpdateHud(); return; }
+            if (_storageFault)
+            {
+                if (_resourceHudCanvas != null) _resourceHudCanvas.enabled = false;
+                UpdateHud();
+                // The expedition parked the village canvas. Show only its storage-fault panel:
+                // UpdateHud already disables the actual village gameplay and defeat controls.
+                if (_resourceLand != null && _hudCanvas != null) _hudCanvas.enabled = true;
+                return;
+            }
             // The Wildwood runs its whole frame here; a failing or resting Wildwood holds still instead of throwing each frame,
             // and the arena path never runs in its place (review of #432).
             if (StepClosed(FrameStep.ResourceLand))
