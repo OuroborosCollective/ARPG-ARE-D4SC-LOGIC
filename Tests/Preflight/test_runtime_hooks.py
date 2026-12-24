@@ -44,6 +44,18 @@ class RuntimeHookTests(unittest.TestCase):
         self.assertEqual([], sorted(h for h in huds if h + "(layout)" not in body),
                          "region HUD defined but never drawn")
 
+    def test_gather_hud_precedes_resource_land_return_and_keeps_context_priority(self):
+        sources = _sources()
+        on_gui = _method_body(sources[RUNTIME / "ArenaRuntime.cs"], "private void OnGUI()")
+        self.assertLess(on_gui.index("if (ResourceLandShowsGatherHud) DrawWildwoodGatherHud(layout);"),
+                        on_gui.index("if (DrawResourceLandHud(layout)) return;"))
+        gather = sources[RUNTIME / "WildwoodGatheringPresentation.cs"]
+        self.assertIn("!CanTalkToMansionTraveler", gather)
+        self.assertIn("!CanPickUpMansionBowl", gather)
+        self.assertIn("MansionCurseAction() is null", gather)
+        button = _method_body(gather, "private void DrawWildwoodGatherHud(ArenaHudLayout layout)")
+        self.assertIn("GUI.Button(layout.ContextActionRect", button)
+
 
 if __name__ == "__main__":
     unittest.main()

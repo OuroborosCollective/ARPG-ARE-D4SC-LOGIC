@@ -23,6 +23,9 @@ internal static class FlaskUpgradeTests
         UpgradeIsSavedAndReadBack(check);
         GatherPlanUsesTheGround(check);
         GatherSeedVariesByExpedition(check);
+        GatherStatePersistsAndMigrates(check);
+        GatherStateResetsAtRest(check);
+        InvalidGatherStateRefusesLoad(check);
     }
 
     /// <summary>#277 review: the same expedition always rolls the same side finds, different expeditions do not
@@ -219,6 +222,49 @@ internal static class FlaskUpgradeTests
             ResourceLandExpedition.GatherSkill(WildwoodGatherKind.Ore) == CraftSkill.Mining &&
             ResourceLandExpedition.GatherSkill(WildwoodGatherKind.Hartfell) == CraftSkill.Herbalism &&
             ResourceLandExpedition.GatherActionsPerSpot == 3, "flask-gather-skills-and-actions-per-spot");
+    }
+
+    private static void GatherStatePersistsAndMigrates(Action<bool, string> check)
+    {
+        var progress = new CharacterProgression();
+        const ulong seed = 0x0123456789ABCDEFUL;
+        int[] uses = { 1, 2, 3, 0, 1, 0, 2, 0, 3 };
+        progress.WriteGatherState(seed, 17, uses);
+        string saved = progress.SaveString();
+        bool loaded = CharacterProgression.TryLoad(saved, out var back);
+        check(loaded, "flask-gather-state-loads");
+        if (!loaded) return;
+        check(back.SaveString() == saved && back.TryGetGatherState(out ulong restoredSeed, out ulong actions,
+            out int[] restoredUses, out bool legacy) && restoredSeed == seed && actions == 17 && !legacy &&
+            string.Join(",", restoredUses) == string.Join(",", uses), "flask-gather-state-seed-actions-uses-round-trip");
+        check(ResourceLandExpedition.GatherSeed(seed, 17, 2, 3) == ResourceLandExpedition.GatherSeed(seed, 17, 2, 3) &&
+            ResourceLandExpedition.GatherSeed(seed, 17, 2, 3) != ResourceLandExpedition.GatherSeed(seed, 18, 2, 3),
+            "flask-gather-roll-includes-restored-action-sequence");
+
+        var old = new CharacterProgression();
+        old.SetSection("wildwood-gathering.v1", "1,9"); // legacy bitmask: spot 0 used once, spot 1 twice
+        string oldSave = old.SaveString();
+        bool oldLoaded = CharacterProgression.TryLoad(oldSave, out var oldBack);
+        check(oldLoaded && oldBack.SaveString() == oldSave && oldBack.TryGetGatherState(out ulong oldSeed,
+            out ulong oldActions, out int[] oldUses, out bool oldFormat) && oldSeed == 0 && oldActions == 0 &&
+            oldFormat && oldUses[0] == 1 && oldUses[1] == 2, "flask-gather-legacy-mask-loads-byte-identically");
+    }
+
+    private static void GatherStateResetsAtRest(Action<bool, string> check)
+    {
+        var progress = new CharacterProgression();
+        progress.WriteGatherState(0xAABBCCDDUL, 8, new[] { 1, 2, 3, 0, 0, 0, 0, 0, 0 });
+        progress.ResetWildwoodGatherUsesAtRest();
+        check(progress.TryGetGatherState(out ulong seed, out ulong actions, out int[] uses, out bool legacy) &&
+            seed == 0xAABBCCDDUL && actions == 8 && !legacy && uses.Length == 9 && Array.TrueForAll(uses, n => n == 0),
+            "flask-gather-rest-clears-saved-uses-keeps-roll-sequence");
+    }
+
+    private static void InvalidGatherStateRefusesLoad(Action<bool, string> check)
+    {
+        var progress = new CharacterProgression();
+        progress.SetSection("wildwood-gathering.v1", "2,0000000000000001,0,262144");
+        check(!CharacterProgression.TryLoad(progress.SaveString(), out _), "flask-gather-malformed-or-out-of-range-section-refused");
     }
 
     private static bool Throws(Action action)

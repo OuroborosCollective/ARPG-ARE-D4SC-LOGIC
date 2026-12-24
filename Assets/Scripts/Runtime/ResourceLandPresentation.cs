@@ -487,14 +487,17 @@ namespace AreArpg.UnityClient
             _resourceTouch.Reset();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
-            // #277: every expedition rolls its own side finds; the seed stays fixed for the whole run.
-            layout.SetGatherSeed(((ulong)(uint)System.Guid.NewGuid().GetHashCode() << 32) | (uint)System.Environment.TickCount);
+            // #277: preserve a restored seed; initialize a new or legacy route once and persist its migration.
+            bool initializeGatherSeed = !resuming || !layout.HasGatherSeed;
+            if (initializeGatherSeed)
+                layout.SetGatherSeed(((ulong)(uint)System.Guid.NewGuid().GetHashCode() << 32) | (uint)System.Environment.TickCount,
+                    preserveUses: resuming);
             CreateWildwoodViews();
 #if UNITY_EDITOR
             _resourceEntryFaultForTests?.Invoke();
 #endif
             _resourcePreviousXmm = layout.Xmm; _resourcePreviousZmm = layout.Zmm; _resourcePreviousYmm = layout.Ymm;
-            if (!resuming) SaveCharacter();
+            if (!resuming || initializeGatherSeed) SaveCharacter();
             ShowResourceLandHero();
             _hero.rotation = Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }

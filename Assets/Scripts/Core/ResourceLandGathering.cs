@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace AreArpg.Core
 {
@@ -10,29 +11,43 @@ namespace AreArpg.Core
     /// #277 step 3, the hero gathers himself (owner decision 2026-12-09: the Resource Land holds trees, adits and
     /// Hartfell bushes on the slate-town side). Nine spots are planned once from the Core height grid of the loaded
     /// Wildwood: the three lowest walkable candidates near the entrance are the woodcutting trees, the three highest
-    /// the Hartfell bushes ("ganz oben in der Nähe der Schieferstadt"), the three in between the mining adits. Every
-    /// spot allows three actions and comes back at a rest point, like the normal foes. Uses live only in memory: a new
-    /// expedition plans fresh spots, so leaving the Wildwood without a rest never leaves spots spent for good. The
-    /// first build's save section is cleared on bind.
+    /// the Hartfell bushes ("ganz oben in der Nähe der Schieferstadt"), the three in between the mining adits. Each
+    /// expedition keeps its seed, action sequence and spot uses in the character save; a rest refills the spots.
     /// </summary>
     public sealed partial class ResourceLandExpedition
     {
         public const int GatherSpotsPerKind = 3, GatherActionsPerSpot = 3;
         public const long GatherReachMm = 2000;
+        private const int GatherStateSlots = GatherSpotsPerKind * 3;
+        private const ulong GatherUsesMask = (1UL << (GatherStateSlots * 2)) - 1UL;
         /// <summary>Spots closer than this to each other are never planned (they would overlap on screen).</summary>
         public const long GatherMinDistanceMm = 12000;
 
         private struct GatherSpot { public int X, Z; public WildwoodGatherKind Kind; public int Uses; }
         private GatherSpot[] _gatherSpots = Array.Empty<GatherSpot>();
-        private ulong _gatherSeed;
+        private ulong _gatherSeed, _gatherActionSequence;
+        private bool _hasGatherSeed;
 
-        /// <summary>A session seed from the runtime, so the side finds differ between expeditions instead of repeating
-        /// the same roll for every player. Fixed while one expedition runs.</summary>
-        public void SetGatherSeed(ulong seed) { _gatherSeed = seed; }
+        public bool HasGatherSeed { get { return _hasGatherSeed; } }
 
-        /// <summary>The reproducible roll of one action: the same inputs always give the same yields.</summary>
-        internal static ulong GatherSeed(ulong worldSeed, int index, int use) =>
-            worldSeed ^ (ulong)(index + 1) * 0xBF58476D1CE4E5B9UL ^ (ulong)(use + 1) * 0x9E3779B97F4A7C15UL;
+        /// <summary>A session seed from the runtime, fixed for the expedition and persisted with every gather action.</summary>
+        public void SetGatherSeed(ulong seed, bool preserveUses = false)
+        {
+            _gatherSeed = seed;
+            _gatherActionSequence = 0;
+            _hasGatherSeed = true;
+            if (!preserveUses)
+                for (int i = 0; i < _gatherSpots.Length; i++) _gatherSpots[i].Uses = 0;
+            PersistGatherState();
+        }
+
+        /// <summary>The reproducible roll of one action; the saved action sequence distinguishes actions across spots and resumes.</summary>
+        internal static ulong GatherSeed(ulong worldSeed, ulong actionSequence, int index, int use) =>
+            worldSeed ^ (ulong)(index + 1) * 0xBF58476D1CE4E5B9UL ^ (ulong)(use + 1) * 0x9E3779B97F4A7C15UL ^
+            actionSequence * 0xD6E8FEB86659FD93UL;
+
+        // Retained for the original step-3 deterministic-roll tests and old call sites.
+        internal static ulong GatherSeed(ulong worldSeed, int index, int use) => GatherSeed(worldSeed, 0, index, use);
 
         public int GatherSpotCount { get { return _gatherSpots.Length; } }
         public int GatherSpotX(int index) { return _gatherSpots[index].X; }
@@ -104,14 +119,34 @@ namespace AreArpg.Core
             return plan;
         }
 
-        /// <summary>Plans the spots for the loaded Wildwood (called once in TryBind), all fresh; older saved uses are cleared.</summary>
-        private void PlanGathering()
+        /// <summary>Plans the deterministic spots and reapplies saved uses when resuming the same expedition.</summary>
+        private void PlanGathering(bool resuming)
         {
             var plan = PlanGatherSpots((x, z) => ValidPosition(x, z, false), GroundAt, _spawnX, _spawnZ);
             _gatherSpots = new GatherSpot[plan.Length];
             for (int i = 0; i < plan.Length; i++) _gatherSpots[i] = new GatherSpot { X = plan[i].X, Z = plan[i].Z, Kind = plan[i].Kind };
-            if (_village != null && _village.Progression.TryGetSection(CharacterProgression.WildwoodGatheringSection, out _))
-                _village.Progression.WriteGatherUses(null);
+            _gatherSeed = 0;
+            _gatherActionSequence = 0;
+            _hasGatherSeed = false;
+            if (!resuming || _village == null || !_village.Progression.TryGetGatherState(out ulong seed, out ulong actions,
+                out int[] uses, out bool legacy)) return;
+            for (int i = 0; i < _gatherSpots.Length && i < uses.Length; i++)
+            {
+                var spot = _gatherSpots[i];
+                spot.Uses = uses[i];
+                _gatherSpots[i] = spot;
+            }
+            _gatherSeed = seed;
+            _gatherActionSequence = actions;
+            _hasGatherSeed = !legacy;
+        }
+
+        private void PersistGatherState()
+        {
+            if (_village == null || !_hasGatherSeed) return;
+            var uses = new int[GatherStateSlots];
+            for (int i = 0; i < _gatherSpots.Length && i < uses.Length; i++) uses[i] = _gatherSpots[i].Uses;
+            _village.Progression.WriteGatherState(_gatherSeed, _gatherActionSequence, uses);
         }
 
         /// <summary>The nearest spot in reach of the standing hero, or -1 (none under the mansion roof).</summary>
@@ -126,24 +161,81 @@ namespace AreArpg.Core
             }
         }
 
-        /// <summary>One gathering action at the spot: reproducible yields through the crafting rules; false out of reach
-        /// or when the spot is used up.</summary>
+        /// <summary>One gathering action at the spot: reproducible yields through the crafting rules; false out of reach,
+        /// when the spot is used up, or before the expedition's seed has been initialized.</summary>
         public bool TryGatherSpot(int index, out int[] yields)
         {
             yields = Array.Empty<int>();
-            if (_village == null || !GatherSpotAvailable(index) || NearGatherSpot != index) return false;
+            if (_village == null || !_hasGatherSeed || !GatherSpotAvailable(index) || NearGatherSpot != index) return false;
             var spot = _gatherSpots[index];
-            ulong seed = GatherSeed(_gatherSeed, index, spot.Uses);
+            ulong seed = GatherSeed(_gatherSeed, _gatherActionSequence, index, spot.Uses);
             spot.Uses++;
             _gatherSpots[index] = spot;
-            return _village.Progression.Crafting.GatherAt(GatherSkill(spot.Kind), seed, out yields);
+            unchecked { _gatherActionSequence++; }
+            // A legal action consumes one use even when every material is saturated or the roll finds nothing.
+            // Returning true makes the existing runtime save that changed use/sequence state.
+            _village.Progression.Crafting.GatherAt(GatherSkill(spot.Kind), seed, out yields);
+            PersistGatherState();
+            return true;
         }
 
-        /// <summary>A rest point: every spot comes back, like the normal foes of the land.</summary>
+        /// <summary>A rest point: every spot comes back and the updated use mask is saved with its seed/sequence.</summary>
         public void RefillGatherSpots()
         {
-            if (_gatherSpots.Length == 0) return;
+            if (_village == null) return;
             for (int i = 0; i < _gatherSpots.Length; i++) _gatherSpots[i].Uses = 0;
+            PersistGatherState();
+        }
+
+        internal static string GatherStateToken(ulong seed, ulong actions, int[] uses)
+        {
+            if (uses == null || uses.Length != GatherStateSlots) throw new ArgumentException("Gather state needs nine spot uses.", nameof(uses));
+            ulong mask = 0;
+            for (int i = 0; i < uses.Length; i++)
+            {
+                if (uses[i] < 0 || uses[i] > GatherActionsPerSpot) throw new ArgumentOutOfRangeException(nameof(uses));
+                mask |= (ulong)uses[i] << (i * 2);
+            }
+            var c = CultureInfo.InvariantCulture;
+            return "2," + seed.ToString("X16", c) + "," + actions.ToString(c) + "," + mask.ToString(c);
+        }
+
+        internal static bool TryReadGatherStateToken(string token, out ulong seed, out ulong actions, out int[] uses, out bool legacy)
+        {
+            seed = actions = 0;
+            uses = Array.Empty<int>();
+            legacy = false;
+            if (string.IsNullOrEmpty(token) || token.Length > 64) return false;
+            string[] fields = token.Split(',');
+            ulong mask;
+            var c = CultureInfo.InvariantCulture;
+            if (fields.Length == 2 && fields[0] == "1" && CanonicalGatherNumber(fields[1], GatherUsesMask, out mask))
+            {
+                uses = DecodeGatherUses(mask);
+                legacy = true;
+                return true;
+            }
+            if (fields.Length != 4 || fields[0] != "2" || fields[1].Length != 16 ||
+                !ulong.TryParse(fields[1], NumberStyles.AllowHexSpecifier, c, out seed) || seed.ToString("X16", c) != fields[1] ||
+                !CanonicalGatherNumber(fields[2], ulong.MaxValue, out actions) ||
+                !CanonicalGatherNumber(fields[3], GatherUsesMask, out mask)) return false;
+            uses = DecodeGatherUses(mask);
+            return GatherStateToken(seed, actions, uses) == token;
+        }
+
+        private static bool CanonicalGatherNumber(string text, ulong max, out ulong value)
+        {
+            value = 0;
+            if (string.IsNullOrEmpty(text) || text.Length > 20 || (text.Length > 1 && text[0] == '0')) return false;
+            foreach (char c in text) if (c < '0' || c > '9') return false;
+            return ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value <= max;
+        }
+
+        private static int[] DecodeGatherUses(ulong mask)
+        {
+            var uses = new int[GatherStateSlots];
+            for (int i = 0; i < uses.Length; i++) uses[i] = (int)((mask >> (i * 2)) & 3UL);
+            return uses;
         }
     }
 
@@ -151,11 +243,24 @@ namespace AreArpg.Core
     {
         internal const string WildwoodGatheringSection = "wildwood-gathering.v1";
 
-        /// <summary>Only clears the section of the first #277 build; null removes it.</summary>
-        internal void WriteGatherUses(string token)
+        internal void WriteGatherState(ulong seed, ulong actions, int[] uses) =>
+            SetSection(WildwoodGatheringSection, ResourceLandExpedition.GatherStateToken(seed, actions, uses));
+
+        internal bool TryGetGatherState(out ulong seed, out ulong actions, out int[] uses, out bool legacy)
         {
-            if (token == null) _sections.Remove(WildwoodGatheringSection);
-            else SetSection(WildwoodGatheringSection, token);
+            if (_sections.TryGetValue(WildwoodGatheringSection, out string token))
+                return ResourceLandExpedition.TryReadGatherStateToken(token, out seed, out actions, out uses, out legacy);
+            seed = actions = 0;
+            uses = Array.Empty<int>();
+            legacy = false;
+            return false;
+        }
+
+        internal void ResetWildwoodGatherUsesAtRest()
+        {
+            if (!TryGetGatherState(out ulong seed, out ulong actions, out _, out bool legacy)) return;
+            if (legacy) _sections.Remove(WildwoodGatheringSection);
+            else WriteGatherState(seed, actions, new int[ResourceLandExpedition.GatherSpotsPerKind * 3]);
         }
     }
 
@@ -165,7 +270,8 @@ namespace AreArpg.Core
         internal int RefillFlaskAndGatherSpots()
         {
             int filled = Progression.Crafting.RefillFlaskAtRest();
-            ActiveResourceLand?.RefillGatherSpots();
+            if (ActiveResourceLand != null) ActiveResourceLand.RefillGatherSpots();
+            else Progression.ResetWildwoodGatherUsesAtRest();
             return filled;
         }
     }

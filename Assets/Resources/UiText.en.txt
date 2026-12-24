@@ -1658,3 +1658,8 @@ Raustein zerschlagen: {0} Scherben	Raustein crushed: {0} shards
 Hartfellleinen gewebt: {0}	Hartfell linen woven: {0}
 Ummantelung genäht: {0}	Flask wrapper sewn: {0}
 Dafür fehlt es noch.	You are still missing something.
+
+Holzfällen	Woodcutting
+Bergbau	Mining
+Hartfell pflücken	Pick Hartfell
+hier ist alles abgeerntet – an der Glockenlaterne rasten	Everything here is depleted – rest at the Bell Lantern.

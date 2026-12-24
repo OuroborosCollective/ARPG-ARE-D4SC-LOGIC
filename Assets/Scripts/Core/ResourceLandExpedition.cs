@@ -321,7 +321,7 @@ namespace AreArpg.Core
             _village = game;
             game.ActiveResourceLand = this;
             Remember();
-            PlanGathering();
+            PlanGathering(saved.HasValue);
             return true;
         }
 

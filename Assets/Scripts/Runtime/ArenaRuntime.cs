@@ -2018,13 +2018,12 @@ namespace AreArpg.UnityClient
                 if (_villageBoardOpen && DrawVillageBoard(layout)) return;
                 if (_sitePanelOpen && DrawVillageSite(layout)) return;
                 if (_orselPanelOpen && DrawOrselPanel(layout)) return;
+                if (ResourceLandShowsGatherHud) DrawWildwoodGatherHud(layout);
                 if (DrawResourceLandHud(layout)) return;
                 DrawRoadHud(layout);
                 DrawRattlerHud(layout);
                 // #277 step 4: rest and flask upgrade at the checkpoint lantern.
                 DrawLanternUpgradeHud(layout);
-                // #277: the gather button is drawn here so the static region-hud guard sees it.
-                if (ResourceLandShowsGatherHud) DrawWildwoodGatherHud(layout);
                 if (DrawHungerJournal(layout)) { DrawSpeechSubtitle(layout); return; }
                 if (DrawVillageBoard(layout)) return;
                 if (DrawVillageSite(layout)) return;
