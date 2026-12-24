@@ -51,6 +51,20 @@ class UiTextTableTests(unittest.TestCase):
         self.assertEqual([], [key for key in GATHER_KEYS + LANTERN_KEYS if key not in table],
                          "dynamic Wildwood gather or lantern text falls back to German")
 
+    def test_primary_herbalism_yield_has_a_translatable_display_name(self):
+        # Review 2026-12-24 (CodeRabbit, #277): GatherYieldText shows UiText.T(MaterialName(kind)) in the Wildwood
+        # result; the neutral name of the primary herb must be a table key, not the German enum spelling.
+        crafting = (ROOT / "Assets/Scripts/Core/CraftingRules.cs").read_text(encoding="utf-8")
+        herbalism = crafting.split("private static readonly Spot[][] Table", 1)[1].split("new[]", 2)[1].split("new[]", 1)[0]
+        spots = re.findall(r"new Spot\(\(int\)MaterialKind\.(\w+),\s*\d+,\s*\d+,\s*(true|false)\)", herbalism)
+        primary = [material for material, is_primary in spots if is_primary == "true"]
+        self.assertEqual(["Ashenflieder"], primary, "the primary Herbalism spot changed; check its English name")
+        flask = (ROOT / "Assets/Scripts/Core/HealingFlask.cs").read_text(encoding="utf-8")
+        body = flask.split("public static string MaterialName(MaterialKind kind)", 1)[1].split("public static string ExcessReturnedLabel", 1)[0]
+        names = dict(re.findall(r'case MaterialKind\.(\w+):\s*return "([^"]*)";', body))
+        display = names.get(primary[0], primary[0])
+        self.assertIn(display, _table(), f"the English gather result shows the untranslated name {display!r}")
+
     def test_every_wrapped_menu_text_has_an_english_line(self):
         table, keys = _table(), _wrapped_keys()
         self.assertGreater(len(keys), 300)

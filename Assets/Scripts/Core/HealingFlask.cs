@@ -74,6 +74,9 @@ namespace AreArpg.Core
         {
             switch (kind)
             {
+                // Review 2026-12-24 (#277): the Wildwood Herbalism spots yield this herb; its enum spelling has no English
+                // table line, the neutral name "Aschenflieder" does ("Ash lilac").
+                case MaterialKind.Ashenflieder: return "Aschenflieder";
                 case MaterialKind.Bernstein: return "Bernstein";
                 case MaterialKind.Raustein: return "Raustein";
                 case MaterialKind.RausteinScherben: return "Raustein-Scherben";
