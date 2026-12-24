@@ -161,8 +161,10 @@ namespace AreArpg.Core
                         case SerachLead.Nights: z = 40000; break;
                         case SerachLead.Tablets: z = 24000; break;
                         case SerachLead.Clapper: z = 49000; break;
-                        case SerachLead.Ring: case SerachLead.Shatter: case SerachLead.Silence: z = 59000; break;
-                        case SerachLead.Oath: case SerachLead.ReleaseGuard: case SerachLead.RenewGuard: z = 57000; break;
+                        case SerachLead.Ring: case SerachLead.Shatter: case SerachLead.Silence:
+                            x = CourtLore.Traces[7].Xmm; z = CourtLore.Traces[7].Zmm; break;
+                        case SerachLead.Oath: case SerachLead.ReleaseGuard: case SerachLead.RenewGuard:
+                            x = CourtLore.Traces[6].Xmm; z = CourtLore.Traces[6].Zmm; break;
                         default: x = CourtLore.SerachXmm; z = CourtLore.SerachZmm; break;
                     }
                     break;

@@ -120,7 +120,7 @@ namespace AreArpg.UnityClient
                 case SerachLead.Ring: return "Der neue Klöppel passt. Nur der Klang schützt den Hof vor Ascheregen. Die Stille lässt die Glocke heil. Deine Wahl ist endgültig.";
                 case SerachLead.ReleaseGuard: return "Der letzte Befehl. Soll der Ritter endlich ruhen oder seinen Eid dem Dorf widmen?";
                 case SerachLead.Throne: return "Im roten Kronenstein spiegelt sich ein Gesicht. Willst du dich erinnern?";
-                default: return LeadLabel(a) + "?";
+                default: return UiText.T(LeadLabel(a)) + "?";
             }
         }
 
@@ -136,7 +136,7 @@ namespace AreArpg.UnityClient
                 }
                 string title = a == SerachLead.Office ? "Amt übernehmen" : a == SerachLead.Ring ? "Glocke" : a == SerachLead.ReleaseGuard ? "Letzter Eid" :
                     a == SerachLead.Throne ? "Kronenstein" : LeadLabel(a);
-                AddWorldTarget(WorldTargetKind.History, (int)a, x, z, title, 1.1f);
+                AddWorldTarget(WorldTargetKind.History, (int)a, x, z, UiText.T(title), 1.1f);
             }
         }
 

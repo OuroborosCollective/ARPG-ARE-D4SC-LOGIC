@@ -1674,3 +1674,91 @@ Raustein-Scherben	Raustein shards
 Hartfell	Hartfell
 Hartfellleinen	Hartfell linen
 Hartfellleinen-Ummantelung	Hartfell linen wrapper
+
+# Serach Vey / #180
+Chronik lesen	Read chronicle
+Werkstattbuch lesen	Read workshop ledger
+Ordensbuch lesen	Read the order’s book
+Inschriften entziffern	Decipher inscriptions
+Zum Schlot blicken	Look towards the chimney
+Der Stimme folgen	Follow the voice
+Dem König ins Gesicht sehen	Look the king in the eye
+Klöppel bergen	Recover the clapper
+Klöppel neu gießen lassen	Have the clapper recast
+Glocke wiederherstellen	Restore the bell
+Stille bewahren	Keep the silence
+Glocke endgültig zerstören	Destroy the bell forever
+Dem Eid lauschen	Listen to the oath
+Die Wache entlassen	Relieve the guard
+Den Eid dem Dorf widmen	Pledge the oath to the village
+Was hörtest du damals, Serach?	What did you hear then, Serach?
+Was geschah mit den drei Wächtern?	What happened to the three guardians?
+Ich verstehe dich. Ich bleibe dein Freund.	I understand. I will stand by you as a friend.
+Ich brauche Abstand.	I need some distance.
+Du hattest kein Recht dazu.	You had no right.
+Die Flamme bewahren	Preserve the flame
+Die Flamme löschen	Extinguish the flame
+Die Flamme tragen	Carry the flame
+Serach bleibt Dochtwächter	Serach remains the Wickwarden
+Serach als Menschen befreien	Free Serach to live as a mortal
+Serach weiterleben lassen	Let Serach live
+Serach töten und das Amt verlieren	Kill Serach and forfeit the office
+Das Dochtwächteramt übernehmen	Take up the office of Wickwarden
+Den roten Ahnengeist anhören	Hear the red ancestral spirit
+Die Einladung der Roten annehmen	Accept the invitation of the Reds
+Von jener, die einst Grün und Gold trug\nSie öffnete ihre Hände den Armen, während andere ihre Tore verschlossen. Wo Kinder hungerten, brachte sie Brot. Eines Tages verschwand sie, und mit ihr schwand das Grün aus unseren Ländern. Die Überlebenden nennen sie die Aschekönigin.	Of She Who Wore Green and Gold\nShe opened her hands to the poor when others closed their gates. Where children went hungry, she brought bread. One day she vanished, and with her the green faded from our lands. The survivors call her the Ash Queen.
+Werkstattbuch der Glockengießer Vey\nMein Sohn Serach besitzt nicht die kräftigsten Hände. Doch er hört, was andere überhören. Vielleicht wird er einmal über jene wachen, für die unsere Glocken erklingen.	Workshop ledger of the Vey bell founders\nMy son Serach has no great strength in his hands. Yet he hears what others miss. Perhaps one day he will watch over those for whom our bells ring.
+Drei Nächte der Stille\nWir brachten die Glocke zum Schweigen, um den letzten Läuter zu wecken. Sie schlug von selbst. Der Klöppel brach. In der zweiten Nacht erloschen die Nachtlaternen. In der dritten öffneten sich die Gräber. Serach stieg hinab.	Three nights of silence\nWe silenced the bell to wake the last ringer. It sounded on its own. The clapper broke. On the second night the night lanterns went out. On the third the graves opened. Serach descended.
+Drei Platten, drei abgeschabte Namen. Im Spalt steckt ein Blatt. »Drei Erinnerungen wurden dem Feuer anvertraut. Möge der Hof überdauern, was von seinen Hütern geblieben ist.«	Three plaques, three names scraped away. A slip of paper lies in a crack. “Three memories were entrusted to the fire. May the court outlast what remains of its keepers.”
+Der schwarze Schlot verschwindet. Ein blauer See, Vogelrufe, grünes Land. Eine Frau fragt: »Was nützt dir all dein Gold, wenn du niemanden mehr hast, mit dem du es teilen kannst?« Du kennst diesen Ort. Woher?	The black chimney vanishes. A blue lake, birdsong, green land. A woman asks, “What good is all your gold if you have no one left to share it with?” You know this place. How?
+Im Fiebertraum siehst du den höchsten Turm der Schieferstadt. Auf schwarzen Federn liegt eine Frau. »Bitte, lass mich ihnen helfen. Wir haben doch mehr als genug.« Du erkennst die Stimme. Vor dir legt sie ihren Schmuck neben einen goldenen Kelch.	In a fever dream you see the highest tower of the slate city. A woman lies on black feathers. “Please, let me help them. We have more than enough.” You recognise the voice. She lays her jewels beside a golden cup.
+Der König hält dir den roten Kronenstein entgegen. Im achten Schliff siehst du dein eigenes Gesicht. Die Klippe. Eure letzte Auseinandersetzung. Du hast deine Frau getötet. Du bist das ausgestoßene Selbst des Königs von Immergrün. Die Aschekönigin war deine Frau.	The king holds out the red crown stone. In its eighth facet you see your own face. The cliff. Your last quarrel. You killed your wife. You are the cast-out self of the king of Immergrün. The Ash Queen was your wife.
+Unter dem Pilgerstein liegt der zerbrochene Klöppel. Auf seiner Bruchkante erkennst du die Gussmarke der Familie Vey. Bring die Stücke in die Dorfschmiede.	Beneath the pilgrim stone lies the broken clapper. The fracture reveals the maker’s mark of the Vey family. Take the pieces to the village smithy.
+Der Schmied legt die Bruchstücke in die alte Form. »Die Rille muss offen bleiben. Sonst erstickt der Ton im Metall.« Der neue Klöppel ist bereit. Am Turm entscheidest du, ob er wieder schlagen soll.	The smith sets the fragments in the old mould. “Leave the groove open or the sound will die in the metal.” The new clapper is ready. At the tower you must decide whether it will strike again.
+Der Klang der Hoffnung. Erst zittert der Turm, dann antwortet das Tal. Über dem Glockenhof reißt der Ascheregen auf.	The sound of hope. First the tower trembles, then the valley answers. The ash rain clears over the bell court.
+Du legst den Klöppel in die Mauernische. Die Glocke bleibt heil und still. Das Dorf behält seine eigenen Wachen.	You place the clapper in the niche. The bell remains whole and silent. The village keeps its own watch.
+Die Bronze bricht. Kein Klang dieser Glocke wird den Hof wieder schützen.	The bronze breaks. This bell will never protect the court again.
+In der Rüstung ist kein Atem. Aus dem Metall dringt der letzte Befehl: »Wache, bis du abgelöst wirst.« Nur der Eid hält den Ritter noch aufrecht.	No breath stirs within the armour. The last command echoes in the metal. “Stand watch until relieved.” The oath alone holds the knight upright.
+»Deine Wache ist vorüber.« Ein letztes Knirschen im Helm. Zurück bleibt die leere Rüstung.	“Your watch is over.” A final scrape inside the helm. The empty armour remains.
+»Wache über die Lebenden in Aschengrenze.« Die Rüstung neigt sich zum Dorf hinab.	“Watch over the living in Aschengrenze.” The armour bows towards the village.
+Ich bin Serach Vey, Sohn einer Glockengießerfamilie. Ich hütete die Nachtlaternen. Unter der Kapuze ist mein eigenes Gesicht. Wer mir zu lange in die Augen blickt, hört einen Namen, den er selbst vergessen hat.	I am Serach Vey, born to a family of bell founders. I tended the night lanterns. Beneath the hood is my own face. Look into my eyes too long and you will hear a name you have forgotten.
+Du hast die Flamme selbst gemacht.\nSerach: Ja.\nDu hast die Erinnerungen der Hüter verbrannt.\nSerach: Ja.\nUnd du nennst dich noch immer ihr Hüter?\nSerach: Wer sonst sollte diesen Namen tragen?	You made the flame yourself.\nSerach: Yes.\nYou burned the keepers’ memories.\nSerach: Yes.\nAnd you still call yourself their keeper?\nSerach: Who else should bear the name?
+Die Namen bleiben, auch wenn du mir vergibst. Setz dich zu mir, Freund.	The names remain, even if you forgive me. Sit with me, friend.
+Ich verstehe. Lass die Stille zwischen uns, solange du sie brauchst.	I understand. Let the silence stand between us as long as you need.
+Dein Urteil trifft mich. Ich werde die Schuld selbst tragen.	Your judgement cuts deep. I will carry the guilt myself.
+Du hast die Flamme nicht heller gemacht. Du hast gelernt, neben ihr zu sehen.	You did not make the flame brighter. You learned to see beside it.
+Endlich ist es dunkel. Nun werden wir erfahren, ob die Namen ohne mich weiterleben.	At last it is dark. Now we shall learn whether the names live on without me.
+Trag sie vorsichtig. Eine Flamme wärmt zuerst die Hand, die sie hält.	Carry it carefully. A flame first warms the hand that holds it.
+Ich bleibe am Pilgerweg. Komm wieder, wenn die Nacht lang wird.	I will stay by the pilgrims’ path. Come back when the night grows long.
+Ein Herzschlag. Mein eigener. Ich hatte vergessen, wie viel Lärm ein Mensch macht.	A heartbeat. My own. I had forgotten how much noise a mortal makes.
+Dann ist der nächste Morgen mein eigener. Das Amt steht dir offen.	Then the next morning is mine. The office is open to you.
+Serachs Herz verstummt. Neben der Laterne zeichnet sich ein roter Schatten ab.	Serach’s heart falls silent. A red shadow takes shape beside the lantern.
+Der Docht ist nun deiner. Ich werde meinen Weg als Mensch gehen.	The wick is yours now. I will make my way as a mortal.
+Ein roter Ahnengeist tritt vor. »Die Roten kennen deine Tat. Komm zu uns und zeige, ob wir dir vertrauen können.«	A red ancestral spirit steps forward. “The Reds know what you did. Come and show us whether we can trust you.”
+Der Geist neigt den Kopf. Die Einladung gilt. Das Vertrauen der Roten musst du dir noch verdienen.	The spirit bows. The invitation stands. You still have to earn the trust of the Reds.
+Ich schwor: Keine Laterne darf erlöschen, solange irgendwo noch ein Name erinnert wird. Kein Toter darf aus seinem Grab gerufen werden, wenn sein Name nicht zuerst ausgesprochen wurde.	I swore that no lantern should go out while any name is remembered. No dead soul shall be called from its grave unless its name is spoken first.
+Wenn die Krypta eines Tages wieder atmet, darf ich den Erwachten nicht töten – aber auch nicht blind führen.	If the crypt ever breathes again, I must neither kill the awakened one nor lead them blindly.
+Die Asche reagiert auf deine Schritte. Bist du der Glutträger? Ich weiß es nicht. Eine sterbende Welt lässt sich auch mit der letzten Wärme noch verändern.	The ash responds to your footsteps. Are you the Emberbearer? I do not know. Even the last trace of warmth can change a dying world.
+Du hast sie getötet.\nSerach: Nein. Ich habe sie vor dem Vergessen bewahrt. Das ist der grausamere Dienst.	You killed them.\nSerach: No. I saved them from oblivion. That is the crueller service.
+Du hättest sie gehen lassen können.\nSerach: Ich war jung. Junge Männer glauben, eine Flamme sei besser als Dunkelheit. Erst später lernen sie, dass manche Dunkelheit ein Grab ist, das man nicht öffnen darf.	You could have let them go.\nSerach: I was young. Young men think a flame is better than darkness. Only later do they learn that some darkness is a grave that must never be opened.
+Als die Glocke verstummte, glaubte ich, ihr Schweigen durch eine Flamme ersetzen zu können. Ich opferte die Erinnerungen dreier Wächter, um das Dorf zu retten.	When the bell fell silent, I thought I could replace its silence with a flame. I sacrificed the memories of three guardians to save the village.
+Serach lebt. Nimmst du das Amt des Dochtwächters an?	Serach lives. Will you take up the office of Wickwarden?
+Zwischen kalten Kerzenstümpfen liegt ein aufgeschlagenes Buch. Die Ränder sind verkohlt. Einige Zeilen haben das Feuer überstanden.	An open book lies among cold candle stubs. The edges are charred. A few lines survived the fire.
+Serach hat die Erinnerungen der drei Wächter geopfert. Wie antwortest du ihm?	Serach sacrificed the memories of three guardians. What do you say to him?
+Diese Wahl bindet die Flamme endgültig. Über Serachs Leben und das Amt entscheidest du gesondert.	This decision binds the flame forever. Serach’s fate and the office are separate choices.
+Bleibt Serach im Dienst oder löst du seine Bindung? Als Mensch bleibt er am Leben.	Will Serach remain on watch or will you break his bond? As a mortal, he will live.
+Serach ist ein sterblicher Mensch. Sein Tod ist endgültig und schließt das Dochtwächteramt aus.	Serach is mortal. His death is final and will bar you from the office of Wickwarden.
+Der neue Klöppel passt. Nur der Klang schützt den Hof vor Ascheregen. Die Stille lässt die Glocke heil. Deine Wahl ist endgültig.	The new clapper fits. Only the sound shields the court from the ash rain. Silence leaves the bell intact. Your choice is final.
+Der letzte Befehl. Soll der Ritter endlich ruhen oder seinen Eid dem Dorf widmen?	The last command. Should the knight rest at last or pledge his oath to the village?
+Im roten Kronenstein spiegelt sich ein Gesicht. Willst du dich erinnern?	A face looks back from the red crown stone. Do you wish to remember?
+Amt übernehmen	Take office
+Glocke	Bell
+Letzter Eid	Last oath
+Kronenstein	Crown stone
+Weiter	Continue
+Erneut lesen	Read again
+Chronik der Ascheländer	Chronicle of the Ashlands
+Bleib ein wenig, Freund. Heute habe ich zum ersten Mal wieder die Kälte gespürt.	Stay a while, friend. Today I felt the cold again for the first time.
+Heute Morgen sah ich meinen Atem. Ich darf weiterleben.	This morning I saw my breath. I get to live.
+Willkommen zurück, Freund. Ich halte noch immer Wache.	Welcome back, friend. I still stand watch.
+Ich bleibe am Pilgerweg. Die Wache ist meine.	I remain by the pilgrims’ path. The watch is mine.
