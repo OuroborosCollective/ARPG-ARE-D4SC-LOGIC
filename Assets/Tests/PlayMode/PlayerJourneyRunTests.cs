@@ -15,23 +15,52 @@ namespace AreArpg.PlayMode.Tests
     /// </summary>
     public sealed partial class EntryJourneyRuntimeTests
     {
-        /// <summary>A phone drawing 10 frames a second: one Core tick per frame, so the run is the same every time.</summary>
+        /// <summary>
+        /// One Core tick per frame. Keep input sampling at the same cadence as the 100 ms simulation tick; render
+        /// throttling below reduces graphics work without skipping a new input decision between simulation steps.
+        /// </summary>
         private const float PlayerRunFrame = .1f;
+        /// <summary>Draw the stamp view on every fifth frame; the run checks state and HUD hit tests, not pixels.</summary>
+        private const int PlayerRunRenderEvery = 5;
         private RenderTexture _stampView;
+        private StampViewThrottle _stampThrottle;
 
         /// <summary>
         /// Draw the 3D view into a stamp-sized picture. The server has no graphics card, and a full-size picture per frame
-        /// would stretch the run to an hour; play, HUD hit tests, saves and every Update still run unchanged.
+        /// would stretch the run to an hour; play, HUD hit tests, saves and every Update still run unchanged, and the
+        /// camera itself renders only every <see cref="PlayerRunRenderEvery"/> frames.
         /// </summary>
         private void DrawStampSized()
         {
-            var camera = (Camera)typeof(ArenaRuntime).GetField("_camera", Flags).GetValue(_runtime);
+            var camera = CurrentCamera();
             if (camera == null) return;
             if (_stampView == null) _stampView = new RenderTexture(192, 108, 16) { name = "PlayerRun_StampView" };
             camera.targetTexture = _stampView;
             // The shadow map is drawn at full resolution whatever the picture size; the stamp view needs none.
             var urp = camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             if (urp != null) urp.renderShadows = false;
+            if (_stampThrottle == null)
+            {
+                _stampThrottle = new GameObject("PlayerRun_StampThrottle").AddComponent<StampViewThrottle>();
+                _stampThrottle.Every = PlayerRunRenderEvery;
+                _stampThrottle.CameraOf = CurrentCamera;
+            }
+        }
+
+        private Camera CurrentCamera() =>
+            _runtime != null ? (Camera)typeof(ArenaRuntime).GetField("_camera", Flags).GetValue(_runtime) : null;
+
+        /// <summary>Switches the runtime's camera on only on every n-th frame; a reopened app builds a new camera.</summary>
+        private sealed class StampViewThrottle : MonoBehaviour
+        {
+            public int Every = 1;
+            public System.Func<Camera> CameraOf;
+
+            private void Update()
+            {
+                var camera = CameraOf?.Invoke();
+                if (camera != null) camera.enabled = Every <= 1 || Time.frameCount % Every == 0;
+            }
         }
 
         [UnityTest, Category("PlayerRun"), Timeout(3600000)]
@@ -115,7 +144,9 @@ namespace AreArpg.PlayMode.Tests
                 PlayerDevice.Scripted = null;
                 ArenaRuntime.HudScreenOverride = hud;
                 Time.captureDeltaTime = 0f;
-                var camera = _runtime != null ? (Camera)typeof(ArenaRuntime).GetField("_camera", Flags).GetValue(_runtime) : null;
+                if (_stampThrottle != null) { Object.Destroy(_stampThrottle.gameObject); _stampThrottle = null; }
+                var camera = CurrentCamera();
+                if (camera != null) camera.enabled = true;
                 if (camera != null && camera.targetTexture == _stampView) camera.targetTexture = null;
                 if (_stampView != null) { _stampView.Release(); Object.Destroy(_stampView); _stampView = null; }
                 TestContext.WriteLine(string.Join("\n", player.Trail));

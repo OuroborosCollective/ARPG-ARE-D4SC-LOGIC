@@ -6416,3 +6416,28 @@ PR #861 gemergt als f358605cb5b85ce442c997ce59016b84390394c0 (Baum 56d70a5355679
 - In-place-Verifikationsbuild in Pallisade (ohne Neben-Editor): Exit 0 nach 1220 s, Log-Guard 0 Treffer, AAB 1.587.917.053 Byte, SHA-256 19c35ce5aed62816a14552308e496005f81a7e30619136373770c770bae5f2bc. Haupteditor danach neu gestartet.
 - Offizieller Release-Lauf `play-release-prepare.py f358605c… 1.0.18 30774864` → `play-f358605c-20261223` (systemd PrivateMounts, Haupteditor gestoppt): `build.exit` 0 nach 4441 s, `log-guard.count` 0, 0× `Asset import failed`, `verify.sh`: `Ashen-Crypt-1.0.18-f358605c.aab: OK`. Receipt: versionCode 30826277, AAB 1.238.969.981 Byte, SHA-256 41e67f5fc32b1c01fa410c4aa3c7d9943f578384fb155977c68d76a415526048, 38.975 verifizierte private Inputs (davon 1.472 aus DuskbaneCastle), Upload-Zertifikat unverändert 69057f1a2332d2be0930d07b6cb703450385bab6f74ec638721094f751a9b0a0. Disk-Spitze 3,7 GB frei; danach Buildprojekt und frische Library entfernt, 68 GB frei.
 - Grenzen: kein Google-Play-Upload (nur auf Owner-Freigabe; 1.0.18 laut Logbuch vom Owner zurückgehalten), kein Gerätetest, keine visuelle Abnahme der Flagge; `M_CandleFlame.mat` (built-in `fileID: 211`) bleibt als unverändertes Asset bestehen.
+
+
+<a id="mill-playmode-render-throttle-pr864-20261224"></a>
+### 2026-12-24 – Mill-PlayMode: nur Renderdrosselung (#864)
+
+PR #864 (https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/864), Code-Head `a08c4ee80c70a2f690a8b15b96a5eaff2388bf4a`, Branch `perf/playmode-mill-speedup`. `PlayerRunFrame` bleibt `.1f` (ein Core-Tick / eine Eingabeprobe pro Frame); `PlayerRunRenderEvery = 5` schaltet nur die Runtime-Kamera anhand `Time.frameCount`. `CurrentCamera()` löst die Kamera nach App-Reopen neu auf, und `finally` stellt den Testzustand wieder her. Kein Spielwert, Core-Tick, Eingabeverhalten, Spielassert oder Produktionsruntime geändert.
+
+#### CI-Artefakte und Messung
+
+- Baseline-Run [51484996063](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51484996063), Quellrevision `e9e2b3f`: NUnit-Test `APlayerFinishesTheMillChapterWithStickAndTapsAlone` 139,613888 s; Endframe 2.458; 189 Taps; Krypta-Sieg Tick 769.
+- Finaler Render-only-Code-Run [51494502344](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51494502344), Quellrevision `a08c4ee`: derselbe Test 81,822875 s; Endframe 2.458; 189 Taps; Krypta-Sieg Tick 769. Eine einzelne gepaarte Beobachtung: 41,39 % niedrigere Mill-Testzeit. Kein Hash der vollständigen Tap-Sequenz und keine Wiederholungsreihe; deshalb keine statistische Benchmarkbehauptung.
+- Unity-PlayMode-Job `success`; Versuch 1 grün, bounded retry übersprungen. XML vom 24.12.2026 02:52:28–03:02:11 UTC: 496 Tests gesamt, 347 bestanden, 0 fehlgeschlagen, 149 übersprungen. Diese 149 Fälle bleiben ungeprüft. Die vollständigen XML-/Log-Artefakte sind an Run 51494502344 verfügbar.
+- Ungültige frühere 0,2-s-Gegenprobe [51491145205](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51491145205), Commit `96b8cd8`: Mill-Test 56,74 s, aber nur 1.594 Frames/142 Taps und Krypta-Sieg Tick 741 statt 2.458/189/Tick 769; Input wird nur einmal je Frame abgetastet. Der Lauf ist kein äquivalenter Stabilitäts-/Performancebeleg; Folgelauf abgebrochen. Die PR-Beschreibung und Kommentare kennzeichnen ihn ausdrücklich als ungültig.
+- Core, Guard, changes, CodeRabbit und Zusatzprüfungen am Code-Head bestanden; `unity-playmode` war am Ende erfolgreich. Nach dem folgenden reinen Dokumentationscommit die neuen PR-Checks separat am finalen Head abwarten; kein Merge/Release hier behauptet.
+
+#### Berater, Onboarding und Arbeitsgrenzen
+
+- Read-only Neuro-Director-Routen: `testing`, `performance_cache`, `camera`; `gamedev` ordnete `camera-systems` und `performance-optimization` zu und markierte die Beratung als advisory-only. Der ausgegebene Guide nennt teilweise Unity 6.3 bzw. eine andere Baseline als das Projekt (Unity 6000.6.8f1); daraus wurden keine Kamera- oder API-Änderungen übernommen. Der belegte Kurs bleibt: 100-ms-Core-/Input-Takt bewahren und nur Renderarbeit im Test drosseln. Kein Director-`run_tests` oder Ledger-Schreibvorgang.
+- Option 3 (zweiter separater Unity-Job) nicht implementiert: GitHub meldete keinen self-hosted Runner; Workflow `unity-personal-license` verwendet einen einzelnen persönlichen Lizenz-Slot, damit wäre ein zusätzlicher Unity-Job seriell.
+- Serena-Projekt-Onboarding für `/tmp/mill-speedup`, Session `be230c44`: `core`, `tech_stack`, `suggested_commands`, `conventions` und `task_completion` geschrieben, danach alle fünf über Serena-MCP zurückgelesen. `serena memories check` war als CLI nicht installiert (`command not found`); keine fehlende MCP-Memory wurde festgestellt.
+- Pallisade-/Unity-Editor-Dateien blieben unberührt. Kein Gerätetest. Der anfängliche Shell-Quoting-Fehler bei zwei eigenen PR-Kommentarupdates ließ Codebezeichner aus; beide Kommentare wurden umgehend über wörtliche JSON-Payloads korrigiert und API-seitig zurückgelesen. Keine Quellcodewirkung.
+
+#### Offen
+
+PR #864 bleibt bis zum Dokumentationscommit und den zugehörigen finalen PR-Gates offen. Der Nutzer hat Merge angefordert; erst nach aktuellem Readback des finalen Heads und grünen Pflichtchecks integrieren. Keine Google-Play-/Android- oder Pallisade-Runtime-Aussage.
