@@ -26,6 +26,34 @@ internal static class FlaskUpgradeTests
         GatherStatePersistsAndMigrates(check);
         GatherStateResetsAtRest(check);
         InvalidGatherStateRefusesLoad(check);
+        BrewedHealRespectsEveryCapacity(check);
+    }
+
+    /// <summary>Issue #277: a brewed heal potion replaces one spent charge and never exceeds the capacity 1/2/4/6;
+    /// a full flask keeps every herb, and alchemy still brews the other potions.</summary>
+    private static void BrewedHealRespectsEveryCapacity(Action<bool, string> check)
+    {
+        foreach (int level in new[] { 0, 1, 2, 3 })
+        {
+            var c = new CharacterProgression();
+            c.SetFlaskLevel(level);
+            int capacity = c.Crafting.FlaskCapacity;
+            c.Crafting.AddMaterial(MaterialKind.Ashenflieder, 2 * capacity + 2);
+            c.Crafting.AddMaterial(MaterialKind.Glutklee, capacity + 1);
+            for (int i = 0; i < capacity; i++)
+                check(c.Crafting.BrewPotion(PotionType.Heal, 30UL + (ulong)i) && c.Crafting.FlaskCharges == i + 1,
+                    "flask-brew-refills-one-charge-at-capacity-" + capacity);
+            long xp = c.Crafting.Experience(CraftSkill.Alchemy);
+            int herbs = c.Crafting.MaterialCount(MaterialKind.Ashenflieder);
+            check(c.Crafting.FlaskFull && !c.Crafting.BrewPotion(PotionType.Heal, 40UL) &&
+                c.Crafting.FlaskCharges == capacity && c.Crafting.MaterialCount(MaterialKind.Ashenflieder) == herbs &&
+                c.Crafting.Experience(CraftSkill.Alchemy) == xp,
+                "flask-brew-never-exceeds-capacity-" + capacity);
+            c.Crafting.AddMaterial(MaterialKind.Grauwurz, 1); c.Crafting.AddMaterial(MaterialKind.Dornbeere, 1);
+            check(c.Crafting.BrewPotion(PotionType.Ward, 41UL) && c.Crafting.PotionCount(PotionType.Ward) == 1 &&
+                c.Crafting.FlaskCharges == capacity,
+                "flask-full-capacity-" + capacity + "-still-brews-ward");
+        }
     }
 
     /// <summary>#277 review: the same expedition always rolls the same side finds, different expeditions do not
