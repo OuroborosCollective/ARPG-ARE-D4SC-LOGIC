@@ -16,10 +16,10 @@ namespace AreArpg.PlayMode.Tests
     public sealed partial class EntryJourneyRuntimeTests
     {
         /// <summary>
-        /// Two Core ticks (2 × 100 ms) per frame. The runtime's fixed-step accumulator turns this into the same tick
-        /// sequence as before, but with half the frames, Updates and renders; every input is still sampled on every tick.
+        /// One Core tick per frame. Keep input sampling at the same cadence as the 100 ms simulation tick; render
+        /// throttling below reduces graphics work without skipping a new input decision between simulation steps.
         /// </summary>
-        private const float PlayerRunFrame = .2f;
+        private const float PlayerRunFrame = .1f;
         /// <summary>Draw the stamp view on every fifth frame; the run checks state and HUD hit tests, not pixels.</summary>
         private const int PlayerRunRenderEvery = 5;
         private RenderTexture _stampView;
