@@ -53,7 +53,29 @@ internal static class FlaskUpgradeTests
             check(c.Crafting.BrewPotion(PotionType.Ward, 41UL) && c.Crafting.PotionCount(PotionType.Ward) == 1 &&
                 c.Crafting.FlaskCharges == capacity,
                 "flask-full-capacity-" + capacity + "-still-brews-ward");
+            check(c.Crafting.DrinkPotion(PotionType.Heal) && c.Crafting.FlaskCharges == capacity - 1 &&
+                c.Crafting.BrewPotion(PotionType.Heal, 42UL) && c.Crafting.FlaskCharges == capacity &&
+                c.Crafting.MaterialCount(MaterialKind.Ashenflieder) == 0 && c.Crafting.MaterialCount(MaterialKind.Glutklee) == 0,
+                "flask-drunk-charge-refilled-at-capacity-" + capacity);
         }
+        // Full ingredient control against the real recipe: one short herb is refused without taking the other one;
+        // exactly the recipe is consumed, earns XP and fills one charge.
+        CraftingRules.PotionRecipe(PotionType.Heal, out MaterialKind a, out int ca, out MaterialKind b, out int cb);
+        var short1 = new CharacterProgression();
+        short1.Crafting.AddMaterial(a, ca - 1); short1.Crafting.AddMaterial(b, cb);
+        check(!short1.Crafting.BrewPotion(PotionType.Heal, 50UL) && short1.Crafting.FlaskCharges == 0 &&
+            short1.Crafting.MaterialCount(a) == ca - 1 && short1.Crafting.MaterialCount(b) == cb,
+            "flask-brew-refused-when-the-first-herb-is-short-and-keeps-the-other");
+        var short2 = new CharacterProgression();
+        short2.Crafting.AddMaterial(a, ca); short2.Crafting.AddMaterial(b, cb - 1);
+        check(!short2.Crafting.BrewPotion(PotionType.Heal, 51UL) && short2.Crafting.FlaskCharges == 0 &&
+            short2.Crafting.MaterialCount(a) == ca && short2.Crafting.MaterialCount(b) == cb - 1,
+            "flask-brew-refused-when-the-second-herb-is-short-and-keeps-the-other");
+        var exact = new CharacterProgression();
+        exact.Crafting.AddMaterial(a, ca); exact.Crafting.AddMaterial(b, cb);
+        check(exact.Crafting.BrewPotion(PotionType.Heal, 52UL) && exact.Crafting.FlaskCharges == 1 &&
+            exact.Crafting.MaterialCount(a) == 0 && exact.Crafting.MaterialCount(b) == 0 &&
+            exact.Crafting.Experience(CraftSkill.Alchemy) > 0, "flask-brew-takes-exactly-the-recipe-and-earns-xp");
     }
 
     /// <summary>#277 review: the same expedition always rolls the same side finds, different expeditions do not
