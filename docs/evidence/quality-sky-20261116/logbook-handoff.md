@@ -6449,3 +6449,7 @@ PR #864 bleibt bis zum Dokumentationscommit und den zugehörigen finalen PR-Gate
 ### 2026-12-24 – Serachs Chronik: Quellvariante und Glockenquest
 
 Der Blue-Olive-URP-Quellpfad und das offene Buch auf dem Pult sind identifiziert; frühere Namensprüfung RED, neue Pfadprüfung 8/8 GREEN. Der reale Core-Weg durch die Schmiede ersetzt den vorbereiteten Gussbeleg. 37.154 Core-Assertions bestanden. Private Modellabnahme und Sprachaufnahmen bleiben offen. [Prüfbeleg](../serach-180-20261224/acceptance.md#fortsetzung-2026-12-24).
+
+## Glockenhof: erste Glocke und Mitternacht (#267, 2026-12-24)
+
+Verbindlicher Ownerbeschluss: Wiederherstellung und einzig Mitternacht (halber vorhandener 24-Minuten-Sky-Orbit); bei endgültiger Zerstörung bleibt der Turm, vier Bronzefragmente liegen am Fuß. Kein globaler Asche-/Fluchwechsel, keine automatische Serach- oder Ritterentscheidung. Quelle und projektionseigene Meshes bleiben privat. Echter RED fehlender Klang, danach 3/3 tatsächliche Pallisade-PlayMode-Fälle bestanden. Getrennte Belege und Grenzen: [Glockenquest-Abnahme](../serach-267-20261224/acceptance.md). Weitere Serach-Issues #268, #182 und #189 folgen einzeln mit Ownerentscheidungen.

@@ -4427,3 +4427,5 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 - 2026-12-24 [#180 · PR #866] Serachs Chronik, Erwachen, Eid, Glocke und Lebenswege an das bestehende Archiv angebunden. Erst Lesen plus Warnung öffnet die Königinfrage, die Flammenwahl entscheidet nicht über den Tod. [Core f9850646](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51524029149) mit 37.147 Assertions und Guard grün, private Sichtprüfung offen.
 
 - 2026-12-24 [#180/#267] Die echte Blue-Olive-URP-Buchpultvariante wird gezielt ausgewählt. Glockenquest ohne künstlichen Schmiedebeleg: 37.154 Core-Prüfungen bestanden; privater Modellimport und neue Sprachaufnahmen bleiben getrennte Abnahmen. [Nachtrag](docs/evidence/serach-180-20261224/acceptance.md#fortsetzung-2026-12-24).
+
+- 2026-12-24 [#267] Glockenhof: Wiederherstellung und nur Mitternacht am bestehenden 24-Minuten-Himmelstakt läuten; Stille bleibt still, Zerstörung lässt vier Bronzetrümmer am Turmfuß, ohne passageblockierenden Collider. 3/3 echte Pallisade-PlayMode-Fälle bestanden; Core/Save unverändert. [Prüfbelege und Grenzen](docs/evidence/serach-267-20261224/acceptance.md).

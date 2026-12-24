@@ -14,12 +14,26 @@ namespace AreArpg.EditorTools
     {
         public const string SourceRoot = "Assets/PrivateArt/AshenAudio";
         private const string Target = "Assets/PrivateArt/Resources/AshenAtmosphere.asset";
+        // Purchased local SFX; never synthesize or publish the vendor recording.
+        private const string CourtBellSource = "Assets/PrivateArt/FantasyKingdom3D/Audio/AudioFiles/05_sfx/church.wav";
+        private const string CourtBellKey = "court_bell";
         static AtmosphereAssetBuilder() { EditorApplication.delayCall += BuildIfAbsent; }
 
         private static void BuildIfAbsent()
         {
-            if (!Directory.Exists(SourceRoot) || AssetDatabase.LoadAssetAtPath<AtmosphereLibrary>(Target) != null) return;
-            Build();
+            if (!Directory.Exists(SourceRoot)) return;
+            var library = AssetDatabase.LoadAssetAtPath<AtmosphereLibrary>(Target);
+            if (library == null) { Build(); return; }
+            BindCourtBell(library);
+        }
+
+        private static void BindCourtBell(AtmosphereLibrary library)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(CourtBellSource);
+            if (clip == null || library.Find(CourtBellKey) != null) return;
+            var entries = new List<AtmosphereLibrary.ClipEntry>(library.Clips);
+            entries.Add(new AtmosphereLibrary.ClipEntry { Key = CourtBellKey, Clip = clip });
+            library.Clips = entries.ToArray(); EditorUtility.SetDirty(library); AssetDatabase.SaveAssets();
         }
 
         [MenuItem("Ashen Crypt/Build reviewed audio library")]
@@ -51,7 +65,8 @@ namespace AreArpg.EditorTools
             var library = AssetDatabase.LoadAssetAtPath<AtmosphereLibrary>(Target);
             if (library == null) { library = ScriptableObject.CreateInstance<AtmosphereLibrary>(); AssetDatabase.CreateAsset(library, Target); }
             library.Clips = entries.ToArray(); EditorUtility.SetDirty(library); AssetDatabase.SaveAssets();
-            Debug.Log("Ashen audio library: " + entries.Count + " reviewed local clips.");
+            BindCourtBell(library);
+            Debug.Log("Ashen audio library: " + library.Clips.Length + " reviewed local clips.");
         }
     }
 }
