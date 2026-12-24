@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace AreArpg.Editor
+namespace AreArpg.EditorTools
 {
     // Private overlay only. Copy the mesh references, never instantiate scripts or change the package.
     public static class SerachChronicleBuilder
@@ -13,26 +13,47 @@ namespace AreArpg.Editor
         private const string Key = "Serach_Chronicle";
         private const string Output = Root + "/" + Key + ".prefab";
 
+        private static string[] Candidates() =>
+            AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" })
+                .Select(AssetDatabase.GUIDToAssetPath).Where(IsPack)
+                .Where(p => {
+                    string n = Path.GetFileNameWithoutExtension(p).ToLowerInvariant();
+                    return n.Contains("lectern") || n.Contains("book") &&
+                        (n.Contains("stand") || n.Contains("holder") || n.Contains("pedestal"));
+                }).OrderBy(p => p, StringComparer.Ordinal).ToArray();
+
+        // Never guess among variants, and preserve a previously hand-selected private bake.
+        public static void BuildIfAvailable()
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(Output)) return;
+            var found = Candidates();
+            if (found.Length == 1) Bake(found[0]);
+            else Debug.Log("Magic Props: " + found.Length + " Lesepulte. Keine automatische Auswahl.");
+        }
+
         [MenuItem("ARE ARPG/Art/Build Serach Chronicle from Magic Props")]
         public static void Build()
         {
-            string path = AssetDatabase.GetAssetPath(Selection.activeObject);
+            string path = AssetDatabase.GetAssetPath(Selection.activeObject) ?? "";
             if (!IsPack(path))
             {
-                var candidates = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" })
-                    .Select(AssetDatabase.GUIDToAssetPath).Where(IsPack)
-                    .Where(p => {
-                        string n = Path.GetFileNameWithoutExtension(p).ToLowerInvariant();
-                        return n.Contains("lectern") || n.Contains("book") && (n.Contains("stand") || n.Contains("holder"));
-                    }).ToArray();
+                var candidates = Candidates();
                 if (candidates.Length != 1)
                     throw new InvalidOperationException("Bitte das offene Buch auf dem Holzpult in Magic Props auswählen. Treffer: " + candidates.Length);
                 path = candidates[0];
             }
+            Bake(path);
+        }
+
+        private static void Bake(string path)
+        {
             var source = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var shader = Shader.Find("AshenCrypt/ChronicleWear");
             if (!source || !shader || ShaderUtil.ShaderHasError(shader)) throw new InvalidOperationException("Chronicle source or shader unavailable.");
-            var meshes = source.GetComponentsInChildren<MeshRenderer>(false).Where(r => r.enabled).ToArray();
+            var lower = source.GetComponentsInChildren<LODGroup>(true)
+                .SelectMany(group => group.GetLODs().Skip(1)).SelectMany(lod => lod.renderers).ToArray();
+            var meshes = source.GetComponentsInChildren<MeshRenderer>(false)
+                .Where(r => r.enabled && !lower.Contains(r)).ToArray();
             if (meshes.Length == 0 || meshes.Any(r => !r.GetComponent<MeshFilter>() || !r.GetComponent<MeshFilter>().sharedMesh ||
                 r.sharedMaterials.Length == 0 || r.sharedMaterials.Any(m => !m)))
                 throw new InvalidOperationException("A static, fully materialised lectern is required.");
@@ -68,6 +89,7 @@ namespace AreArpg.Editor
                         }
                         copy.shader = shader;
                         string map = original.HasProperty("_BaseMap") ? "_BaseMap" : "_MainTex";
+                        copy.SetTexture("_BaseMap", null);
                         if (original.HasProperty(map))
                         {
                             copy.SetTexture("_BaseMap", original.GetTexture(map));

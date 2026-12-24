@@ -1762,3 +1762,6 @@ Bleib ein wenig, Freund. Heute habe ich zum ersten Mal wieder die Kälte gespür
 Heute Morgen sah ich meinen Atem. Ich darf weiterleben.	This morning I saw my breath. I get to live.
 Willkommen zurück, Freund. Ich halte noch immer Wache.	Welcome back, friend. I still stand watch.
 Ich bleibe am Pilgerweg. Die Wache ist meine.	I remain by the pilgrims’ path. The watch is mine.
+Du sagst: »Ich weiß wieder, wer ich bin.«\nSerach: Ob du ein Glutträger bist, entscheidet sich an dem, was du jetzt tust.	You say, “I remember who I am.”\nSerach: What you do now will tell us whether you are an Emberbearer.
+Du sagst: »Ich kenne ihre Stimme.«\nSerach: Halte dich an das, was du selbst gehört hast.	You say, “I know her voice.”\nSerach: Hold on to what you heard for yourself.
+Du sagst: »Ich kenne diesen See.«\nSerach: Folge der Erinnerung, aber zwinge sie nicht.	You say, “I know that lake.”\nSerach: Follow it, but do not force it.

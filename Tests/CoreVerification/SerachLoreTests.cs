@@ -474,6 +474,17 @@ internal static class SerachLoreTests
             "chronicle-proximity-grants-nothing");
         check(world.TryFollowSerachLead(SerachLead.Chronicle) && world.Progression.HeroKnowsAshQueenName &&
             !world.TryFollowSerachLead(SerachLead.Chronicle), "chronicle-read-exactly-once");
+        var twin = AtSerach(warned);
+        check(CourtTests.WalkTo(twin, 0, 47000, 1500) && twin.TryFollowSerachLead(SerachLead.Chronicle) &&
+            twin.ComputeWorldHash() == world.ComputeWorldHash() && twin.Progression.SaveString() == world.Progression.SaveString(),
+            "chronicle-replay-same-world-and-save");
+        var stranger = CourtAtPortal(91);
+        check(CourtTests.WalkTo(stranger, 0, 47000, 1800) && stranger.TryFollowSerachLead(SerachLead.Chronicle) &&
+            !stranger.Progression.SerachFirstMeeting, "chronicle-does-not-create-a-meeting");
+        var strangerBack = AtSerach(stranger.Progression.SaveString());
+        check(strangerBack.RecordSerachMeeting() && !strangerBack.CanAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskQueen) &&
+            strangerBack.TryAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskKnow, out _) &&
+            strangerBack.CanAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskQueen), "chronicle-still-needs-warning");
         var back = AtSerach(world.Progression.SaveString());
         check(back.TryAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskQueen, out var line) &&
             line == SerachLoreLine.QueenWho && back.TryAnswerSerachLore(line, SerachLoreAnswer.AskQueenCrypt, out _),

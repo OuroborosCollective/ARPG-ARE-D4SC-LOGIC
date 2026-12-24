@@ -385,6 +385,15 @@ namespace AreArpg.UnityClient
             {
                 if (target.SerachMemorial) return MemorialSerachText();
                 if (target.TradePage != SerachTradePage.None) return SerachTradeText(target);
+                if (target.SerachLoreLine == SerachLoreLine.Past)
+                {
+                    if (_game.Progression.HeroMemory == HeroMemoryState.Awakening)
+                        return "Du sagst: »Ich weiß wieder, wer ich bin.«\nSerach: Ob du ein Glutträger bist, entscheidet sich an dem, was du jetzt tust.";
+                    if (_game.Progression.HasSerachLead(SerachLead.Voice))
+                        return "Du sagst: »Ich kenne ihre Stimme.«\nSerach: Halte dich an das, was du selbst gehört hast.";
+                    if (_game.Progression.HasSerachLead(SerachLead.Schlot))
+                        return "Du sagst: »Ich kenne diesen See.«\nSerach: Folge der Erinnerung, aber zwinge sie nicht.";
+                }
                 if (target.SerachLoreLine != SerachLoreLine.None) return SerachLoreLineText(target.SerachLoreLine);
                 switch (target.SerachQuestLine)
                 {
