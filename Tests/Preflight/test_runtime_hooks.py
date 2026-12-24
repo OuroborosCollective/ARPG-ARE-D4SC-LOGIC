@@ -56,6 +56,19 @@ class RuntimeHookTests(unittest.TestCase):
         button = _method_body(gather, "private void DrawWildwoodGatherHud(ArenaHudLayout layout)")
         self.assertIn("GUI.Button(layout.ContextActionRect", button)
 
+    def test_visible_action_buttons_keep_camera_gestures_off(self):
+        sources = _sources()
+        body = _method_body(sources[RUNTIME / "ArenaRuntime.cs"], "private void PollInputs()")
+        calls = len(re.findall(r"BlocksCameraGesture\(", body))
+        self.assertGreaterEqual(calls, 3)
+        self.assertEqual(calls, len(re.findall(r"BlocksActionHudCameraGesture\(layout,", body)),
+                         "a camera gesture path ignores the lantern and gather buttons")
+        lantern = _method_body(sources[RUNTIME / "LanternUpgradePresentation.cs"],
+                               "private bool BlocksActionHudCameraGesture(ArenaHudLayout layout, Vector2 point)")
+        for rect in ("ResourceLandShowsGatherHud", "layout.ContextActionRect", "LanternRecipeRect(layout, slot, count)",
+                     "LanternRestRect(layout)", "LanternUpgradeRect(layout)"):
+            self.assertIn(rect, lantern)
+
 
 if __name__ == "__main__":
     unittest.main()

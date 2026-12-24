@@ -79,9 +79,10 @@ namespace AreArpg.Core
 
         /// <summary>
         /// The plan without a layout, so a test can feed a fake ground: every walkable candidate (direction × distance,
-        /// centred on the entrance), sorted by ground height; the three lowest become trees, the three highest Hartfell
-        /// bushes, the middle three adits. Spots keep <see cref="GatherMinDistanceMm"/> from each other; a candidate that
-        /// crowds a chosen one is skipped. Deterministic for the same ground. Fewer spots when the ground allows fewer.
+        /// centred on the entrance), sorted by ground height; the three highest spaced candidates are reserved for Hartfell
+        /// bushes first (review #863), the rest fills from the bottom; the lowest third becomes trees, the middle adits.
+        /// Spots keep <see cref="GatherMinDistanceMm"/> from each other; a candidate that crowds a chosen one is
+        /// skipped. Deterministic for the same ground. Fewer spots when the ground allows fewer.
         /// </summary>
         internal static (int X, int Z, WildwoodGatherKind Kind)[] PlanGatherSpots(Func<long, long, bool> canStand,
             Func<long, long, long> height, int spawnX, int spawnZ)
@@ -95,17 +96,15 @@ namespace AreArpg.Core
                 }
             candidates.Sort((a, b) => a.Height != b.Height ? a.Height.CompareTo(b.Height) : a.X != b.X ? a.X.CompareTo(b.X) : a.Z.CompareTo(b.Z));
             int wanted = GatherSpotsPerKind * 3;
+            // Review #863: reserve the highest spaced candidates for Hartfell first; filling from the bottom afterwards can
+            // never drop the top bushes, and the lowest candidates still become the trees.
             var chosen = new List<(int X, int Z, long Height)>();
+            for (int n = candidates.Count - 1; n >= 0 && chosen.Count < GatherSpotsPerKind; n--)
+                if (!GatherSpotCrowded(candidates[n], chosen)) chosen.Add(candidates[n]);
             foreach (var c in candidates)
             {
-                bool crowded = false;
-                foreach (var o in chosen)
-                {
-                    long ddx = c.X - o.X, ddz = c.Z - o.Z;
-                    if (ddx * ddx + ddz * ddz < GatherMinDistanceMm * GatherMinDistanceMm) { crowded = true; break; }
-                }
-                if (!crowded) chosen.Add(c);
                 if (chosen.Count == wanted) break;
+                if (!chosen.Contains(c) && !GatherSpotCrowded(c, chosen)) chosen.Add(c);
             }
             chosen.Sort((a, b) => a.Height != b.Height ? a.Height.CompareTo(b.Height) : a.X != b.X ? a.X.CompareTo(b.X) : a.Z.CompareTo(b.Z));
             var plan = new (int X, int Z, WildwoodGatherKind Kind)[chosen.Count];
@@ -117,6 +116,16 @@ namespace AreArpg.Core
                 plan[i] = (chosen[i].X, chosen[i].Z, kind);
             }
             return plan;
+        }
+
+        private static bool GatherSpotCrowded((int X, int Z, long Height) c, List<(int X, int Z, long Height)> chosen)
+        {
+            foreach (var o in chosen)
+            {
+                long ddx = c.X - o.X, ddz = c.Z - o.Z;
+                if (ddx * ddx + ddz * ddz < GatherMinDistanceMm * GatherMinDistanceMm) return true;
+            }
+            return false;
         }
 
         /// <summary>Plans the deterministic spots and reapplies saved uses when resuming the same expedition.</summary>

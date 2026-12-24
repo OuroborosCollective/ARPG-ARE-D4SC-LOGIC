@@ -1663,3 +1663,14 @@ Holzfällen	Woodcutting
 Bergbau	Mining
 Hartfell pflücken	Pick Hartfell
 hier ist alles abgeerntet – an der Glockenlaterne rasten	Everything here is depleted – rest at the Bell Lantern.
+An der Glockenlaterne rasten	Rest at the Bell Lantern
+An der Glockenlaterne rasten (E)	Rest at the Bell Lantern (E)
+Flasche verbessern	Improve flask
+Die Flasche ist ausgebaut.	The flask is fully upgraded.
+Flasche {0}/{1}	Flask {0}/{1}
+Bernstein	Amber
+Raustein	Raustein
+Raustein-Scherben	Raustein shards
+Hartfell	Hartfell
+Hartfellleinen	Hartfell linen
+Hartfellleinen-Ummantelung	Hartfell linen wrapper

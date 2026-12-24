@@ -1271,7 +1271,8 @@ namespace AreArpg.UnityClient
                 if (!Application.isMobilePlatform && Input.mouseScrollDelta.y != 0f &&
                     layout.IsWithinSafeArea(Input.mousePosition) &&
                     !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false,
-                        nearNpc, campOpen, hasMastery, canTakeRation, canDonate))
+                        nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                    !BlocksActionHudCameraGesture(layout, layout.ToGuiTouch(Input.mousePosition)))
                     _cameraRig.ZoomSteps(Input.mouseScrollDelta.y);
                 PollMouseOrbit(layout);
                 _cameraRig.BeginTouchFrame();
@@ -1296,6 +1297,7 @@ namespace AreArpg.UnityClient
 
                 if (control == ArenaHudControl.None && touch.phase == TouchPhase.Began && insideSafeArea &&
                     !layout.BlocksCameraGesture(guiPoint, false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                    !BlocksActionHudCameraGesture(layout, guiPoint) &&
                     TryTapWorldTarget(touch.position, guiPoint))
                 {
                     if (_worldConversation != null) break;
@@ -1305,7 +1307,8 @@ namespace AreArpg.UnityClient
                 if (_cameraRig != null)
                     _cameraRig.ObserveTouch(touch.fingerId, touch.phase, guiPoint,
                         insideSafeArea && !layout.BlocksCameraGesture(guiPoint, false,
-                            nearNpc, campOpen, hasMastery, canTakeRation, canDonate));
+                            nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                        !BlocksActionHudCameraGesture(layout, guiPoint));
 
                 if (_game.CombatV2 && (touch.fingerId == _guardFinger || (control == ArenaHudControl.Skill2 && touch.phase == TouchPhase.Began)))
                 {
@@ -1336,7 +1339,8 @@ namespace AreArpg.UnityClient
                 ArenaHudControl clicked = layout.HitTest(layout.ToGuiTouch(Input.mousePosition), false,
                     nearNpc, campOpen, hasMastery, canTakeRation, canDonate);
                 if (clicked == ArenaHudControl.None &&
-                    !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate))
+                    !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                    !BlocksActionHudCameraGesture(layout, layout.ToGuiTouch(Input.mousePosition)))
                     TryTapWorldTarget(Input.mousePosition, layout.ToGuiTouch(Input.mousePosition));
                 if (_game.CombatV2 && clicked == ArenaHudControl.Skill2) _guardMouse = true;
                 else if (clicked != ArenaHudControl.Move) RouteHudControl(clicked);

@@ -38,6 +38,19 @@ namespace AreArpg.UnityClient
             return new Rect(action.x + slot * (width + 8f), action.y - 166f, width, 42f);
         }
 
+        /// <summary>Review #863: the lantern buttons and the gather button are drawn outside the static HUD, so a finger
+        /// that slides over them must not orbit the camera.</summary>
+        private bool BlocksActionHudCameraGesture(ArenaHudLayout layout, Vector2 point)
+        {
+            if (ResourceLandShowsGatherHud && layout.ContextActionRect.Contains(point)) return true;
+            if (!CanShowLanternAtHand) return false;
+            var crafting = _game.Progression.Crafting;
+            int count = 0;
+            for (int r = 0; r < 3; r++) if (FlaskRecipeOffered(crafting, r)) count++;
+            for (int slot = 0; slot < count; slot++) if (LanternRecipeRect(layout, slot, count).Contains(point)) return true;
+            return LanternRestRect(layout).Contains(point) || LanternUpgradeRect(layout).Contains(point);
+        }
+
         private static string MaterialCountText(MaterialKind kind, int count) =>
             UiText.T(HealingFlask.MaterialName(kind)) + " " + count;
 
@@ -131,8 +144,9 @@ namespace AreArpg.UnityClient
             if (crafting.TryUpgradeFlask())
             {
                 int level = crafting.FlaskLevel;
+                // Review #863: translate the template, then fill in the numbers; "Flasche 1/2" is never a table key.
                 SetMessage(() => string.Format(UiText.T("Flasche verbessert (Stufe {0}): {1}"), level,
-                    UiText.T(HealingFlask.ChargesLabel(crafting.FlaskCharges, crafting.FlaskCapacity))));
+                    string.Format(UiText.T("Flasche {0}/{1}"), crafting.FlaskCharges, crafting.FlaskCapacity)));
                 SaveCharacter();
             }
             else if (crafting.FlaskLevel >= HealingFlask.MaxLevel) SetMessage(() => UiText.T(HealingFlask.MaxLevelLabel));

@@ -13,6 +13,10 @@ PROPER_NAMES = ("Aschengrenze", "Aschenzoll", "Aschestraße", "Aschenchronik", "
                 "Mühlenpfad", "Ilyan", "Mara", "Dorn", "Orsel", "Serach", "Totenhain", "Aschenwacht")
 GATHER_KEYS = ("Holzfällen", "Bergbau", "Hartfell pflücken", "übrig:",
                "hier ist alles abgeerntet – an der Glockenlaterne rasten", "nichts gefunden", "Hier ist nichts mehr zu holen.")
+# Drawn through Core constants (HealingFlask labels and material names, the two rest labels) instead of literals.
+LANTERN_KEYS = ("An der Glockenlaterne rasten", "An der Glockenlaterne rasten (E)", "Flasche verbessern",
+                "Die Flasche ist ausgebaut.", "Flasche {0}/{1}", "Bernstein", "Raustein", "Raustein-Scherben",
+                "Hartfell", "Hartfellleinen", "Hartfellleinen-Ummantelung")
 
 
 def _table():
@@ -44,8 +48,8 @@ def _wrapped_keys():
 class UiTextTableTests(unittest.TestCase):
     def test_dynamic_gather_labels_and_messages_have_english_entries(self):
         table = _table()
-        self.assertEqual([], [key for key in GATHER_KEYS if key not in table],
-                         "dynamic Wildwood gather text falls back to German")
+        self.assertEqual([], [key for key in GATHER_KEYS + LANTERN_KEYS if key not in table],
+                         "dynamic Wildwood gather or lantern text falls back to German")
 
     def test_every_wrapped_menu_text_has_an_english_line(self):
         table, keys = _table(), _wrapped_keys()

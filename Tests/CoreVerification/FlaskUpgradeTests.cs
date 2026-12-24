@@ -201,9 +201,13 @@ internal static class FlaskUpgradeTests
             }
         }
         int wood = 0, ore = 0, hart = 0;
+        long hartTop = long.MinValue;
         foreach (var s in plan) { if (s.Kind == WildwoodGatherKind.Wood) wood++; else if (s.Kind == WildwoodGatherKind.Ore) ore++; else hart++; }
+        foreach (var s in plan) if (s.Kind == WildwoodGatherKind.Hartfell) hartTop = Math.Max(hartTop, s.X + s.Z);
         kinds = wood == 3 && ore == 3 && hart == 3;
         check(spaced && kinds, "flask-gather-plan-three-per-kind-and-spaced");
+        // Review #863: the highest walkable candidate of this terrain is (7071, 7071) × 84 m, x + z = 318792.
+        check(hartTop == 318792L, "flask-gather-plan-hartfell-from-the-highest-candidates");
         check(woodLow && hartHigh, "flask-gather-plan-trees-lowest-hartfell-highest");
         // Only a ring of open ground: the plan uses what the ground allows and never plans more than nine.
         var ring = ResourceLandExpedition.PlanGatherSpots((x, z) =>
