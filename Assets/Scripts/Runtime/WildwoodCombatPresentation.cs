@@ -151,7 +151,7 @@ namespace AreArpg.UnityClient
                 }
                 Vector3 ground = ResourceLandOffset + new Vector3(_resourceLand.EncounterX(i) * .001f,
                     _resourceLand.EncounterHeight(i) * .001f, _resourceLand.EncounterZ(i) * .001f);
-                ground.y = VisibleMansionFloor(ground.x, ground.z, ground.y);
+                ground.y = VisibleResourceFloor(ground.x, ground.z, ground.y);
                 if (view == null) view = BuildGuard(i, ground);
                 view.Root.gameObject.SetActive(true); view.From = view.To; view.To = ground + Vector3.up * .94f;
                 var step = view.To - view.From; step.y = 0;
@@ -295,30 +295,33 @@ namespace AreArpg.UnityClient
         }
 
         private bool WildwoodControlAt(ArenaHudLayout layout, Vector2 point) => _resourceLand != null &&
-            (layout.QuestTrackerRect.Contains(point) || (_resourceLand.ActiveEncounterIndex >= 0 &&
+            (layout.QuestTrackerRect.Contains(point) || ((ResourceHudVisible||_resourceLand.ActiveEncounterIndex >= 0) &&
                 (layout.SkillRect(0).Contains(point) || layout.DodgeRect.Contains(point))));
+
+        private string ResourceCombatText()
+        {
+            int active=_resourceLand.ActiveEncounterIndex;
+            if(active<0)
+            {
+                if(_wildwoodNotice!=null&&Time.unscaledTime<_wildwoodNoticeUntil)return _wildwoodNotice;
+                int nearest=_resourceLand.NearestEncounter();
+                if(nearest<0)return "";
+                var guard=_resourceLand.EncounterAt(nearest);
+                return UiText.T("Fährte · ")+UiText.T(guard.Name)+"\n"+ResourceBearing(guard.HomeX,guard.HomeZ);
+            }
+            var w=_resourceLand.EncounterAt(active);
+            string action=_resourceLand.EncounterWindup>0?UiText.T(" · Schlag kommt"):"";
+            return UiText.T(w.Name)+" · "+_resourceLand.EncounterHealth(active)+"/"+w.MaxHealth+action;
+        }
 
         private void DrawWildwoodCombat(ArenaHudLayout layout)
         {
-            int active = _resourceLand.ActiveEncounterIndex;
-            if (active < 0)
-            {
-                if (_wildwoodNotice != null && Time.unscaledTime < _wildwoodNoticeUntil) GUI.Box(layout.QuestTrackerRect, _wildwoodNotice);
-                else
-                {
-                    int nearest = _resourceLand.NearestEncounter();
-                    if (nearest >= 0)
-                    {
-                        var guard = _resourceLand.EncounterAt(nearest);
-                        GUI.Box(layout.QuestTrackerRect, UiText.T("Fährte · ") + UiText.T(guard.Name) + "\n" + ResourceBearing(guard.HomeX, guard.HomeZ));
-                    }
-                }
-                return;
-            }
-            var w = _resourceLand.EncounterAt(active);
-            string action = _resourceLand.EncounterWindup > 0 ? UiText.T(" · Schlag kommt") : "";
-            GUI.Box(layout.QuestTrackerRect, UiText.T(w.Name) + " · " + _resourceLand.EncounterHealth(active) + "/" + w.MaxHealth + action +
-                UiText.T("\nLeben ") + _resourceLand.ExpeditionHealth + "/" + _game.MaxPlayerHealth + UiText.T(" · Ausdauer ") + _resourceLand.ExpeditionStamina);
+            int active=_resourceLand.ActiveEncounterIndex;
+            string detail=ResourceCombatText();
+            if(active>=0)detail+=UiText.T("\nLeben ")+_resourceLand.ExpeditionHealth+"/"+_game.MaxPlayerHealth+
+                UiText.T(" · Ausdauer ")+_resourceLand.ExpeditionStamina;
+            if(!string.IsNullOrEmpty(detail))GUI.Box(layout.QuestTrackerRect,detail);
+            if(active<0)return;
             if (Application.isMobilePlatform)
             {
                 GUI.Box(layout.SkillRect(0), UiText.T("Schlagen"), GUI.skin.button);
@@ -333,6 +336,7 @@ namespace AreArpg.UnityClient
 
         private void ReleaseWildwoodViews()
         {
+            ReleaseResourceHud();
             SceneManager.sceneUnloaded -= WildwoodSceneUnloaded;
             if (_wildwoodRingMaterial != null) Destroy(_wildwoodRingMaterial);
             if (_wildwoodWickMaterial != null) Destroy(_wildwoodWickMaterial);

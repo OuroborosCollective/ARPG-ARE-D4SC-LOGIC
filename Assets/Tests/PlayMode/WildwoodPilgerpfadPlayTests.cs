@@ -45,6 +45,21 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(paving.normals.All(n => n.y > 0), "All walking surfaces face upwards.");
                 Assert.IsNotNull(art.GetComponent<MeshRenderer>().sharedMaterial.mainTexture);
                 Assert.IsEmpty(trail.GetComponentsInChildren<Collider>(true), "The paving never decides where the wanderer walks.");
+                var slate=Resources.Load<Material>("ARE/Borderland/RoughSlate");
+                Assert.IsNotNull(slate,"Reviewed world-space slate material is shipped");
+                var props=trail.Find(PathDressing.PilgrimHolder);
+                Assert.IsNotNull(props);
+                var actualMaterials=props.GetComponentsInChildren<MeshRenderer>().SelectMany(r=>r.sharedMaterials).Where(m=>m!=null).ToArray();
+                var palette=actualMaterials.Where(m=>m.mainTexture!=null&&m.mainTexture.name=="TEXTURE"&&
+                    (m.name=="WegStein"||m.name.StartsWith("BASIC MATERIAL",System.StringComparison.Ordinal))).ToArray();
+                Assert.IsEmpty(palette,"Decorative Wildwood stones must not show the vendor rainbow atlas");
+                var privateStone=Resources.Load<GameObject>("ARE/Visuals/WegPilgerstein1");
+                if(privateStone!=null)
+                {
+                    Assert.IsTrue(actualMaterials.Any(m=>m==slate),"Actual private stone renderer uses the reviewed world-space material");
+                    Assert.IsTrue(privateStone.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r=>r.sharedMaterials)
+                        .Any(m=>m!=null&&m.name=="WegStein"),"Never mutate the private source prefab");
+                }
                 EntryJourneyRuntimeTests.AssertOnlyDecorativeWildwoodMoonRays(trail);
             }
             finally

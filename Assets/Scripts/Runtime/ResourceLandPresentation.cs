@@ -165,8 +165,8 @@ namespace AreArpg.UnityClient
                 { _resourceBusy = true; StartCoroutine(EnterResourceLand()); }
                 return true;
             }
-            if (_resourceBusy) return true;
-            if (_resourceLand == null) return false;
+            if (_resourceBusy) { if(_resourceHudCanvas!=null)_resourceHudCanvas.enabled=false; return true; }
+            if (_resourceLand == null) { ReleaseResourceHud(); return false; }
             if (Input.GetKeyDown(KeyCode.Space)) QueueWildwoodStrike();
             if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) QueueWildwoodDodge();
 
@@ -181,6 +181,8 @@ namespace AreArpg.UnityClient
             {
                 HandleResourceLandZoom(layout, Input.mousePosition, Input.mouseScrollDelta.y);
                 HandleResourceLandOrbit(layout, Input.mousePosition, Input.GetMouseButtonDown(1), Input.GetMouseButton(1));
+                if(ResourceHudVisible&&Input.GetMouseButtonDown(0)&&layout.IsWithinSafeArea(Input.mousePosition))
+                    TryWildwoodTouch(layout,layout.ToGuiTouch(Input.mousePosition),TouchPhase.Began);
             }
             else _orbitMouseHeld = false;
             if (_cameraRig != null) _cameraRig.BeginTouchFrame();
@@ -220,6 +222,7 @@ namespace AreArpg.UnityClient
             FollowHeroLight();
             // The step of the last tick, not of this frame: the walk cycle holds between two ticks.
             AnimateActor(_hero, _resourceLand.Xmm - _resourcePreviousXmm, _resourceLand.Zmm - _resourcePreviousZmm);
+            RefreshResourceHud(layout);
             return true;
         }
 
@@ -471,6 +474,7 @@ namespace AreArpg.UnityClient
         private void CommitWildwoodEntry(ResourceLandExpedition layout, GameObject[] importedRoots, bool resuming)
         {
             RegisterResourceExterior(importedRoots);
+            CollectResourcePaving(importedRoots);
             // The boards were moved with their roots by the offset above; raycasts must see the new poses.
             if (_mansionBoards.Length > 0) Physics.SyncTransforms();
             float gateX = _game.PlayerXmm * .001f, gateZ = _game.PlayerZmm * .001f;
@@ -504,6 +508,7 @@ namespace AreArpg.UnityClient
             RefreshWorldSky();
             _atmosphere?.SyncWildwoodRegion(layout.UnderMansionRoof);
             _resourceBusy = false;
+            RefreshResourceHud(CurrentHudLayout());
         }
 
         /// <summary>
@@ -552,12 +557,9 @@ namespace AreArpg.UnityClient
                 Mathf.Lerp(_resourcePreviousXmm, _resourceLand.Xmm, alpha) * .001f,
                 1.05f + Mathf.Lerp(_resourcePreviousYmm, _resourceLand.Ymm, alpha) * .001f,
                 Mathf.Lerp(_resourcePreviousZmm, _resourceLand.Zmm, alpha) * .001f);
-            if (_resourceLand.InMansion)
-            {
-                Vector3 position = _hero.position;
-                position.y = 1.05f + VisibleMansionFloor(position.x, position.z, position.y - 1.05f);
-                _hero.position = position;
-            }
+            Vector3 position = _hero.position;
+            position.y = 1.05f + VisibleResourceFloor(position.x, position.z, position.y - 1.05f);
+            _hero.position = position;
             ApplyMansionDetail();
         }
 
@@ -608,6 +610,7 @@ namespace AreArpg.UnityClient
 
         private void ClearMansionBindings()
         {
+            ClearResourcePaving();
             _mansionEntrance = null;
             _mansionCandle = _mansionLanternkeeper = null;
             _mansionTraveler = _mansionBowl = _mansionGuestBook = null;
@@ -709,6 +712,20 @@ namespace AreArpg.UnityClient
             return new Rect(action.x, action.y - 68f, action.width, 62f);
         }
 
+        private string ResourceRouteText()
+        {
+            // Under the roof a straight-line bearing would point through walls; the way out leads back through the vestibule.
+            string approach = ResourceBearing(ResourceLandExpedition.MansionApproachXmm, ResourceLandExpedition.MansionApproachZmm);
+            string status = !_resourceLand.InMansion
+                ? string.Format(UiText.T("Ressourcenland · Wildwood\nHerrenhaus {0}\nDorfweg {1}"), approach, ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm))
+                : _resourceLand.UnderMansionRoof ? UiText.T("Herrenhaus · Halle\nAusgang durch die Vorhalle") : string.Format(UiText.T("Herrenhaus · Vorplatz\nAusgang {0}"), approach);
+            if (_resourceLand.InMansion && _resourceLand.MansionGuestCount > 0)
+                status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei:") + " " +
+                    _resourceLand.MansionFreedGuestCount + "/" + _resourceLand.MansionGuestCount +
+                    "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
+            return status;
+        }
+
         private bool DrawResourceLandHud(ArenaHudLayout layout)
         {
             if (_resourceSign != null && _resourceSign.TryGetComponent<TextMesh>(out var signText))
@@ -724,19 +741,13 @@ namespace AreArpg.UnityClient
             }
             if (_resourceLand != null)
             {
-                DrawWildwoodCombat(layout);
+                if(!ResourceHudVisible)DrawWildwoodCombat(layout);
                 DrawWildwoodGatherResult(layout);
-                // Under the roof a straight-line bearing would point through walls; the way out leads back through the vestibule.
-                string approach = ResourceBearing(ResourceLandExpedition.MansionApproachXmm, ResourceLandExpedition.MansionApproachZmm);
-                string status = !_resourceLand.InMansion
-                    ? string.Format(UiText.T("Ressourcenland · Wildwood\nHerrenhaus {0}\nDorfweg {1}"), approach, ResourceBearing(_resourceLand.ReturnXmm, _resourceLand.ReturnZmm))
-                    : _resourceLand.UnderMansionRoof ? UiText.T("Herrenhaus · Halle\nAusgang durch die Vorhalle") : string.Format(UiText.T("Herrenhaus · Vorplatz\nAusgang {0}"), approach);
-                if (_resourceLand.InMansion && _resourceLand.MansionGuestCount > 0)
-                    status = UiText.T("Herrenhaus") + "\n" + UiText.T("Gäste frei:") + " " +
-                        _resourceLand.MansionFreedGuestCount + "/" + _resourceLand.MansionGuestCount +
-                        "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
-                GUI.Box(layout.StatusPanelRect, status);
-                if (Application.isMobilePlatform) GUI.Box(layout.MoveRect, UiText.T("Bewegen"));
+                if(!ResourceHudVisible)
+                {
+                    GUI.Box(layout.StatusPanelRect,ResourceRouteText());
+                    if (Application.isMobilePlatform) GUI.Box(layout.MoveRect, UiText.T("Bewegen"));
+                }
                 if (CanTalkToMansionLanternkeeper &&
                     GUI.Button(MansionTalkRect(layout), UiText.T("Mit dem Laternenmeister sprechen")))
                     QueueMansionCandle();

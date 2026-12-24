@@ -78,6 +78,61 @@ namespace AreArpg.PlayMode.Tests
             return token;
         }
 
+        // Independent test ray against the same drawn triangles: this temporary measurement
+        // collider is never attached to the live Wildwood and never decides the Core's movement.
+        private static float MeasuredPavingTop(MeshFilter paving,Vector3 position,float terrain)
+        {
+            if(paving==null||paving.sharedMesh==null)return terrain;
+            var probe=new GameObject("QA_PavingMeasurement");
+            try
+            {
+                probe.transform.SetPositionAndRotation(paving.transform.position,paving.transform.rotation);
+                probe.transform.localScale=paving.transform.lossyScale;
+                var collider=probe.AddComponent<MeshCollider>();collider.sharedMesh=paving.sharedMesh;
+                Physics.SyncTransforms();
+                // At the exact endpoint of the road, float cancellation at the +2048 m
+                // scene offset can miss the triangle edge. Measure the actual adjacent
+                // 2-mm surface, not an arbitrary more distant decoration.
+                foreach(var offset in new[]{Vector2.zero,new Vector2(.002f,0),new Vector2(0,.002f),new Vector2(-.002f,0),new Vector2(0,-.002f)})
+                    if(collider.Raycast(new Ray(new Vector3(position.x+offset.x,terrain+2f,position.z+offset.y),Vector3.down),out var hit,3f))
+                        return Mathf.Max(hit.point.y,terrain);
+                return terrain;
+            }
+            finally{Object.DestroyImmediate(probe);}
+        }
+
+        [Test]
+        public void WildwoodEntryRoadCrossesHillOnAuthoredCentreline()
+        {
+            var input=Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood");
+            var authored=Resources.Load<GameObject>("ARE/Visuals/WildwoodPilgerpfad");
+            Assert.IsNotNull(input);
+            if(authored==null){Assert.IsFalse(PassiveArtVisuals.Has("WildwoodPilgerpfad"));return;}
+            var mesh=authored.GetComponentInChildren<MeshFilter>();
+            Assert.IsNotNull(mesh);Assert.IsTrue(mesh.sharedMesh.isReadable);
+            var vertices=mesh.sharedMesh.vertices;
+            var layout=new ResourceLandExpedition(input.bytes);
+            for(int i=1;i<24;i++)
+            {
+                Vector3 centre=mesh.transform.TransformPoint(vertices[i*3+1]);
+                long x=Mathf.RoundToInt(centre.x*1000),z=Mathf.RoundToInt(centre.z*1000);
+                Assert.IsTrue(layout.CanStand(x,z),"Authored road point "+i+" must be valid in the Core");
+                for(int tick=0;tick<15;tick++)
+                {
+                    long dx=x-layout.Xmm,dz=z-layout.Zmm;
+                    if(dx*dx+dz*dz<=350L*350)break;
+                    long scale=System.Math.Max(1L,System.Math.Max(System.Math.Abs(dx),System.Math.Abs(dz)));
+                    layout.Step(dx*10000/scale,dz*10000/scale,10000);
+                }
+                long ex=x-layout.Xmm,ez=z-layout.Zmm;
+                Assert.LessOrEqual(ex*ex+ez*ez,550L*550,"The actual fixed-step hero must reach road centre "+i);
+                var pos=new Vector3(layout.Xmm*.001f,layout.Ymm*.001f,layout.Zmm*.001f);
+                float top=MeasuredPavingTop(mesh,pos,pos.y);
+                Assert.That(top-pos.y,Is.InRange(.005f,.1801f),"Actual visible road covers the centreline and stays close to the deterministic terrain");
+            }
+            Assert.Greater(layout.Xmm-layout.ReturnXmm,14000,"The initial hill is crossed along the actual road, not one short move");
+        }
+
         [Test]
         public void WildwoodFixedTicksReplayAndRejectTheBoundary()
         {
@@ -490,6 +545,26 @@ namespace AreArpg.PlayMode.Tests
                     "The pilgrim paving lies on the loaded Wildwood exactly when its private art is provisioned.");
                 var excursion = (ResourceLandExpedition)Read(runtime, "_resourceLand");
                 var hero = (Transform)Read(runtime, "_hero");
+                if(pilgrimPaving!=null)
+                {
+                    var visiblePaving=pilgrimPaving.GetComponent<MeshFilter>();
+                    float top=MeasuredPavingTop(visiblePaving,hero.position,excursion.Ymm*.001f);
+                    Assert.Greater(top,excursion.Ymm*.001f+.02f,"At the actual spawn, the visible road is higher than the Core ground");
+                    Assert.AreEqual(top+1.05f,hero.position.y,.003f,"The visible hero stands on the paving, not sunk into it");
+                }
+                // Actual expedition UI, not the parked village's health/skills.
+                var expeditionHud=(Canvas)Read(runtime,"_resourceHudCanvas");
+                Assert.IsNotNull(expeditionHud,"The resource land must publish the retained HUD on entry");
+                Assert.IsTrue(expeditionHud.enabled);
+                Assert.IsFalse(((Canvas)Read(runtime,"_hudCanvas")).enabled,"Never show parked village state in the expedition");
+                var hp=expeditionHud.GetComponentsInChildren<UnityEngine.UI.Image>().Single(t=>t.name=="ExpeditionHealthFill");
+                var stamina=expeditionHud.GetComponentsInChildren<UnityEngine.UI.Image>().Single(t=>t.name=="ExpeditionStaminaFill");
+                Assert.AreEqual(Mathf.Clamp01((float)excursion.ExpeditionHealth/Mathf.Max(1,game.MaxPlayerHealth)),hp.fillAmount,.001f);
+                Assert.AreEqual(Mathf.Clamp01((float)excursion.ExpeditionStamina/CombatV2Rules.StaminaMax),stamina.fillAmount,.001f);
+                Assert.IsTrue(expeditionHud.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t=>t.name=="ExpeditionRoute"&&t.text.Length>0));
+                Assert.IsTrue(expeditionHud.GetComponentsInChildren<UnityEngine.UI.Image>().Any(t=>t.name=="ExpeditionStickKnob"));
+                Assert.IsTrue(expeditionHud.GetComponentsInChildren<UnityEngine.UI.Image>().Any(t=>t.name=="ExpeditionStrike"));
+                Assert.IsTrue(expeditionHud.GetComponentsInChildren<UnityEngine.UI.Image>().Any(t=>t.name=="ExpeditionDodge"));
                 // The camera keeps its village controls on the route: a right drag on free ground turns it, and the
                 // expedition's own panels are not free ground.
                 var rig = (ArenaCameraRig)Read(runtime, "_cameraRig");
@@ -544,7 +619,7 @@ namespace AreArpg.PlayMode.Tests
                     "The moon visibly keeps its course in the Wildwood");
                 Assert.Greater(excursion.Xmm, 5400);
                 Assert.Greater(hero.position.x, before.x + .6f);
-                Assert.AreEqual(1.05f + excursion.Ymm * .001f, hero.position.y, .003f);
+                Assert.AreEqual(1.05f+MeasuredPavingTop(pilgrimPaving!=null?pilgrimPaving.GetComponent<MeshFilter>():null,hero.position,excursion.Ymm*.001f),hero.position.y,.003f);
                 Assert.AreEqual(tick, game.CurrentTick, "Exploration leaves the ordinary story checkpoint parked.");
                 string moved = SavedRoute(runtime, parked);
                 Assert.AreNotEqual(atSpawn, moved);
@@ -559,6 +634,8 @@ namespace AreArpg.PlayMode.Tests
                     yield return null;
                 Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
                 Assert.AreEqual(village, SceneManager.GetActiveScene());
+                Assert.IsTrue(expeditionHud==null||!expeditionHud.isActiveAndEnabled,"No expedition HUD after return");
+                Assert.IsTrue(((Canvas)Read(runtime,"_hudCanvas")).enabled,"The original village HUD returns");
                 Assert.AreEqual(originalFog, RenderSettings.fog);
                 Assert.AreEqual(originalPost, post != null && post.renderPostProcessing);
                 Assert.AreSame(game, Read(runtime, "_game"));
