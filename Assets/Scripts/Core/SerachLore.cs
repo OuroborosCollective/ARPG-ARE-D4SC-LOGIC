@@ -370,7 +370,7 @@ namespace AreArpg.Core
         {
             var archive = Social.Forge?.Archive;
             if (archive == null) return true;
-            if (!new SerachHistory().Replay(this, archive, true)) return false;
+            if (!new SerachHistory().Replay(this, archive, false)) return false;
             var serach = archive.Get(SerachLore.Speaker);
             bool met = false, warned = false;
             int seen = 0;

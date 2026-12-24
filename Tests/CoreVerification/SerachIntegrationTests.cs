@@ -23,6 +23,7 @@ internal static class SerachIntegrationTests
         string completed = SerachEmberTests.Playthrough(check, accepted, "integration-good",
             new[] { Speak, Speak, Speak }, false, false);
 
+        HistoryAfterQuest(completed, check);
         OldSavesStayByteIdentical(check, meeting, accepted);
         var baseline = Load(completed);
         check(baseline.SerachQuestStatus == "completed" && baseline.SerachEnding == SerachQuestEnding.Good &&
@@ -214,6 +215,47 @@ internal static class SerachIntegrationTests
             "serach-integration-the-flame-decision-joins-the-world-hash");
         check(World(flameCarry).ComputeWorldHash() != World(flamePreserve).ComputeWorldHash(),
             "serach-integration-different-flame-decisions-are-distinct-world-hashes");
+    }
+
+    private static void HistoryAfterQuest(string completed, Action<bool, string> check)
+    {
+        var world = World(completed);
+        bool At(long z, SerachLead lead) => CourtTests.WalkTo(world, 0, z, 1800) && world.TryFollowSerachLead(lead);
+        bool Return() => CourtTests.WalkTo(world, CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 1800);
+        check(At(30000, SerachLead.Ledger) && At(40000, SerachLead.Nights) && At(24000, SerachLead.Tablets),
+            "vey-walk-three-sources");
+        check(Return() && !world.TryFollowSerachLead(SerachLead.Forgive) &&
+            world.TryAnswerSerachLore(SerachLoreLine.Topics, SerachLoreAnswer.AskKnow, out _) &&
+            world.TryFollowSerachLead(SerachLead.Family), "vey-family-after-warning-and-deeds");
+        int trust = world.Progression.SerachTrust;
+        check(trust > 0 && !world.TryFollowSerachLead(SerachLead.Family) && world.Progression.SerachTrust == trust &&
+            !world.Progression.IsSerachFriend, "vey-trust-once-not-friendship");
+        check(world.TryFollowSerachLead(SerachLead.Confess) && world.TryFollowSerachLead(SerachLead.Forgive) &&
+            !world.TryFollowSerachLead(SerachLead.Condemn) && world.Progression.IsSerachFriend, "vey-earned-friendship");
+        string before = world.Progression.SaveString();
+        foreach (var choice in new[] { SerachLead.Preserve, SerachLead.Extinguish, SerachLead.Carry })
+        {
+            world = World(before);
+            check(Return() && world.TryFollowSerachLead(choice) && world.Progression.SerachPerson.IsDefault &&
+                !world.TryFollowSerachLead(choice) && !world.TryFollowSerachLead(SerachLead.Office), "vey-choice-independent-" + choice);
+            string chosen = world.Progression.SaveString();
+            check(world.TryFollowSerachLead(SerachLead.Stay) && !world.TryFollowSerachLead(SerachLead.Free) &&
+                Load(world.Progression.SaveString()).SerachPerson.IsDefault, "vey-stay-" + choice);
+            world = World(chosen);
+            check(Return() && world.TryFollowSerachLead(SerachLead.Free) && world.Progression.SerachPerson == HumanAlive &&
+                !world.Progression.HoldsWickwardenOffice, "vey-alive-without-office-" + choice);
+            string human = world.Progression.SaveString();
+            check(world.TryFollowSerachLead(SerachLead.Spare) && world.TryFollowSerachLead(SerachLead.Office) &&
+                !world.TryFollowSerachLead(SerachLead.Slay) && !world.TryFollowSerachLead(SerachLead.RedOffer) &&
+                Load(world.Progression.SaveString()).HoldsWickwardenOffice, "vey-office-" + choice);
+            world = World(human);
+            check(Return() && world.TryFollowSerachLead(SerachLead.Slay) && !world.CanSpeakToSerach &&
+                !world.TryFollowSerachLead(SerachLead.Office) && world.TryFollowSerachLead(SerachLead.RedOffer) &&
+                world.TryFollowSerachLead(SerachLead.RedAccept), "vey-red-offer-" + choice);
+            var dead = Load(world.Progression.SaveString());
+            check(dead.AcceptedRedInvitation && dead.SerachPerson == HumanDead && dead.IsSerachFriend &&
+                dead.SerachEnding == SerachQuestEnding.Good && dead.SerachTrust == trust, "vey-identity-retained-" + choice);
+        }
     }
 
     private static string MeetingOnly()

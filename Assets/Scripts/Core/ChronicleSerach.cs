@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using AshenCrypt.MemoryForge;
 
 namespace AreArpg.Core
@@ -24,7 +23,7 @@ namespace AreArpg.Core
         internal bool BellDecided => Has(SerachLead.Ring) || Has(SerachLead.Shatter) || Has(SerachLead.Silence);
         internal static bool Spoken(SerachLead a) => a >= SerachLead.Family && a <= SerachLead.Office && a != SerachLead.Slay;
         internal static int Trust(SerachLead a, int names) => a == SerachLead.Family ? names * 500 : 0;
-        internal static string Key(SerachLead a) => Prefix + a.ToString();
+        internal static string Key(SerachLead a) => Prefix + a.ToString().ToLowerInvariant();
         internal static SerachFlameChoice Flame(SerachLead a) =>
             a == SerachLead.Preserve ? SerachFlameChoice.Preserve :
             a == SerachLead.Extinguish ? SerachFlameChoice.Extinguish :
@@ -65,28 +64,31 @@ namespace AreArpg.Core
         internal bool Replay(CharacterProgression p, MemoryArchive archive, bool validate)
         {
             bool warned = false, completed = false;
+            int names = 0;
             var mind = archive.Get(SerachLore.Speaker);
             foreach (var ev in archive.Events)
             {
+                if (ev.Kind == MemoryKind.Quest && ev.Target == SerachLore.Speaker &&
+                    ev.Context.StartsWith("serach.name.spoken.", StringComparison.Ordinal)) ++names;
                 if (ev.Context == SerachLore.WarningContext) warned = true;
                 if (ev.Kind == MemoryKind.Quest && ev.Target == SerachLore.Speaker &&
                     ev.Context.StartsWith("serach.quest.completed.", StringComparison.Ordinal)) completed = true;
                 if (ev.Context == SerachLore.QueenContext && !Has(SerachLead.Chronicle)) return false;
                 if (!ev.Context.StartsWith(Prefix, StringComparison.Ordinal)) continue;
-                if (!Enum.TryParse(ev.Context.Substring(Prefix.Length), false, out SerachLead a) ||
-                    !Allowed(a, warned, completed, p.HeroHasSeenBellGuard, p.SawBellTower) || Key(a) != ev.Context) return false;
+                if (!Enum.TryParse(ev.Context.Substring(Prefix.Length), true, out SerachLead a) ||
+                    !Allowed(a, warned, completed, !validate || p.HeroHasSeenBellGuard, !validate || p.SawBellTower) || Key(a) != ev.Context) return false;
                 bool spoken = Spoken(a);
                 if (ev.Actor != "player" || !ev.Essential || ev.Importance != SerachLore.TopicImportance ||
                     ev.CauseEventId.HasValue || ev.Target != (spoken ? SerachLore.Speaker : "player") ||
                     ev.Kind != (spoken ? MemoryKind.SemanticClaim : MemoryKind.Visit)) return false;
                 if (spoken ? mind?.Knowledge(ev.Id)?.Origin != KnowledgeOrigin.Self : mind?.Knowledge(ev.Id) != null) return false;
                 for (int i = 0; i < 8; ++i)
-                    if (ev.Impact[(RelationshipAxis)i] != ((RelationshipAxis)i == RelationshipAxis.Trust ? Trust(a, p.SerachNamesPreserved) : 0)) return false;
+                    if (ev.Impact[(RelationshipAxis)i] != ((RelationshipAxis)i == RelationshipAxis.Trust ? Trust(a, names) : 0)) return false;
                 if (validate && Flame(a) != SerachFlameChoice.None && p.SerachFlame.Choice != Flame(a)) return false;
                 _seen |= 1UL << (int)a;
             }
             if (!validate) return true;
-            if (Has(SerachLead.Family) && p.SerachEnding == SerachQuestEnding.None) return false;
+            if (Has(SerachLead.Family) && (p.SerachEnding == SerachQuestEnding.None || names != p.SerachNamesPreserved)) return false;
             if (Has(SerachLead.Free)) return p.SerachPerson.Role == SerachRole.Human &&
                 (p.SerachPerson.Life == SerachLife.Dead) == Has(SerachLead.Slay);
             return !Chosen || p.SerachPerson.IsDefault;
