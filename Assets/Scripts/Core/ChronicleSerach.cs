@@ -126,6 +126,8 @@ namespace AreArpg.Core
 
     public sealed partial class ArenaSimulation
     {
+        public bool BellSheltersHero => InCourt && PlayerZmm >= CourtLayout.BellCourtZmm &&
+            Progression.Bell == BellState.Ringing;
         public const long ChronicleX = 0, ChronicleZ = 47000;
         public bool CanReadBurntChronicle => InCourt && !GameOver && Near(ChronicleX, ChronicleZ, NpcInteractionRadiusMm);
 
@@ -143,9 +145,11 @@ namespace AreArpg.Core
                     x = city.GateX; z = city.GateZ; break;
                 case SerachLead.Throne:
                     if (!InImmergruenCastle) return false;
-                    x = JourneyGeometry.ReturnX; z = JourneyGeometry.ReturnZ; break;
+                    var throne = (JourneyGeometry as ImmergruenLayout)?.Map.FindPoi("throne");
+                    if (throne == null) return false;
+                    x = throne.Xmm; z = throne.Zmm - 2500; break;
                 case SerachLead.Cast:
-                    if (InsidePlace != VillagePlace.Smithy) return false;
+                    if (!IsVillage || InsidePlace != VillagePlace.Smithy) return false;
                     x = VillageEconomyLayout.StandXmm(VillageSpot.Smithy);
                     z = VillageEconomyLayout.StandZmm(VillageSpot.Smithy); break;
                 default:
@@ -167,6 +171,7 @@ namespace AreArpg.Core
             bool dialogue = a >= SerachLead.Family && a <= SerachLead.Office;
             if (dialogue && (!CanSpeakToSerach || SerachQuestOpening != SerachQuestLine.None)) return false;
             if (a >= SerachLead.Family && a <= SerachLead.Free && !Progression.SerachPerson.IsDefault) return false;
+            if (a == SerachLead.RedOffer && Progression.SerachPerson.Life != SerachLife.Dead) return false;
             if (SerachHistory.Flame(a) != SerachFlameChoice.None && !Progression.SerachFlame.IsDefault) return false;
             return Progression.Vey.Allowed(a, dialogue && Progression.SerachRemembers(SerachLore.WarningContext),
                 dialogue && Progression.SerachEnding != SerachQuestEnding.None, Progression.HeroHasSeenBellGuard, Progression.SawBellTower);

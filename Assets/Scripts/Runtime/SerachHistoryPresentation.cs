@@ -111,6 +111,7 @@ namespace AreArpg.UnityClient
         {
             switch (a)
             {
+                case SerachLead.Office: return "Serach lebt. Nimmst du das Amt des Dochtwächters an?";
                 case SerachLead.Chronicle: return "Zwischen kalten Kerzenstümpfen liegt ein aufgeschlagenes Buch. Die Ränder sind verkohlt. Einige Zeilen haben das Feuer überstanden.";
                 case SerachLead.Forgive: return "Serach hat die Erinnerungen der drei Wächter geopfert. Wie antwortest du ihm?";
                 case SerachLead.Preserve: return "Diese Wahl bindet die Flamme endgültig. Über Serachs Leben und das Amt entscheidest du gesondert.";
@@ -127,13 +128,13 @@ namespace AreArpg.UnityClient
         {
             foreach (var a in HistoryLeads)
             {
-                if (LeadGroup(a) != a || a >= SerachLead.Family && a <= SerachLead.Office) continue;
+                if (LeadGroup(a) != a || a >= SerachLead.Family && a < SerachLead.Office) continue;
                 if (!_game.TryLocateSerachLead(a, out long x, out long z))
                 {
                     if (a != SerachLead.Chronicle || !_game.CanReadBurntChronicle) continue;
                     x = ArenaSimulation.ChronicleX; z = ArenaSimulation.ChronicleZ;
                 }
-                string title = a == SerachLead.Ring ? "Glocke" : a == SerachLead.ReleaseGuard ? "Letzter Eid" :
+                string title = a == SerachLead.Office ? "Amt übernehmen" : a == SerachLead.Ring ? "Glocke" : a == SerachLead.ReleaseGuard ? "Letzter Eid" :
                     a == SerachLead.Throne ? "Kronenstein" : LeadLabel(a);
                 AddWorldTarget(WorldTargetKind.History, (int)a, x, z, title, 1.1f);
             }
@@ -144,7 +145,7 @@ namespace AreArpg.UnityClient
             if (target.Kind == WorldTargetKind.History) target.Lead = (SerachLead)target.Id;
             if (target.Kind != WorldTargetKind.Serach || target.SerachQuestLine != SerachQuestLine.None) return;
             foreach (var a in HistoryLeads)
-                if (a >= SerachLead.Family && a <= SerachLead.Office && _game.TryLocateSerachLead(a, out _, out _))
+                if (a >= SerachLead.Family && a < SerachLead.Office && _game.TryLocateSerachLead(a, out _, out _))
                 {
                     target.Lead = LeadGroup(a);
                     return;

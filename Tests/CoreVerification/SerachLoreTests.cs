@@ -28,6 +28,7 @@ internal static class SerachLoreTests
         RecognisedCourtChain(portal, check);
         WrongKnowledgeSources(warned, check);
         ChronicleSource(warned, check);
+        BellAndGuard(portal, check);
         TrustProjection(warned, check);
         RejectedSaves(warned, check);
         LegacySavesUnchanged(check);
@@ -424,6 +425,41 @@ internal static class SerachLoreTests
         check(LivingChronicle.VisibleToPlayer(everything.Progression).All(e => e.SourceNpcId != SerachLore.Speaker &&
             !everything.Progression.Social.Forge.Archive.Events[(int)e.EventId - 1].Context.StartsWith(SerachLore.TopicPrefix, StringComparison.Ordinal)),
             "serach-wrong-source-serachs-memory-is-not-the-players-chronicle");
+    }
+
+    private static void BellAndGuard(string portal, Action<bool, string> check)
+    {
+        var world = World(portal);
+        check(CourtTests.WalkTo(world, 0, 40000, 1800) && world.TryFollowSerachLead(SerachLead.Nights),
+            "vey-read-order-book");
+        check(CourtTests.WalkTo(world, 0, 49000, 1500) && !world.TryFollowSerachLead(SerachLead.Clapper),
+            "vey-clapper-needs-the-tower");
+        check(CourtTests.WalkTo(world, 0, 57000, 1500) && !world.TryFollowSerachLead(SerachLead.Oath) &&
+            world.ReadWorldTrace(6).Accepted && world.TryFollowSerachLead(SerachLead.Oath) &&
+            world.TryFollowSerachLead(SerachLead.ReleaseGuard) && !world.TryFollowSerachLead(SerachLead.RenewGuard),
+            "vey-oath-needs-last-watch-and-is-exclusive");
+        check(CourtTests.WalkTo(world, 0, 59000, 1500) && world.ReadWorldTrace(7).Accepted &&
+            !world.TryFollowSerachLead(SerachLead.Ring), "vey-no-free-bell");
+        check(CourtTests.WalkTo(world, 0, 49000, 1500) && world.TryFollowSerachLead(SerachLead.Clapper) &&
+            !world.TryFollowSerachLead(SerachLead.Cast), "vey-cast-only-in-smithy");
+        // Fixture for the smithy receipt; no village resources are minted in this test.
+        var forge = world.Progression.Social.Forge;
+        forge.Archive.Append(MemoryKind.Visit, "player", "player", forge.ProcessedTicks, SerachLore.TopicImportance,
+            true, "ashen.vey.cast", new RelationshipChange());
+        string prepared = world.Progression.SaveString();
+        foreach (var choice in new[] { SerachLead.Ring, SerachLead.Silence, SerachLead.Shatter })
+        {
+            var branch = World(prepared);
+            var expected = choice == SerachLead.Ring ? BellState.Ringing :
+                choice == SerachLead.Shatter ? BellState.Broken : BellState.Silent;
+            check(CourtTests.WalkTo(branch, 0, 59000, 1800) && branch.TryFollowSerachLead(choice) &&
+                !branch.TryFollowSerachLead(SerachLead.Ring) && !branch.TryFollowSerachLead(SerachLead.Shatter) &&
+                !branch.TryFollowSerachLead(SerachLead.Silence), "vey-tower-exclusive-" + choice);
+            check(branch.BellSheltersHero == (expected == BellState.Ringing) &&
+                Load(branch.Progression.SaveString()).Bell == expected &&
+                branch.Progression.SerachFlame.IsDefault && !branch.Progression.SerachFirstMeeting,
+                "vey-local-bell-independent-" + choice);
+        }
     }
 
     private static void ChronicleSource(string warned, Action<bool, string> check)

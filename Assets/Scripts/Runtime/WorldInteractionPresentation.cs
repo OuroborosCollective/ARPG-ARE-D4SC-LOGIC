@@ -400,6 +400,13 @@ namespace AreArpg.UnityClient
                 if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLoreLine == SerachLoreLine.None &&
                     _game.Progression.SerachQuestStatus == "completed")
                 {
+                    var hero = _game.Progression;
+                    if (hero.HasSerachLead(SerachLead.Spare))
+                        return hero.IsSerachFriend ? "Bleib ein wenig, Freund. Heute habe ich zum ersten Mal wieder die Kälte gespürt." :
+                            "Heute Morgen sah ich meinen Atem. Ich darf weiterleben.";
+                    if (hero.HasSerachLead(SerachLead.Stay))
+                        return hero.IsSerachFriend ? "Willkommen zurück, Freund. Ich halte noch immer Wache." :
+                            "Ich bleibe am Pilgerweg. Die Wache ist meine.";
                     string completedLine = SerachQuestText(SerachLore.CompletedLineKey(_game.Progression.SerachEnding));
                     if (!string.IsNullOrEmpty(completedLine)) return completedLine;
                 }

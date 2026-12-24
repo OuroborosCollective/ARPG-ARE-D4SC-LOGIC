@@ -34,6 +34,7 @@ internal static class ImmergruenCastleTests
         require(refused, "castle-map-needs-the-city-map");
 
         var maps = cityOnly.WithCastle(castle);
+        RememberAtThrone(maps, require);
         var town = EnterCity(maps);
         if (town == null) { require(false, "castle-fixture-enters-the-city"); return; }
         require(town.JourneyPassage == 0 && !town.InImmergruenCastle && town.CurrentAreaId == 14, "castle-leaves-the-city-arrival-as-it-was");
@@ -106,6 +107,29 @@ internal static class ImmergruenCastleTests
         require(guest.ImmergruenNight && !guest.ImmergruenCurfew && guest.CurfewActions().Length == 0 && guest.JourneyPassage == -1, "castle-holds-no-curfew-inside-and-lets-him-out");
         var late = guest.TryTraversePassage();
         require(late != null && !late.InImmergruenCastle && late.ImmergruenNight && late.ImmergruenCurfew && late.CurfewActions().Length > 0, "castle-curfew-waits-in-the-streets");
+    }
+
+    private static void RememberAtThrone(JourneyMapCatalog maps, Action<bool, string> require)
+    {
+        var road = JourneyPilotTests.Enter(maps);
+        ImmergruenTests.ToTheRoadsEnd(road);
+        require(!road.TryFollowSerachLead(SerachLead.Schlot), "vey-road-does-not-invent-the-book");
+        // Seed the earlier court visit; the actual reading is exercised in SerachLoreTests.
+        road.Progression.Social.EnableForge();
+        var forge = road.Progression.Social.Forge;
+        forge.Archive.Append(AshenCrypt.MemoryForge.MemoryKind.Visit, "player", "player", forge.ProcessedTicks,
+            SerachLore.TopicImportance, true, "ashen.vey.chronicle", new AshenCrypt.MemoryForge.RelationshipChange());
+        require(road.TryFollowSerachLead(SerachLead.Schlot) && road.Progression.HeroMemory == HeroMemoryState.Fragmented,
+            "vey-road-remembers-place-only");
+        var town = road.TryTraversePassage();
+        JourneyPilotTests.Walk(town, GateX, GateZ, false);
+        require(town.TryFollowSerachLead(SerachLead.Voice) && town.Progression.HeroMemory == HeroMemoryState.Fragmented &&
+            !town.TryFollowSerachLead(SerachLead.Throne), "vey-voice-does-not-reveal-the-king");
+        var hall = town.TryTraversePassage();
+        require(!hall.TryFollowSerachLead(SerachLead.Throne), "vey-arrival-is-not-the-throne");
+        JourneyPilotTests.Walk(hall, 0, 2500, false);
+        require(hall.TryFollowSerachLead(SerachLead.Throne) && hall.Progression.HeroMemory == HeroMemoryState.Awakening &&
+            !hall.TryFollowSerachLead(SerachLead.Throne), "vey-throne-requires-the-ordered-chain");
     }
 
     private static ArenaSimulation EnterCity(JourneyMapCatalog maps)

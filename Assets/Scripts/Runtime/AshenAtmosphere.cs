@@ -226,8 +226,15 @@ namespace AreArpg.UnityClient
             _character.Play(); CharacterLinesStarted++;
         }
 
+        private bool _bellShelter;
+
         public void ObserveTick(ArenaSimulation game, long oldX, long oldZ, int oldHealth)
         {
+            if (_bellShelter != game.BellSheltersHero)
+            {
+                _bellShelter = game.BellSheltersHero;
+                if (_ash != null && _dust != null) RefreshRegionParticles();
+            }
             if (game.GameOver) { CancelSpeech(); StopCharacter(); return; }
             if (_speaker >= 0 && _speaker < 3)
             {
@@ -575,7 +582,7 @@ namespace AreArpg.UnityClient
             // 2026-11-24 adds fog that lies on the ground of the village and the road: wide, cold banks at knee height.
             bool snow = _act >= 2 && _act <= 4;
             bool groundFog = _act == 2 || _act == 3 || _act == 8;
-            bool showAsh = snow || forest || _act == 10 || rift;
+            bool showAsh = !_bellShelter && (snow || forest || _act == 10 || rift);
             bool showMist = (forest && !_mansionInterior) || mill || crypt || groundFog;
 
             var ash = _ash.main;

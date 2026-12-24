@@ -108,7 +108,10 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(WalkCourt(ArenaSimulation.ChronicleX, ArenaSimulation.ChronicleZ, 500, 720));
                 TapWorldLabel("History", (int)SerachLead.Chronicle);
                 Assert.IsFalse(Game.Progression.HeroKnowsAshQueenName);
-                SelectSerachAnswer("Chronik lesen"); TickOnce();
+                SelectSerachAnswer("Chronik lesen");
+                Assert.IsFalse((bool)typeof(ArenaRuntime).GetProperty("SimulationPaused", Flags).GetValue(_runtime),
+                    "The pending read must be able to consume one fixed tick.");
+                TickOnce();
                 Assert.IsTrue(Game.Progression.HeroKnowsAshQueenName);
                 StringAssert.Contains("Aschekönigin", SerachDialogueLine());
                 SelectSerachAnswer("Verlassen");
