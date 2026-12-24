@@ -6441,3 +6441,7 @@ PR #864 (https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/864), C
 #### Offen
 
 PR #864 bleibt bis zum Dokumentationscommit und den zugehörigen finalen PR-Gates offen. Der Nutzer hat Merge angefordert; erst nach aktuellem Readback des finalen Heads und grünen Pflichtchecks integrieren. Keine Google-Play-/Android- oder Pallisade-Runtime-Aussage.
+
+### 2026-12-24 · Serachs Chronik und Folgeentscheidungen · PR #866
+
+[Prüfbericht](../serach-180-20261224/acceptance.md) zur Revision `f9850646225d7e8ce974609af87fe6ad61e0f74d`. 37.147 Core-Assertions und Guard grün. Privater Logbuchschlüssel `20261224-serach-180-chronik-pr866`. Die PlayMode-Abnahme am finalen PR-Head und die Sichtkontrolle des privaten Buchs getrennt nachhalten.
