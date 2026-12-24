@@ -21,7 +21,7 @@ namespace AreArpg.UnityClient
 
         /// <summary>True while the arrival scene owns input and pauses the simulation.</summary>
         public bool SceneOpen { get { return _sceneActive; } }
-        private bool SimulationPaused { get { return MenuOpen || _sceneActive ||
+        private bool SimulationPaused { get { return MenuOpen || _sceneActive || RavenFilmOpen ||
             _worldConversation != null && !((_worldConversation.Kind == WorldTargetKind.Serach || _worldConversation.Lead.HasValue) && _pendingWorldInteraction != null); } }
         /// <summary>Index of the line on screen, for checks; -1 when no scene plays.</summary>
         public int SceneLineIndex { get { return _sceneActive ? _sceneIndex : -1; } }
@@ -82,7 +82,7 @@ namespace AreArpg.UnityClient
         }
 
         /// <summary>The IMGUI layer (journal, choices, subtitles) draws only outside menus, defeat and the arrival scene.</summary>
-        private bool ImguiLayerVisible { get { return _game != null && !_storageFault && !MenuOpen && !_game.GameOver && !_sceneActive; } }
+        private bool ImguiLayerVisible { get { return _game != null && !_storageFault && !MenuOpen && !_game.GameOver && !_sceneActive && !RavenFilmOpen; } }
 
         private void ShowSceneTexts()
         {

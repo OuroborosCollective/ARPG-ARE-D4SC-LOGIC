@@ -475,6 +475,12 @@ internal static class SerachLoreTests
         if (returnCourt == null || !returnCourt.InCourt) throw new Exception("vey return passage unavailable");
         string prepared = returnCourt.Progression.SaveString();
         check(Load(prepared).HasSerachLead(SerachLead.Cast), "vey-real-cast-persisted-after-return");
+        check(!returnCourt.Progression.RavenProtectionEligible && !returnCourt.TryFollowRavenLead(RavenLead.Guide),
+            "raven-refuge-undecided-bell-is-not-a-decision");
+        var forged = World(prepared).Progression;
+        forged.Social.Forge.Archive.Append(MemoryKind.Visit,"player","player",forged.Social.Forge.ProcessedTicks,
+            SerachLore.TopicImportance,true,RavenHistory.Key(RavenLead.Guide),new RelationshipChange());
+        check(!CharacterProgression.TryLoad(forged.SaveString(),out _),"raven-refuge-forged-guide-before-terminal-choice-rejected");
         foreach (var choice in new[] { SerachLead.Ring, SerachLead.Silence, SerachLead.Shatter })
         {
             var branch = World(prepared);
@@ -487,7 +493,56 @@ internal static class SerachLoreTests
                 Load(branch.Progression.SaveString()).Bell == expected &&
                 branch.Progression.SerachFlame.IsDefault && !branch.Progression.SerachFirstMeeting,
                 "vey-local-bell-independent-" + choice);
+            RavenRefugeRoute(branch, choice, check);
         }
+    }
+
+    private static void RavenRefugeRoute(ArenaSimulation world, SerachLead bell, Action<bool, string> check)
+    {
+        bool eligible = bell != SerachLead.Ring;
+        check(world.Progression.RavenProtectionEligible == eligible &&
+              !world.Progression.RavenRefugeOpen && !world.Progression.RavenRefugeVisited,
+            "raven-refuge-terminal-unprotected-only-" + bell);
+        check(CourtTests.WalkTo(world, RavenRefuge.GuideX, RavenRefuge.GuideZ, 1800), "raven-refuge-guide-reachable-" + bell);
+        check(world.TryFollowRavenLead(RavenLead.Guide) == eligible, "raven-refuge-guide-gate-" + bell);
+        if (!eligible) return;
+        check(!world.TryFollowRavenLead(RavenLead.Guide) && !world.TryFollowRavenLead(RavenLead.Dream),
+            "raven-refuge-guide-once-and-no-skipped-ritual-" + bell);
+        check(CourtTests.WalkTo(world, RavenRefuge.DeathX, RavenRefuge.DeathZ, 1800) &&
+              !world.TryFollowRavenLead(RavenLead.Death), "raven-refuge-wrong-order-harmless-" + bell);
+        check(CourtTests.WalkTo(world, RavenRefuge.LifeX, RavenRefuge.LifeZ, 1800) &&
+              world.TryFollowRavenLead(RavenLead.Life) && !world.TryFollowRavenLead(RavenLead.Life),
+            "raven-refuge-real-life-sign-once-" + bell);
+        check(CourtTests.WalkTo(world, RavenRefuge.DeathX, RavenRefuge.DeathZ, 1800) &&
+              world.TryFollowRavenLead(RavenLead.Death), "raven-refuge-real-death-sign-" + bell);
+        check(CourtTests.WalkTo(world, RavenRefuge.DreamX, RavenRefuge.DreamZ, 1800) &&
+              world.TryFollowRavenLead(RavenLead.Dream) && !world.Progression.RavenRefugeOpen,
+            "raven-refuge-real-dream-sign-still-needs-opening-" + bell);
+        check(CourtTests.WalkTo(world, RavenRefuge.DoorX, RavenRefuge.DoorZ, 1800) &&
+              world.TryFollowRavenLead(RavenLead.Open) && world.Progression.RavenRefugeOpen,
+            "raven-refuge-open-real-hidden-plate-" + bell);
+        check(world.AtRavenRefugeDoor, "raven-refuge-entry-in-reach-" + bell);
+        var inside = world.TryTraversePassage();
+        if (inside == null) throw new Exception("raven refuge route unavailable");
+        check(inside.InRavenRefuge && !inside.InCourt && inside.Progression.RavenRefugeVisited &&
+              !inside.AtWorldPassage && inside.Monsters.Count == 0 &&
+              inside.CanStand(inside.PlayerXmm,inside.PlayerZmm) && !inside.CanStand(0,0) &&
+              !inside.BellSheltersHero && !AreArpg.UnityClient.WorldHorizonSite.IsOutdoors(inside) &&
+              !inside.NearCheckpointLantern && inside.PlayerHealth==world.PlayerHealth && inside.Resource==world.Resource,
+            "raven-refuge-actual-safe-room-" + bell);
+        var loaded = World(inside.SaveHealthCheckpoint());
+        check(loaded.InRavenRefuge && loaded.Progression.RavenRefugeVisited &&
+              loaded.Progression.Bell == (bell == SerachLead.Shatter ? BellState.Broken : BellState.Silent) &&
+              loaded.ResumeHealthCheckpoint() && loaded.PlayerHealth==inside.PlayerHealth,
+            "raven-refuge-cold-load-room-bell-and-health-" + bell);
+        VillagePlaceTests.Walk(loaded, RavenRefuge.ExitX, RavenRefuge.ExitZ);
+        var outside = loaded.TryTraversePassage();
+        if (outside == null) throw new Exception("raven refuge exit unavailable");
+        check(outside.InCourt && !outside.InRavenRefuge && outside.Progression.RavenRefugeOpen &&
+              outside.Progression.RavenRefugeVisited && !outside.AtRavenRefugeDoor,
+            "raven-refuge-real-exit-no-passage-loop-" + bell);
+        check(CourtTests.WalkTo(outside, RavenRefuge.DoorX, RavenRefuge.DoorZ, 1500) &&
+              outside.TryTraversePassage()?.InRavenRefuge == true, "raven-refuge-repeated-return-" + bell);
     }
 
     private static void ChronicleSource(string warned, Action<bool, string> check)

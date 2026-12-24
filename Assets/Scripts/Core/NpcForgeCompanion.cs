@@ -60,7 +60,7 @@ namespace AreArpg.Core
             var n=new BigInteger[f.Length];for(int i=0;i<n.Length;i++)if(!BigInteger.TryParse(f[i],NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out n[i])||n[i].ToString(CultureInfo.InvariantCulture)!=f[i])return false;
             if(n[1]<1||n[1]>3||n[2]<0||n[2]>MaximumHealth||(n[1]==3)!=(n[2]==0)||n[3]<0||n[3]>1000||n[4]<0||n[4]>1000||
                 (court?n[5]!=1:n[5]<2||n[5]>(rift?CharacterProgression.NordwechselAct:journey?12:10))||n[6]<0||n[6]>ulong.MaxValue)return false;
-            if(court && (n[6]>1 || n[22]!=0))return false;
+            if(court && (n[6]>2 || n[22]!=0 || n[6]==2 && !p.RavenRefugeVisited))return false;
             if(rift && (n[5]!=CharacterProgression.NordwechselAct || n[6]!=0)) return false;
             long positionLimit = journey && n[5] == 11 ? p.Journey.Route.Geometry.PositionLimitMm : journey ? 70000L : 60000L;
             bool regional = borderland != null && (n[5] == 3 || n[5] == 4);
@@ -78,7 +78,7 @@ namespace AreArpg.Core
                 // This token is inside the legacy base, before the outer court.visit section is restored.
                 // Validate its own explicit place against that place's baked geometry, including the Totenhain.
                 for (int i = 7; i <= 9; i += 2)
-                    if (!CourtPosition(n[i], n[i + 1], n[6] == 1)) return false;
+                    if (n[6]==2 ? n[i]<long.MinValue || n[i]>long.MaxValue || n[i+1]<long.MinValue || n[i+1]>long.MaxValue || !RavenRefuge.CanStand((long)n[i],(long)n[i+1]) : !CourtPosition(n[i], n[i+1], n[6] == 1)) return false;
             }
             else if (regional)
             {
@@ -173,7 +173,7 @@ namespace AreArpg.Core
             forge.Archive.Perceive("hunter",e.Id,KnowledgeOrigin.Self,forge.ProcessedTicks,new EpisodeDetails("food","","provision"));
             r.Accepted=true;r.Text="Jäger: Danke für den Proviant. Ich erinnere mich an deine Hilfe.";return r;
         }
-        private ulong CompanionAreaSeed => InKilnYard?1UL:InJourney?JourneySeed:InForest?Progression.Woodland.Seed:InDungeon?Progression.Dungeon.Seed:0;
+        private ulong CompanionAreaSeed => InRavenRefuge?2UL:InKilnYard?1UL:InJourney?JourneySeed:InForest?Progression.Woodland.Seed:InDungeon?Progression.Dungeon.Seed:0;
         private int CompanionAreaDepth => InJourneyCave?Progression.Journey.Depth:InDungeon?Progression.Dungeon.Depth:0;
         public bool CompanionPresent => Progression.Companion.HasJoined&&Progression.Companion.Area==CurrentAreaId&&Progression.Companion.AreaSeed==CompanionAreaSeed&&Progression.Companion.AreaDepth==CompanionAreaDepth;
         private void BindCompanion(bool passageArrival=false)

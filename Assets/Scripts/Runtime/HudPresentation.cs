@@ -402,6 +402,7 @@ namespace AreArpg.UnityClient
         /// <summary>Current quest objective for the tracker; Core-owned texts first.</summary>
         public static string ObjectiveText(ArenaSimulation game)
         {
+            if (game.InRavenRefuge) return UiText.T("Die Schwarzen Raben gewähren hier Zuflucht. Der Ausgang bleibt offen.");
             if (game.Progression.HungerStage > 0) return UiText.T(game.HungerObjective);
             if (game.InKilnYard) return UiText.T(KilnYard.Objective) + UiText.T(" Funde: ") + KilnYard.FoundCount(game.Progression) + "/2.";
             if (game.InCourt) return UiText.T(CourtLore.Objective) + UiText.T(" Spuren: ") + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
@@ -453,9 +454,9 @@ namespace AreArpg.UnityClient
             bool over = _game.GameOver;
             bool menuOpen = MenuOpen;
             _hudDefeat.SetActive(!_storageFault && over);
-            _hudGameplay.SetActive(!_storageFault && !over && !menuOpen && !_hungerJournalOpen && !_sceneActive && _worldConversation == null);
+            _hudGameplay.SetActive(!_storageFault && !over && !menuOpen && !_hungerJournalOpen && !_sceneActive && !RavenFilmOpen && _worldConversation == null);
             var fade = _hudFade.color; fade.a = _regionFade; fade.r = fade.g = fade.b = 0f; _hudFade.color = fade;
-            if (_storageFault || over || menuOpen || _hungerJournalOpen || _sceneActive || _worldConversation != null) return;
+            if (_storageFault || over || menuOpen || _hungerJournalOpen || _sceneActive || RavenFilmOpen || _worldConversation != null) return;
 
             var p = _game.Progression;
             _hudLevel.text = p.Level.ToString();

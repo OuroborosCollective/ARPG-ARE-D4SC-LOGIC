@@ -444,6 +444,11 @@ namespace AreArpg.UnityClient
                 _sun.intensity = 1.15f;
                 return;
             }
+            if (_game.InRavenRefuge)
+            {
+                _sun.color=new Color(.57f,.62f,.72f);_sun.intensity=.22f;_sun.shadows=LightShadows.None;
+                return;
+            }
             bool warm = _game.IsVillage || _game.Progression.EntryAct == 5;
             _sun.color = warm ? new Color(1f, .91f, .76f) : new Color(.63f, .73f, 1f);
             _sun.intensity = _game.IsVillage ? 1.6f : _game.Progression.EntryAct >= 5 ? 1.2f : .9f;
@@ -515,7 +520,9 @@ namespace AreArpg.UnityClient
         /// <summary>Only changes projection. Core collision rules remain canonical and unchanged.</summary>
         private void BuildChapterScenery()
         {
+            ResetRavenProjection();
             BuildChapterSceneryParts();
+            RefreshRavenCourt();
             PlaceCheckpointLantern(); // issue #320: the Glockenlaterne stands in every area
         }
 
@@ -536,6 +543,7 @@ namespace AreArpg.UnityClient
             _returnPassage = null;
             _investigationGate = _innerGate = _cryptWarning = _cryptDebris = null;
             ReportNeuroRegion();
+            if (_game.InRavenRefuge) { BuildRavenRefugeRoom(); return; }
             if (_game.ChapterId == 2) { BuildArenaScenery(); return; }
             // Inside a village house nothing of the village is shown: the room itself is put up with the village economy.
             if (_game.InsidePlace != VillagePlace.None) { BuildVillageRoomScenery(); return; }
@@ -1247,6 +1255,7 @@ namespace AreArpg.UnityClient
                 return;
             }
 
+            if (RavenFilmOpen || _ravenFilmReceiptPending) { _game.SetMoveInput(0, 0); ReleasePresentationTouches(); if(RavenFilmOpen)_ravenFilm.transform.SetAsLastSibling(); return; }
             if (PollArrivalScene()) return;
             if (_villageBoardOpen && PollVillageBoardInput(layout)) return;
             if (_sitePanelOpen && PollVillageSiteInput(layout)) return;
@@ -1482,7 +1491,7 @@ namespace AreArpg.UnityClient
             if (next == null) return;
             // Leaving Immergrün at Torschluss (walking out or sent out with the poor): the expelled's hint stays on screen.
             ArenaSimulation previous = _game;
-            CommitPassage(next, () => UiText.Dialogue(previous.InImmergruen && previous.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && previous.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
+            CommitPassage(next, () => UiText.Dialogue(next.InRavenRefuge ? "Du betrittst die verborgene Zuflucht der Schwarzen Raben." : previous.InRavenRefuge ? "Du kehrst zum Glockenhof zurück." : previous.InImmergruen && previous.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && previous.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? (previous.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
                 next.RiftFloor > 0 ? PresentedRiftObjective(next) :
                 next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
@@ -1493,7 +1502,7 @@ namespace AreArpg.UnityClient
         private void CommitPassage(ArenaSimulation next, Func<string> message)
         {
             // Commit and read back the new checkpoint before changing the active world.
-            if (next.RiftFloor > 0 || _game.RiftFloor > 0)
+            if (next.RiftFloor > 0 || _game.RiftFloor > 0 || next.InRavenRefuge || _game.InRavenRefuge)
                 WriteCharacterCheckpoint(next.Progression, next.SaveHealthCheckpoint());
             else SaveCharacter(next.Progression);
             if (_storageFault) return;
@@ -1642,7 +1651,7 @@ namespace AreArpg.UnityClient
                 _pendingWorldInteraction = null;
                 var previousWorld = _game;
                 worldInteraction?.Invoke();
-                if (_storageFault || _game != previousWorld) break;
+                if (_storageFault || _game != previousWorld || RavenFilmOpen) break;
                 ProcessCompanionAction();
                 if (_storageFault) break;
                 ProcessVillageGift();
@@ -1820,6 +1829,7 @@ namespace AreArpg.UnityClient
         {
             RefreshLocalizedWorldSigns();
             RefreshWorldSky();
+            RefreshRavenCourt();
             RefreshVillageRoomLight();
             RefreshPostProcessing();
             AnimateVillageLights();

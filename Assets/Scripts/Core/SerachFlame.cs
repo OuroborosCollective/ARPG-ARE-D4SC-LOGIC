@@ -75,7 +75,7 @@ namespace AreArpg.Core
         internal bool RestoreSerachFlame()
         {
             // The inner Forge token loads before AC22 attaches the quest, person and court sections.
-            if (Social.Forge != null && !new SerachHistory().Replay(this, Social.Forge.Archive, true)) return false;
+            if (Social.Forge != null && (!new SerachHistory().Replay(this, Social.Forge.Archive, true) || !RestoreRavenRefuge())) return false;
             if (!TryGetSection(SerachFlameState.Section, out string token)) return true;
             return SerachFlameState.TryRead(token, out var state) && !state.IsDefault && state.Token == token && SerachFirstMeeting;
         }

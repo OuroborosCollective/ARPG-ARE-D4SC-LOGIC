@@ -223,7 +223,7 @@ namespace AreArpg.Core
         {
             get
             {
-                string place = InJourney ? (InJourneyCave ? "c" + Progression.Journey.Depth.ToString(CultureInfo.InvariantCulture) : "r") + "." + JourneySeed.ToString("X16", CultureInfo.InvariantCulture)
+                string place = InRavenRefuge ? "raven" : InJourney ? (InJourneyCave ? "c" + Progression.Journey.Depth.ToString(CultureInfo.InvariantCulture) : "r") + "." + JourneySeed.ToString("X16", CultureInfo.InvariantCulture)
                     : InDungeon ? "d" + Progression.Dungeon.Depth.ToString(CultureInfo.InvariantCulture) + "." + Progression.Dungeon.Seed.ToString("X16", CultureInfo.InvariantCulture)
                     : InForest ? "w." + Progression.Woodland.Seed.ToString("X16", CultureInfo.InvariantCulture) : "a";
                 return CurrentAreaId.ToString(CultureInfo.InvariantCulture) + "." + place;

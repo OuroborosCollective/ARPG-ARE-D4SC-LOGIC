@@ -1765,3 +1765,16 @@ Ich bleibe am Pilgerweg. Die Wache ist meine.	I remain by the pilgrims’ path. 
 Du sagst: »Ich weiß wieder, wer ich bin.«\nSerach: Ob du ein Glutträger bist, entscheidet sich an dem, was du jetzt tust.	You say, “I remember who I am.”\nSerach: What you do now will tell us whether you are an Emberbearer.
 Du sagst: »Ich kenne ihre Stimme.«\nSerach: Halte dich an das, was du selbst gehört hast.	You say, “I know her voice.”\nSerach: Hold on to what you heard for yourself.
 Du sagst: »Ich kenne diesen See.«\nSerach: Folge der Erinnerung, aber zwinge sie nicht.	You say, “I know that lake.”\nSerach: Follow it, but do not force it.
+Aschenwacht – Zuflucht der Schwarzen Raben	Aschenwacht – Refuge of the Black Ravens
+Du betrittst die verborgene Zuflucht der Schwarzen Raben.	You enter the hidden refuge of the Black Ravens.
+Du kehrst zum Glockenhof zurück.	You return to the bell court.
+Die Schwarzen Raben gewähren hier Zuflucht. Der Ausgang bleibt offen.	The Black Ravens offer refuge here. The exit remains open.
+Rabentod ansehen	Look at Rabentod
+Zeichen: Leben	Sign: Life
+Zeichen: Tod	Sign: Death
+Zeichen: Traum	Sign: Dream
+Steinplatte öffnen	Open the stone slab
+Rabentod deutet schweigend auf den Turm.	Rabentod silently points toward the tower.
+Die Steinplatte gibt den Weg unter den Turm frei.	The stone slab reveals the way beneath the tower.
+Das dritte Zeichen antwortet. Die Steinplatte lässt sich öffnen.	The third sign answers. The stone slab can now be opened.
+Das Zeichen antwortet mit einem schwachen roten Schimmer.	The sign answers with a faint red glimmer.

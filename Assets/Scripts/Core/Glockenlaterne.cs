@@ -111,6 +111,7 @@ namespace AreArpg.Core
         /// </summary>
         public bool TryGetCheckpointLanternAnchor(out long x, out long z)
         {
+            if (InRavenRefuge) { x=z=0;return false; }
             if (InJourney)
             {
                 x = JourneyGeometry.ReturnX;
