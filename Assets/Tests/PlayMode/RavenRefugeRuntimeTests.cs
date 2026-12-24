@@ -124,6 +124,35 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm,CourtLayout.ExitZmm,1500,1800),"The ordinary village passage remains open");
         }
 
+        [UnityTest,Timeout(120000)]
+        public IEnumerator RavenFilmStoryboardKeepsRealtimeUnderSlowFrames()
+        {
+            _runtime.enabled=false;
+            var canvas=(Canvas)WorldRuntimeField("_hudCanvas");
+            var cover=AshenUiTheme.Image("RavenStoryboardSlowFrames",canvas.transform,null,Color.black,false);
+            AshenUiTheme.Stretch(cover.rectTransform);
+            var view=cover.gameObject.AddComponent<RavenFilmView>();bool done=false;
+            UiText.RenderInLanguage(true,()=>
+            {
+                typeof(RavenFilmView).GetMethod("Open",Flags).Invoke(view,new object[]{0f,(System.Action<bool>)(completed=>done=completed)});
+                return true;
+            });
+            Assert.IsTrue(view.ShowingStoryboard);
+            var poem=view.GetComponentsInChildren<UnityEngine.UI.Text>().Single(t=>t.name=="RavenFilmPoem");
+            var stanzas=new System.Collections.Generic.List<string>();
+            double started=Time.realtimeSinceStartupAsDouble;
+            while(!done&&Time.realtimeSinceStartupAsDouble-started<78)
+            {
+                if(stanzas.Count==0||stanzas[stanzas.Count-1]!=poem.text)stanzas.Add(poem.text);
+                if(Time.realtimeSinceStartupAsDouble-started>=14)Assert.GreaterOrEqual(stanzas.Count,2,"First stanza must finish on wall time even below four fps");
+                System.Threading.Thread.Sleep(400);yield return null;
+            }
+            Assert.IsTrue(done,"Slow frames cannot trap the player in the mandatory storyboard");
+            Assert.AreEqual(5,stanzas.Count,"All five actual stanzas must be seen, in order");
+            Assert.GreaterOrEqual(Time.realtimeSinceStartupAsDouble-started,59.5);
+            Debug.Log($"RABEN_STORYBOARD_AUDIT stanzas={stanzas.Count} elapsed={Time.realtimeSinceStartupAsDouble-started:F2}");
+        }
+
         [UnityTest,Timeout(900000)]
         public IEnumerator RavenRefugeQuietBellRitualAndColdReload()
         {

@@ -29,7 +29,7 @@ namespace AreArpg.UnityClient
         private Text _text;
         private CanvasGroup _caption;
         private Action<bool> _done;
-        private double _prepareDeadline,_frameDeadline,_lastFrameDeadline,_elapsed,_playStarted=-1;
+        private double _prepareDeadline,_frameDeadline,_lastFrameDeadline,_stanzaStarted,_playStarted=-1;
         private long _lastFrame=-1;
         private bool _storyboard,_resolved;
         private int _stanza=-1;
@@ -96,14 +96,14 @@ namespace AreArpg.UnityClient
         }
         private void BeginStoryboard()
         {
-            ReleaseVideo();_storyboard=true;_elapsed=0;_stanza=-1;
+            ReleaseVideo();_storyboard=true;_stanza=-1;
             _bell=Resources.Load<Texture2D>("ARE/Raben/RavenFilmBell");
             _abyss=Resources.Load<Texture2D>("ARE/Raben/RavenFilmAbyss");
             _image.uvRect=new Rect(0,0,1,1);_caption.alpha=1;ShowStanza(0);
         }
         private void ShowStanza(int i)
         {
-            _stanza=i;_text.text=(_english?English:German)[i];
+            _stanza=i;_stanzaStarted=Time.realtimeSinceStartupAsDouble;_text.text=(_english?English:German)[i];
             _image.texture=i==2||i==3?_abyss:_bell;_image.enabled=_image.texture!=null;
         }
         private void Update()
@@ -111,11 +111,18 @@ namespace AreArpg.UnityClient
             if(_resolved)return;
             if(_storyboard)
             {
-                _elapsed+=Math.Min(.25,Time.unscaledDeltaTime);
-                if(_elapsed>=Ends[4]){Finish(true);return;}
-                int i=0;while(i<4&&_elapsed>=Ends[i])i++;
-                if(i!=_stanza)ShowStanza(i);
-                double start=i==0?0:Ends[i-1];float t=(float)((_elapsed-start)/(Ends[i]-start));
+                // Real elapsed time, not a capped frame delta. A stalled frame may delay a
+                // transition, but must never jump past an unread stanza. Each new stanza
+                // gets its full dwell time from the actual displayed frame.
+                int i=_stanza;
+                double length=Ends[i]-(i==0?0:Ends[i-1]);
+                double elapsed=Time.realtimeSinceStartupAsDouble-_stanzaStarted;
+                if(elapsed>=length)
+                {
+                    if(i==Ends.Length-1){Finish(true);return;}
+                    ShowStanza(i+1);i=_stanza;length=Ends[i]-Ends[i-1];elapsed=0;
+                }
+                float t=Mathf.Clamp01((float)(elapsed/length));
                 float zoom=Mathf.Lerp(1f,1.12f,t);float span=1f/zoom;
                 _image.uvRect=new Rect((1-span)*.5f,(1-span)*.5f,span,span);
                 return;
