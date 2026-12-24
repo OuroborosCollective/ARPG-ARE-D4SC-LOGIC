@@ -105,7 +105,24 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual("Dann beginne damit, einen Toten nicht zu vergessen. Rettung, die keine Namen kennt, ist nur ein " +
                     "anderer Name für Herrschaft.", SerachDialogueLine());
                 SelectSerachAnswer("Verlassen");
+                Assert.IsTrue(WalkCourt(ArenaSimulation.ChronicleX, ArenaSimulation.ChronicleZ, 500, 720));
+                TapWorldLabel("History", (int)SerachLead.Chronicle);
+                Assert.IsFalse(Game.Progression.HeroKnowsAshQueenName);
+                SelectSerachAnswer("Chronik lesen"); TickOnce();
+                Assert.IsTrue(Game.Progression.HeroKnowsAshQueenName);
+                StringAssert.Contains("Aschekönigin", SerachDialogueLine());
+                SelectSerachAnswer("Verlassen");
+                TapWorldLabel("History", (int)SerachLead.Chronicle);
+                SelectSerachAnswer("Erneut lesen");
+                SelectSerachAnswer("Verlassen");
+                Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
+                TapWorldLabel("Serach", 0);
+                SelectSerachAnswer("Ich habe Fragen."); TickOnce();
+                SelectSerachAnswer("Wer ist die Aschekönigin?"); TickOnce();
+                StringAssert.Contains("Eine Königin ohne Krone", SerachDialogueLine());
+                SelectSerachAnswer("Verlassen");
                 var archive = Game.Progression.Social.Forge.Archive;
+                Assert.AreEqual(1, archive.Events.Count(e => e.Context == "ashen.vey.chronicle"));
                 Assert.AreEqual(1, archive.Events.Count(e => e.Context == SerachLore.WarningContext));
                 Assert.AreEqual(1, archive.Events.Count(e => e.Context == SerachLore.HeroContext));
             }

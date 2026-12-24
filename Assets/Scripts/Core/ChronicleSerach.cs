@@ -126,6 +126,9 @@ namespace AreArpg.Core
 
     public sealed partial class ArenaSimulation
     {
+        public const long ChronicleX = 0, ChronicleZ = 47000;
+        public bool CanReadBurntChronicle => InCourt && !GameOver && Near(ChronicleX, ChronicleZ, NpcInteractionRadiusMm);
+
         public bool TryLocateSerachLead(SerachLead a, out long x, out long z)
         {
             x = z = 0;
@@ -149,7 +152,7 @@ namespace AreArpg.Core
                     if (!InCourt) return false;
                     switch (a)
                     {
-                        case SerachLead.Chronicle: z = 47000; break;
+                        case SerachLead.Chronicle: x = ChronicleX; z = ChronicleZ; break;
                         case SerachLead.Ledger: z = 30000; break;
                         case SerachLead.Nights: z = 40000; break;
                         case SerachLead.Tablets: z = 24000; break;
