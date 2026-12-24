@@ -1645,3 +1645,32 @@ Du rastest an der Glockenlaterne. Flasche voll, die normalen Gegner sind zurück
 Flasche voll: {0} überzählige Heiltränke wieder zu Zutaten (je {1} Aschenflieder, {2} Glutklee).	Flask full: {0} excess healing potions returned as ingredients ({1} ash lilac and {2} ember clover each).
 Sei gegruesst, Reisender.	Greetings, traveller.
 Krypta neu gestartet – Charakterfortschritt bleibt erhalten.	Crypt restarted – character progression retained.
+Dafür musst du an der Glockenlaterne stehen.	You must stand at the bell lantern for this.
+Es fehlt:	Missing:
+Flasche verbessert (Stufe {0}): {1}	Flask improved (level {0}): {1}
+Hier ist nichts mehr zu holen.	There is nothing left to gather here.
+nichts gefunden	nothing found
+übrig:	left:
+Raustein zerschlagen\n1 → {0} Scherben	Crush Raustein\n1 → {0} shards
+Hartfellleinen weben\n{0}/{1} Fasern	Weave Hartfell linen\n{0}/{1} fibres
+Ummantelung nähen\n1 Leinen → 1 Ummantelung	Sew flask wrapper\n1 linen → 1 wrapper
+Raustein zerschlagen: {0} Scherben	Raustein crushed: {0} shards
+Hartfellleinen gewebt: {0}	Hartfell linen woven: {0}
+Ummantelung genäht: {0}	Flask wrapper sewn: {0}
+Dafür fehlt es noch.	You are still missing something.
+
+Holzfällen	Woodcutting
+Bergbau	Mining
+Hartfell pflücken	Pick Hartfell
+hier ist alles abgeerntet – an der Glockenlaterne rasten	Everything here is depleted – rest at the Bell Lantern.
+An der Glockenlaterne rasten	Rest at the Bell Lantern
+An der Glockenlaterne rasten (E)	Rest at the Bell Lantern (E)
+Flasche verbessern	Improve flask
+Die Flasche ist ausgebaut.	The flask is fully upgraded.
+Flasche {0}/{1}	Flask {0}/{1}
+Bernstein	Amber
+Raustein	Raustein
+Raustein-Scherben	Raustein shards
+Hartfell	Hartfell
+Hartfellleinen	Hartfell linen
+Hartfellleinen-Ummantelung	Hartfell linen wrapper

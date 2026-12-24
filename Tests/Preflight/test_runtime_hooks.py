@@ -44,6 +44,31 @@ class RuntimeHookTests(unittest.TestCase):
         self.assertEqual([], sorted(h for h in huds if h + "(layout)" not in body),
                          "region HUD defined but never drawn")
 
+    def test_gather_hud_precedes_resource_land_return_and_keeps_context_priority(self):
+        sources = _sources()
+        on_gui = _method_body(sources[RUNTIME / "ArenaRuntime.cs"], "private void OnGUI()")
+        self.assertLess(on_gui.index("if (ResourceLandShowsGatherHud) DrawWildwoodGatherHud(layout);"),
+                        on_gui.index("if (DrawResourceLandHud(layout)) return;"))
+        gather = sources[RUNTIME / "WildwoodGatheringPresentation.cs"]
+        self.assertIn("!CanTalkToMansionTraveler", gather)
+        self.assertIn("!CanPickUpMansionBowl", gather)
+        self.assertIn("MansionCurseAction() is null", gather)
+        button = _method_body(gather, "private void DrawWildwoodGatherHud(ArenaHudLayout layout)")
+        self.assertIn("GUI.Button(layout.ContextActionRect", button)
+
+    def test_visible_action_buttons_keep_camera_gestures_off(self):
+        sources = _sources()
+        body = _method_body(sources[RUNTIME / "ArenaRuntime.cs"], "private void PollInputs()")
+        calls = len(re.findall(r"BlocksCameraGesture\(", body))
+        self.assertGreaterEqual(calls, 3)
+        self.assertEqual(calls, len(re.findall(r"BlocksActionHudCameraGesture\(layout,", body)),
+                         "a camera gesture path ignores the lantern and gather buttons")
+        lantern = _method_body(sources[RUNTIME / "LanternUpgradePresentation.cs"],
+                               "private bool BlocksActionHudCameraGesture(ArenaHudLayout layout, Vector2 point)")
+        for rect in ("ResourceLandShowsGatherHud", "layout.ContextActionRect", "LanternRecipeRect(layout, slot, count)",
+                     "LanternRestRect(layout)", "LanternUpgradeRect(layout)"):
+            self.assertIn(rect, lantern)
+
 
 if __name__ == "__main__":
     unittest.main()

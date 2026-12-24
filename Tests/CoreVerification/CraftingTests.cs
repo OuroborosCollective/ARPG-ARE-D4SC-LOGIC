@@ -22,6 +22,10 @@ internal static class CraftingTests
         require(low.Length == high.Length && low.Zip(high, (a, b) => b >= a).All(x => x), "craft-gather-higher-level-at-least-as-much");
         require(low.SequenceEqual(low2), "craft-gather-reproducible");
         require(low.Sum() > 0, "craft-gather-yields-something");
+        // Review 2026-12-24 (CodeRabbit, #277): the herb of the Wildwood Herbalism spots carries the neutral UI name
+        // "Aschenflieder" that the English table translates; the enum spelling "Ashenflieder" has no table line.
+        require(low[(int)MaterialKind.Ashenflieder] > 0, "craft-herbalism-yields-herbs");
+        require(HealingFlask.MaterialName(MaterialKind.Ashenflieder) == "Aschenflieder", "craft-herb-label-is-the-ui-name");
 
         // Mining yields ores, woodcutting yields wood; the spot kind decides the material family.
         var ore = CraftingRules.Gather(CraftSkill.Mining, 40, 7UL);

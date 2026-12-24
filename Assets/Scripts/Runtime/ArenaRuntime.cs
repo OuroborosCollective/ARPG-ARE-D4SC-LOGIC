@@ -1271,7 +1271,8 @@ namespace AreArpg.UnityClient
                 if (!Application.isMobilePlatform && Input.mouseScrollDelta.y != 0f &&
                     layout.IsWithinSafeArea(Input.mousePosition) &&
                     !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false,
-                        nearNpc, campOpen, hasMastery, canTakeRation, canDonate))
+                        nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                    !BlocksActionHudCameraGesture(layout, layout.ToGuiTouch(Input.mousePosition)))
                     _cameraRig.ZoomSteps(Input.mouseScrollDelta.y);
                 PollMouseOrbit(layout);
                 _cameraRig.BeginTouchFrame();
@@ -1296,6 +1297,7 @@ namespace AreArpg.UnityClient
 
                 if (control == ArenaHudControl.None && touch.phase == TouchPhase.Began && insideSafeArea &&
                     !layout.BlocksCameraGesture(guiPoint, false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                    !BlocksActionHudCameraGesture(layout, guiPoint) &&
                     TryTapWorldTarget(touch.position, guiPoint))
                 {
                     if (_worldConversation != null) break;
@@ -1305,7 +1307,8 @@ namespace AreArpg.UnityClient
                 if (_cameraRig != null)
                     _cameraRig.ObserveTouch(touch.fingerId, touch.phase, guiPoint,
                         insideSafeArea && !layout.BlocksCameraGesture(guiPoint, false,
-                            nearNpc, campOpen, hasMastery, canTakeRation, canDonate));
+                            nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                        !BlocksActionHudCameraGesture(layout, guiPoint));
 
                 if (_game.CombatV2 && (touch.fingerId == _guardFinger || (control == ArenaHudControl.Skill2 && touch.phase == TouchPhase.Began)))
                 {
@@ -1336,7 +1339,8 @@ namespace AreArpg.UnityClient
                 ArenaHudControl clicked = layout.HitTest(layout.ToGuiTouch(Input.mousePosition), false,
                     nearNpc, campOpen, hasMastery, canTakeRation, canDonate);
                 if (clicked == ArenaHudControl.None &&
-                    !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate))
+                    !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
+                    !BlocksActionHudCameraGesture(layout, layout.ToGuiTouch(Input.mousePosition)))
                     TryTapWorldTarget(Input.mousePosition, layout.ToGuiTouch(Input.mousePosition));
                 if (_game.CombatV2 && clicked == ArenaHudControl.Skill2) _guardMouse = true;
                 else if (clicked != ArenaHudControl.Move) RouteHudControl(clicked);
@@ -1370,6 +1374,8 @@ namespace AreArpg.UnityClient
                 if (_game.NearCheckpointLantern) _pendingLantern = true;
                 else _pendingPickup = true;
             }
+            // #277 step 4: the flask's upgrade at the same lantern (touch and mouse use its button).
+            if (Input.GetKeyDown(KeyCode.U) && _game.NearCheckpointLantern) _pendingFlaskUpgrade = true;
             if (Input.GetKeyDown(KeyCode.F5)) _pendingMastery.Enqueue(MasteryPath.Might);
             if (Input.GetKeyDown(KeyCode.F6)) _pendingMastery.Enqueue(MasteryPath.Vitality);
             if (Input.GetKeyDown(KeyCode.F7)) _pendingMastery.Enqueue(MasteryPath.Resolve);
@@ -1523,6 +1529,8 @@ namespace AreArpg.UnityClient
             _pendingMastery.Clear();
             _pendingPickup = false;
             _pendingLantern = false;
+            _pendingFlaskUpgrade = false;
+            _pendingFlaskRecipe = -1;
             _pendingDodge = false; _pendingFlask = false; _pendingHeal = false; _guardFinger = -1; _guardMouse = false;
             ResetOrselPanel();
             _pendingCampDonation = false;
@@ -1743,6 +1751,17 @@ namespace AreArpg.UnityClient
                     SetMessage(() => PresentedLanternMessage(lantern, flask.FlaskCharges, flask.FlaskCapacity));
                     RefreshCheckpointLantern();
                     if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
+                    if (_storageFault) break;
+                }
+                if (_pendingFlaskUpgrade)
+                {
+                    ProcessFlaskUpgrade();
+                    RefreshCheckpointLantern();
+                    if (_storageFault) break;
+                }
+                if (_pendingFlaskRecipe >= 0)
+                {
+                    ProcessFlaskRecipe();
                     if (_storageFault) break;
                 }
                 if (_pendingPickup)
@@ -2003,9 +2022,12 @@ namespace AreArpg.UnityClient
                 if (_villageBoardOpen && DrawVillageBoard(layout)) return;
                 if (_sitePanelOpen && DrawVillageSite(layout)) return;
                 if (_orselPanelOpen && DrawOrselPanel(layout)) return;
+                if (ResourceLandShowsGatherHud) DrawWildwoodGatherHud(layout);
                 if (DrawResourceLandHud(layout)) return;
                 DrawRoadHud(layout);
                 DrawRattlerHud(layout);
+                // #277 step 4: rest and flask upgrade at the checkpoint lantern.
+                DrawLanternUpgradeHud(layout);
                 if (DrawHungerJournal(layout)) { DrawSpeechSubtitle(layout); return; }
                 if (DrawVillageBoard(layout)) return;
                 if (DrawVillageSite(layout)) return;

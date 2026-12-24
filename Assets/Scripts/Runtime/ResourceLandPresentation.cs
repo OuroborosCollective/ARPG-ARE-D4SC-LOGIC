@@ -153,7 +153,10 @@ namespace AreArpg.UnityClient
             if (WaitForWildwoodScene()) return true;
             if (Input.GetKeyDown(KeyCode.J)) QueueResourceLand();
             if (Input.GetKeyDown(KeyCode.E) && !QueueMansionCandle() && !QueueMansionTraveler())
-                QueueMansionGuestBook();
+            {
+                // #277 step 3: the guest book keeps its key; a Wildwood gathering spot takes E when nothing else does.
+                if (!QueueMansionGuestBook()) QueueWildwoodGather();
+            }
             if (_resourceRequested && !_resourceBusy)
             {
                 _resourceRequested = false;
@@ -300,10 +303,17 @@ namespace AreArpg.UnityClient
                 _mansionGuestBookRequested = false;
                 phaseChanged |= UseMansionCurseAction();
             }
+            if (_gatherRequested)
+            {
+                _gatherRequested = false;
+                ProcessWildwoodGather();
+                phaseChanged = true;
+            }
             bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
             phaseChanged |= AdvanceWildwoodCombat(x, z);
             // After combat: a defeat moves an indoor hero back outside without passing the door.
             _atmosphere?.SyncWildwoodRegion(_resourceLand.UnderMansionRoof);
+            RefreshGatherViews();
             moved |= _resourceLand.Xmm != _resourcePreviousXmm || _resourceLand.Zmm != _resourcePreviousZmm;
             // Entering or leaving the forecourt is a fixed point and is written at once. A step only marks the
             // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
@@ -477,12 +487,17 @@ namespace AreArpg.UnityClient
             _resourceTouch.Reset();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
+            // #277: preserve a restored seed; initialize a new or legacy route once and persist its migration.
+            bool initializeGatherSeed = !resuming || !layout.HasGatherSeed;
+            if (initializeGatherSeed)
+                layout.SetGatherSeed(((ulong)(uint)System.Guid.NewGuid().GetHashCode() << 32) | (uint)System.Environment.TickCount,
+                    preserveUses: resuming);
             CreateWildwoodViews();
 #if UNITY_EDITOR
             _resourceEntryFaultForTests?.Invoke();
 #endif
             _resourcePreviousXmm = layout.Xmm; _resourcePreviousZmm = layout.Zmm; _resourcePreviousYmm = layout.Ymm;
-            if (!resuming) SaveCharacter();
+            if (!resuming || initializeGatherSeed) SaveCharacter();
             ShowResourceLandHero();
             _hero.rotation = Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
@@ -710,6 +725,7 @@ namespace AreArpg.UnityClient
             if (_resourceLand != null)
             {
                 DrawWildwoodCombat(layout);
+                DrawWildwoodGatherResult(layout);
                 // Under the roof a straight-line bearing would point through walls; the way out leads back through the vestibule.
                 string approach = ResourceBearing(ResourceLandExpedition.MansionApproachXmm, ResourceLandExpedition.MansionApproachZmm);
                 string status = !_resourceLand.InMansion
@@ -745,6 +761,10 @@ namespace AreArpg.UnityClient
                 {
                     if (GUI.Button(layout.ContextActionRect, mansionAction))
                         QueueMansionGuestBook();
+                }
+                else if (ResourceLandShowsGatherHud)
+                {
+                    // Drawn from ArenaRuntime.OnGUI; this branch only keeps the context-slot priority.
                 }
                 else if (CanSetMansionCandle)
                 {
