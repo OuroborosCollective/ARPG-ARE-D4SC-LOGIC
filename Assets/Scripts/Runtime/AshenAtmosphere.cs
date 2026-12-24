@@ -114,7 +114,7 @@ namespace AreArpg.UnityClient
             string key = act switch
             {
                 2 => "Hearth",
-                AtmosphereSurfaces.VillageRoom => "Market",
+                AtmosphereSurfaces.VillageRoom or AtmosphereSurfaces.RavenRefugeRoom => "Market",
                 8 or 11 => "Grove",
                 10 => "Quay",
                 9 or 12 => "Limestone",

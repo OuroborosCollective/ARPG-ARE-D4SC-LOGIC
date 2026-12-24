@@ -21,6 +21,8 @@ namespace AreArpg.UnityClient
     {
         /// <summary>Region number of the rooms inside the village houses: boards under the feet, no weather.</summary>
         public const int VillageRoom = 21;
+        /// <summary>Indoor stone chamber beneath the bell tower; no outdoor weather.</summary>
+        public const int RavenRefugeRoom = 22;
 
         public static GroundSurface At(int act, long x, long z)
         {

@@ -8,7 +8,7 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite, Memorial, WaystoneTraveller, FjordHuntress, History }
+        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite, Memorial, WaystoneTraveller, FjordHuntress, History, RavenLead }
         private sealed class WorldTarget
         {
             public WorldTargetKind Kind;
@@ -185,6 +185,7 @@ namespace AreArpg.UnityClient
                     AddWorldTarget(WorldTargetKind.Supplies, bag.Id, bag.Xmm, bag.Zmm, UiText.T("Sammeln"), .45f, supply: bag);
 
             AddHistoryTargets();
+            AddRavenTargets();
             // Clustered targets keep independent touch areas. The ring stays at the physical anchor.
             for (int i = 0; i < _worldTargets.Count; i++)
             {
@@ -202,7 +203,7 @@ namespace AreArpg.UnityClient
         }
 
         private static bool IsSpeakerLabel(WorldTargetKind kind) =>
-            kind == WorldTargetKind.Npc || kind == WorldTargetKind.WaystoneTraveller || kind == WorldTargetKind.FjordHuntress;
+            kind == WorldTargetKind.Npc || kind == WorldTargetKind.WaystoneTraveller || kind == WorldTargetKind.FjordHuntress || kind == WorldTargetKind.RavenLead;
 
         private Rect PlaceWorldLabel(ArenaHudLayout layout, Vector2 point, int index)
         {
@@ -306,6 +307,7 @@ namespace AreArpg.UnityClient
             switch (target.Kind)
             {
                 case WorldTargetKind.Story: ExecuteWorldStory((HungerAction)target.Id); break;
+                case WorldTargetKind.RavenLead: ExecuteRavenLead((RavenLead)target.Id); break;
                 case WorldTargetKind.CourtTrace: ApplyWorldResult(_game.ReadWorldTrace(target.Id)); break;
                 case WorldTargetKind.KilnGate: ApplyWorldResult(_game.ActOnHunger(HungerAction.OpenKilnGate)); break;
                 case WorldTargetKind.ChildChapel:

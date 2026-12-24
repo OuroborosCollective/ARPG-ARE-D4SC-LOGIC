@@ -259,6 +259,8 @@ namespace AreArpg.Core
             get
             {
                 if (InJourney || InWoodlandRegion) return false;
+                if (InRavenRefuge) return AtRavenRefugeExit;
+                if (AtRavenRefugeDoor) return true;
                 if (InKilnYard) return DistanceSquared(PlayerXmm, PlayerZmm, KilnLayout.ExitXmm, KilnLayout.ExitZmm) <= FixedMath.Square(PassageRadiusMm);
                 if (InCourt && AtKilnSideGate) return true;
                 return DistanceSquared(PlayerXmm, PlayerZmm, InCourt ? CourtLayout.ExitXmm : PassageXmm, InCourt ? CourtLayout.ExitZmm : PassageZmm) <= FixedMath.Square(PassageRadiusMm);
@@ -268,7 +270,7 @@ namespace AreArpg.Core
         /// Aschenwacht between the old crypt and the village: forecourt and bell court, open air, no fight. Its side yard, the
         /// Brennerhof, belongs to Aschenwacht in the save but is a place of its own (<see cref="InKilnYard"/>).
         /// </summary>
-        public bool InCourt { get { return Progression.InCourt && !Progression.InKilnYard; } }
+        public bool InCourt { get { return Progression.InCourt && !Progression.InKilnYard && !Progression.InRavenRefuge; } }
 
         /// <summary>Use the existing passage gate and carry surviving player resources into the next approved world.</summary>
         public ArenaSimulation TryTraversePassage()
@@ -276,7 +278,8 @@ namespace AreArpg.Core
             if (AtJourneyPassage) return TraverseJourney();
             if (AtWoodlandPassage) return TraverseWoodland();
             if (!AtAnyPassage || GameOver) return null;
-            ArenaSimulation next = AtNordwechsel ? EnterNordwechsel()
+            ArenaSimulation next = InRavenRefuge || AtRavenRefugeDoor ? TraverseRavenRefuge()
+                : AtNordwechsel ? EnterNordwechsel()
                 : InNordwechselRift ? TryAdvanceCrypt()
                 : InKilnYard ? TryLeaveKilnYard()
                 : InCourt && AtKilnSideGate ? TryEnterKilnYard()
@@ -292,7 +295,17 @@ namespace AreArpg.Core
             next.PlayerHealth = Math.Min(PlayerHealth, next.MaxPlayerHealth);
             next.Resource = Resource;
             for (int i = 0; i < Cooldowns.Length; i++) next.Cooldowns[i] = Cooldowns[i];
-            if (next.InKilnYard)
+            if (next.InRavenRefuge)
+            {
+                next.PlayerXmm=next.PrevPlayerXmm=RavenRefuge.SpawnX;
+                next.PlayerZmm=next.PrevPlayerZmm=RavenRefuge.SpawnZ;
+            }
+            else if (InRavenRefuge && next.InCourt)
+            {
+                next.PlayerXmm=next.PrevPlayerXmm=RavenRefuge.ReturnX;
+                next.PlayerZmm=next.PrevPlayerZmm=RavenRefuge.ReturnZ;
+            }
+            else if (next.InKilnYard)
             {
                 next.PlayerXmm = next.PrevPlayerXmm = KilnLayout.SpawnXmm;
                 next.PlayerZmm = next.PrevPlayerZmm = KilnLayout.SpawnZmm;
@@ -320,7 +333,7 @@ namespace AreArpg.Core
         private readonly LootCatalog _lootCatalog;
         public System.Numerics.BigInteger CryptDepth { get; private set; }
         public int ChapterId { get { return CryptDepth.IsOne ? 1 : 2; } }
-        public string ChapterName { get { return InImmergruenCastle ? "Immergrün – Die Burg" : InImmergruen ? "Immergrün" : InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : BorderlandMaps.FjordTitle(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
+        public string ChapterName { get { return InImmergruenCastle ? "Immergrün – Die Burg" : InImmergruen ? "Immergrün" : InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : BorderlandMaps.FjordTitle(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InRavenRefuge ? "Aschenwacht – Zuflucht der Schwarzen Raben" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
         /// <summary>Legacy chapter one or the explicit entry's second act hosts the existing social scene.</summary>
         public bool IsVillage { get { return (Progression.EntryAct == 2 && !Progression.InCourt) || (Progression.EntryAct == 0 && ChapterId == 1); } }
         public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead || m.Rift == RiftFoe.Warlord); } }
@@ -411,6 +424,12 @@ namespace AreArpg.Core
                 CaptureRestSpawns();
                 return;
             }
+            if (InRavenRefuge)
+            {
+                PlayerXmm=PrevPlayerXmm=RavenRefuge.SpawnX;
+                PlayerZmm=PrevPlayerZmm=RavenRefuge.SpawnZ;
+                BindForge();CaptureRestSpawns();return;
+            }
             if (InKilnYard)
             {
                 // Nothing fights in the Brennerhof either: the wanderer stands inside its south gate.
@@ -483,7 +502,7 @@ namespace AreArpg.Core
         /// </summary>
         public ArenaSimulation TryEnterCourt()
         {
-            if (Progression.EntryAct != 1 || InCourt || !CryptCleared || LootOnGround ||
+            if (Progression.EntryAct != 1 || Progression.InCourt || !CryptCleared || LootOnGround ||
                 CryptDepth != Progression.UnlockedCryptDepth) return null;
             CharacterProgression nextProgress;
             if (!TryCopyProgressionForTravel(out nextProgress)) return null;
@@ -839,6 +858,7 @@ namespace AreArpg.Core
                 VillagePlace room = VillagePlaceLayout.RoomAt(x, z);
                 if (room != VillagePlace.None) return VillagePlaceLayout.CanStandInRoom(room, x, z);
             }
+            if (InRavenRefuge) return RavenRefuge.CanStand(x,z);
             if (InKilnYard) return CanStandInKilnYard(x, z);
             if (InCourt) return CourtLayout.CanStand(x, z) && !ChildChapel.IsBlocked(x, z, Progression.ChildChapelOpen) && !ChildMonument.Blocks(x, z);
             if (RegionalMap != null) return _journeyMaps.Borderland.CanStand(Progression.EntryAct, x, z);

@@ -9,7 +9,7 @@ namespace AreArpg.Core
         public bool InJourney=>Progression.Journey.Active&&Progression.Journey.Location!=0;
         public bool InJourneyCave=>InJourney&&Progression.Journey.Location==2;
         public int CurrentAreaId=>InJourney?(InImmergruenCastle?15:InImmergruen?14:InJourneyCave?12:11):Progression.InCourt ? 1 : Progression.EntryAct;
-        public int PresentationLocation=>CurrentAreaId*10+(InJourneyCave?Progression.Journey.Depth:0);
+        public int PresentationLocation=>InRavenRefuge?16:CurrentAreaId*10+(InJourneyCave?Progression.Journey.Depth:0);
         public JourneyGeometry JourneyGeometry=>InJourney?Progression.Journey.Current.Geometry:null;
         private ulong JourneySeed=>InImmergruen?Progression.Journey.CitySeed:InJourneyCave?Progression.Journey.CaveSeed:Progression.Journey.RouteSeed;
         public int JourneyPassage

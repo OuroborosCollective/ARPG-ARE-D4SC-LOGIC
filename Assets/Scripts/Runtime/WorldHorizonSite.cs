@@ -7,7 +7,7 @@ namespace AreArpg.UnityClient
     {
         public static bool IsOutdoors(ArenaSimulation game)
         {
-            if (game == null) return false;
+            if (game == null || game.InRavenRefuge) return false;
             // The Wildwood and its mansion forecourt lie under the open sky; the mansion rooms do not.
             if (game.ActiveResourceLand != null) return !game.ActiveResourceLand.UnderMansionRoof;
             // The Nordwechsel/Glutklamm rift and the legacy arena (its open camp and the Ember Rift) have their own
@@ -31,7 +31,7 @@ namespace AreArpg.UnityClient
 
         public static string For(ArenaSimulation game)
         {
-            if (game == null || game.ActiveResourceLand != null || game.InsidePlace != VillagePlace.None || game.InDungeon || game.InJourneyCave) return null;
+            if (game == null || game.InRavenRefuge || game.ActiveResourceLand != null || game.InsidePlace != VillagePlace.None || game.InDungeon || game.InJourneyCave) return null;
             if (game.InKilnYard) return "kiln";
             if (game.InCourt) return game.PlayerZmm >= CourtLayout.BellCourtZmm ? "bellcourt" : "forecourt";
             switch (game.CurrentAreaId)

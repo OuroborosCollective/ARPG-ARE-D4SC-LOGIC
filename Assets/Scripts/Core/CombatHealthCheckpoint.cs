@@ -30,7 +30,7 @@ namespace AreArpg.Core
             p.EntryAct == 0 || p.EntryAct == 1 && !p.InCourt || p.EntryAct == CharacterProgression.NordwechselAct;
 
         private static string Area(CharacterProgression p) =>
-            FormattableString.Invariant($"{p.EntryAct},{p.UnlockedCryptDepth},{(p.InKilnYard ? 2 : p.InCourt ? 1 : 0)}");
+            FormattableString.Invariant($"{p.EntryAct},{p.UnlockedCryptDepth},{(p.InRavenRefuge ? 3 : p.InKilnYard ? 2 : p.InCourt ? 1 : 0)}");
 
         internal string Token(CharacterProgression p)
         {
@@ -57,7 +57,7 @@ namespace AreArpg.Core
                 !ulong.TryParse(f[1], NumberStyles.HexNumber, Inv, out var seed) ||
                 !Integer(f[3], out var hp) || hp < 0 || hp > (f[0] == "1" ? CombatRules.PreviousHealth(p, p.NachtvesperPiecesWorn) : CombatRules.MaximumHealth(p)) ||
                 !Integer(f[4], out var kills) || !Integer(f[5], out var next) || !Integer(f[6], out var penitent)) return false;
-            bool hasPenitent = p.InCourt && !p.InKilnYard && !p.AschbeterFallen;
+            bool hasPenitent = p.InCourt && !p.InKilnYard && !p.InRavenRefuge && !p.AschbeterFallen;
             if (hasPenitent ? penitent < 0 || penitent > 2 : penitent != -1) return false;
 
             var roster = new List<MonsterState>();
@@ -72,13 +72,13 @@ namespace AreArpg.Core
                 if (life == 0) dead++;
             }
             var combatants = roster.ToList();
-            if (p.InCourt && !p.InKilnYard && p.AschbeterFallen)
+            if (p.InCourt && !p.InKilnYard && !p.InRavenRefuge && p.AschbeterFallen)
             {
                 combatants.Add(new MonsterState { Id = ArenaSimulation.AschbeterLootId, Kind = p.EntryAct == 2 ? 0 : 2, Health = 0 });
                 dead++;
             }
             // The Skeleton Warrior of the Totenhain (2026-12-17) leaves his weapon once, like the Aschbeter.
-            if (p.InCourt && !p.InKilnYard && p.TotenhainEliteFallen)
+            if (p.InCourt && !p.InKilnYard && !p.InRavenRefuge && p.TotenhainEliteFallen)
             {
                 combatants.Add(new MonsterState { Id = ArenaSimulation.TotenhainEliteLootId, Kind = 1, Health = 0 });
                 dead++;
@@ -97,7 +97,7 @@ namespace AreArpg.Core
                 if (fields.Length != 6 || !Integer(fields[0], out var id) || id <= 0 || id >= next ||
                     parsed.Drops.Count != 0 && id <= parsed.Drops[parsed.Drops.Count - 1].Id ||
                     !Integer(fields[1], out var x) ||
-                    !Integer(fields[2], out var z) || (p.InCourt ? !CourtLayout.CanStand(x, z) : !DropCanLie(p, borderland, x, z)) ||
+                    !Integer(fields[2], out var z) || (p.InRavenRefuge ? !RavenRefuge.CanStand(x,z) : p.InCourt ? !CourtLayout.CanStand(x, z) : !DropCanLie(p, borderland, x, z)) ||
                     !Integer(fields[3], out var bonus) || (fields[4] != "0" && fields[4] != "1")) return false;
                 LootItem item = null;
                 if (fields[5] != "-" && !LootItem.TryRead(fields[5], out item)) return false;

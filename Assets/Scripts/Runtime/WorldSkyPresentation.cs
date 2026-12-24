@@ -169,7 +169,12 @@ namespace AreArpg.UnityClient
                     ApplyEntryLighting();
                     RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
                     // The mansion rooms have no authored village ambient of their own: a dim, fogless hall light.
-                    if (expedition || _game.FjordPlace == FjordPlace.Hall)
+                    if (_game.InRavenRefuge)
+                    {
+                        RenderSettings.ambientLight = new Color(.24f,.22f,.28f);
+                        RenderSettings.fog = false;
+                    }
+                    else if (expedition || _game.FjordPlace == FjordPlace.Hall)
                     {
                         RenderSettings.ambientLight = new Color(.34f,.31f,.33f);
                         RenderSettings.fogColor = new Color(.075f,.061f,.081f);
