@@ -8,10 +8,13 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
-        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite, Memorial, WaystoneTraveller, FjordHuntress }
+        private enum WorldTargetKind { Story, Choice, Npc, Vase, CourtTrace, Relic, Loot, Supplies, KilnGate, Hunter, Orsel, Board, Site, HouseDoor, MillShortcut, Serach, ChildChapel, SerachSite, Memorial, WaystoneTraveller, FjordHuntress, History }
         private sealed class WorldTarget
         {
             public WorldTargetKind Kind;
+            public SerachLead? Lead;
+            public string[] Pages;
+            public int Page;
             public int Id;
             public string Verb;
             public Vector3 Anchor;
@@ -181,6 +184,7 @@ namespace AreArpg.UnityClient
                 if (_game.CanTakeWorldSupply(bag))
                     AddWorldTarget(WorldTargetKind.Supplies, bag.Id, bag.Xmm, bag.Zmm, UiText.T("Sammeln"), .45f, supply: bag);
 
+            AddHistoryTargets();
             // Clustered targets keep independent touch areas. The ring stays at the physical anchor.
             for (int i = 0; i < _worldTargets.Count; i++)
             {
@@ -274,7 +278,7 @@ namespace AreArpg.UnityClient
             if (target.Kind == WorldTargetKind.WaystoneTraveller && !CanSpeakToWaystoneTraveller(target.Id)) return false;
             if (target.Kind == WorldTargetKind.FjordHuntress && !CanSpeakToFjordHuntress()) return false;
             if (target.Kind == WorldTargetKind.Memorial && !OpenMemorial(target)) return false;
-            if (target.Kind == WorldTargetKind.Npc || target.Kind == WorldTargetKind.Choice || IsSerachEmberChoice(target) ||
+            if (target.Kind == WorldTargetKind.History || target.Kind == WorldTargetKind.Npc || target.Kind == WorldTargetKind.Choice || IsSerachEmberChoice(target) ||
                 target.Kind == WorldTargetKind.Hunter || target.Kind == WorldTargetKind.Orsel || target.Kind == WorldTargetKind.Serach ||
                 target.Kind == WorldTargetKind.Memorial || target.Kind == WorldTargetKind.WaystoneTraveller ||
                 target.Kind == WorldTargetKind.FjordHuntress)
@@ -285,6 +289,7 @@ namespace AreArpg.UnityClient
                 // Quest progress before the greeting: Serach opens with his report or the return (template chapter 16).
                 if (target.Kind == WorldTargetKind.Serach && AuthoredHunger?.SerachValid == true)
                     target.SerachQuestLine = _game.SerachQuestOpening;
+                BeginHistory(target);
                 _worldConversation = target;
                 _interactionGlanceSeconds = 0;
                 ReleasePresentationTouches();
@@ -372,6 +377,7 @@ namespace AreArpg.UnityClient
 
         private string WorldDialogueLine(WorldTarget target)
         {
+            if (target.Lead.HasValue) return target.Pages == null ? LeadPrompt(target.Lead.Value) : target.Pages[target.Page];
             if (target.Kind == WorldTargetKind.Memorial) return MemorialPageText(target.MemorialPage);
             if (target.Kind == WorldTargetKind.WaystoneTraveller) return UiText.T(WaystoneTravellers[target.Id].Line);
             if (target.Kind == WorldTargetKind.FjordHuntress) return UiText.T(FjordHuntressLine);
@@ -379,6 +385,15 @@ namespace AreArpg.UnityClient
             {
                 if (target.SerachMemorial) return MemorialSerachText();
                 if (target.TradePage != SerachTradePage.None) return SerachTradeText(target);
+                if (target.SerachLoreLine == SerachLoreLine.Past)
+                {
+                    if (_game.Progression.HeroMemory == HeroMemoryState.Awakening)
+                        return "Du sagst: »Ich weiß wieder, wer ich bin.«\nSerach: Ob du ein Glutträger bist, entscheidet sich an dem, was du jetzt tust.";
+                    if (_game.Progression.HasSerachLead(SerachLead.Voice))
+                        return "Du sagst: »Ich kenne ihre Stimme.«\nSerach: Halte dich an das, was du selbst gehört hast.";
+                    if (_game.Progression.HasSerachLead(SerachLead.Schlot))
+                        return "Du sagst: »Ich kenne diesen See.«\nSerach: Folge der Erinnerung, aber zwinge sie nicht.";
+                }
                 if (target.SerachLoreLine != SerachLoreLine.None) return SerachLoreLineText(target.SerachLoreLine);
                 switch (target.SerachQuestLine)
                 {
@@ -394,6 +409,13 @@ namespace AreArpg.UnityClient
                 if (target.SerachQuestLine == SerachQuestLine.None && target.SerachLoreLine == SerachLoreLine.None &&
                     _game.Progression.SerachQuestStatus == "completed")
                 {
+                    var hero = _game.Progression;
+                    if (hero.HasSerachLead(SerachLead.Spare))
+                        return hero.IsSerachFriend ? "Bleib ein wenig, Freund. Heute habe ich zum ersten Mal wieder die Kälte gespürt." :
+                            "Heute Morgen sah ich meinen Atem. Ich darf weiterleben.";
+                    if (hero.HasSerachLead(SerachLead.Stay))
+                        return hero.IsSerachFriend ? "Willkommen zurück, Freund. Ich halte noch immer Wache." :
+                            "Ich bleibe am Pilgerweg. Die Wache ist meine.";
                     string completedLine = SerachQuestText(SerachLore.CompletedLineKey(_game.Progression.SerachEnding));
                     if (!string.IsNullOrEmpty(completedLine)) return completedLine;
                 }
@@ -441,6 +463,12 @@ namespace AreArpg.UnityClient
             _worldAnswers.Clear();
             _serachQuestMutations.Clear();
             var target = _worldConversation;
+            if (target.Lead.HasValue)
+            {
+                HistoryAnswers(target);
+                _worldAnswers.Add((UiText.T("Verlassen"), null));
+                return;
+            }
             if (target.Kind == WorldTargetKind.Memorial) AddMemorialAnswers(target);
             if (target.Kind == WorldTargetKind.Serach && !target.SerachMemorial)
             {
@@ -593,11 +621,11 @@ namespace AreArpg.UnityClient
                 _worldAnswers.Clear();
                 return;
             }
-            if (_worldConversation.Kind == WorldTargetKind.Serach && _worldAnswers[index].Execute != null)
+            if ((_worldConversation.Lead.HasValue || _worldConversation.Kind == WorldTargetKind.Serach) && _worldAnswers[index].Execute != null)
             {
                 // Only the first response records an event. Later pages are presentation-only and
                 // must not advance the paused world while the player reads.
-                if (_game.Progression.SerachFirstMeeting && !_serachQuestMutations.Contains(_worldAnswers[index].Execute))
+                if ((_worldConversation.Lead.HasValue || _game.Progression.SerachFirstMeeting) && !_serachQuestMutations.Contains(_worldAnswers[index].Execute))
                 {
                     _worldAnswers[index].Execute();
                     _worldAnswers.Clear();
@@ -616,7 +644,7 @@ namespace AreArpg.UnityClient
         private bool PollWorldConversation(ArenaHudLayout layout)
         {
             if (_worldConversation == null) return false;
-            if (_worldConversation.Kind == WorldTargetKind.Serach && _pendingWorldInteraction != null) return true;
+            if ((_worldConversation.Lead.HasValue || _worldConversation.Kind == WorldTargetKind.Serach) && _pendingWorldInteraction != null) return true;
             if (Input.GetKeyDown(KeyCode.Escape) ||
                 _worldConversation.Kind == WorldTargetKind.Npc && !_game.CanTalkToWorldNpc(_worldConversation.Id) ||
                 _worldConversation.Kind == WorldTargetKind.Orsel && !_game.OrselInReach ||
@@ -648,7 +676,7 @@ namespace AreArpg.UnityClient
             string line = WorldDialogueDisplayLine(_worldConversation);
             Rect panel = WorldConversationPanel(layout, _worldAnswers.Count, line);
             bool npc = _worldConversation.Kind == WorldTargetKind.Npc || _worldConversation.Kind == WorldTargetKind.Hunter;
-            GUI.Box(panel, npc ? WorldNpcName(_worldConversation.Id) :
+            GUI.Box(panel, _worldConversation.Kind == WorldTargetKind.History ? UiText.T("Chronik der Ascheländer") : npc ? WorldNpcName(_worldConversation.Id) :
                 _worldConversation.Kind == WorldTargetKind.WaystoneTraveller ? UiText.T(WaystoneTravellers[_worldConversation.Id].Label) :
                 _worldConversation.Kind == WorldTargetKind.FjordHuntress ? UiText.T("Fährtensucherin") :
                 _worldConversation.Kind == WorldTargetKind.Orsel ? "Orsel" :

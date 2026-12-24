@@ -4423,3 +4423,5 @@ Der Held verbessert seine Heiltrank-Flasche jetzt selbst (Owner-Freigabe 23.12.:
 ### 2026-12-24 – Mill-PlayMode nur mit Renderdrosselung (#864)
 
 Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur die Stamp-Kamera. Im einzelnen vergleichbaren CI-Paar sank der Mill-Test von 139,61 s auf 81,82 s bei jeweils 2.458 Frames, 189 Taps und Krypta-Tick 769. Das ist ein beobachteter Lauf, keine Benchmark-Reihe; 149 PlayMode-Skips bleiben ungeprüft. [Handoff und Prüfbelege](docs/evidence/quality-sky-20261116/logbook-handoff.md#mill-playmode-render-throttle-pr864-20261224).
+
+- 2026-12-24 [#180 · PR #866] Serachs Chronik, Erwachen, Eid, Glocke und Lebenswege an das bestehende Archiv angebunden. Erst Lesen plus Warnung öffnet die Königinfrage, die Flammenwahl entscheidet nicht über den Tod. [Core f9850646](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51524029149) mit 37.147 Assertions und Guard grün, private Sichtprüfung offen.

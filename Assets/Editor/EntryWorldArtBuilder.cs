@@ -70,6 +70,7 @@ namespace AreArpg.EditorTools
             CryptEnemyArtBuilder.TryBuild(3);
             // Aschenwacht between crypt and village is built from the owner's two private sets where they are installed.
             AschenwachtCourtBuilder.TryBuild();
+            SerachChronicleBuilder.BuildIfAvailable();
             // Its side yard, the Brennerhof, from the private pack where it is installed.
             BrennerhofBuilder.TryBuild();
             NachtvesperBuilder.TryBuild();

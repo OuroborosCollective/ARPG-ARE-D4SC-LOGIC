@@ -74,8 +74,44 @@ namespace AreArpg.UnityClient
             foreach (var hinge in _childChapelHinges) hinge.localRotation = pose;
         }
 
+        private void PlaceChronicle(Transform scenery)
+        {
+            var root = new GameObject("Verbrannte Chronik").transform;
+            root.SetParent(scenery, false);
+            float x = ArenaSimulation.ChronicleX * .001f, z = ArenaSimulation.ChronicleZ * .001f;
+            root.position = new Vector3(x, GroundHeight(x, z), z);
+            if (!PassiveArtVisuals.TryBind(root, "Serach_Chronicle"))
+            {
+                // A missing private overlay must not prevent the public build from reading the book.
+                void Part(string label, Vector3 pos, Vector3 size, Color tint, float tilt = 0)
+                {
+                    var t = Shape(PrimitiveType.Cube, label, root.position + pos, size, tint);
+                    t.SetParent(root, true);
+                    t.localRotation = Quaternion.Euler(-22, 0, tilt);
+                }
+                var oak = new Color(.22f, .14f, .09f);
+                Part("Lesepult", new Vector3(0, .95f, 0), new Vector3(.86f,.08f,.52f), oak);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    var leg = Shape(PrimitiveType.Cube, "Holzfuß", root.position + new Vector3(.24f*side,.46f,0),
+                        new Vector3(.09f,.92f,.26f), new Color(.16f,.16f,.09f));
+                    leg.SetParent(root, true);
+                    Part("Einband", new Vector3(side*.178f,1.04f,-.04f), new Vector3(.36f,.07f,.45f), new Color(.11f,.065f,.04f), side*6);
+                    Part("Pergament", new Vector3(side*.17f,1.079f,-.057f), new Vector3(.318f,.03f,.41f), new Color(.61f,.48f,.29f), side*6);
+                }
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float h = .033f + i*.019f;
+                var wax = Shape(PrimitiveType.Cylinder, "Wachsrest", root.position + new Vector3(-.48f+i*.12f,h,-.27f),
+                    new Vector3(.082f,h,.082f), new Color(.65f,.52f,.31f));
+                wax.SetParent(root, true);
+            }
+        }
+
         private void PlaceSerach(Transform scenery)
         {
+            PlaceChronicle(scenery);
             var old = scenery.Find("Art_EntryCourtWorld/Glockenhof/Dochtpilger");
             _serachFigure = new GameObject(CourtLore.SerachName).transform;
             _serachFigure.SetParent(scenery, false);

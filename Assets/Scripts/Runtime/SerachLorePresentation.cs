@@ -38,6 +38,13 @@ namespace AreArpg.UnityClient
         {
             var conversation = _worldConversation;
             if (conversation == null) return DialogueKind.None;
+            if (conversation.Lead is SerachLead lead)
+            {
+                if (lead == SerachLead.Confess || lead == SerachLead.Forgive) return DialogueKind.Confrontation;
+                if (lead == SerachLead.Ring || lead == SerachLead.ReleaseGuard ||
+                    lead >= SerachLead.Preserve && lead <= SerachLead.Office) return DialogueKind.FinalDecision;
+                return DialogueKind.Quest;
+            }
             if (conversation.Kind == WorldTargetKind.Serach && conversation.TradePage != SerachTradePage.None) return DialogueKind.Trade;
             return conversation.Kind == WorldTargetKind.Serach && conversation.SerachQuestLine != SerachQuestLine.None ?
                 DialogueKind.Quest : DialogueKind.Conversation;

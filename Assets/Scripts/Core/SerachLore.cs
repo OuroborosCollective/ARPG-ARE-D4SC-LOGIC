@@ -343,19 +343,18 @@ namespace AreArpg.Core
 
         /// <summary>
         /// hero_memory_state: the figure's own memory from what it met in this run. The banner of the order is the one recognition
-        /// it has had ("Du erkennst es, bevor du weißt, woher."). No source of this world brings the awakening yet.
+        /// it has had ("Du erkennst es, bevor du weißt, woher."). Only the ordered memories end in recognition.
         /// </summary>
         public HeroMemoryState HeroMemory =>
-            (CourtTracesRead & (1 << SerachLore.RecognitionTraceId)) != 0 ? HeroMemoryState.Fragmented : HeroMemoryState.Empty;
+            Vey.Has(SerachLead.Throne) ? HeroMemoryState.Awakening :
+            Vey.Has(SerachLead.Schlot) || (CourtTracesRead & (1 << SerachLore.RecognitionTraceId)) != 0 ? HeroMemoryState.Fragmented : HeroMemoryState.Empty;
 
         /// <summary>The wanderer looked at the bell guard standing beside Serach.</summary>
         public bool HeroHasSeenBellGuard => (CourtTracesRead & (1 << SerachLore.BellGuardTraceId)) != 0;
 
-        /// <summary>No text of this world names the Ash Queen to the wanderer yet, so he cannot ask about her.</summary>
-        public bool HeroKnowsAshQueenName => false;
-
-        /// <summary>bell_state: the bell of Aschenwacht has fallen silent; nothing rings or breaks it yet.</summary>
-        public BellState Bell => BellState.Silent;
+        public bool HeroKnowsAshQueenName => Vey.Has(SerachLead.Chronicle);
+        public BellState Bell => Vey.Has(SerachLead.Ring) ? BellState.Ringing :
+            Vey.Has(SerachLead.Shatter) ? BellState.Broken : BellState.Silent;
 
         /// <summary>Traces read in this run: live while in Aschenwacht, otherwise the archived visit.</summary>
         internal int CourtTracesRead =>
@@ -371,6 +370,7 @@ namespace AreArpg.Core
         {
             var archive = Social.Forge?.Archive;
             if (archive == null) return true;
+            if (!new SerachHistory().Replay(this, archive, false)) return false;
             var serach = archive.Get(SerachLore.Speaker);
             bool met = false, warned = false;
             int seen = 0;
