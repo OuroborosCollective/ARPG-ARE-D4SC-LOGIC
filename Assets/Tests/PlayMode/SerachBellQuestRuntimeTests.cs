@@ -98,10 +98,17 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(1,atmosphere.RequestedEffects.Count(k=>k=="court_bell"),"Restoration audibly rings precisely once");
                 Assert.IsFalse(Game.TryFollowSerachLead(SerachLead.Shatter));
                 var library=Resources.Load<AtmosphereLibrary>("AshenAtmosphere");
-                if(library!=null && library.Find("court_bell")!=null)
+                if(library!=null && library.Clips.Any(c=>c.Key=="court_bell"))
                 {
-                    Assert.IsTrue(atmosphere.GetComponentsInChildren<AudioSource>(true)
-                        .Any(a=>a.clip==library.Find("court_bell") && a.isPlaying),"Existing reviewed SFX actually plays");
+                    var toll=library.Find("court_bell");
+                    Assert.IsNotNull(toll,"An existing private bell entry must bind the actual reviewed clip");
+                    Assert.AreEqual(1,library.Clips.Count(c=>c.Key=="court_bell"),"One canonical audio entry");
+                    var voice=atmosphere.GetComponentsInChildren<AudioSource>(true).Single(a=>a.clip==toll && a.isPlaying);
+                    Assert.IsNotNull(library.Find("step_stone_0"),"Reviewed competing footstep exists");
+                    for(int i=0;i<AshenAtmosphere.EffectVoices*2;i++)
+                        atmosphere.Effect("step_stone_0",Vector3.zero,.1f);
+                    Assert.AreSame(toll,voice.clip,"The ordinary effect pool must not overwrite an active bell");
+                    Assert.IsTrue(voice.isPlaying,"The toll continues while footsteps use the bounded pool");
                 }
                 // Advance real Core time; observe the exact midnight boundary, not a Unity or wall-clock timer.
                 ulong beforeMidnight=WorldSkyClock.TicksPerDay/2-1;

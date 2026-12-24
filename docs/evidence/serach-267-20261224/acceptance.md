@@ -19,3 +19,11 @@ Pallisade ist der Haupteditor Unity 6000.6.8f1; lokaler HEAD `f4f468a2e55ef680f4
 4. Privater Bake SHA-256 `7ba86ef2da4bdc37bca865797c920c98e43ad81aa3dd9360478915760e9f5b0b`; privates Audio-Library-Asset SHA-256 `8876de5b2c5c0ed9b76393c4909c413824bb493a2d7952e1a7958dc5cd6c2c9f`, 140 Clip-Einträge. Source `Glockenturm.fbx`, dessen Meta, `EntryCourtWorld.prefab` und `church.wav` unveränderte Prüfsummen im privaten Logbuch. Keine Originaldateien im PR.
 
 Hosted Core/Guard/Unity-Evidenz separat am jeweiligen PR-Head erheben. Die nächste eigenständige Quest ist #268; nicht mit Glockenentscheidung koppeln.
+
+## Review-Nachtrag 24.12.2026
+
+- Der Review zeigte drei tatsächliche Randfälle. Native RED id `a1f1c0b523194abab3fe084654248bae`: zwölf geladene Fußschritte überschrieben den laufenden Original-Glockenton; 1/1 fehlgeschlagen, SHA-256 `5074a977e5ccce4395bfeff18ece129e88d0b376651ce6675cce97b2c2fb0307`. Korrektur überspringt nur aktive Glocken-Stimmen im bestehenden begrenzten Pool, alle anderen Effekte behalten die Rundlauf-Politik.
+- Native GREEN id `ea60574fcd1048539948d3ce2b1feffc`: 3/3 bestanden, keine Fehler/Skips (83,07 s), SHA-256 `24ceb2468aad279527f1da8bd86d28d151ae42933c49825102750cb0b2748c1a`. Die tatsächliche private AudioSource hält den Glockenclip unter Konkurrenz; Mitternacht und alle drei Questfolgen bleiben bestätigt.
+- Native Editorprobe mit originalen importierten AudioClips: null-Eintrag ersetzt, Duplikat entfernt, andere Einträge unverändert, zweiter Aufruf no-op. Tatsächlich gebackene Turmquelle stimmt; abweichendes tatsächliches Fragment-Mesh und null werden abgelehnt. Log-SHA-256 `ccc580e13beb113857732ed0b4b7f230146f050e421d4d89a1c239916fb5276c`. Der bestehende private Bake/Audio-Library bleiben unverändert.
+- Zusätzliche private visuelle Laufzeitprüfung 1/1, id `496edc0b6ef94ad4ae96789b59be90dd`, SHA-256 `5fa43a794a7973aa8d9837ae1e297900dbeecd272c5522c9e9a94a633f4cc2d8`. Tatsächliche Renderansichten zeigen intakte Glocke, leeren Glockenstuhl, Bronzetrümmer am Turmfuß; Fotos privat. Kein Produktbuild.
+- Owner hat separat die nachfolgende Schutzquest und das Auftreten der Schwarzen Raben auf beiden bewusst ungeschützten Wegen entschieden. Das ist eine eigene Folgeintegration; diese Änderung stellt noch keinen Rabentod und keine Zuflucht bereit.

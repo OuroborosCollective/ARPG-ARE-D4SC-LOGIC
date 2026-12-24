@@ -19,15 +19,24 @@ namespace AreArpg.EditorTools
         [MenuItem("Ashen Crypt/Build private court bell projection")]
         public static void BuildMenu() { BuildIfAvailable(); }
 
+        public static bool ExistingBakeMatchesSource(CourtBellArt bake, Mesh source)
+            => bake != null && bake.Valid && source != null && bake.SourceMesh == source;
+
         public static bool BuildIfAvailable()
         {
             var old = AssetDatabase.LoadAssetAtPath<CourtBellArt>(Target);
-            if (old != null) return old.Valid; // Preserve a previously reviewed private bake.
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Source);
             var holder = prefab != null ? prefab.transform.Find("Glockenhof/Glockenturm") : null;
             var filter = holder != null ? holder.GetComponentInChildren<MeshFilter>() : null;
             var renderer = filter != null ? filter.GetComponent<MeshRenderer>() : null;
             var source = filter != null ? filter.sharedMesh : null;
+            if (old != null)
+            {
+                // Keep the reviewed bake, but do not claim that a changed/missing source is usable.
+                bool matches = ExistingBakeMatchesSource(old, source);
+                if (!matches) Debug.LogWarning("Court bell: cached private bake does not match the current tower source; explicit rebake required.");
+                return matches;
+            }
             const int slot = CourtBellArt.BronzeSlot;
             if (source == null || renderer == null || source.subMeshCount <= slot ||
                 renderer.sharedMaterials.Length <= slot || renderer.sharedMaterials[slot] == null ||

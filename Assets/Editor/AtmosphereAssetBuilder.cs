@@ -30,10 +30,35 @@ namespace AreArpg.EditorTools
         private static void BindCourtBell(AtmosphereLibrary library)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(CourtBellSource);
-            if (clip == null || library.Find(CourtBellKey) != null) return;
+            if (!UpsertCourtBellClip(library, clip)) return;
+            EditorUtility.SetDirty(library); AssetDatabase.SaveAssets();
+        }
+
+        // Mutate only this reviewed key: repair a missing reference in place, never append past it.
+        public static bool UpsertCourtBellClip(AtmosphereLibrary library, AudioClip clip)
+        {
+            if (library == null || clip == null) return false;
             var entries = new List<AtmosphereLibrary.ClipEntry>(library.Clips);
-            entries.Add(new AtmosphereLibrary.ClipEntry { Key = CourtBellKey, Clip = clip });
-            library.Clips = entries.ToArray(); EditorUtility.SetDirty(library); AssetDatabase.SaveAssets();
+            int index = entries.FindIndex(e => e.Key == CourtBellKey);
+            bool changed = false;
+            if (index < 0)
+            {
+                entries.Add(new AtmosphereLibrary.ClipEntry { Key = CourtBellKey, Clip = clip });
+                changed = true;
+            }
+            else
+            {
+                if (entries[index].Clip == null)
+                {
+                    entries[index] = new AtmosphereLibrary.ClipEntry { Key = CourtBellKey, Clip = clip };
+                    changed = true;
+                }
+                // Repair duplicates left by an older binder without changing the first valid reference.
+                for (int i = entries.Count - 1; i > index; i--)
+                    if (entries[i].Key == CourtBellKey) { entries.RemoveAt(i); changed = true; }
+            }
+            if (changed) library.Clips = entries.ToArray();
+            return changed;
         }
 
         [MenuItem("Ashen Crypt/Build reviewed audio library")]

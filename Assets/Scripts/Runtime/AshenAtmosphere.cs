@@ -455,7 +455,13 @@ namespace AreArpg.UnityClient
             if (_suspended) return; // Transient world effects are dropped while the app is inactive.
             _requested.Add(key); if (_requested.Count > RequestMemory) _requested.RemoveAt(0);
             var clip = Clip(key); if (clip == null) return;
-            int index = _effectIndex; _effectIndex = (_effectIndex + 1) % EffectVoices;
+            // Preserve a playing bell only. All other effects keep the existing round-robin reuse policy.
+            var toll = Clip("court_bell");
+            int index = _effectIndex, scanned = 0;
+            while (scanned < EffectVoices && toll != null && _effects[index].clip == toll && _effects[index].isPlaying)
+            { index = (index + 1) % EffectVoices; scanned++; }
+            if (scanned == EffectVoices) return;
+            _effectIndex = (index + 1) % EffectVoices;
             _effectGains[index] = volume; var source = _effects[index]; source.Stop(); source.transform.position = position;
             source.clip = clip; source.volume = volume * EffectsVolume; source.mute = Muted || _suspended; source.Play();
             LastEffectKey = key;
