@@ -30,6 +30,9 @@ namespace AreArpg.PlayMode.Tests
         {
             Assert.IsTrue(Game.InRavenRefuge);
             Assert.IsFalse(WorldHorizonSite.IsOutdoors(Game));
+            var region=(int)typeof(AshenAtmosphere).GetField("_act",Flags).GetValue(BellAtmosphere);
+            Assert.AreEqual(AtmosphereSurfaces.RavenRefugeRoom,region,"Refuge must select indoor stone region");
+            Assert.AreEqual(GroundSurface.Stone,AtmosphereSurfaces.At(region,Game.PlayerXmm,Game.PlayerZmm));
             var room=RavenPublished("ARE_Raven_Refuge");Assert.IsNotNull(room);
             Assert.AreEqual(RavenRefuge.FloorY/1000f,room.position.y,.001f);
             var art=Resources.Load<GameObject>("ARE/Raben/RavenRefugeRoom");
@@ -70,16 +73,21 @@ namespace AreArpg.PlayMode.Tests
                 RavenTouch(RavenLead.Guide);Assert.IsTrue(_runtime.RavenFilmOpen,"Interruption allows replay, never skips");
             }
             var film=(RavenFilmView)WorldRuntimeField("_ravenFilm");
+            var worldCamera=(Camera)WorldRuntimeField("_camera");Assert.IsFalse(worldCamera.enabled,"Opaque film must not render the hidden world");
             Assert.AreEqual(0,film.GetComponentsInChildren<UnityEngine.UI.Button>(true).Length,"No close or skip control");
             ulong tick=Game.CurrentTick;TickOnce();TickOnce();Assert.AreEqual(tick,Game.CurrentTick,"Film owns simulation input");
-            bool video=false,storyboard=false;double started=Time.realtimeSinceStartupAsDouble;
+            bool video=false,storyboard=false;long lastFrame=-1;int observedFrames=0;double started=Time.realtimeSinceStartupAsDouble;
             while(_runtime.RavenFilmOpen && Time.realtimeSinceStartupAsDouble-started<125)
             {
                 Assert.IsFalse(Game.Progression.HasRavenLead(RavenLead.Guide),"No early completion");
                 video|=film.UsingVideo;storyboard|=film.ShowingStoryboard;
+                var decoder=film.GetComponent<UnityEngine.Video.VideoPlayer>();
+                if(decoder!=null&&decoder.frame>lastFrame){lastFrame=decoder.frame;observedFrames++;}
                 yield return null;
             }
+            Debug.Log($"RABEN_FILM_AUDIT {choice}: video={video} storyboard={storyboard} last={lastFrame} samples={observedFrames} elapsed={Time.realtimeSinceStartupAsDouble-started:F2}");
             Assert.IsFalse(_runtime.RavenFilmOpen,"Complete cinematic returns control");
+            Assert.IsTrue(worldCamera.enabled,"The world camera returns after the film");
             Assert.GreaterOrEqual(Time.realtimeSinceStartupAsDouble-started,59.5,"Full poem presentation cannot be skipped");
 #if UNITY_EDITOR_LINUX
             string privateFilm=System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath,"..","FilmEditor","Linux","Raven.webm"));

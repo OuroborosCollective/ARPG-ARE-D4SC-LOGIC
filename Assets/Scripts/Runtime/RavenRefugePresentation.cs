@@ -196,13 +196,25 @@ namespace AreArpg.UnityClient
             var cover=AshenUiTheme.Image("RavenMandatoryFilm",_hudCanvas.transform,null,Color.black,false);
             AshenUiTheme.Stretch(cover.rectTransform);cover.raycastTarget=true;
             _ravenFilm=cover.gameObject.AddComponent<RavenFilmView>();
-            _ravenFilm.Open(_atmosphere==null?1f:_atmosphere.Muted?0f:_atmosphere.EffectsVolume, completed =>
+            // The opaque overlay owns the screen; do not burn the device's render budget on a hidden court.
+            var worldCamera=_camera;bool restoreCamera=worldCamera!=null&&worldCamera.enabled;
+            try
             {
-                if(this==null)return;
-                _ravenFilm=null;_accumulator=0;
-                // Receipt is written only on the next authoritative tick following the actual complete film.
-                if(completed){_ravenFilmReceiptPending=true;_pendingWorldInteraction=()=>{_ravenFilmReceiptPending=false;AcceptRavenLead(RavenLead.Guide);};}
-            });
+                _ravenFilm.Open(_atmosphere==null?1f:_atmosphere.Muted?0f:_atmosphere.EffectsVolume, completed =>
+                {
+                    if(restoreCamera&&worldCamera!=null)worldCamera.enabled=true;
+                    if(this==null)return;
+                    _ravenFilm=null;_accumulator=0;
+                    // Receipt is written only on the next authoritative tick following the actual complete film.
+                    if(completed){_ravenFilmReceiptPending=true;_pendingWorldInteraction=()=>{_ravenFilmReceiptPending=false;AcceptRavenLead(RavenLead.Guide);};}
+                });
+                if(restoreCamera)worldCamera.enabled=false;
+            }
+            catch
+            {
+                if(restoreCamera&&worldCamera!=null)worldCamera.enabled=true;
+                _ravenFilm=null;Destroy(cover.gameObject);throw;
+            }
         }
 
         private void AcceptRavenLead(RavenLead lead)

@@ -20,3 +20,10 @@ Basis: `91c93ce38f4dcfa3a10b81da36571a3f644bdfce`. Dieser Push ist kein Merge-/R
 ## Offen vor Merge
 
 Echter vollständiger finaler Pallisade-PlayMode-Lauf einschließlich Filmabschluss, tatsächlicher Core-/Guard-/lizenzierter Unity-Gates am exakten PR-Head, Review-Funde prüfen und privat revisionsgebunden nachlesen. Kein Geräte- oder Store-Release in diesem Arbeitsgang. Sprecheraufnahme und finale Quarzgestalt stehen separat aus.
+
+
+## Nachtrag nach dem Owner-Push
+
+Korrigierte tatsächliche Wiedergabe: Die opaque Filmfläche deaktiviert die verdeckte Weltkamera (wiederhergestellt nach vollständigem Ende oder Unterbrechung); der VideoPlayer folgt der externen monotonen Echtzeituhr ab dem ersten dekodierten Bild. Normale Display-Frame-Drops sind keine Überspringen-Funktion. Native Laufzeitprüfung 6: **3/3 bestanden, 0 Fehler, 0 Skips** in 219,91 s (Run 03ad1f8fdc1c4f0e8d58624e781a7b3a). Shatter echter VP8 bis Frame1516, 1346 beobachtete Bilder, 60,53 s; Silence gleicher letzter Frame, 1414 Bilder, 62,62 s; kein Fallback. Native Ergebnis SHA-256 115b1bdaeaae80f915dd0264dc5f36eeb3cb7b39c1c5f81ced18142f707ddfd2, Audit SHA-256 eaa6b0f1e1bffb2a922269320aed9e3c470fc622322cdfc7fff7b130ea5bdc88. Beide tatsächlichen Touch-/Routen- und Kaltladepfade bestanden, Ring bleibt unabhängig.
+
+Review: vier genaue private Filmdestinationen inklusive zugehöriger .meta werden ignoriert (git check-ignore bestätigt), keine vorhandenen öffentlichen Filme betroffen. Hosted Preflight vorher RED wegen fehlendem MonoImporter, jetzt gleiches gültiges Importer-Schema und gleicher stabiler GUID. Steinschritte: echter nativer RED bestätigte die alte Zuordnung Wood; neuer separater Innenraum-Regioncode klassifiziert den Steinboden ohne Aschenfall oder neue Musik. Vollständige erneute native Review-Prüfung 7 und frische Hosted-Gates am aktualisierten Head ausstehend. Die vorherigen tatsächlichen Belege bleiben erhalten.

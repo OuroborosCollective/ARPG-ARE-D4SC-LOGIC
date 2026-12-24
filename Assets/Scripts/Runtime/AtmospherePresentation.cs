@@ -29,7 +29,7 @@ namespace AreArpg.UnityClient
                     bell = CourtBellVisual.Bind(tower); break;
                 }
             _atmosphere.BindCourtBell(_game, bell);
-            _atmosphere.EnterRegion(_game.InRavenRefuge ? AtmosphereSurfaces.VillageRoom : _game.InCourt || _game.InKilnYard ? 2 : _game.CurrentAreaId); // Aschenwacht lies under the same open ash sky as the village
+            _atmosphere.EnterRegion(_game.InRavenRefuge ? AtmosphereSurfaces.RavenRefugeRoom : _game.InCourt || _game.InKilnYard ? 2 : _game.CurrentAreaId); // Aschenwacht lies under the same open ash sky as the village
             int act = _game.CurrentAreaId;
             if (act == 3)
                 // Ash, not grass (owner direction 2026-11-20). The strip lies flush on the ground, whose top is at -.1:

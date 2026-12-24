@@ -29,7 +29,7 @@ namespace AreArpg.UnityClient
         private Text _text;
         private CanvasGroup _caption;
         private Action<bool> _done;
-        private double _prepareDeadline,_frameDeadline,_lastFrameDeadline,_elapsed;
+        private double _prepareDeadline,_frameDeadline,_lastFrameDeadline,_elapsed,_playStarted=-1;
         private long _lastFrame=-1;
         private bool _storyboard,_resolved;
         private int _stanza=-1;
@@ -68,7 +68,10 @@ namespace AreArpg.UnityClient
             _video.renderMode=VideoRenderMode.APIOnly;_video.audioOutputMode=VideoAudioOutputMode.Direct;_video.controlledAudioTrackCount=1;
             // Preserve the full real-time narrative, not every decoded frame on a slow renderer.
             // Dropped display frames must never slow the scene to one frame per player loop.
-            _video.timeUpdateMode=VideoTimeUpdateMode.UnscaledGameTime;_video.skipOnDrop=true;
+            _video.timeUpdateMode=VideoTimeUpdateMode.UnscaledGameTime;
+            _video.timeReference=VideoTimeReference.ExternalTime;
+            _video.externalReferenceTime=0;
+            _video.skipOnDrop=true;
             _video.source=VideoSource.Url;_video.url=path.Contains("://")?path:new Uri(path).AbsoluteUri;
             _video.prepareCompleted+=Prepared;_video.errorReceived+=Failed;_video.loopPointReached+=Ended;
             _prepareDeadline=Time.realtimeSinceStartupAsDouble+15;_frameDeadline=_prepareDeadline;_video.Prepare();
@@ -77,7 +80,7 @@ namespace AreArpg.UnityClient
         {
             if(_resolved||v!=_video)return;
             if(v.audioTrackCount>0){v.SetDirectAudioMute(0,_volume<=0);if(v.canSetDirectAudioVolume)v.SetDirectAudioVolume(0,_volume);}
-            v.Play();_frameDeadline=Time.realtimeSinceStartupAsDouble+15;
+            v.externalReferenceTime=0;v.Play();_frameDeadline=Time.realtimeSinceStartupAsDouble+15;
         }
         private void Failed(VideoPlayer v,string reason)
         {
@@ -119,8 +122,12 @@ namespace AreArpg.UnityClient
             }
             if(_video==null)return;
             double now=Time.realtimeSinceStartupAsDouble;
+            // The editor and low-end devices may draw only a few game frames per wall second.
+            // Start the monotonic media clock only once the first real image is available.
+            if(_playStarted>=0)_video.externalReferenceTime=now-_playStarted;
             if(_video.texture!=null&&_video.frame>=0)
             {
+                if(_playStarted<0)_playStarted=now;
                 _image.texture=_video.texture;_image.enabled=true;_caption.alpha=0;
                 if(_video.frame!=_lastFrame){_lastFrame=_video.frame;_frameDeadline=now+15;}
                 if(_video.frameCount>0&&(ulong)_lastFrame+1>=_video.frameCount&&_lastFrameDeadline==0)
