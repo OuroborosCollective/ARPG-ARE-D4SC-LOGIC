@@ -15,12 +15,8 @@ namespace AreArpg.EditorTools
 
         private static string[] Candidates() =>
             AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" })
-                .Select(AssetDatabase.GUIDToAssetPath).Where(IsPack)
-                .Where(p => {
-                    string n = Path.GetFileNameWithoutExtension(p).ToLowerInvariant();
-                    return n.Contains("lectern") || n.Contains("book") &&
-                        (n.Contains("stand") || n.Contains("holder") || n.Contains("pedestal"));
-                }).OrderBy(p => p, StringComparer.Ordinal).ToArray();
+                .Select(AssetDatabase.GUIDToAssetPath).Where(IsChronicleCandidate)
+                .OrderBy(p => p, StringComparer.Ordinal).ToArray();
 
         // Never guess among variants, and preserve a previously hand-selected private bake.
         public static void BuildIfAvailable()
@@ -35,7 +31,7 @@ namespace AreArpg.EditorTools
         public static void Build()
         {
             string path = AssetDatabase.GetAssetPath(Selection.activeObject) ?? "";
-            if (!IsPack(path))
+            if (!IsChronicleCandidate(path))
             {
                 var candidates = Candidates();
                 if (candidates.Length != 1)
@@ -113,10 +109,29 @@ namespace AreArpg.EditorTools
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
+        private static bool IsBlueOlivePack(string path) =>
+            path.Split('/').Any(segment => new string(segment.Where(char.IsLetterOrDigit)
+                .Select(char.ToLowerInvariant).ToArray()) == "magicspellbookbookstandwizardprops");
+
         private static bool IsPack(string path)
         {
             string key = path.ToLowerInvariant().Replace(" ", "").Replace("_", "").Replace("-", "");
-            return key.Contains("magicprops") && (key.EndsWith(".prefab") || key.EndsWith(".fbx"));
+            return (IsBlueOlivePack(path) || key.Contains("magicprops")) &&
+                (key.EndsWith(".prefab", StringComparison.Ordinal) || key.EndsWith(".fbx", StringComparison.Ordinal));
+        }
+
+        private static bool IsChronicleCandidate(string path)
+        {
+            if (!IsPack(path)) return false;
+            // In the reviewed Blue Olive pack, Stand 4 is the authored URP assembly of
+            // the open book and the wooden stand. The bare stand and closed-book variants
+            // cannot represent the readable Chronicle. Keep the original material overrides.
+            if (IsBlueOlivePack(path))
+                return string.Equals(Path.GetFileName(path), "Magic Book-Stand 4.prefab", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(Path.GetFileName(Path.GetDirectoryName(path)), "URP", StringComparison.OrdinalIgnoreCase);
+            string n = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+            return n.Contains("lectern") || n.Contains("book") &&
+                (n.Contains("stand") || n.Contains("holder") || n.Contains("pedestal"));
         }
     }
 }
