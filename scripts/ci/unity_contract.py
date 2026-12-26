@@ -342,7 +342,7 @@ def _descriptor_matches(apk, header, entry, boundary):
     return data.startswith(expected) or data.startswith(b'PK\x07\x08' + expected)
 
 
-def _verify_deflate(apk, header, entry):
+def _verify_deflate(apk, header, entry, kind):
     # ZipExtFile can stop at the declared file size without consuming the
     # whole compressed stream. Require its end marker and exact input size.
     name_length, extra_length = struct.unpack_from('<HH', header, 26)
@@ -362,25 +362,43 @@ def _verify_deflate(apk, header, entry):
         pending = inflater.unconsumed_tail
         size += len(chunk)
         if size > entry.file_size:
-            raise ValueError('APK ZIP entry size mismatch: ' + entry.filename)
+            raise ValueError(f'{kind} ZIP entry size mismatch: ' + entry.filename)
         crc = zlib.crc32(chunk, crc)
         if not remaining and not pending and len(chunk) < limit:
             break
     if not inflater.eof or inflater.unused_data or remaining:
-        raise ValueError('APK ZIP invalid DEFLATE stream: ' + entry.filename)
+        raise ValueError(f'{kind} ZIP invalid DEFLATE stream: ' + entry.filename)
     if crc != entry.CRC:
         raise zipfile.BadZipFile('Bad CRC for ' + entry.filename)
     return size
 
 
+_BUNDLE_REQUIRED = frozenset({
+    'BundleConfig.pb', 'base/manifest/AndroidManifest.xml', 'base/dex/classes.dex',
+    'base/lib/arm64-v8a/libil2cpp.so', 'base/lib/arm64-v8a/libunity.so',
+})
+_WINDOWS_REQUIRED = frozenset({
+    'ARE Ashen Crypt.exe', 'UnityPlayer.dll', 'ARE Ashen Crypt_Data/globalgamemanagers',
+    'ARE Ashen Crypt_Data/Managed/AreArpg.Runtime.dll',
+    'ARE Ashen Crypt_Data/Managed/AreArpg.Core.dll',
+})
+
+
 def inspect_apk(path):
-    """Inspect an APK ZIP's minimum physical features; NOT functional verification."""
+    """Check the existing arm64 APK profile without executing it."""
+    return inspect_player_archive(path, 'APK')
+
+
+def inspect_player_archive(path, kind):
+    """Verify ZIP structure, payloads and mandatory files, without installing or running the game."""
+    if kind not in ('APK', 'AAB', 'Windows'):
+        raise ValueError('Unknown player archive type')
     path = Path(path)
     if not path.is_file():
-        raise ValueError('APK missing or suspiciously small')
+        raise ValueError(f'{kind} missing or suspiciously small')
 
     def file_identity(metadata):
-        # Ignore access time: reading the APK can update it.
+        # Ignore access time: reading the file can update it.
         return (metadata.st_dev, metadata.st_ino, metadata.st_size,
                 metadata.st_mtime_ns, metadata.st_ctime_ns)
 
@@ -388,30 +406,35 @@ def inspect_apk(path):
     with path.open('rb') as apk:
         initial = os.fstat(apk.fileno())
         if initial.st_size < 1024:
-            raise ValueError('APK missing or suspiciously small')
+            raise ValueError(f'{kind} missing or suspiciously small')
         if not zipfile.is_zipfile(apk):
-            raise ValueError('APK does not have a valid ZIP container')
+            raise ValueError(f'{kind} does not have a valid ZIP container')
         with zipfile.ZipFile(apk) as zf:
             names = set()
             nonempty_names = set()
             for entry in zf.infolist():
                 # zipfile truncates filename at NUL; use the original name to
-                # ensure a malformed entry cannot count as a required APK file.
+                # ensure a malformed entry cannot count as a required player file.
                 if '\x00' in entry.orig_filename:
-                    raise ValueError(f'APK ZIP entry name contains a NUL byte: {entry.orig_filename!r}')
+                    raise ValueError(f'{kind} ZIP entry name contains a NUL byte: {entry.orig_filename!r}')
                 if entry.flag_bits & 0x1:  # ZIP general-purpose encryption flag.
-                    raise ValueError('APK contains an encrypted ZIP entry')
+                    raise ValueError(f'{kind} contains an encrypted ZIP entry')
                 if entry.filename in names:
-                    raise ValueError('APK duplicate ZIP entry: ' + entry.filename)
+                    raise ValueError(f'{kind} duplicate ZIP entry: ' + entry.filename)
                 names.add(entry.filename)
                 if entry.file_size > 0:
                     nonempty_names.add(entry.filename)
-            if 'AndroidManifest.xml' not in nonempty_names:
-                raise ValueError('APK missing or empty Android manifest')
-            if 'classes.dex' not in nonempty_names:
-                raise ValueError('APK missing or empty primary DEX (classes.dex)')
-            if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
-                raise ValueError('APK missing or empty arm64 Unity IL2CPP runtime')
+            if kind == 'APK':
+                if 'AndroidManifest.xml' not in nonempty_names:
+                    raise ValueError(f'{kind} missing or empty Android manifest')
+                if 'classes.dex' not in nonempty_names:
+                    raise ValueError(f'{kind} missing or empty primary DEX (classes.dex)')
+                if not {'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'} <= nonempty_names:
+                    raise ValueError(f'{kind} missing or empty arm64 Unity IL2CPP runtime')
+            else:
+                required = _BUNDLE_REQUIRED if kind == 'AAB' else _WINDOWS_REQUIRED
+                if not required <= nonempty_names:
+                    raise ValueError(f'{kind} missing or empty required player files')
             # Only read ZIP payloads once the required entries are present.
             offsets = sorted(entry.header_offset for entry in zf.infolist())
             boundaries = dict(zip(offsets, offsets[1:] + [zf.start_dir]))
@@ -422,31 +445,31 @@ def inspect_apk(path):
                     apk.seek(entry.header_offset)
                     header = apk.read(30)
                     if len(header) != 30 or header[:4] != b'PK\x03\x04':
-                        raise ValueError('APK corrupt ZIP entry: ' + entry.filename)
+                        raise ValueError(f'{kind} corrupt ZIP entry: ' + entry.filename)
                     # zipfile uses the central directory encryption flag when opening a payload.
                     local_flags = int.from_bytes(header[6:8], 'little')
                     if local_flags & 0x1:
-                        raise ValueError('APK contains an encrypted ZIP entry')
+                        raise ValueError(f'{kind} contains an encrypted ZIP entry')
                     # zipfile checks this flag only in the central directory.
                     if (local_flags | entry.flag_bits) & (1 << 5):
-                        raise ValueError('APK ZIP unsupported compressed patch data: ' + entry.filename)
+                        raise ValueError(f'{kind} ZIP unsupported compressed patch data: ' + entry.filename)
                     if int.from_bytes(header[8:10], 'little') != entry.compress_type:
-                        raise ValueError('APK ZIP compression method mismatch: ' + entry.filename)
+                        raise ValueError(f'{kind} ZIP compression method mismatch: ' + entry.filename)
                     descriptor_flag = 0x08
                     if (local_flags ^ entry.flag_bits) & descriptor_flag:
-                        raise ValueError('APK ZIP data descriptor flag mismatch: ' + entry.filename)
+                        raise ValueError(f'{kind} ZIP data descriptor flag mismatch: ' + entry.filename)
                     # With a data descriptor, the local CRC and sizes may be placeholders.
                     if not (local_flags & descriptor_flag):
                         if int.from_bytes(header[14:18], 'little') != entry.CRC:
-                            raise ValueError('APK ZIP local CRC mismatch: ' + entry.filename)
+                            raise ValueError(f'{kind} ZIP local CRC mismatch: ' + entry.filename)
                         if _local_zip_sizes(apk, header) != (entry.compress_size, entry.file_size):
-                            raise ValueError('APK ZIP local size mismatch: ' + entry.filename)
+                            raise ValueError(f'{kind} ZIP local size mismatch: ' + entry.filename)
                     elif not _descriptor_matches(apk, header, entry, boundaries[entry.header_offset]):
-                        raise ValueError('APK ZIP data descriptor mismatch: ' + entry.filename)
+                        raise ValueError(f'{kind} ZIP data descriptor mismatch: ' + entry.filename)
                     # STORE copies bytes unchanged; zipfile can stop at the declared
                     # uncompressed size even if more stored bytes are present.
                     if entry.compress_type == zipfile.ZIP_STORED and entry.compress_size != entry.file_size:
-                        raise ValueError('APK ZIP stored size mismatch: ' + entry.filename)
+                        raise ValueError(f'{kind} ZIP stored size mismatch: ' + entry.filename)
                     size = 0
                     with zf.open(entry) as payload:
                         # Opening checks the local name and prevents entry overlaps.
@@ -454,34 +477,35 @@ def inspect_apk(path):
                             for chunk in iter(lambda: payload.read(1024 * 1024), b''):
                                 size += len(chunk)
                     if entry.compress_type == zipfile.ZIP_DEFLATED:
-                        size = _verify_deflate(apk, header, entry)
+                        size = _verify_deflate(apk, header, entry, kind)
                     if size != entry.file_size:
-                        raise ValueError('APK ZIP entry size mismatch: ' + entry.filename)
+                        raise ValueError(f'{kind} ZIP entry size mismatch: ' + entry.filename)
                     # Preserve corruption diagnostics above. A sound ZIP payload is
-                    # still unusable in Android if its method is neither STORE nor DEFLATE.
+                    # unsupported by our packaging tools if its method is neither STORE nor DEFLATE.
                     if entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
-                        raise ValueError(f'APK ZIP compression method {entry.compress_type} '
-                                         f'is not supported by Android: {entry.filename}')
+                        target = 'Android' if kind != 'Windows' else 'Windows'
+                        raise ValueError(f'{kind} ZIP compression method {entry.compress_type} '
+                                         f'is not supported by {target}: {entry.filename}')
             except zipfile.BadZipFile as error:
-                raise ValueError('APK corrupt ZIP entry: ' + entry.filename) from error
+                raise ValueError(f'{kind} corrupt ZIP entry: ' + entry.filename) from error
             except NotImplementedError as error:
-                raise ValueError('APK contains an unsupported ZIP compression method') from error
+                raise ValueError(f'{kind} contains an unsupported ZIP compression method') from error
             except zlib.error as error:
-                raise ValueError('APK contains invalid DEFLATE data') from error
+                raise ValueError(f'{kind} contains invalid DEFLATE data') from error
             except lzma.LZMAError as error:
-                raise ValueError('APK contains invalid LZMA data') from error
+                raise ValueError(f'{kind} contains invalid LZMA data') from error
             except OSError as error:
                 # ZIP payload reads (including BZIP2 decoding) may raise OSError.
-                raise ValueError(f'Cannot read APK ZIP entry: {entry.filename}: {error}') from error
+                raise ValueError(f'Cannot read {kind} ZIP entry: {entry.filename}: {error}') from error
         apk.seek(0)
         for chunk in iter(lambda: apk.read(1024 * 1024), b''):
             digest.update(chunk)
         try:
             current = path.stat()
         except FileNotFoundError as error:
-            raise ValueError('APK changed during inspection') from error
+            raise ValueError(f'{kind} changed during inspection') from error
         if file_identity(initial) != file_identity(current):
-            raise ValueError('APK changed during inspection')
+            raise ValueError(f'{kind} changed during inspection')
     return {'size_bytes': initial.st_size, 'sha256': digest.hexdigest()}
 
 
