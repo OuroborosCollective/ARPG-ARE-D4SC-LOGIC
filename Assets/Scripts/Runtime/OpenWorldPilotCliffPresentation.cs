@@ -47,6 +47,24 @@ namespace AreArpg.UnityClient
         private long _pilotCliffLastX,_pilotCliffLastZ;
         private bool PilotCliffActive=>OpenWorldPilotRuntimeEnabled&&_game!=null&&_game.Progression.PilotCliffVisit.HasValue;
         private bool CanStartPilotCliff=>OpenWorldPilotRuntimeEnabled&&_resourceLand!=null&&_game.CanBeginPilotCliffVisit;
+        private bool TryWalkPilotCliffFromWildwood(long x,long z)
+        {
+            if(x<200||SimulationPaused||_storageFault||_resourceBusy||!CanStartPilotCliff||
+                _resourceLand.Xmm<=_resourcePreviousXmm)return false;
+            // The authored lower path leaves Wildwood on the eastern side.
+            // Start only on a real approach toward its exact Core-validated join;
+            // proximity, westbound return, incidental lateral motion and idle are not departure.
+            long dx=OpenWorldPilotCliffPath.GateXmm-_resourceLand.Xmm;
+            long dz=OpenWorldPilotCliffPath.GateZmm-_resourceLand.Zmm;
+            long oldDx=OpenWorldPilotCliffPath.GateXmm-_resourcePreviousXmm;
+            long oldDz=OpenWorldPilotCliffPath.GateZmm-_resourcePreviousZmm;
+            // An east-side overshoot is intentionally not an automatic entry:
+            // its saved join points west, so the existing east input would reverse it.
+            // Keep the explicit original action and Core tangent unchanged.
+            if(dx<0||dx*dx+dz*dz>=oldDx*oldDx+oldDz*oldDz||
+                ((dx!=0||dz!=0)&&x*dx+z*dz<=0))return false;
+            return QueueResourceLand();
+        }
         private bool EnsurePilotCliffSurface()
         {
             if(_pilotCliffSurface!=null)return true;
@@ -78,7 +96,8 @@ namespace AreArpg.UnityClient
         {
             if(!EnsurePilotCliffSurface())return false;
             if(!_game.TryBeginPilotCliffVisit()){ReleasePilotCliffSurface();return false;}
-            _pilotCliffAccumulator=0;_pilotCliffMoved=false;_resourceTouch.Reset();
+            // The lower path uses the same resource touch owner as Wildwood.
+            _pilotCliffAccumulator=0;_pilotCliffMoved=false;
             if(!ShowPilotCliffHero()){_game.TryEndPilotCliffVisit();ReleasePilotCliffSurface();return false;}
             SaveCharacter();return !_storageFault;
         }
@@ -104,7 +123,8 @@ namespace AreArpg.UnityClient
         private bool FinishPilotCliff()
         {
             if(!_game.TryEndPilotCliffVisit())return false;
-            SaveCharacter();ReleasePilotCliffSurface();_resourceTouch.Reset();_resourceAccumulator=0;
+            // Returning to Wildwood keeps the same finger captured until it is lifted.
+            SaveCharacter();ReleasePilotCliffSurface();_resourceAccumulator=0;
             _resourcePreviousXmm=_resourceLand.Xmm;_resourcePreviousZmm=_resourceLand.Zmm;_resourcePreviousYmm=_resourceLand.Ymm;
             _game.SetMoveInput(0,0);ShowResourceLandHero();AnimateActor(_hero,0,0);RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();RefreshResourceHud(CurrentHudLayout());
             return !_storageFault;

@@ -286,7 +286,8 @@ namespace AreArpg.UnityClient
                 }
                 // A normal outward step into the authored hub gate owns the next frame.
                 // Keep the existing interaction, story and Core anchor checks; proximity alone is not consent.
-                if (!align && ordinaryHubStep && TryWalkPilotHubFromWildwood(x, z)) return true;
+                if (!align && ordinaryHubStep && (TryWalkPilotHubFromWildwood(x, z) ||
+                    TryWalkPilotCliffFromWildwood(x, z))) return true;
             }
             // The hero has come to rest: the first quiet frame writes the stretch he just walked.
             // An engaged guard keeps the fight in memory; its fixed points (spotting, hits, rewards) save at once.
