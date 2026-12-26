@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Capture/recheck Unity source inputs and inspect an APK identity stamp (#881).
+"""Capture/recheck Unity source inputs and inspect a player identity stamp (#881).
 
 Capture, verify and stamp hash actual checkout bytes under Assets, Packages
 and ProjectSettings (including .meta), not Unity's later package cache or
 effective build projection. Capture on a stable checkout before injecting
 generated stamp/signing settings; recheck the same inputs to detect drift.
-After the build and removal of generated stamps, verify-apk checks the
+After the build and removal of generated stamps, the verification commands check the
 artifact's exact stamp and ZIP digest against the verified source manifest.
 None of these commands prove signature, installed identity, or runtime.
 Run on a POSIX host with directory-relative file operations for both build targets.
@@ -29,10 +29,11 @@ import zipfile
 
 
 ROOTS = ("Assets", "Packages", "ProjectSettings")
-STAMP_PATHS = {"assets/resources/are/buildstamp.txt", "assets/resources/are/buildstamp.txt.meta",
-               "assets/streamingassets/are/buildidentity.json",
-               "assets/streamingassets/are/buildidentity.json.meta"}
 APK_STAMP = "assets/ARE/BuildIdentity.json"
+WINDOWS_STAMP = "ARE Ashen Crypt_Data/StreamingAssets/ARE/BuildIdentity.json"
+BUNDLE_STAMPS = {module + "/" + APK_STAMP for module in
+                 ("base", "UnityDataAssetPack", "UnityStreamingAssetPack")}
+PLAYER_COMMANDS = ("verify-apk", "verify-aab", "verify-windows")
 SECRET_SUFFIXES = {".keystore", ".jks", ".p12", ".pfx", ".pem", ".key"}
 SCHEMA = "are.arpg.build-input-manifest.v1"
 
@@ -59,9 +60,23 @@ def validate_relative(path):
     return path
 
 
+def reserved_identity_path(key):
+    # The runtime requests Resources.Load<TextAsset>("ARE/BuildStamp").
+    # Unity drops the file extension and merges logical keys across folders.
+    # Treat a stale importer sidecar exactly like its reserved asset.
+    asset = PurePosixPath(key.removesuffix(".meta"))
+    parts = asset.parts
+    if (parts[0] in ("assets", "packages") and parts[-3:-1] == ("resources", "are")
+            and asset.stem == "buildstamp"):
+        return True
+    # The post-build inspector requires exactly one receipt name, including
+    # when assets are split between install-time Android modules.
+    return parts[:2] == ("assets", "streamingassets") and asset.name == "buildidentity.json"
+
+
 def reject_secret_or_stamp(path):
     key = path_key(path)
-    if key in STAMP_PATHS:
+    if reserved_identity_path(key):
         raise ValueError(f"generated build stamp already present: {path}")
     for part in PurePosixPath(key).parts:
         if part == ".env" or part.startswith(".env.") or PurePosixPath(part).suffix in SECRET_SUFFIXES:
@@ -347,38 +362,73 @@ def public_identity(data, digest):
 
 
 def apk_identity_receipt(path, identity):
-    """Check actual APK ZIP bytes and the expected exact StreamingAssets stamp.
+    """Preserve the original APK API and receipt schema."""
+    return player_identity_receipt(path, identity, "verify-apk")
 
-    Reuse the repository's existing structural APK verifier. No signature,
-    Android manifest identity, installed build, or effective build projection
-    is verified here; a stamp alone cannot prove how the APK was built.
+
+def _stamp_member(archive, kind, expected):
+    names = set()
+    matches = []
+    for entry in archive.infolist():
+        name = entry.filename
+        if kind != "APK":
+            # Never resolve an ambiguous name depending on the extraction platform.
+            parts = name.removesuffix("/").split("/")
+            if ("\\" in name or ":" in name or any(ord(c) < 32 for c in name)
+                    or any(part in ("", ".", "..") or part.endswith((" ", ".")) for part in parts)
+                    or stat.S_ISLNK(entry.external_attr >> 16)):
+                raise ValueError(f"{kind} ambiguous archive member")
+            folded = path_key(name.removesuffix("/"))
+            if folded in names:
+                raise ValueError(f"{kind} ambiguous archive member")
+            names.add(folded)
+        if path_key(name.rsplit("/", 1)[-1]) == "buildidentity.json":
+            matches.append(entry)
+    if len(matches) > 1:
+        raise ValueError(f"{kind} ambiguous identity stamp")
+    paths = {"APK": {APK_STAMP}, "AAB": BUNDLE_STAMPS, "Windows": {WINDOWS_STAMP}}
+    if not matches or matches[0].filename not in paths[kind]:
+        raise ValueError(f"{kind} missing identity stamp at expected path")
+    entry = matches[0]
+    if kind == "AAB":
+        module = entry.filename.split("/", 1)[0]
+        manifest = module + "/manifest/AndroidManifest.xml"
+        if manifest not in archive.NameToInfo or archive.getinfo(manifest).file_size == 0:
+            raise ValueError("AAB missing or empty asset pack manifest")
+    if entry.file_size != len(expected) or archive.read(entry) != expected:
+        raise ValueError(f"{kind} identity stamp does not match verified source manifest")
+    return entry.filename
+
+
+def player_identity_receipt(path, identity, command):
+    """Bind the whole verified archive to the public bytes from the current input manifest.
+
+    ZIP integrity and the embedded identity cannot prove a signature, effective
+    build projection, install, package metadata or runtime.
     """
-    from unity_contract import inspect_apk
+    from unity_contract import inspect_apk, inspect_player_archive
 
-    if identity["platform"] != "android" or path.suffix.lower() != ".apk":
-        raise ValueError("APK readback requires Android identity and an .apk file")
+    if command not in PLAYER_COMMANDS:
+        raise ValueError("unsupported player verification command")
+    kind, platform, extension = {
+        "verify-apk": ("APK", "Android", ".apk"),
+        "verify-aab": ("AAB", "Android", ".aab"),
+        "verify-windows": ("Windows", "Windows", ".zip"),
+    }[command]
+    if identity["platform"] != platform.lower() or path.suffix.lower() != extension:
+        raise ValueError(f"{kind} readback requires {platform} identity and a {extension} file")
     initial = path.lstat()
     if not stat.S_ISREG(initial.st_mode):
-        raise ValueError("APK input must be a non-symlink regular file")
+        raise ValueError(f"{kind} input must be a non-symlink regular file")
     original = metadata_identity(initial)
-    checked = inspect_apk(path)
+    checked = inspect_apk(path) if kind == "APK" else inspect_player_archive(path, kind)
     expected = canonical_bytes(identity)
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
         if metadata_identity(os.fstat(stream.fileno())) != original:
-            raise ValueError("APK changed during identity readback")
+            raise ValueError(f"{kind} changed during identity readback")
         with zipfile.ZipFile(stream) as archive:
-            # Reject duplicates, case aliases and alternate locations: the
-            # inspector already validates every ZIP entry's local data and CRC.
-            matches = [entry for entry in archive.infolist()
-                       if path_key(entry.filename.rsplit("/", 1)[-1]) == "buildidentity.json"]
-            if len(matches) > 1:
-                raise ValueError("APK ambiguous identity stamp")
-            if not matches or matches[0].filename != APK_STAMP:
-                raise ValueError("APK missing identity stamp at expected path")
-            entry = matches[0]
-            if entry.file_size != len(expected) or archive.read(entry) != expected:
-                raise ValueError("APK identity stamp does not match verified source manifest")
+            stamp = _stamp_member(archive, kind, expected)
         # The structural inspector opened the path separately. Bind its digest
         # to the very descriptor from which the stamp was read, even if a
         # parent symlink was retargeted to a same-size archive and restored.
@@ -387,11 +437,17 @@ def apk_identity_receipt(path, identity):
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             observed.update(block)
         if observed.hexdigest() != checked["sha256"]:
-            raise ValueError("APK digest changed during identity readback")
+            raise ValueError(f"{kind} digest changed during identity readback")
         if metadata_identity(os.fstat(stream.fileno())) != original:
-            raise ValueError("APK changed during identity readback")
+            raise ValueError(f"{kind} changed during identity readback")
     if metadata_identity(path.lstat()) != original or checked["size_bytes"] != initial.st_size:
-        raise ValueError("APK changed during identity readback")
+        raise ValueError(f"{kind} changed during identity readback")
+    if kind != "APK":
+        return {"schema": f"are.arpg.{kind.lower()}-identity-receipt.v1", "identity": identity,
+                "stamp_path": stamp, "stamp_sha256": hashlib.sha256(expected).hexdigest(),
+                "artifact_sha256": checked["sha256"], "artifact_size_bytes": checked["size_bytes"],
+                "signature_status": "not-verified", "package_metadata_status": "not-verified",
+                "install_status": "not-verified", "runtime_status": "not-verified"}
     return {"schema": "are.arpg.apk-identity-receipt.v1", "identity": identity,
             "stamp_path": APK_STAMP, "stamp_sha256": hashlib.sha256(expected).hexdigest(),
             "apk_sha256": checked["sha256"], "apk_size_bytes": checked["size_bytes"],
@@ -401,7 +457,7 @@ def apk_identity_receipt(path, identity):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("capture", "verify", "stamp", "verify-apk"))
+    parser.add_argument("command", choices=("capture", "verify", "stamp") + PLAYER_COMMANDS)
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--package", required=True)
@@ -412,22 +468,22 @@ def main(argv=None):
     parser.add_argument("--allow-local", action="append", default=[])
     parser.add_argument("--manifest", type=Path, required=True,
                         help="Private receipt outside the Unity input roots; capture never overwrites.")
-    parser.add_argument("--artifact", type=Path, help="APK to inspect with verify-apk only.")
+    parser.add_argument("--artifact", type=Path, help="APK, Play bundle or Windows player ZIP to inspect.")
     parser.add_argument("--artifact-receipt", type=Path,
-                        help="New private APK receipt; verify-apk only.")
+                        help="New private player receipt for artifact verification.")
     args = parser.parse_args(argv)
     try:
         with ExitStack() as receipts:
             project = args.project.resolve(strict=True)
             target = receipts.enter_context(receipt_path(args.manifest, project))
-            if args.command == "verify-apk":
+            if args.command in PLAYER_COMMANDS:
                 if args.artifact is None or args.artifact_receipt is None:
-                    raise ValueError("verify-apk requires --artifact and --artifact-receipt")
+                    raise ValueError(f"{args.command} requires --artifact and --artifact-receipt")
                 output = receipts.enter_context(receipt_path(args.artifact_receipt, project))
                 if receipt_exists(output):
                     raise ValueError("artifact receipt already exists; choose a fresh path")
             elif args.artifact is not None or args.artifact_receipt is not None:
-                raise ValueError("artifact arguments require verify-apk")
+                raise ValueError("artifact arguments require verify-apk, verify-aab or verify-windows")
             if args.command == "capture" and receipt_exists(target):
                 raise ValueError("manifest already exists; choose a fresh path")
             data = snapshot(project, args.source_sha, args.package, args.version_code,
@@ -441,8 +497,8 @@ def main(argv=None):
             if args.command == "stamp":
                 sys.stdout.buffer.write(canonical_bytes(public_identity(data, digest)))
                 return 0
-            if args.command == "verify-apk":
-                result = apk_identity_receipt(args.artifact, public_identity(data, digest))
+            if args.command in PLAYER_COMMANDS:
+                result = player_identity_receipt(args.artifact, public_identity(data, digest), args.command)
                 receipt = canonical_bytes(result)
                 target.validate()
                 create_private_receipt(output, receipt)

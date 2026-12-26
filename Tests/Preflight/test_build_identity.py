@@ -230,6 +230,42 @@ sys.exit(result)
         self.assert_rejected(self.invoke(target, "--allow-local", "Assets/Resources"),
                              target, "generated build stamp")
 
+    def test_reserved_logical_stamp_locations_must_be_free(self):
+        # Resources.Load<TextAsset>("ARE/BuildStamp") omits the extension
+        # and shares the same resource key across all included folders.
+        for index, name in enumerate((
+                "Assets/PrivateArt/X/Resources/ARE/BuildStamp.txt",
+                "Assets/Resources/ARE/BuildStamp.bytes",
+                "Packages/com.test.pilot/Runtime/Resources/are/buildstamp.csv",
+                "Assets/Resources/ARE/BuiLdStAmP.json.meta",
+                "Assets/Resources/ARE/BuildStamp",
+                "Assets/StreamingAssets/Old/BuildIdentity.json",
+                "Assets/StreamingAssets/qa/buildIDENTITY.JSON.meta")):
+            with self.subTest(name=name):
+                created = [p for p in (self.project / name).parents if not p.exists()]
+                artifact = self.write(name, b"stale declaration")
+                target = self.root / f"bad-{index}.json"
+                try:
+                    self.assert_rejected(self.invoke(target, "--allow-local", name),
+                                         target, "generated build stamp")
+                    self.assertEqual(artifact.read_bytes(), b"stale declaration")
+                finally:
+                    artifact.unlink()
+                    for p in created:
+                        p.rmdir()
+
+    def test_other_resources_and_ordinary_project_names_still_bind(self):
+        names = ("Assets/Resources/Story/ARE/BuildStamp.txt", "Assets/ARE/BuildStamp.bytes",
+                 "Assets/PrivateArt/Resources/ARE/BuildStamp.legacy.txt",
+                 "Assets/Resources/ARE/BuildStampProfile.json", "Assets/Resources/ARE/BuildIdentity.json",
+                 "Assets/StreamingAssets/ARE/BuildIdentity.old.json", "ProjectSettings/BuildStamp.txt")
+        args = []
+        for name in names:
+            self.write(name, b"unrelated")
+            args += ["--allow-local", name]
+        target, _, _ = self.capture("allowed.json", *args)
+        self.assertEqual(self.invoke(target, *args, command="verify").returncode, 0)
+
     def test_profile_and_version_are_part_of_identity(self):
         _, original, _ = self.capture("base.json")
         _, profile, _ = self.capture("profile.json", "--profile", "direct")
@@ -347,6 +383,131 @@ sys.exit(result)
     def apk_check(self, manifest, apk, receipt):
         return self.invoke(manifest, '--artifact', str(apk), '--artifact-receipt', str(receipt),
                            command='verify-apk')
+
+
+    # Structural ZIP fixtures only, never signed builds, launches or device evidence.
+    def player_inputs(self, kind):
+        flags = ('--profile', kind, '--platform', 'windows' if kind == 'windows' else 'android')
+        manifest, _, _ = self.capture(kind + '-inputs.json', *flags)
+        run = self.invoke(manifest, *flags, command='stamp')
+        self.assertEqual(0, run.returncode, run.stderr)
+        return manifest, flags, run.stdout.encode('utf-8')
+
+    def pack_player(self, kind, paths, *, omit=None, empty=None, extra=()):
+        windows = ('ARE Ashen Crypt.exe', 'UnityPlayer.dll',
+                   'ARE Ashen Crypt_Data/globalgamemanagers',
+                   'ARE Ashen Crypt_Data/Managed/AreArpg.Runtime.dll',
+                   'ARE Ashen Crypt_Data/Managed/AreArpg.Core.dll')
+        bundle = ('BundleConfig.pb', 'base/manifest/AndroidManifest.xml', 'base/dex/classes.dex',
+                  'base/lib/arm64-v8a/libil2cpp.so', 'base/lib/arm64-v8a/libunity.so')
+        archive = self.root / ('sample.zip' if kind == 'windows' else 'sample.aab')
+        with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+            for entry in (windows if kind == 'windows' else bundle) + tuple(extra):
+                if entry != omit:
+                    z.writestr(entry, b'' if entry == empty else bytes(range(256)) * 4)
+            for name, payload in paths:
+                z.writestr(name, payload)
+        return archive
+
+    def player_check(self, kind, manifest, flags, archive, receipt):
+        return self.invoke(manifest, *flags, '--artifact', str(archive),
+                           '--artifact-receipt', str(receipt), command='verify-' + kind)
+
+    def test_windows_and_bundle_verify_exact_identity_and_whole_file(self):
+        for kind, prefix in [('windows', 'ARE Ashen Crypt_Data/StreamingAssets'),
+                             ('aab', 'base/assets')]:
+            manifest, flags, stamp = self.player_inputs(kind)
+            location = prefix + '/ARE/BuildIdentity.json'
+            archive = self.pack_player(kind, [(location, stamp)])
+            out = self.root / (kind + '.receipt')
+            run = self.player_check(kind, manifest, flags, archive, out)
+            self.assertEqual(0, run.returncode, run.stderr)
+            self.assertEqual(run.stdout.encode('utf-8'), out.read_bytes())
+            result = json.loads(run.stdout)
+            self.assertEqual(json.loads(stamp), result['identity'])
+            self.assertEqual(hashlib.sha256(stamp).hexdigest(), result['stamp_sha256'])
+            self.assertEqual(location, result['stamp_path'])
+            self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), result['artifact_sha256'])
+            self.assertEqual(archive.stat().st_size, result['artifact_size_bytes'])
+            self.assertEqual('not-verified', result['runtime_status'])
+            self.assertEqual('not-verified', result['signature_status'])
+            self.assertEqual('not-verified', result['install_status'])
+            self.assertEqual('not-verified', result['package_metadata_status'])
+            self.assertNotIn(str(self.root), run.stdout)
+            previous = out.read_bytes()
+            again = self.player_check(kind, manifest, flags, archive, out)
+            self.assertNotEqual(0, again.returncode)
+            self.assertEqual(previous, out.read_bytes())
+
+    def test_bundle_split_stamp_requires_the_module_manifest(self):
+        manifest, flags, raw = self.player_inputs('aab')
+        for pack in ('UnityDataAssetPack', 'UnityStreamingAssetPack'):
+            where = pack + '/assets/ARE/BuildIdentity.json'
+            bundle = self.pack_player('aab', [(where, raw)])
+            target = self.root / (pack + '.receipt')
+            self.assert_rejected(self.player_check('aab', manifest, flags, bundle, target), target,
+                                 'asset pack manifest')
+            bundle = self.pack_player('aab', [(where, raw)], extra=(pack + '/manifest/AndroidManifest.xml',))
+            check = self.player_check('aab', manifest, flags, bundle, target)
+            self.assertEqual(0, check.returncode, check.stderr)
+            self.assertEqual(where, json.loads(check.stdout)['stamp_path'])
+
+    def test_any_unbound_or_ambiguous_embedded_stamp_is_refused(self):
+        out = self.root / 'denied.json'
+        for kind, where in [('windows', 'ARE Ashen Crypt_Data/StreamingAssets/ARE/BuildIdentity.json'),
+                            ('aab', 'base/assets/ARE/BuildIdentity.json')]:
+            manifest, flags, raw = self.player_inputs(kind)
+            for entries in [[], [('unused/BuildIdentity.json', raw)], [(where, raw + b' ')],
+                            [(where.lower(), raw)], [(where, raw), (where.lower(), raw)],
+                            [(where, raw), ('extra/BuildIdentity.json', raw)],
+                            [(where, raw), ('extra/../' + where, raw)],
+                            [(where, raw), (where.replace('/', '\\'), raw)],
+                            [(where, raw), ('UnityDataAssetPack/assets/ARE/BuildIdentity.json', raw)]]:
+                with self.subTest(kind=kind, names=[name for name, data in entries]):
+                    path = self.pack_player(kind, entries)
+                    run = self.player_check(kind, manifest, flags, path, out)
+                    self.assertNotEqual(0, run.returncode)
+                    self.assertFalse(out.exists())
+
+    def test_player_empty_or_missing_required_members_and_payload_damage(self):
+        out = self.root / 'denied.json'
+        for kind, where, required in [
+                ('windows', 'ARE Ashen Crypt_Data/StreamingAssets/ARE/BuildIdentity.json',
+                 ['ARE Ashen Crypt.exe', 'UnityPlayer.dll', 'ARE Ashen Crypt_Data/globalgamemanagers',
+                  'ARE Ashen Crypt_Data/Managed/AreArpg.Runtime.dll', 'ARE Ashen Crypt_Data/Managed/AreArpg.Core.dll']),
+                ('aab', 'base/assets/ARE/BuildIdentity.json',
+                 ['BundleConfig.pb', 'base/manifest/AndroidManifest.xml', 'base/dex/classes.dex',
+                  'base/lib/arm64-v8a/libunity.so', 'base/lib/arm64-v8a/libil2cpp.so'])]:
+            manifest, flags, raw = self.player_inputs(kind)
+            for option in ('empty', 'omit'):
+                for name in required:
+                    with self.subTest(kind=kind, member=name, option=option):
+                        path = self.pack_player(kind, [(where, raw)], **{option: name})
+                        self.assert_rejected(self.player_check(kind, manifest, flags, path, out), out,
+                                             'missing or empty')
+            path = self.pack_player(kind, [(where, raw)])
+            data = bytearray(path.read_bytes())
+            # Damage a ZIP member outside the stamp, leaving the central directory intact.
+            data[30 + len(required[0]) + 3] ^= 0x40
+            path.write_bytes(data)
+            self.assertNotEqual(0, self.player_check(kind, manifest, flags, path, out).returncode)
+            self.assertFalse(out.exists())
+
+    def test_player_refuses_wrong_target_or_changed_source_without_a_receipt(self):
+        path = 'ARE Ashen Crypt_Data/StreamingAssets/ARE/BuildIdentity.json'
+        manifest, flags, raw = self.player_inputs('aab')
+        archive = self.pack_player('windows', [(path, raw)])
+        target = self.root / 'denied.json'
+        self.assert_rejected(self.player_check('windows', manifest, flags, archive, target),
+                             target, 'requires Windows identity')
+        self.assert_rejected(self.player_check('aab', manifest, flags, archive, target),
+                             target, 'requires Android identity')
+        manifest, flags, raw = self.player_inputs('windows')
+        archive = self.pack_player('windows', [(path, raw)])
+        self.write('Assets/source.cs', b'input drift\n')
+        self.assert_rejected(self.player_check('windows', manifest, flags, archive, target),
+                             target, 'manifest does not match')
+
 
     def test_stamp_is_canonical_and_contains_only_public_identity(self):
         self.write('Assets/PrivateArt/private-name.bin', b'private fixture bytes')
