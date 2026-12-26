@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 
@@ -345,6 +346,47 @@ class BuildIdentityTests(unittest.TestCase):
         self.write('Assets/source.cs', baseline)
         apk.write_bytes(b'not a ZIP')
         self.assert_rejected(self.apk_check(manifest, apk, receipt), receipt, 'APK')
+
+    def test_apk_readback_rejects_real_same_size_archive_swap_between_inspection_and_stamp(self):
+        # A controlled timing hook changes only the parent symlink while the
+        # existing inspector reads a second real ZIP. Never fake the digest,
+        # stamp, inode, or parser. The fixture is not a signed APK/runtime.
+        manifest, _, _ = self.capture('inputs.json')
+        raw, identity = self.stamp(manifest)
+        left, right = self.root / 'left', self.root / 'right'
+        left.mkdir()
+        right.mkdir()
+        self.apk_fixture('original.apk', raw).rename(left / 'artifact.apk')
+        alternate = raw.replace(b'"version_code":7', b'"version_code":8')
+        self.assertNotEqual(raw, alternate)
+        self.apk_fixture('alternate.apk', alternate).rename(right / 'artifact.apk')
+        a, b = left / 'artifact.apk', right / 'artifact.apk'
+        self.assertEqual(a.stat().st_size, b.stat().st_size)
+        self.assertNotEqual(hashlib.sha256(a.read_bytes()).digest(), hashlib.sha256(b.read_bytes()).digest())
+        link = self.root / 'parent'
+        link.symlink_to(left, target_is_directory=True)
+        sys.path.insert(0, str(SCRIPT.parent))
+        try:
+            import build_identity
+            import unity_contract
+            inspect_real = unity_contract.inspect_apk
+
+            def inspect_during_swap(path):
+                link.unlink()
+                link.symlink_to(right, target_is_directory=True)
+                try:
+                    result = inspect_real(path)
+                    self.assertEqual(hashlib.sha256(b.read_bytes()).hexdigest(), result['sha256'])
+                    return result
+                finally:
+                    link.unlink()
+                    link.symlink_to(left, target_is_directory=True)
+
+            with mock.patch.object(unity_contract, 'inspect_apk', side_effect=inspect_during_swap):
+                with self.assertRaisesRegex(ValueError, 'APK digest.*identity readback'):
+                    build_identity.apk_identity_receipt(link / 'artifact.apk', identity)
+        finally:
+            sys.path.remove(str(SCRIPT.parent))
 
 
 if __name__ == "__main__":

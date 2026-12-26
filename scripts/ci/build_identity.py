@@ -8,7 +8,8 @@ generated stamp/signing settings; recheck the same inputs to detect drift.
 After the build and removal of generated stamps, verify-apk checks the
 artifact's exact stamp and ZIP digest against the verified source manifest.
 None of these commands prove signature, installed identity, or runtime.
-Do not publish the private manifest.
+Do not publish the private manifest or real-input diagnostics (paths may appear
+on stderr); execute real private-input checks only with private logs.
 """
 import argparse
 import hashlib
@@ -300,6 +301,15 @@ def apk_identity_receipt(path, identity):
             entry = matches[0]
             if entry.file_size != len(expected) or archive.read(entry) != expected:
                 raise ValueError("APK identity stamp does not match verified source manifest")
+        # The structural inspector opened the path separately. Bind its digest
+        # to the very descriptor from which the stamp was read, even if a
+        # parent symlink was retargeted to a same-size archive and restored.
+        stream.seek(0)
+        observed = hashlib.sha256()
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            observed.update(block)
+        if observed.hexdigest() != checked["sha256"]:
+            raise ValueError("APK digest changed during identity readback")
         if metadata_identity(os.fstat(stream.fileno())) != original:
             raise ValueError("APK changed during identity readback")
     if metadata_identity(path.lstat()) != original or checked["size_bytes"] != initial.st_size:
