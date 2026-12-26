@@ -450,6 +450,26 @@ namespace AreArpg.UnityClient
             return game.Monsters.Find(m => m.Id == id);
         }
 
+        // The Wildwood owner already accepted these fixed-tick events. This is projection only,
+        // using the same pooled installed combat sounds as the other regions.
+        internal void WildwoodCombat(WildwoodCombatEvent events,WeaponDefinition weapon,Vector3 hero,Vector3 target,int kind,Vector3 attacker,bool newWindup)
+        {
+            if(newWindup) Cue(Take("windup_","swing"),attacker,.9f);
+            if((events&WildwoodCombatEvent.Swing)!=0)Effect(Take(SwingSound(weapon,0),"swing"),hero,.8f);
+            if((events&WildwoodCombatEvent.Dodge)!=0)Effect(Take("roll_","swing"),hero,.55f);
+            if((events&WildwoodCombatEvent.HurtGuard)!=0)
+            {
+                Effect(Take(ImpactSound(weapon,new MonsterState{Kind=kind}),"impact"),target,.8f);
+                if(_sparks!=null){_sparks.transform.position=target;_sparks.Emit(ReducedEffects?3:9);}
+            }
+            if((events&WildwoodCombatEvent.HurtHero)!=0)
+            {
+                Effect("hurt",hero,.75f);
+                if(_sparks!=null){_sparks.transform.position=hero;_sparks.Emit(ReducedEffects?2:6);}
+            }
+            if((events&WildwoodCombatEvent.Reward)!=0)Effect(Take("drop_","impact"),target,.7f);
+        }
+
         public void Effect(string key, Vector3 position, float volume)
         {
             if (_suspended) return; // Transient world effects are dropped while the app is inactive.

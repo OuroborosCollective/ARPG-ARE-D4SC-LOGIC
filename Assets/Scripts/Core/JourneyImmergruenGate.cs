@@ -112,6 +112,7 @@ namespace AreArpg.Core
                     var g = JourneyGeometry;
                     PlayerXmm = PrevPlayerXmm = g.ReturnX; PlayerZmm = PrevPlayerZmm = g.ReturnZ;
                     result.Text = ImmergruenLeaveText;
+                    Progression.RememberAlchemistCurfewHint();
                     result.Accepted = true; return result;
                 case HungerAction.DefyImmergruenCurfew:
                     if (!ImmergruenCurfew || CityGuardsCalled) { result.Text = "Niemand verlangt, dass du gehst."; return result; }

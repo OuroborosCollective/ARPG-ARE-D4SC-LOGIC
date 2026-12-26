@@ -175,7 +175,7 @@ namespace AreArpg.Core
         }
         private ulong CompanionAreaSeed => InRavenRefuge?2UL:InKilnYard?1UL:InJourney?JourneySeed:InForest?Progression.Woodland.Seed:InDungeon?Progression.Dungeon.Seed:0;
         private int CompanionAreaDepth => InJourneyCave?Progression.Journey.Depth:InDungeon?Progression.Dungeon.Depth:0;
-        public bool CompanionPresent => Progression.Companion.HasJoined&&Progression.Companion.Area==CurrentAreaId&&Progression.Companion.AreaSeed==CompanionAreaSeed&&Progression.Companion.AreaDepth==CompanionAreaDepth;
+        public bool CompanionPresent => !InPilotRedCryptTechnical&&Progression.Companion.HasJoined&&Progression.Companion.Area==CurrentAreaId&&Progression.Companion.AreaSeed==CompanionAreaSeed&&Progression.Companion.AreaDepth==CompanionAreaDepth;
         private void BindCompanion(bool passageArrival=false)
         {
             var forge=Progression.Social.Forge;if(forge==null)return;

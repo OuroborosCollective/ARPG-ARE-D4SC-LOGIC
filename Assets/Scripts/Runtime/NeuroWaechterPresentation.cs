@@ -17,7 +17,15 @@ namespace AreArpg.UnityClient
         {
             Neuro.ObserveFrame(Time.unscaledDeltaTime, Profiler.GetTotalAllocatedMemoryLong());
             if (_game != null && _hero != null && !_game.GameOver)
-                Neuro.ObservePresentation(_game.PlayerXmm / 1000f, _game.PlayerZmm / 1000f, _hero.position.x, _hero.position.z);
+            {
+                long x = _game.PlayerXmm, z = _game.PlayerZmm;
+                if (OpenWorldPilotRuntimeEnabled)
+                {
+                    var pose = AreArpg.Core.OpenWorldPilotProjection.Capture(_game);
+                    if (pose.HasWorldPose) { x = pose.WorldXmm; z = pose.WorldZmm; }
+                }
+                Neuro.ObservePresentation(x / 1000f, z / 1000f, _hero.position.x, _hero.position.z);
+            }
         }
 
         private void ReportNeuroSave(bool readsBack)

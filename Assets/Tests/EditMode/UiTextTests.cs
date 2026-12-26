@@ -144,6 +144,24 @@ namespace AreArpg.EditMode.Tests
         }
 
 
+        [TestCase(0, "Schlag")]
+        [TestCase(1, "Schwerer Schlag")]
+        public void HudNamesDoNotRewriteAttackResults(int slot, string german)
+        {
+            var profile = CharacterProgression.NewEntryGame();
+            string before = profile.SaveString();
+            string skill = SkillCatalog.Get(slot).DisplayName;
+            string source = skill + ": ins Leere";
+            var hit = new SkillResult { Slot = slot, Activated = true, Message = source };
+            string Render(bool english) => UiText.RenderInLanguage(english,
+                () => ArenaRuntime.PresentedSkillFeedback(hit, slot, profile));
+            Assert.AreEqual(german + ": ins Leere", Render(false));
+            Assert.AreEqual(skill + ": struck empty air", Render(true));
+            Assert.AreEqual(german + ": ins Leere", Render(false));
+            Assert.AreEqual(source, hit.Message);
+            Assert.AreEqual(before, profile.SaveString());
+        }
+
         [Test]
         public void CombatFeedbackPreservesActualNumericResultsAndCanonicalMessages()
         {

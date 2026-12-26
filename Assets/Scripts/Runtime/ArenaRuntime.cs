@@ -34,7 +34,7 @@ namespace AreArpg.UnityClient
             get
             {
                 if (!string.IsNullOrEmpty(EditorTestSaveKey)) return EditorTestSaveKey;
-                return _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
+                return OpenWorldPilotActivation.UsesPrivateSaveSlot ? (_entryProfile ? "ARE_OPENWORLD_PILOT_entry_v1" : "ARE_OPENWORLD_PILOT_character_ac1") : (_entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1");
             }
         }
         private string CharacterSaveKey => _regionalSaveSlot ? LegacyCharacterKey + "_regional_v1" : LegacyCharacterKey;
@@ -149,10 +149,19 @@ namespace AreArpg.UnityClient
                 SetCanonicalMessage("Character save is invalid. Back it up before recovery; gameplay locked.");
                 Debug.LogError("ARPG character save could not be validated; refusing to overwrite character progress.");
             }
+            // The chosen slot is valid. Do not retry its backup or migrate a save the active build cannot project.
+            if (!_storageFault && saved != null && (saved.PilotRedCryptTechnicalRun != null ||
+                (saved.RequiresOpenWorldRuntime && !OpenWorldPilotRuntimeEnabled)))
+            {
+                _storageFault = true;
+                saved = null;
+                SetCanonicalMessage("This save needs a compatible Open World build. Progress is locked.");
+                Debug.LogError("ARPG active journey requires a different runtime. Both save slots are preserved.");
+            }
             if(!_storageFault&&saved!=null)saved.Social.EnableForge();
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
-            _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
+            _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.OpenWorldPilotTransit?.Seed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
                 saved != null ? saved.UnlockedCryptDepth : System.Numerics.BigInteger.One, InstalledEquipmentCatalog(), _journeyMaps);
             if (!_storageFault && !_game.ResumeHealthCheckpoint())
             {
@@ -161,6 +170,7 @@ namespace AreArpg.UnityClient
             }
             if (!_storageFault)
             {
+                ArmPilotCityDepartureFromLoadedAnchor();
                 _game.Progression.Equipment.Enable(_game.Progression);
                 EnableInstalledJewelry();
             }
@@ -290,6 +300,8 @@ namespace AreArpg.UnityClient
             if (_atmosphere != null) _atmosphere.Suspend(_appPaused || _appUnfocused);
             if (paused)
             {
+                _resourceTouch.Reset();
+                _pilotReturnRequested = false;
                 ReleasePresentationTouches();
                 ReleaseVillageBoardScroll(false);
                 SaveCharacter();
@@ -300,7 +312,7 @@ namespace AreArpg.UnityClient
         {
             _appUnfocused = !focused;
             if (_atmosphere != null) _atmosphere.Suspend(_appPaused || _appUnfocused);
-            if (!focused) { ReleasePresentationTouches(); ReleaseVillageBoardScroll(false); }
+            if (!focused) { _resourceTouch.Reset(); _pilotReturnRequested = false; ReleasePresentationTouches(); ReleaseVillageBoardScroll(false); }
             else ReapplyAndroidGameMode();
         }
 
@@ -878,7 +890,13 @@ namespace AreArpg.UnityClient
                     if (part.name == "South vault wall" && Mathf.Abs(part.position.x) < 5f) part.gameObject.SetActive(false);
                 BuildOssuaryFallback();
             }
-            if (_game.InKilnYard) { AddCourtAshPlain(root.transform); AddKilnYard(root.transform); }
+            if (_game.InKilnYard)
+            {
+                AddCourtAshPlain(root.transform);
+                if (OpenWorldPilotRuntimeEnabled && !OpenWorldPilotKilnSupports.TryBind(root.transform))
+                    Debug.LogWarning("Pilot fitted kiln supports unavailable; original art preserved.");
+                AddKilnYard(root.transform);
+            }
             if (_game.IsVillage)
             {
                 var floor = root.transform.Find("Art_EntryVillageWorld/Ground");
@@ -1482,6 +1500,26 @@ namespace AreArpg.UnityClient
                 SetMessage(() => UiText.T("Deine Beute liegt noch hier. Sichere sie vor dem Durchgang."));
                 return;
             }
+            if(PilotCityActive)return;
+            if(OpenWorldPilotRuntimeEnabled&&_game.IsPilotRoadCityPassage)
+            {
+                // Both original arrival anchors sit beyond their gate trigger. Walking away
+                // (including from a cold restored arrival) must not send the hero back through it.
+                long dz=_game.PlayerZmm-_game.PrevPlayerZmm;
+                bool towardGate=_game.InImmergruen?dz<0||_moveWorldZ< -200:dz>0||_moveWorldZ>200;
+                bool idleAtOriginalGate=dz==0&&Math.Abs(_moveWorldZ)<200&&!SuppressPilotCityIdleReturn();
+                if((towardGate||idleAtOriginalGate)&&!_pilotCityCancelled&&!StartPilotCity())SetMessage(()=>UiText.T("Der begehbare Zugang zum Stadttor ist derzeit nicht verfügbar."));
+                return;
+            }
+            if(PilotRoadActive)return;
+            if(OpenWorldPilotRuntimeEnabled&&_game.IsPilotStationRoadPassage)
+            {
+                long dz=_game.PlayerZmm-_game.PrevPlayerZmm;
+                bool towardGate=_game.InJourney?dz<0||_moveWorldZ< -200:dz>0||_moveWorldZ>200;
+                bool idleAtOriginalGate=dz==0&&Math.Abs(_moveWorldZ)<200;
+                if((towardGate||idleAtOriginalGate)&&!_pilotRoadCancelled&&!StartPilotRoad())SetMessage(()=>UiText.T("Der begehbare Reisezugang ist derzeit nicht verfügbar."));
+                return;
+            }
             if (_game.AtNordwechsel && !_game.NordwechselOpen)
             {
                 SetCanonicalMessage(_game.HungerObjective);
@@ -1520,6 +1558,7 @@ namespace AreArpg.UnityClient
         private void InstallNewRunPresented(ArenaSimulation next, Func<string> message)
         {
             ResetWorldInteractions();
+            HidePilotEscort();
             _game = next;
             _actorAnimations.Clear();
             RegisterActorMotion(_hero);
@@ -1639,7 +1678,7 @@ namespace AreArpg.UnityClient
                 try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return; }
                 catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return; }
             }
-            else if (_resourceLand != null || _resourceBusy) return;
+            else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
             if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
             else HaltMoveInput();
@@ -1736,7 +1775,7 @@ namespace AreArpg.UnityClient
                     _atmosphere.Skill(outcome, slot, _game);
                     // Combat v2: the swing starts now; its hit is presented on the impact tick below.
                     if (_game.CombatV2) PresentActionStart(outcome, slot); else PresentAbility(outcome, slot);
-                    SetMessage(() => LocalizedSkillFeedback(outcome, slot, _game.Progression));
+                    SetMessage(() => PresentedSkillFeedback(outcome, slot, _game.Progression));
                     bool learned = _game.Progression.PracticeLevel(slot) > previousRank;
                     if (learned) AppendMessage(() => UiText.T(" / Durch Uebung gewachsen: Rang ") + _game.Progression.PracticeLevel(slot));
                     if (outcome.Kills > 0 || learned || outcome.WeaponLevelUps > 0) SaveCharacter();
@@ -1791,6 +1830,7 @@ namespace AreArpg.UnityClient
                 bool guardBefore = _game.GuardRaised;
                 var combatBefore = CombatSnapshot.Of(_game);
                 for (int slot = 0; slot < _practiceBefore.Length; slot++) _practiceBefore[slot] = _game.Progression.PracticeLevel(slot);
+                bool ordinaryHubStep = _game.ActionKind == CombatActionKind.None;
                 long stepStart = BeginStepTiming();
                 _game.Step();
                 EndStepTiming(stepStart);
@@ -1806,10 +1846,22 @@ namespace AreArpg.UnityClient
                 // Companion and NPC victories can award jewelry without producing a player impact.
                 // A different save in this tick already updates the saved count and needs no duplicate write.
                 else if (!_storageFault && _game.Progression.Jewelry.Count != _savedJewelryCount) SaveCharacter();
+                // Only an actual eastbound step can enter. Loading, idling or approaching the sign from the side cannot.
+                if (OpenWorldPilotRuntimeEnabled && !_storageFault && _game.IsVillage && _game.InsidePlace == VillagePlace.None &&
+                    _moveWorldX >= 200 && _moveWorldX > Math.Abs(_moveWorldZ) && _game.PlayerXmm > oldX &&
+                    ResourceLandExpedition.IsVillageGate(_game.PlayerXmm, _game.PlayerZmm))
+                {
+                    if (_game.LootOnGround)
+                        SetMessage(() => UiText.English ? "Collect the loot before leaving." : "Vor dem Aufbruch die Beute einsammeln.");
+                    else if (ResourceLandExpedition.CanDepart(_game) && QueueResourceLand()) break;
+                }
+                // A gate must be entered by walking; never treat an idle frame or a cold load as a return request.
+                if (ordinaryHubStep && _game.ActionKind == CombatActionKind.None &&
+                    _game.PlayerHealth == oldHealth && TryWalkPilotHubFromStation(oldX, oldZ)) break;
                 if ((_game.Progression.EntryAct >= 2 || _game.CryptCleared) && _game.AtAnyPassage)
                 {
                     AdvanceCrypt();
-                    if (_storageFault) break;
+                    if (_storageFault||PilotRoadActive||PilotCityActive) break;
                 }
                 if (StepVillageDoors()) break;
             }
@@ -1907,12 +1959,16 @@ namespace AreArpg.UnityClient
             }
             if (_hero != null)
             {
-                float x = Mathf.Lerp(_game.PrevPlayerXmm, _game.PlayerXmm, alpha) / 1000f;
-                float z = Mathf.Lerp(_game.PrevPlayerZmm, _game.PlayerZmm, alpha) / 1000f;
+                bool rebase = OpenWorldPilotRuntimeEnabled && _pilotVillageArrivalRebaseTick == _game.CurrentTick;
+                if (!rebase) _pilotVillageArrivalRebaseTick = null;
+                float heroAlpha = rebase ? 1f : alpha;
+                float x = Mathf.Lerp(_game.PrevPlayerXmm, _game.PlayerXmm, heroAlpha) / 1000f;
+                float z = Mathf.Lerp(_game.PrevPlayerZmm, _game.PlayerZmm, heroAlpha) / 1000f;
                 _hero.position = new Vector3(x, 1.05f + GroundHeight(x,z) + WalkSurfaceHeight(x, z), z);
                 AnimateActor(_hero, _sceneActive ? 0 : _game.PlayerXmm - _game.PrevPlayerXmm, _sceneActive ? 0 : _game.PlayerZmm - _game.PrevPlayerZmm);
                 HoldTargetFacing();
             }
+            PresentNormalPilotEscort();
             UpdateHeroCameraContext();
             MonsterState windingWarden = null;
             foreach (MonsterState enemy in _game.Monsters)
@@ -2036,6 +2092,9 @@ namespace AreArpg.UnityClient
             GUI.skin = AshenGuiSkin();
             try
             {
+                if(PilotHiddenFjordActive){DrawPilotFjordGuestInteraction(layout);return;}
+                if (DrawPilotAlchemistInteraction(layout)) return;
+                if (DrawPilotHiddenFjordEscortHint(layout)) return;
                 if (DrawWorldConversation(layout)) return;
                 if (_villageBoardOpen && DrawVillageBoard(layout)) return;
                 if (_sitePanelOpen && DrawVillageSite(layout)) return;

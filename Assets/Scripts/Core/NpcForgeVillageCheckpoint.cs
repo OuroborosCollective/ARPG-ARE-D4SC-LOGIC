@@ -89,7 +89,10 @@ namespace AreArpg.Core
         private string CaptureForgeVillage()
         {
             if(Progression.EntryAct!=2)return "-";
-            var c=new ForgeVillageCheckpoint{Tick=CurrentTick,Seed=_runSeed,Rng0=_rng.S0,Rng1=_rng.S1,X=PlayerXmm,Z=PlayerZmm,PreviousX=PrevPlayerXmm,PreviousZ=PrevPlayerZmm,DirectionX=_directionXbp,DirectionZ=_directionZbp,Health=PlayerHealth,Resource=Resource};
+            // The pilot bridge parks the village simulation. Its movement input belongs only to
+            // the transit and must not overwrite the parked village direction in a checkpoint.
+            bool bridge=Progression.OpenWorldPilotTransit.HasValue;
+            var c=new ForgeVillageCheckpoint{Tick=CurrentTick,Seed=_runSeed,Rng0=_rng.S0,Rng1=_rng.S1,X=PlayerXmm,Z=PlayerZmm,PreviousX=PrevPlayerXmm,PreviousZ=PrevPlayerZmm,DirectionX=bridge?0:_directionXbp,DirectionZ=bridge?0:_directionZbp,Health=PlayerHealth,Resource=Resource};
             // A room of a village house is no place a save knows: inside one, the player is saved in front of its door.
             var room=VillagePlaceLayout.RoomAt(PlayerXmm,PlayerZmm);
             if(room!=VillagePlace.None){c.X=c.PreviousX=VillagePlaceLayout.LeaveXmm(room);c.Z=c.PreviousZ=VillagePlaceLayout.LeaveZmm(room);c.DirectionX=c.DirectionZ=0;}

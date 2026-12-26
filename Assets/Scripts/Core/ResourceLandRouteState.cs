@@ -94,6 +94,7 @@ namespace AreArpg.Core
         private void SyncResourceLandSection()
         {
             SyncWildwoodFight();
+            SyncPilotPacks();
             if (ResourceLandRoute.HasValue) SetSection(ResourceLandSection, ResourceLandRoute.Value.Token());
             else _sections.Remove(ResourceLandSection);
         }
@@ -119,7 +120,7 @@ namespace AreArpg.Core
             if (_sections.TryGetValue(WildwoodGatheringSection, out var gathering) &&
                 !ResourceLandExpedition.TryReadGatherStateToken(gathering, out _, out _, out _, out _)) return false;
             if (!_sections.TryGetValue(ResourceLandSection, out var token)) return RestoreWildwoodFight(null);
-            if (EntryAct != 2 || Journey.Active || !ResourceLandRouteState.TryRead(token, out var route)) return false;
+            if (EntryAct != 2 || (Journey.Active&&!AllowsPilotParkedJourney) || !ResourceLandRouteState.TryRead(token, out var route)) return false;
             var forge = Social.Forge;
             if (forge != null && (!ForgeVillageCheckpoint.TryRead(forge.Checkpoint, out var village) ||
                 (village != null && !route.Matches(village)))) return false;

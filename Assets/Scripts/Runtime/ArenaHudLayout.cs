@@ -53,6 +53,15 @@ namespace AreArpg.UnityClient
         /// <summary>Release a held finger when the game resets or focus/touch disappears.</summary>
         public void Reset() { _fingerId = -1; Direction = Vector2.zero; }
 
+        // A seam changes the movement owner, not the physical finger or the stick's origin.
+        internal void TransferTo(ArenaHudTouchCapture target)
+        {
+            target._fingerId = _fingerId;
+            target._origin = _origin;
+            target.Direction = Direction;
+            Reset();
+        }
+
         /// <summary>
         /// Accept MOVE only at TouchPhase.Began, then retain that finger even
         /// beyond MOVE and the safe area. The first contact point is neutral (floating stick).
