@@ -131,7 +131,11 @@ namespace AreArpg.UnityClient
             AshenUiTheme.Place(lvTag.rectTransform, new Rect(0f, 14f, l.PortraitRect.width, 14f)); lvTag.text = UiText.T("STUFE");
 
             _hudChapter = AshenUiTheme.Label("Chapter", g, 15, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudChapter.rectTransform, new Rect(112f, 20f, l.StatusPanelRect.width - 104f, 24f));
+            // The complete court name occupies two lines. Keep them between the portrait and the health bar.
+            _hudChapter.resizeTextForBestFit = true;
+            _hudChapter.resizeTextMinSize = 11;
+            _hudChapter.resizeTextMaxSize = 15;
+            AshenUiTheme.Place(_hudChapter.rectTransform, new Rect(112f, 13f, l.StatusPanelRect.width - 104f, 34f));
 
             var hpBack = AshenUiTheme.Image("HealthBack", g, AshenUiTheme.Bar, new Color(0.16f, 0.03f, 0.02f, 0.95f));
             AshenUiTheme.Place(hpBack.rectTransform, l.HealthBarRect);
@@ -239,7 +243,10 @@ namespace AreArpg.UnityClient
             _hudNorth.sizeDelta = new Vector2(18f, 16f); _hudNorth.anchoredPosition = new Vector2(0f, m.height * 0.5f - 9f);
             north.text = "N";
             _hudMinimapLabel = AshenUiTheme.Label("Region", back.transform, 11, AshenUiTheme.Parchment, TextAnchor.LowerCenter, FontStyle.Bold);
-            AshenUiTheme.Place(_hudMinimapLabel.rectTransform, new Rect(14f, m.height - 34f, m.width - 28f, 22f));
+            _hudMinimapLabel.resizeTextForBestFit = true;
+            _hudMinimapLabel.resizeTextMinSize = 10;
+            _hudMinimapLabel.resizeTextMaxSize = 11;
+            AshenUiTheme.Place(_hudMinimapLabel.rectTransform, new Rect(14f, m.height - 48f, m.width - 28f, 36f));
         }
 
         private void BuildTopRightButtons(Transform g, ArenaHudLayout l)

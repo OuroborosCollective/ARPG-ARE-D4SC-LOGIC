@@ -193,7 +193,10 @@ namespace AreArpg.PlayMode.Tests
                         UiText.T("/700  |  BAER  ") + h.Bear.Health + "/" + h.Bear.MaxHealth;
                     string hint = UiText.T("\nAngreifen lenkt ihn ab. Dem roten Prankenhieb ausweichen!");
                     var unit = new GUIContent(status + hint);
-                    var box = skin.box;
+                    var box = (GUIStyle)WorldRuntimeField("_roadWarningStyle");
+                    Assert.IsNotNull(box, "The real warning must have been drawn");
+                    Assert.AreNotSame(skin.box, box, "Road warning must not restyle other panels");
+                    Assert.GreaterOrEqual(box.fontSize, 14);
                     // DrawRoadHud dedicates the first 62 logical units of the subtitle band to the warning.
                     Assert.LessOrEqual(box.CalcHeight(unit, layout.SubtitleBandRect.width), 62.5f,
                         (english ? "EN " : "DE ") + size + " clips the hunter warning");
@@ -222,6 +225,19 @@ namespace AreArpg.PlayMode.Tests
                 UseFrameClock(.05f);
                 yield return null;
                 Assert.IsTrue(Game.CombatV2);
+                // At spawn a ghoul can enter heavy-strike range before impact. Walk away on the live stick first.
+                for (int i = 0; i < 160 && Game.PlayerZmm > -25500; i++)
+                {
+                    var current = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+                    float yaw = ((ArenaCameraRig)WorldRuntimeField("_cameraRig")).ViewYaw * Mathf.Deg2Rad;
+                    phone.Stick(current, new Vector2(Mathf.Sin(yaw), -Mathf.Cos(yaw)));
+                    phone.Commit();
+                    yield return null;
+                }
+                phone.LiftAll();
+                phone.Commit();
+                yield return null;
+                Assert.LessOrEqual(Game.PlayerZmm, -25500L, "Move clear before testing missed attacks");
                 // No target in range. The attack and the impact must both run through real input and ticks.
                 foreach (var slot in new[] { 1, 0 })
                 {

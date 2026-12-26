@@ -1775,7 +1775,7 @@ namespace AreArpg.UnityClient
                     _atmosphere.Skill(outcome, slot, _game);
                     // Combat v2: the swing starts now; its hit is presented on the impact tick below.
                     if (_game.CombatV2) PresentActionStart(outcome, slot); else PresentAbility(outcome, slot);
-                    SetMessage(() => LocalizedSkillFeedback(outcome, slot, _game.Progression));
+                    SetMessage(() => PresentedSkillFeedback(outcome, slot, _game.Progression));
                     bool learned = _game.Progression.PracticeLevel(slot) > previousRank;
                     if (learned) AppendMessage(() => UiText.T(" / Durch Uebung gewachsen: Rang ") + _game.Progression.PracticeLevel(slot));
                     if (outcome.Kills > 0 || learned || outcome.WeaponLevelUps > 0) SaveCharacter();

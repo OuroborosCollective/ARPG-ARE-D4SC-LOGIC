@@ -44,14 +44,26 @@ namespace AreArpg.UnityClient
             _game.SetMoveInput(0, 0); ReleasePresentationTouches(); return true;
         }
 
+        private GUIStyle _roadWarningStyle;
+
         private void DrawRoadHud(ArenaHudLayout layout)
         {
             if (_hungerJournalOpen || _game.Progression.EntryAct != 3) return;
             var h = _game.Progression.Road;
             if (h.Started && !h.Bear.IsDead && h.HunterHealth > 0)
+            {
+                // Three lines at the minimum logical width. Leave the skin for other panels intact.
+                if (_roadWarningStyle == null)
+                    _roadWarningStyle = new GUIStyle(GUI.skin.box)
+                    {
+                        fontSize = 14,
+                        padding = new RectOffset(10, 10, 4, 4),
+                        wordWrap = true
+                    };
                 GUI.Box(new Rect(layout.SubtitleBandRect.x, layout.SubtitleBandRect.y, layout.SubtitleBandRect.width, 62f),
                     UiText.T("JAEGER IN GEFAHR  ") + h.HunterHealth + UiText.T("/700  |  BAER  ") + h.Bear.Health + "/" + h.Bear.MaxHealth +
-                    UiText.T("\nAngreifen lenkt ihn ab. Dem roten Prankenhieb ausweichen!"));
+                    UiText.T("\nAngreifen lenkt ihn ab. Dem roten Prankenhieb ausweichen!"), _roadWarningStyle);
+            }
             if (!CanShowHunterAction()) return;
             string label = h.HunterHealth == 0 ? UiText.T("H: LEICHNAM BERAUBEN (12 Muenzen)") : h.FavorClaimed?UiText.T("H: JÄGER ALS BEGLEITER"):UiText.T("H: MIT DEM JAEGER SPRECHEN");
             if (Application.isMobilePlatform) GUI.Box(HunterActionRect(layout), label.Substring(3));
