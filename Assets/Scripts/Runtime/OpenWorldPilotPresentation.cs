@@ -100,6 +100,8 @@ namespace AreArpg.UnityClient
         private bool StartPilotBridgeDeparture()
         {
             if(!EnsurePilotBridgeSurface()||!OpenWorldPilotBridge.TryBeginDeparture(_game)){ReleasePilotBridgeSurface();return false;}
+            _movementTouch.TransferTo(_resourceTouch);
+            _regionFade = 0f;
             _pilotBridgeLoadAttempted=false;_pilotBridgeMoved=false;_pilotBridgeAccumulator=0;
             _pilotBridgeLastX=_game.PlayerXmm;_pilotBridgeLastZ=_game.PlayerZmm;
             SaveCharacter();return true;
@@ -147,7 +149,7 @@ namespace AreArpg.UnityClient
             }
             if(state.DistanceMm==0&&(state.Returning||x< -200||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
             {
-                SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.Reset();_pilotBridgeAccumulator=0;_accumulator=0;
+                SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.TransferTo(_movementTouch);_pilotBridgeAccumulator=0;_accumulator=0;
                 // The parked Core checkpoint retains its genuine prior tick for replay.
                 // Do not interpolate the returning hero backwards to that pre-departure pose.
                 _pilotVillageArrivalRebaseTick=_game.CurrentTick;

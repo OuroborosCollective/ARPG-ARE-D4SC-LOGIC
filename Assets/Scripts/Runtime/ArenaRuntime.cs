@@ -149,6 +149,15 @@ namespace AreArpg.UnityClient
                 SetCanonicalMessage("Character save is invalid. Back it up before recovery; gameplay locked.");
                 Debug.LogError("ARPG character save could not be validated; refusing to overwrite character progress.");
             }
+            // The chosen slot is valid. Do not retry its backup or migrate a save the active build cannot project.
+            if (!_storageFault && saved != null && (saved.PilotRedCryptTechnicalRun != null ||
+                (saved.RequiresOpenWorldRuntime && !OpenWorldPilotRuntimeEnabled)))
+            {
+                _storageFault = true;
+                saved = null;
+                SetCanonicalMessage("This save needs a compatible Open World build. Progress is locked.");
+                Debug.LogError("ARPG active journey requires a different runtime. Both save slots are preserved.");
+            }
             if(!_storageFault&&saved!=null)saved.Social.EnableForge();
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
@@ -291,6 +300,8 @@ namespace AreArpg.UnityClient
             if (_atmosphere != null) _atmosphere.Suspend(_appPaused || _appUnfocused);
             if (paused)
             {
+                _resourceTouch.Reset();
+                _pilotReturnRequested = false;
                 ReleasePresentationTouches();
                 ReleaseVillageBoardScroll(false);
                 SaveCharacter();
@@ -301,7 +312,7 @@ namespace AreArpg.UnityClient
         {
             _appUnfocused = !focused;
             if (_atmosphere != null) _atmosphere.Suspend(_appPaused || _appUnfocused);
-            if (!focused) { ReleasePresentationTouches(); ReleaseVillageBoardScroll(false); }
+            if (!focused) { _resourceTouch.Reset(); _pilotReturnRequested = false; ReleasePresentationTouches(); ReleaseVillageBoardScroll(false); }
             else ReapplyAndroidGameMode();
         }
 
@@ -1667,7 +1678,7 @@ namespace AreArpg.UnityClient
                 try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return; }
                 catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return; }
             }
-            else if (_resourceLand != null || _resourceBusy || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return;
+            else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
             if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
             else HaltMoveInput();
@@ -1834,6 +1845,15 @@ namespace AreArpg.UnityClient
                 // Companion and NPC victories can award jewelry without producing a player impact.
                 // A different save in this tick already updates the saved count and needs no duplicate write.
                 else if (!_storageFault && _game.Progression.Jewelry.Count != _savedJewelryCount) SaveCharacter();
+                // Only an actual eastbound step can enter. Loading, idling or approaching the sign from the side cannot.
+                if (OpenWorldPilotRuntimeEnabled && !_storageFault && _game.IsVillage && _game.InsidePlace == VillagePlace.None &&
+                    _moveWorldX >= 200 && _moveWorldX > Math.Abs(_moveWorldZ) && _game.PlayerXmm > oldX &&
+                    ResourceLandExpedition.IsVillageGate(_game.PlayerXmm, _game.PlayerZmm))
+                {
+                    if (_game.LootOnGround)
+                        SetMessage(() => UiText.English ? "Collect the loot before leaving." : "Vor dem Aufbruch die Beute einsammeln.");
+                    else if (ResourceLandExpedition.CanDepart(_game) && QueueResourceLand()) break;
+                }
                 if ((_game.Progression.EntryAct >= 2 || _game.CryptCleared) && _game.AtAnyPassage)
                 {
                     AdvanceCrypt();

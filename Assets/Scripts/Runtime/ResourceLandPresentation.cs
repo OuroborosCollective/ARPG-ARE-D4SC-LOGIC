@@ -19,6 +19,13 @@ namespace AreArpg.UnityClient
         private Scene _resourceScene, _resourceDepartureScene;
         private Vector3 _resourceDeparturePosition;
         private Quaternion _resourceDepartureRotation;
+        private bool _pilotReturnRequested;
+        private bool CanWalkToBridge => OpenWorldPilotRuntimeEnabled && !_storageFault && !_resourceBusy &&
+            !SimulationPaused && _resourceLand != null && LiveWildwoodScene && _resourceLand.AtReturn &&
+            !_resourceLand.InMansion && _resourceLand.ActiveEncounterIndex < 0 && !_game.GameOver &&
+            !_game.LootOnGround && _game.Progression.ResourceLandRoute.HasValue && !PilotNorthActive &&
+            !PilotCliffActive && _resourceDepartureScene.IsValid() && _resourceDepartureScene.isLoaded;
+
         private bool _resourceRequested, _resourceBusy, _resourceSunWasEnabled, _resourceHudWasEnabled;
         private bool _resourceOwnerDestroyed;
         private float _resourceAccumulator, _resourceFarPlane;
@@ -54,6 +61,19 @@ namespace AreArpg.UnityClient
             text.characterSize = .26f;
             text.fontSize = 34;
             marker.transform.rotation = Quaternion.Euler(0, 180, 0);
+            if (OpenWorldPilotRuntimeEnabled)
+            {
+                position.z += 2.2f;
+                position.y = GroundHeight(position.x, position.z) + 1.65f;
+                marker.transform.position = position;
+                text.characterSize = .064f;
+                var post = Shape(PrimitiveType.Cube, "Wildwood gate post",
+                    position + new Vector3(0f, -.85f, .14f), new Vector3(.14f, 1.9f, .14f), new Color(.26f, .16f, .09f));
+                post.SetParent(marker.transform, true);
+                var board = Shape(PrimitiveType.Cube, "Wildwood waypost",
+                    position + Vector3.forward * .08f, new Vector3(2.40f, .48f, .09f), new Color(.16f, .10f, .07f));
+                board.SetParent(marker.transform, true);
+            }
             _resourceSign = marker.transform;
         }
 
@@ -100,7 +120,12 @@ namespace AreArpg.UnityClient
                 }
                 if (!_resourceLand.AtReturn || _resourceLand.InMansion || !_resourceDepartureScene.IsValid() ||
                     !_resourceDepartureScene.isLoaded) return false;
-                if (OpenWorldPilotRuntimeEnabled && (_resourceLand.ActiveEncounterIndex >= 0 || !EnsurePilotBridgeSurface())) return false;
+                if (OpenWorldPilotRuntimeEnabled)
+                {
+                    if (!CanWalkToBridge || !EnsurePilotBridgeSurface()) return false;
+                    _pilotReturnRequested = true;
+                    return true;
+                }
             }
             _resourceRequested = true;
             return true;
@@ -168,7 +193,7 @@ namespace AreArpg.UnityClient
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
             if (PilotBridgeActive && !_resourceBusy) return PollPilotBridge();
-            if (Input.GetKeyDown(KeyCode.J)) QueueResourceLand();
+            if (Input.GetKeyDown(KeyCode.J) && QueueResourceLand() && PilotBridgeActive) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
             if (Input.GetKeyDown(KeyCode.E) && !QueueMansionCandle() && !QueueMansionTraveler())
@@ -184,7 +209,22 @@ namespace AreArpg.UnityClient
                 { _resourceBusy = true; StartCoroutine(EnterResourceLand()); }
                 return true;
             }
-            if (_resourceBusy) { if(!PilotNorthActive&&_resourceHudCanvas!=null)_resourceHudCanvas.enabled=false; return true; }
+            if (_resourceBusy)
+            {
+                if (!PilotNorthActive && _resourceHudCanvas != null) _resourceHudCanvas.enabled = false;
+                if (_resourceTouch.IsCaptured)
+                {
+                    bool held = false;
+                    for (int i = 0; i < Input.touchCount; ++i)
+                    {
+                        var touch = Input.GetTouch(i);
+                        if (touch.fingerId == _resourceTouch.FingerId &&
+                            (touch.phase == TouchPhase.Moved || touch.phase == TouchPhase.Stationary)) held = true;
+                    }
+                    if (!held) _resourceTouch.Reset();
+                }
+                return true;
+            }
             if (_resourceLand == null) { ReleaseResourceHud(); return false; }
             if (Input.GetKeyDown(KeyCode.Space)) QueueWildwoodStrike();
             if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) QueueWildwoodDodge();
@@ -230,8 +270,19 @@ namespace AreArpg.UnityClient
             for (int i = 0; i < CatchUpLimit && _resourceAccumulator >= TickSeconds; i++)
             {
                 _resourceAccumulator -= TickSeconds;
-                StepResourceLand(x, z);
+                bool align = (_pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z))) &&
+                    CanWalkToBridge && EnsurePilotBridgeSurface();
+                if (!align) _pilotReturnRequested = false;
+                StepWildwoodTick(x, z, align);
                 if (_storageFault) break;
+                if (align && CanWalkToBridge && _resourceLand.AtBridgeAnchor)
+                {
+                    _pilotReturnRequested = false;
+                    _resourceBusy = true;
+                    ShowResourceLandHero();
+                    StartCoroutine(ReturnFromResourceLand());
+                    return true;
+                }
             }
             // The hero has come to rest: the first quiet frame writes the stretch he just walked.
             // An engaged guard keeps the fight in memory; its fixed points (spotting, hits, rewards) save at once.
@@ -283,7 +334,9 @@ namespace AreArpg.UnityClient
             _orbitMouse = point;
         }
 
-        private void StepResourceLand(long x, long z)
+        private void StepResourceLand(long x, long z) => StepWildwoodTick(x, z, false);
+
+        private void StepWildwoodTick(long x, long z, bool align)
         {
             // One sky tick per live fixed step; never while another scene owns the frame, and nothing else ticks then either.
             if (!LiveWildwoodScene) return;
@@ -331,7 +384,10 @@ namespace AreArpg.UnityClient
                 ProcessWildwoodGather();
                 phaseChanged = true;
             }
-            bool moved = _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
+            bool moved = align && CanWalkToBridge
+                ? _resourceLand.StepToBridgeAnchor(_game.Progression.MoveSpeedBp)
+                : _resourceLand.MoveEncounterPlayer(x, z, _game.Progression.MoveSpeedBp, _wildwoodDodge);
+            if (align && !moved && !_resourceLand.AtBridgeAnchor) _pilotReturnRequested = false;
             phaseChanged |= AdvanceWildwoodCombat(x, z);
             // After combat: a defeat moves an indoor hero back outside without passing the door.
             _atmosphere?.SyncWildwoodRegion(_resourceLand.UnderMansionRoof);
@@ -510,7 +566,7 @@ namespace AreArpg.UnityClient
             _pendingPickup = false;
             _pendingDodge = _pendingFlask = _pendingHeal = false;
             ReleasePresentationTouches();
-            _resourceTouch.Reset();
+            if (!OpenWorldPilotRuntimeEnabled || resuming) _resourceTouch.Reset();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
             bool initializeGatherSeed = !resuming || !layout.HasGatherSeed;
@@ -723,17 +779,17 @@ namespace AreArpg.UnityClient
             _resourceExteriorRenderers.Clear();
             _resourceExteriorTerrains.Clear();
             ClearMansionBindings();
-            _resourceTouch.Reset();
+            if (!PilotBridgeActive) _resourceTouch.Reset();
             if (PilotBridgeActive) { ShowPilotBridgeHero(); _pilotBridgeAccumulator = 0; var pose = OpenWorldPilotProjection.Capture(_game); _pilotBridgeLastX = pose.WorldXmm; _pilotBridgeLastZ = pose.WorldZmm; }
             else _hero.SetPositionAndRotation(_resourceDeparturePosition, _resourceDepartureRotation);
             _camera.farClipPlane = _resourceFarPlane;
             if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
             _accumulator = 0f;
-            _regionFade = 1f;
+            _regionFade = PilotBridgeActive ? 0f : 1f;
             SetMessage(() => UiText.T("Zurück in Aschengrenze."));
             _atmosphere?.EnterRegion(_game.CurrentAreaId);
-            if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
+            if (_cameraRig != null) { RefreshCameraOccluders(); if (!PilotBridgeActive) _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _resourceBusy = false;
         }

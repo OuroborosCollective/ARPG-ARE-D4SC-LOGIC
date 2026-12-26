@@ -47,6 +47,12 @@ namespace AreArpg.Core
     public sealed partial class CharacterProgression
     {
         public OpenWorldPilotTransitState? OpenWorldPilotTransit { get; private set; }
+
+        // Receipts of completed visits remain portable. Active projection and pack ownership require the pilot.
+        public bool RequiresOpenWorldRuntime => OpenWorldPilotTransit.HasValue || PilotNorthTransit.HasValue ||
+            PilotNorthVisit.HasValue || PilotRoadTransit.HasValue || PilotCityTransit.HasValue ||
+            PilotCliffVisit.HasValue || PilotHiddenFjordVisit.HasValue || PilotAlchemistHutVisit.HasValue ||
+            PilotPacks?.ActiveSite >= 0;
         internal void SetOpenWorldPilotTransit(OpenWorldPilotTransitState? state)
         {
             OpenWorldPilotTransit=state;
@@ -90,7 +96,7 @@ namespace AreArpg.Core
         {
             if(game==null||game.Progression.OpenWorldPilotTransit.HasValue||game.ActiveResourceLand==null||!game.Progression.ResourceLandRoute.HasValue)return false;
             var old=game.Progression.ResourceLandRoute.Value;var land=game.ActiveResourceLand;
-            if(game.GameOver||game.LootOnGround||!land.AtReturn||land.InMansion||land.ActiveEncounterIndex>=0)return false;
+            if(game.GameOver||game.LootOnGround||!land.AtReturn||!land.AtBridgeAnchor||land.InMansion||land.ActiveEncounterIndex>=0)return false;
             var s=new OpenWorldPilotTransitState(true,old.VillageSeed,old.ParkedTick,old.VillageXmm,old.VillageZmm,0);
             if(!land.TryReturn())return false;
             // Existing return action owns health, rewards and route clear, not the bridge.

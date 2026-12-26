@@ -162,6 +162,7 @@ internal static class SerachCourtReturnTests
             check(loaded && restored.SaveString() == saved && restored.StableHash == p.StableHash,
                 label + "-load-exact-transit");
             if (!loaded) continue;
+            check(restored.RequiresOpenWorldRuntime, label + "-active-transit-requires-pilot");
             var bridge = new ArenaSimulation(71, restored, BigInteger.One, LootCatalog.Version1, maps);
             check(restored.AllowsPilotParkedJourney && restored.Journey.Token() == journey &&
                 restored.SerachQuestToken == (token ?? "") && restored.SerachFirstMeeting == (token != null) &&
@@ -175,6 +176,7 @@ internal static class SerachCourtReturnTests
             check(OpenWorldPilotBridge.TryFinishAtVillage(bridge) && Roundtrip(bridge, maps) &&
                 restored.Journey.Token() == journey && restored.SerachQuestToken == (token ?? ""),
                 label + "-back-home");
+            check(!restored.RequiresOpenWorldRuntime, label + "-parked-journey-alone-is-portable");
         }
 
         var gate = VillageAfterJourney(maps, "1,a");

@@ -558,11 +558,12 @@ namespace AreArpg.UnityClient
             }
             var pg = _hudPickupGlow.color; pg.a = lootNear ? 0.45f + 0.25f * Mathf.Sin(Time.unscaledTime * 6f) : 0f; _hudPickupGlow.color = pg;
 
-            Vector2 origin = _movementTouch.IsCaptured ? _movementTouch.Origin : l.MoveRect.center;
+            var stick = PilotBridgeActive ? _resourceTouch : _movementTouch;
+            Vector2 origin = stick.IsCaptured ? stick.Origin : l.MoveRect.center;
             _hudStickBase.anchoredPosition = new Vector2(origin.x, -origin.y);
-            Vector2 dir = _movementTouch.IsCaptured ? _movementTouch.Direction : KeyboardDirection();
+            Vector2 dir = stick.IsCaptured ? stick.Direction : KeyboardDirection();
             _hudStickKnob.anchoredPosition = new Vector2(dir.x, dir.y) * ArenaHudLayout.StickRadius * 0.62f;
-            float a = _movementTouch.IsCaptured || dir.sqrMagnitude > 0.01f ? 0.95f : 0.55f;
+            float a = stick.IsCaptured || dir.sqrMagnitude > 0.01f ? 0.95f : 0.55f;
             _hudStickBase.GetComponent<Image>().color = new Color(1f, 1f, 1f, a);
             _hudStickKnob.GetComponent<Image>().color = new Color(1f, 1f, 1f, a);
 

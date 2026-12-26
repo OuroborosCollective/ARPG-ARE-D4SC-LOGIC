@@ -33,9 +33,120 @@ internal static class ResourceLandVestibuleTests
     private static readonly long[] BowlToHall = { 485548, 585652, 483105, 574159, 482953, 565630 };
     private static readonly long[] BowlToBook = { 485111, 586000, 484019, 580865, 473942, 582752, 466273, 585148, 466481, 586126, 464503, 588847, 465387, 593004, 461260, 596437, 452297, 598258 };
 
+    // #878. Exercise the original #277 mask, the published seeded checkpoint
+    // and canonical rejection in the full save container, without a test parser.
+    private static void GatherSectionContract878(Action<bool, string> require)
+    {
+        const string section = "wildwood-gathering.v1";
+        foreach (var token in new[] { "1,9", "2,0000000000000000,0,0", "2,FEDEC001FF001122,17,131081" })
+        {
+            var p = new CharacterProgression();
+            p.SetSection(section, token);
+            string save = p.SaveString();
+            require(CharacterProgression.TryLoad(save, out var loaded) && loaded.SaveString() == save &&
+                loaded.TryGetSection(section, out var kept) && kept == token, "gather-878-accept-" + token);
+        }
+        foreach (var token in new[] { "1,09", "1,262144", "2,0000000000000457,3,262144",
+            "2,0000000000000457,03,0", "2,abc0000000000000,0,0", "2,0000000000000457,18446744073709551616,0" })
+        {
+            var p = new CharacterProgression();
+            p.SetSection(section, token);
+            require(!CharacterProgression.TryLoad(p.SaveString(), out _), "gather-878-refuse-" + token);
+        }
+    }
+
+    // Real Wildwood layout and real skill rewards. The spot is selected from
+    // this revision's terrain, because the two released spot plans differ.
+    private static void AuthoredGatherCheckpoint878(Action<bool, string> require)
+    {
+        const string section = "wildwood-gathering.v1";
+        const ulong seed = 1111;
+        var data = File.ReadAllBytes(WildwoodLayoutPath);
+        var p = CharacterProgression.CreateEntryProfile();
+        require(p.EnterVillage(), "gather-878-village");
+        p.Social.EnableForge();
+        var game = new ArenaSimulation(9863, p);
+        require(game.CompleteArrivalScene(), "gather-878-arrival");
+        VillagePlaceTests.Walk(game, 20000, 0);
+        var land = new ResourceLandExpedition(data);
+        require(land.TryBind(game) && land.GatherSpotCount == 9, "gather-878-real-layout");
+
+        ResourceLandExpedition Reopen(string checkpoint, out ArenaSimulation cold)
+        {
+            if (!CharacterProgression.TryLoad(checkpoint, out var loaded) || loaded.SaveString() != checkpoint)
+                throw new InvalidOperationException("Wildwood checkpoint did not round-trip");
+            cold = new ArenaSimulation(9863, loaded);
+            var next = new ResourceLandExpedition(data);
+            if (!next.TryBind(cold)) throw new InvalidOperationException("Wildwood rebind failed");
+            return next;
+        }
+
+        // Old pilot/Pallisade saves carry no section. First #277 saves contain a
+        // mask only. A published seeded save must not be re-rolled during binding.
+        string unseeded = p.SaveString();
+        require(!p.TryGetSection(section, out _) && Reopen(unseeded, out _).GatherSpotUses(0) == 0,
+            "gather-878-old-route-without-section");
+        foreach (var token in new[] { "1,9", "2,FEDEC001FF001122,17,131081" })
+        {
+            if (!CharacterProgression.TryLoad(unseeded, out var old)) throw new InvalidOperationException("Bad fixture");
+            old.SetSection(section, token);
+            var resumed = Reopen(old.SaveString(), out var rebound);
+            require(resumed.GatherSpotUses(0) == 1 && resumed.GatherSpotUses(1) == 2 &&
+                resumed.GatherSpotUses(8) == (token[0] == '1' ? 0 : 2) &&
+                rebound.Progression.TryGetSection(section, out var state) && state == token,
+                "gather-878-existing-mask-and-seed-survive-bind-" + token[0]);
+        }
+
+        land.SetGatherSeed(seed);
+        int target = -1;
+        long nearest = long.MaxValue;
+        for (int i = 0; i < land.GatherSpotCount; i++)
+        {
+            long x = land.GatherSpotX(i) - land.Xmm, z = land.GatherSpotZ(i) - land.Zmm;
+            long d = x * x + z * z;
+            if (d < nearest) { target = i; nearest = d; }
+        }
+        for (int step = 0; step < 180 && land.NearGatherSpot < 0; step++)
+        {
+            long x = land.GatherSpotX(target) - land.Xmm, z = land.GatherSpotZ(target) - land.Zmm;
+            long scale = Math.Max(Math.Abs(x), Math.Abs(z));
+            land.Step(x * 10000 / scale, z * 10000 / scale, p.MoveSpeedBp);
+        }
+        require(land.NearGatherSpot == target && target >= 0, "gather-878-reached-on-foot");
+        for (int use = 1; use <= 3; use++)
+        {
+            require(land.TryGatherSpot(target, out _) && land.GatherSpotUses(target) == use,
+                "gather-878-earned-use-" + use);
+            string saved = p.SaveString();
+            var restored = Reopen(saved, out var rebuilt);
+            string expected = "2,0000000000000457," + use + "," + (use << (2 * target));
+            require(restored.Xmm == land.Xmm && restored.Zmm == land.Zmm && restored.NearGatherSpot == target &&
+                restored.GatherSpotX(target) == land.GatherSpotX(target) && restored.GatherSpotZ(target) == land.GatherSpotZ(target) &&
+                rebuilt.Progression.Crafting.Token() == p.Crafting.Token(), "gather-878-position-and-stock-" + use);
+            require(restored.GatherSpotUses(target) == use && restored.GatherSpotAvailable(target) == (use < 3),
+                "gather-878-use-count-after-cold-load-" + use);
+            require(rebuilt.Progression.TryGetSection(section, out var exact) && exact == expected,
+                "gather-878-seed-sequence-and-mask-" + use);
+        }
+        var exhausted = Reopen(p.SaveString(), out var after);
+        string before = after.Progression.SaveString();
+        require(!exhausted.TryGatherSpot(target, out _) && after.Progression.SaveString() == before,
+            "gather-878-no-fourth-action-without-rest");
+        // Apply the actual lantern rest effect. Rest resets the uses, never
+        // the action counter, and the next yield must continue the sequence.
+        game.RefillFlaskAndGatherSpots();
+        var rested = Reopen(p.SaveString(), out var restedGame);
+        require(rested.GatherSpotUses(target) == 0 && rested.GatherSpotAvailable(target) &&
+            restedGame.Progression.TryGetSection(section, out var reset) && reset == "2,0000000000000457,3,0",
+            "gather-878-rest-preserves-seed-and-sequence");
+        require(rested.TryGatherSpot(target, out _) && restedGame.Progression.TryGetSection(section, out var nextToken) &&
+            nextToken == "2,0000000000000457,4," + (1 << (2 * target)), "gather-878-next-action-after-rest");
+    }
+
     public static void Run(Action<bool, string> require)
     {
         SectionContract(require);
+        GatherSectionContract878(require);
         GuestBookContract(require);
         MansionCurseTests.Run(require);
         SkullBearerSlotContract(require);
@@ -46,7 +157,9 @@ internal static class ResourceLandVestibuleTests
             AuthoredVestibule(require);
             AuthoredOldSaveInHouse(require);
             AuthoredSkyOrbit(require);
+            AuthoredGatherCheckpoint878(require);
             AuthoredPlayModeRoute(require);
+            AuthoredBridgeReturn(require);
             AuthoredSkullBearerApproach(require);
             LeaveOnlyFromThePorch(require);
         }
@@ -597,6 +710,59 @@ internal static class ResourceLandVestibuleTests
         var again = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
         require(again.TryBind(village) && again.EncounterHealth(skull) == 0 && p.LifetimeKills == kills + 1,
             "skull-ford-new-expedition-cannot-reward-again");
+    }
+
+    private static void AuthoredBridgeReturn(Action<bool, string> require)
+    {
+        byte[] bytes = File.ReadAllBytes(WildwoodLayoutPath);
+        for (int lateral = -3; lateral <= 3; lateral++)
+        {
+            string label = "wildwood-pilot-return-" + lateral;
+            var progress = CharacterProgression.CreateEntryProfile();
+            require(progress.EnterVillage(), label + "-village");
+            progress.Social.EnableForge();
+            var game = new ArenaSimulation(9863, progress);
+            require(game.CompleteArrivalScene(), label + "-arrival");
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+            long homeX = game.PlayerXmm, homeZ = game.PlayerZmm;
+            require(OpenWorldPilotBridge.TryBeginDeparture(game), label + "-departure");
+            var departure = progress.OpenWorldPilotTransit.Value;
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm < departure.LengthMm; i++) game.Step();
+            var land = new ResourceLandExpedition(bytes, true);
+            require(OpenWorldPilotBridge.TryCompleteDeparture(game, land), label + "-land");
+            long speed = progress.MoveSpeedBp;
+            long limit = ArenaSimulation.PlayerSpeedMmPerTick * speed / 10000;
+            for (int i = 0; i < Math.Abs(lateral); i++) land.Step(0, Math.Sign(lateral) * 10000, speed);
+            for (int i = 0; i < 8; i++) land.Step(10000, 0, speed);
+            require(!land.AtReturn && !land.StepToBridgeAnchor(speed), label + "-outside");
+            for (int i = 0; i < 16 && !land.AtReturn; i++) land.Step(-10000, 0, speed);
+            string before = progress.SaveString();
+            require(land.AtReturn && !land.AtBridgeAnchor && !OpenWorldPilotBridge.TryBeginReturn(game) &&
+                game.ActiveResourceLand == land && before == progress.SaveString(), label + "-refuse-snap");
+            for (int i = 0; i < 8 && !land.AtBridgeAnchor; i++)
+            {
+                long x = land.Xmm, z = land.Zmm;
+                require(land.StepToBridgeAnchor(speed), label + "-approach-" + i);
+                land.StepEncounters(false, false);
+                long dx = land.Xmm - x, dz = land.Zmm - z;
+                require(dx * dx + dz * dz <= limit * limit &&
+                    CharacterProgression.TryLoad(progress.SaveString(), out var saved) &&
+                    saved.StableHash == progress.StableHash, label + "-bounded-save-" + i);
+            }
+            var last = OpenWorldPilotProjection.Capture(game);
+            require(land.AtBridgeAnchor && OpenWorldPilotBridge.TryBeginReturn(game), label + "-transfer");
+            var first = OpenWorldPilotProjection.Capture(game);
+            require(last.WorldXmm == first.WorldXmm && last.WorldZmm == first.WorldZmm &&
+                !progress.ResourceLandRoute.HasValue && progress.OpenWorldPilotTransit.Value.Returning, label + "-seam");
+            game.SetMoveInput(-10000, 0);
+            for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm > 0; i++) game.Step();
+            require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.PlayerXmm == homeX && game.PlayerZmm == homeZ,
+                label + "-home");
+        }
     }
 
     /// <summary>Needs the authored Wildwood heights: the PlayMode route's fixed legs (MansionRouteFixture) on the real rules, from
