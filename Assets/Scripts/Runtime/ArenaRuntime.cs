@@ -1830,6 +1830,7 @@ namespace AreArpg.UnityClient
                 bool guardBefore = _game.GuardRaised;
                 var combatBefore = CombatSnapshot.Of(_game);
                 for (int slot = 0; slot < _practiceBefore.Length; slot++) _practiceBefore[slot] = _game.Progression.PracticeLevel(slot);
+                bool ordinaryHubStep = _game.ActionKind == CombatActionKind.None;
                 long stepStart = BeginStepTiming();
                 _game.Step();
                 EndStepTiming(stepStart);
@@ -1854,6 +1855,9 @@ namespace AreArpg.UnityClient
                         SetMessage(() => UiText.English ? "Collect the loot before leaving." : "Vor dem Aufbruch die Beute einsammeln.");
                     else if (ResourceLandExpedition.CanDepart(_game) && QueueResourceLand()) break;
                 }
+                // A gate must be entered by walking; never treat an idle frame or a cold load as a return request.
+                if (ordinaryHubStep && _game.ActionKind == CombatActionKind.None &&
+                    _game.PlayerHealth == oldHealth && TryWalkPilotHubFromStation(oldX, oldZ)) break;
                 if ((_game.Progression.EntryAct >= 2 || _game.CryptCleared) && _game.AtAnyPassage)
                 {
                     AdvanceCrypt();

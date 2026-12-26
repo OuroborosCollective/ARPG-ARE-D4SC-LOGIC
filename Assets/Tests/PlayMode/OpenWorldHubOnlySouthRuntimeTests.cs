@@ -143,7 +143,25 @@ namespace AreArpg.PlayMode.Tests
             var barrier=GameObject.Find("OpenWorld hub rock separation");Assert.IsNotNull(barrier,"visible new natural separation");
             Assert.IsTrue(barrier.GetComponentsInChildren<Renderer>().Length>0);
             foreach(var renderer in barrier.GetComponentsInChildren<Renderer>())Assert.GreaterOrEqual(renderer.bounds.min.x,-14.1f,"rock stays outside legal harbour");
-            runtime.ScriptMove((10000,0));yield return new WaitForSeconds(1.3f);runtime.ScriptMove((0,0));
+            // Leave the return radius first. The harbour road is too narrow for a
+            // pure eastbound barrier probe beside the gate, so walk towards the
+            // dividing shore with alternating, z-dominant diagonal steps instead.
+            runtime.ScriptMove((-10000,0));yield return Until(()=>g.PlayerXmm<=-18500,15,"actual away from southern return gate");
+            Assert.IsFalse(g.CanBeginPilotNorthReturn);
+            float probeEnd=Time.realtimeSinceStartup+30f;
+            while(g.PlayerXmm<=-15100 && Time.realtimeSinceStartup<probeEnd)
+            {
+                runtime.ScriptMove((7000,g.PlayerZmm<=-4000?10000:-10000));yield return null;
+                Assert.IsFalse(g.Progression.PilotNorthVisit.Value.Returning);
+            }
+            Assert.Greater(g.PlayerXmm,-15100,"actually reached the dividing harbour shore");
+            probeEnd=Time.realtimeSinceStartup+1.3f;
+            while(Time.realtimeSinceStartup<probeEnd)
+            {
+                runtime.ScriptMove((7000,g.PlayerZmm<=-4000?10000:-10000));yield return null;
+                Assert.IsFalse(g.Progression.PilotNorthVisit.Value.Returning);
+            }
+            runtime.ScriptMove((0,0));
             Assert.Less(g.PlayerXmm,-14000);Assert.IsFalse(g.CanStand(-13000,-4000));Assert.IsTrue(g.InFjord);
             runtime.ScriptMove((-10000,0));yield return Until(()=>g.PlayerXmm<=-14800,15,"actual back to southern return gate");runtime.ScriptMove((0,0));yield return null;
             TestContext.WriteLine("NATIVE_HUB_ONLY_SOUTH_BREAKOUT_REFUSED visible_rock=true");

@@ -21,10 +21,32 @@ namespace AreArpg.UnityClient
         private bool PilotSouth=>PilotNorthReverse?_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South:
             _game.Progression.PilotNorthTransit?.Spoke==OpenWorldPilotSpoke.South;
         private bool CanStartPilotNorth=>OpenWorldPilotRuntimeEnabled&&_resourceLand!=null&&
-            OpenWorldPilotGates.Check(_game,OpenWorldPilotGates.Gate.AschenzollNorth)==OpenWorldPilotGates.Status.ExistingHandoffRequired;
+            OpenWorldPilotGates.Check(_game,OpenWorldPilotGates.Gate.AschenzollNorth)==OpenWorldPilotGates.Status.ExistingHandoffRequired&&
+            OpenWorldPilotSpokeGeometry.ValidGate(OpenWorldPilotSpoke.North,_resourceLand.Xmm,_resourceLand.Zmm);
         private bool CanStartPilotSouth=>OpenWorldPilotRuntimeEnabled&&_resourceLand!=null&&
             OpenWorldPilotGates.Check(_game,OpenWorldPilotGates.Gate.RotwellenFjordSouth)==OpenWorldPilotGates.Status.ExistingHandoffRequired&&
             OpenWorldPilotSpokeGeometry.ValidGate(OpenWorldPilotSpoke.South,_resourceLand.Xmm,_resourceLand.Zmm);
+        private bool TryWalkPilotHubFromWildwood(long x,long z)
+        {
+            if(!OpenWorldPilotRuntimeEnabled||SimulationPaused||_storageFault||_resourceBusy||
+                _resourceLand==null||_resourceLand.InMansion||PilotNorthActive||PilotCliffActive)return false;
+            long actualZ=_resourceLand.Zmm-_resourcePreviousZmm;
+            bool north=z>=200&&z>Math.Abs(x)&&actualZ>0&&CanStartPilotNorth;
+            bool south=z<=-200&&-z>Math.Abs(x)&&actualZ<0&&CanStartPilotSouth;
+            return (north||south)&&QueueResourceLand();
+        }
+
+        private bool TryWalkPilotHubFromStation(long oldX,long oldZ)
+        {
+            if(!OpenWorldPilotRuntimeEnabled||SimulationPaused||_storageFault||_resourceBusy||
+                _resourceLand!=null||PilotNorthActive||!_game.CanBeginPilotNorthReturn)return false;
+            bool south=_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
+            bool outward=south
+                ? _moveWorldX>=200&&_moveWorldX>Math.Abs(_moveWorldZ)&&_game.PlayerXmm>oldX
+                : _moveWorldZ<=-200&&-_moveWorldZ>Math.Abs(_moveWorldX)&&_game.PlayerZmm<oldZ;
+            return outward&&QueueResourceLand();
+        }
+
         private bool EnsurePilotNorthSurface(bool reverse,bool south)
         {
             if(_pilotNorthSurface!=null)return _pilotNorthSurface.Reverse==reverse&&_pilotNorthSurface.South==south;
@@ -46,6 +68,8 @@ namespace AreArpg.UnityClient
             if(!EnsurePilotNorthSurface(reverse,south))return false;
             if(!(reverse?_game.TryBeginPilotNorthReturn():south?_game.TryBeginPilotSouthTransit():_game.TryBeginPilotNorthTransit()))
             {ReleasePilotNorthSurface();return false;}
+            if(reverse)_movementTouch.TransferTo(_resourceTouch);
+            _regionFade=0;
             _pilotNorthAccumulator=0;_pilotNorthMoved=false;
             var p=OpenWorldPilotProjection.Capture(_game);_pilotNorthLastX=p.WorldXmm;_pilotNorthLastZ=p.WorldZmm;
             SaveCharacter();return !_storageFault;
@@ -107,7 +131,7 @@ namespace AreArpg.UnityClient
                 if(rev.DistanceMm==0)
                 {SaveCharacter();if(!_storageFault){_resourceBusy=true;StartCoroutine(CommitPilotNorthWildwood());}return true;}
                 if(rev.DistanceMm==rev.LengthMm&&progressInput>200&&_game.TryCancelPilotNorthReturn())
-                {SaveCharacter();ReleasePilotNorthSurface();_resourceTouch.Reset();_accumulator=0;return true;}
+                {SaveCharacter();ReleasePilotNorthSurface();_resourceTouch.TransferTo(_movementTouch);_accumulator=0;return true;}
             }
             else
             {
@@ -115,7 +139,7 @@ namespace AreArpg.UnityClient
                 if(north.DistanceMm==north.LengthMm)
                 {SaveCharacter();if(!_storageFault){_resourceBusy=true;StartCoroutine(CommitPilotNorthStation());}return true;}
                 if(north.DistanceMm==0&&progressInput< -200&&_game.TryCancelPilotNorthTransit())
-                {SaveCharacter();ReleasePilotNorthSurface();_resourceTouch.Reset();_resourceAccumulator=0;return true;}
+                {SaveCharacter();ReleasePilotNorthSurface();_resourceAccumulator=0;return true;}
             }
             return true;
         }
@@ -133,14 +157,20 @@ namespace AreArpg.UnityClient
             if(zone.isLoaded){_storageFault=true;_resourceBusy=false;yield break;}
             ReleaseWildwoodViews();_resourceLand=null;_resourceScene=default;_resourceRequested=false;
             _resourceExteriorRenderers.Clear();_resourceExteriorTerrains.Clear();ClearMansionBindings();ReleaseResourceHud();
-            ReleasePilotBridgeSurface();ReleasePilotNorthSurface();_resourceTouch.Reset();
+            bool south=PilotSouth;
+            var heading=_hero.rotation;
+            ReleasePilotBridgeSurface();ReleasePilotNorthSurface();
             if(_hudCanvas!=null)_hudCanvas.enabled=_resourceHudWasEnabled;
             _camera.farClipPlane=_resourceFarPlane;if(_sun!=null)_sun.enabled=_resourceSunWasEnabled;
             InstallNewRunPresented(next,()=>UiText.T(next.Progression.PilotNorthVisit?.Spoke==OpenWorldPilotSpoke.South?"Rotwellen":"Aschenzoll"));
+            _resourceTouch.TransferTo(_movementTouch);
+            // The harbour's local frame is +90 degrees relative to the exterior. Keep the same physical look and stick.
+            if(south)_cameraRig?.RebaseHeading(90f);
             // Native station coordinates are the local floating origin of the global station;
             // hero and camera rebase together, with unchanged Core checkpoint coordinates.
             float hx=next.PlayerXmm*.001f,hz=next.PlayerZmm*.001f;
             _hero.position=new Vector3(hx,1.05f+GroundHeight(hx,hz)+WalkSurfaceHeight(hx,hz),hz);
+            if(south)_hero.rotation=Quaternion.Euler(0,90,0)*heading;
             RefreshCameraOccluders();_cameraRig?.SnapToTarget();RefreshWorldSky();_regionFade=0;
             _resourceBusy=false;UpdateHud();
         }
@@ -165,9 +195,12 @@ namespace AreArpg.UnityClient
             // Build original parked village projection, then bind the already validated original source layout.
             SceneManager.SetActiveScene(_resourceDepartureScene);
             _resourceSunWasEnabled=_sun!=null&&_sun.enabled;_resourceHudWasEnabled=_hudCanvas!=null&&_hudCanvas.enabled;_resourceFarPlane=_camera.farClipPlane;
+            bool south=PilotSouth;
+            var heading=_hero.rotation;
             InstallNewRunPresented(next,()=>UiText.T("Ressourcenland"));
             ReleasePilotNorthSurface();_regionFade=0;
-            CommitWildwoodEntry(layout,roots,true);RefreshPilotWildwoodBackdrop();
+            if(south){_cameraRig?.RebaseHeading(-90f);heading=Quaternion.Euler(0,-90,0)*heading;}
+            CommitWildwoodEntryCore(layout,roots,true,preserveLiveHubTouch:true,liveHubHeading:heading);RefreshPilotWildwoodBackdrop();
         }
     }
 }

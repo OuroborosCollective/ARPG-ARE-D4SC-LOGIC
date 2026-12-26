@@ -273,6 +273,7 @@ namespace AreArpg.UnityClient
                 bool align = (_pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z))) &&
                     CanWalkToBridge && EnsurePilotBridgeSurface();
                 if (!align) _pilotReturnRequested = false;
+                bool ordinaryHubStep = !_wildwoodDodge && _resourceLand.ActiveEncounterIndex < 0;
                 StepWildwoodTick(x, z, align);
                 if (_storageFault) break;
                 if (align && CanWalkToBridge && _resourceLand.AtBridgeAnchor)
@@ -283,6 +284,9 @@ namespace AreArpg.UnityClient
                     StartCoroutine(ReturnFromResourceLand());
                     return true;
                 }
+                // A normal outward step into the authored hub gate owns the next frame.
+                // Keep the existing interaction, story and Core anchor checks; proximity alone is not consent.
+                if (!align && ordinaryHubStep && TryWalkPilotHubFromWildwood(x, z)) return true;
             }
             // The hero has come to rest: the first quiet frame writes the stretch he just walked.
             // An engaged guard keeps the fight in memory; its fixed points (spotting, hits, rewards) save at once.
@@ -550,6 +554,10 @@ namespace AreArpg.UnityClient
 
         /// <summary>Hands the frame to the bound Wildwood: active scene, camera, views, first save and the hero's first pose.</summary>
         private void CommitWildwoodEntry(ResourceLandExpedition layout, GameObject[] importedRoots, bool resuming)
+            => CommitWildwoodEntryCore(layout, importedRoots, resuming, false);
+
+        private void CommitWildwoodEntryCore(ResourceLandExpedition layout, GameObject[] importedRoots, bool resuming,
+            bool preserveLiveHubTouch, Quaternion? liveHubHeading = null)
         {
             RegisterResourceExterior(importedRoots);
             CollectResourcePaving(importedRoots);
@@ -566,7 +574,7 @@ namespace AreArpg.UnityClient
             _pendingPickup = false;
             _pendingDodge = _pendingFlask = _pendingHeal = false;
             ReleasePresentationTouches();
-            if (!OpenWorldPilotRuntimeEnabled || resuming) _resourceTouch.Reset();
+            if (!OpenWorldPilotRuntimeEnabled || (resuming && !preserveLiveHubTouch)) _resourceTouch.Reset();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
             bool initializeGatherSeed = !resuming || !layout.HasGatherSeed;
@@ -588,7 +596,7 @@ namespace AreArpg.UnityClient
                 { _storageFault=true;SetMessage(()=>UiText.English?"Saved cliff route cannot be displayed.":"Der gespeicherte Klippenweg kann nicht dargestellt werden."); }
             }
             else ShowResourceLandHero();
-            _hero.rotation = Quaternion.Euler(0, 90, 0);
+            _hero.rotation = liveHubHeading ?? Quaternion.Euler(0, 90, 0);
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _atmosphere?.SyncWildwoodRegion(layout.UnderMansionRoof);

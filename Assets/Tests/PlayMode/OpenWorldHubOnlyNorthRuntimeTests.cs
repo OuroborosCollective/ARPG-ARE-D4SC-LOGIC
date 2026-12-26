@@ -147,9 +147,13 @@ namespace AreArpg.PlayMode.Tests
             runtime.ScriptMove((-10000,0));yield return Until(()=>g.PlayerXmm<=-13000,30,"actual old west bypass attempt");
             yield return new WaitForSeconds(1.0f);runtime.ScriptMove((0,0));
             Assert.GreaterOrEqual(g.PlayerXmm,-14000);Assert.IsFalse(g.CanStand(-15000,-4000));Assert.IsFalse(g.InFjord);
-            runtime.ScriptMove((10000,0));yield return Until(()=>g.PlayerXmm>=-450,30,"actual back from boundary");
+            // Stay outside the legal 2.6 m southbound gate while testing the old forest shortcut.
+            runtime.ScriptMove((10000,0));yield return Until(()=>g.PlayerXmm>=-4300,30,"actual back from boundary");
+            Assert.Greater(Math.Abs(g.PlayerXmm),2600);
             runtime.ScriptMove((0,-10000));yield return Until(()=>g.PlayerZmm<=-17500,40,"actual old forest shortcut attempt");
+            runtime.ScriptMove((10000,0));yield return Until(()=>g.PlayerXmm>=-450,30,"lateral approach behind old forest shortcut");
             runtime.ScriptMove((0,0));Assert.AreEqual(10,g.Progression.EntryAct);Assert.IsFalse(g.AtWoodlandPassage);Assert.IsNull(g.TryTraversePassage());
+            Assert.IsFalse(g.Progression.PilotNorthVisit.Value.Returning);
             runtime.ScriptMove((0,10000));yield return Until(()=>g.PlayerZmm>=-15500,30,"return to physical hub gate");
             runtime.ScriptMove((0,0));yield return null;
             TestContext.WriteLine("NATIVE_HUB_ONLY_NORTH_BREAKOUT_REFUSED visible_rock=true");
