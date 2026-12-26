@@ -113,7 +113,13 @@ namespace AreArpg.Core
             long delta=ArenaSimulation.PlayerSpeedMmPerTick*input/10000;
             long next=Math.Max(0,Math.Min(s.LengthMm,s.DistanceMm+delta));
             if(next==s.DistanceMm)return false;
-            game.Progression.SetOpenWorldPilotTransit(s.WithDistance(next));return true;
+            var target=s.WithDistance(next);
+            // Integer projection can spend the full step on X and still move on Z.
+            // With the village gate's slope (< 0.015), one millimetre suffices.
+            long dx=target.Xmm-s.Xmm, dz=target.Zmm-s.Zmm;
+            if(dx*dx+dz*dz>delta*delta)
+                target=s.WithDistance(next-Math.Sign(delta));
+            game.Progression.SetOpenWorldPilotTransit(target);return true;
         }
         public static bool TryCompleteDeparture(ArenaSimulation game,ResourceLandExpedition land)
         {

@@ -143,10 +143,67 @@ internal static class ResourceLandVestibuleTests
             nextToken == "2,0000000000000457,4," + (1 << (2 * target)), "gather-878-next-action-after-rest");
     }
 
+    // #878. Exercise the exact integer position seen by the camera on each
+    // real bridge tick. No authored Wildwood meshes or route override required.
+    private static void BridgeStepContract878(Action<bool, string> require)
+    {
+        foreach (int lane in new[] { -3, 0, 3 })
+        {
+            string label = "bridge-step-878-" + lane;
+            var progress = CharacterProgression.CreateEntryProfile();
+            require(progress.EnterVillage(), label + "-village");
+            progress.Social.EnableForge();
+            var game = new ArenaSimulation(9863, progress);
+            require(game.CompleteArrivalScene(), label + "-arrival");
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350 + lane * 620; i++) game.Step();
+
+            long homeX = game.PlayerXmm, homeZ = game.PlayerZmm;
+            ulong tick = game.CurrentTick;
+            require(ArenaSimulation.TickMs == 100 && homeZ != 0 && OpenWorldPilotBridge.TryBeginDeparture(game),
+                label + "-off-axis");
+            foreach (int sign in new[] { 1, -1 })
+            {
+                string route = label + (sign > 0 ? "-east" : "-west");
+                var start = progress.OpenWorldPilotTransit.Value;
+                long end = sign > 0 ? start.LengthMm : 0;
+                bool bounded = true;
+                for (int i = 0; i < 420 && progress.OpenWorldPilotTransit.Value.DistanceMm != end; i++)
+                {
+                    var before = progress.OpenWorldPilotTransit.Value;
+                    bool diagonal = i % 4 == 2;
+                    long x = sign * (diagonal ? 6000 : 10000);
+                    game.SetMoveInput(x, diagonal ? 8000 : 0);
+                    game.Step();
+                    var after = progress.OpenWorldPilotTransit.Value;
+                    long dx = after.Xmm - before.Xmm, dz = after.Zmm - before.Zmm;
+                    long limit = ArenaSimulation.PlayerSpeedMmPerTick * Math.Abs(x) / 10000;
+                    long advanced = sign * (after.DistanceMm - before.DistanceMm);
+                    bounded &= advanced > 0 && advanced <= limit && dx * dx + dz * dz <= limit * limit &&
+                        game.CurrentTick == tick && after.ParkedTick == tick;
+                }
+                require(bounded, route + "-no-projected-overspeed");
+                var endpoint = progress.OpenWorldPilotTransit.Value;
+                require(endpoint.DistanceMm == end && endpoint.Xmm == (sign > 0 ? OpenWorldPilotTransitState.EndXmm : homeX) &&
+                    endpoint.Zmm == (sign > 0 ? OpenWorldPilotTransitState.EndZmm : homeZ), route + "-physical-endpoint");
+                string checkpoint = progress.SaveString();
+                game.SetMoveInput(0, 0);
+                game.Step();
+                require(progress.SaveString() == checkpoint && CharacterProgression.TryLoad(checkpoint, out var saved) &&
+                    saved.SaveString() == checkpoint && saved.OpenWorldPilotTransit?.DistanceMm == end, route + "-neutral-save");
+            }
+            require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.PlayerXmm == homeX &&
+                game.PlayerZmm == homeZ && game.CurrentTick == tick, label + "-anchor-restored");
+        }
+    }
+
     public static void Run(Action<bool, string> require)
     {
         SectionContract(require);
         GatherSectionContract878(require);
+        BridgeStepContract878(require);
         GuestBookContract(require);
         MansionCurseTests.Run(require);
         SkullBearerSlotContract(require);
