@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.IO;
+using System.Collections.Generic;
 using AreArpg.Core;
 
 /// <summary>Region network: stable ids, story-driven unlock, transitions, per-region state and enemy return.</summary>
@@ -15,6 +16,7 @@ internal static class RegionNetworkTests
 
     public static void Run(Action<bool, string> require)
     {
+        DiscoverySnapshot(require);
         HistoricalRegionCheckpoints(require);
 
         // Stable ids follow the story arc and the world bible.
@@ -115,6 +117,77 @@ internal static class RegionNetworkTests
         journey.Regions.JourneyActive = true;
         require(journey.Regions.Enter(RegionNetwork.Reise, 10), "region-journey-entered-when-active");
         require(journey.Regions.IsVisited(RegionNetwork.Reise), "region-journey-visited");
+    }
+
+    // Reflection lets the test-only RED execute the actual baseline Core before the query is added.
+    private static IReadOnlyList<string> Discovery(RegionNetwork network)
+    {
+        var method = typeof(RegionNetwork).GetMethod("DiscoveredRegions", Type.EmptyTypes);
+        return method?.Invoke(network, null) as IReadOnlyList<string>;
+    }
+
+    private static void DiscoverySnapshot(Action<bool, string> require)
+    {
+        var profile = new CharacterProgression();
+        var net = profile.Regions;
+        string original = profile.SaveString();
+        var empty = Discovery(net);
+        require(empty != null && empty.Count == 0 && net.UnlockedRegions(10).Count() > 1,
+            "region-atlas-unvisited-unlocked-hidden");
+        require(profile.SaveString() == original, "region-atlas-empty-does-not-create-save-section");
+
+        require(net.Enter(RegionNetwork.Waldweg, 8) &&
+            net.Enter(RegionNetwork.Aschenstrasse, 3) &&
+            net.SetEvent(RegionNetwork.AlteMuehle, 1) &&
+            !net.Enter(RegionNetwork.Baerenhoehle, 8), "region-atlas-visit-versus-nonvisit-fixture");
+        string before = net.Token();
+        var first = Discovery(net);
+        require(first.SequenceEqual(new[] { RegionNetwork.Aschenstrasse, RegionNetwork.Waldweg }),
+            "region-atlas-only-recorded-visits-in-canonical-order");
+        require(net.Token() == before, "region-atlas-read-does-not-change-region-token");
+
+        // A consumer cannot overwrite the snapshot or alter the authority.
+        if (first is IList<string> writable)
+        {
+            try { writable[0] = RegionNetwork.Glutklamm; }
+            catch (NotSupportedException) { }
+        }
+        require(first[0] == RegionNetwork.Aschenstrasse && net.Token() == before,
+            "region-atlas-snapshot-is-readonly");
+        require(net.Enter(RegionNetwork.Aschengrenze, 0), "region-atlas-accepted-visit");
+        var second = Discovery(net);
+        require(second.SequenceEqual(new[] { RegionNetwork.Aschengrenze, RegionNetwork.Aschenstrasse,
+            RegionNetwork.Waldweg }) && first.Count == 2, "region-atlas-new-snapshot-not-old-alias");
+        string saved = profile.SaveString();
+        require(CharacterProgression.TryLoad(saved, out var loaded) &&
+            Discovery(loaded.Regions).SequenceEqual(second) && loaded.SaveString() == saved,
+            "region-atlas-stored-visits-roundtrip-without-new-state");
+
+        // Use the existing real passage and movement helpers, not a fabricated region visit.
+        var maps = JourneyPilotTests.Maps();
+        var routeWorld = JourneyPilotTests.Enter(maps);
+        const string cave1 = "region.seitenhoehle.1.v1", cave2 = "region.seitenhoehle.2.v1";
+        string routeSave = routeWorld.Progression.SaveString();
+        ulong routeHash = routeWorld.ComputeWorldHash();
+        var routeView = Discovery(routeWorld.Progression.Regions);
+        require(routeView.Contains(RegionNetwork.Reise) && !routeView.Contains(cave1) &&
+            !routeView.Contains(cave2), "region-atlas-real-route-hides-undiscovered-cave");
+        require(routeWorld.ComputeWorldHash() == routeHash && routeWorld.Progression.SaveString() == routeSave,
+            "region-atlas-read-keeps-real-world-hash-and-save");
+        var geometry = (JourneyRouteLayout)routeWorld.JourneyGeometry;
+        JourneyPilotTests.WalkClean(routeWorld, geometry.CaveX, geometry.CaveZ);
+        var cave = routeWorld.TryTraversePassage();
+        require(cave != null && cave.InJourneyCave && cave.Progression.Journey.Depth == 1,
+            "region-atlas-real-cave-passage");
+        string caveSave = cave.Progression.SaveString();
+        ulong caveHash = cave.ComputeWorldHash();
+        var caveView = Discovery(cave.Progression.Regions);
+        require(caveView.Contains(RegionNetwork.Reise) && caveView.Contains(cave1) &&
+            !caveView.Contains(cave2) && !routeView.Contains(cave1), "region-atlas-discovery-follows-real-passage");
+        require(CharacterProgression.TryLoad(caveSave, maps, out var caveLoaded) &&
+            Discovery(caveLoaded.Regions).SequenceEqual(caveView) &&
+            caveLoaded.SaveString() == caveSave && cave.ComputeWorldHash() == caveHash,
+            "region-atlas-real-cave-save-restore-is-readonly");
     }
 
     private static void HistoricalRegionCheckpoints(Action<bool, string> require)
