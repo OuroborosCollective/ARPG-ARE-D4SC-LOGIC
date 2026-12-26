@@ -74,11 +74,8 @@ def reserved_identity_path(key):
     return parts[:2] == ("assets", "streamingassets") and asset.name == "buildidentity.json"
 
 
-def reject_secret_or_stamp(path):
-    key = path_key(path)
-    if reserved_identity_path(key):
-        raise ValueError(f"generated build stamp already present: {path}")
-    for part in PurePosixPath(key).parts:
+def reject_secret(path):
+    for part in PurePosixPath(path_key(path)).parts:
         if part == ".env" or part.startswith(".env.") or PurePosixPath(part).suffix in SECRET_SUFFIXES:
             raise ValueError(f"secret-like input not allowed: {path}")
 
@@ -116,6 +113,7 @@ def metadata_identity(info):
 def inventory(project):
     files = {}
     seen = {}
+    folders = set()
 
     def walk(directory):
         if directory.is_symlink() or not directory.is_dir():
@@ -123,7 +121,7 @@ def inventory(project):
         with os.scandir(directory) as entries:
             for entry in entries:
                 rel = validate_relative(Path(entry.path).relative_to(project).as_posix())
-                reject_secret_or_stamp(rel)
+                reject_secret(rel)
                 key = path_key(rel)
                 if key in seen and seen[key] != rel:
                     raise ValueError(f"case-colliding input paths: {seen[key]} and {rel}")
@@ -132,6 +130,11 @@ def inventory(project):
                 if stat.S_ISLNK(info.st_mode):
                     raise ValueError(f"symbolic link input: {rel}")
                 if stat.S_ISDIR(info.st_mode):
+                    # Only the actual injection destinations must be free of folders.
+                    if key in ("assets/resources/are/buildstamp.txt",
+                               "assets/streamingassets/are/buildidentity.json"):
+                        raise ValueError(f"generated build stamp already present: {rel}")
+                    folders.add(rel)
                     walk(Path(entry.path))
                 elif stat.S_ISREG(info.st_mode):
                     files[rel] = metadata_identity(info)
@@ -140,6 +143,13 @@ def inventory(project):
 
     for root in ROOTS:
         walk(project / root)
+    # A folder's importer sidecar is an ordinary hashed input. Only exempt it
+    # after seeing the corresponding real directory, regardless of scan order.
+    for rel in files:
+        if rel.endswith(".meta") and rel[:-5] in folders:
+            continue
+        if reserved_identity_path(path_key(rel)):
+            raise ValueError(f"generated build stamp already present: {rel}")
     return files
 
 
@@ -217,7 +227,7 @@ def snapshot(project, source_sha, package, version_code, platform, profile, unit
         raise ValueError("invalid Unity editor version")
     local = {validate_relative(path) for path in allow_local}
     for path in local:
-        reject_secret_or_stamp(path)
+        reject_secret(path)
     tracked = repository_identity(project, source_sha)
     files = inventory(project)
     missing = tracked - files.keys()
@@ -367,7 +377,7 @@ def apk_identity_receipt(path, identity):
 
 
 def _stamp_member(archive, kind, expected):
-    names = set()
+    names = {}
     matches = []
     for entry in archive.infolist():
         name = entry.filename
@@ -378,12 +388,18 @@ def _stamp_member(archive, kind, expected):
                     or any(part in ("", ".", "..") or part.endswith((" ", ".")) for part in parts)
                     or stat.S_ISLNK(entry.external_attr >> 16)):
                 raise ValueError(f"{kind} ambiguous archive member")
-            folded = path_key(name.removesuffix("/"))
+            folded = tuple(path_key(part) for part in parts)
             if folded in names:
                 raise ValueError(f"{kind} ambiguous archive member")
-            names.add(folded)
+            names[folded] = entry.is_dir()
         if path_key(name.rsplit("/", 1)[-1]) == "buildidentity.json":
             matches.append(entry)
+    # Sorting by components puts a directory immediately before its first
+    # child regardless of ZIP order. Explicit directory entries are valid.
+    ordered = sorted(names)
+    for parent, child in zip(ordered, ordered[1:]):
+        if not names[parent] and child[:len(parent)] == parent:
+            raise ValueError(f"{kind} ambiguous archive member")
     if len(matches) > 1:
         raise ValueError(f"{kind} ambiguous identity stamp")
     paths = {"APK": {APK_STAMP}, "AAB": BUNDLE_STAMPS, "Windows": {WINDOWS_STAMP}}

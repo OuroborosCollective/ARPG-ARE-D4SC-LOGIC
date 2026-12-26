@@ -413,6 +413,53 @@ sys.exit(result)
         return self.invoke(manifest, *flags, '--artifact', str(archive),
                            '--artifact-receipt', str(receipt), command='verify-' + kind)
 
+    def test_resource_folder_names_are_not_build_stamps(self):
+        for suffix in ("", ".legacy"):
+            with self.subTest(suffix=suffix):
+                folder = "Assets/Resources/ARE/BuildStamp" + suffix
+                self.write(folder + "/Story.txt", b"unrelated story")
+                self.write(folder + ".meta", b"folderAsset: yes")
+                self.git("add", "Assets")
+                self.git("commit", "-qm", "add unrelated resource folder")
+                self.sha = self.git("rev-parse", "HEAD").strip()
+                args = ("--allow-local", folder, "--allow-local", folder + ".meta")
+                target, _, _ = self.capture("folder" + suffix + ".json", *args)
+                self.assertEqual(self.invoke(target, *args, command="verify").returncode, 0)
+
+    def test_player_archive_rejects_file_directory_prefix_collisions_in_either_order(self):
+        for kind, prefix in (("windows", "ARE Ashen Crypt_Data/StreamingAssets"),
+                             ("aab", "base/assets")):
+            manifest, flags, stamp = self.player_inputs(kind)
+            identity = (prefix + "/ARE/BuildIdentity.json", stamp)
+            for i, member in enumerate((prefix.split("/")[0], prefix.upper())):
+                for reverse in (True, False):
+                    with self.subTest(kind=kind, member=member, reverse=reverse):
+                        paths = [identity, (member, b"file at a directory name")]
+                        archive = self.pack_player(kind, paths[::-1] if reverse else paths)
+                        out = self.root / f"{kind}-{i}-{reverse}.receipt"
+                        self.assert_rejected(self.player_check(kind, manifest, flags, archive, out),
+                                             out, "ambiguous archive member")
+            for reverse in (True, False):
+                paths = [identity, (prefix + "/", b""), (prefix + "/ARE/", b"")]
+                archive = self.pack_player(kind, paths[::-1] if reverse else paths)
+                out = self.root / f"{kind}-dirs-{reverse}.receipt"
+                run = self.player_check(kind, manifest, flags, archive, out)
+                self.assertEqual(0, run.returncode, run.stderr)
+
+
+    def test_exact_stamp_injection_destinations_cannot_be_folders(self):
+        for i, path in enumerate(("Assets/Resources/ARE/BuildStamp.txt",
+                                  "Assets/StreamingAssets/ARE/BuildIdentity.json")):
+            with self.subTest(path=path):
+                folder = self.project / path
+                folder.mkdir(parents=True)
+                target = self.root / f"folder-at-output-{i}.json"
+                try:
+                    self.assert_rejected(self.invoke(target), target, "generated build stamp")
+                finally:
+                    folder.rmdir()
+
+
     def test_windows_and_bundle_verify_exact_identity_and_whole_file(self):
         for kind, prefix in [('windows', 'ARE Ashen Crypt_Data/StreamingAssets'),
                              ('aab', 'base/assets')]:
