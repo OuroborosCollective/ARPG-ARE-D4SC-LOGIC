@@ -64,6 +64,68 @@ class BuildIdentityTests(unittest.TestCase):
         self.assertIn(diagnostic, run.stderr)
         self.assertFalse(manifest.exists())
 
+    def recorded_io(self, manifest, *extra, command="capture"):
+        # Observe real filesystem operations in a separate process. Audit hooks are process-wide.
+        probe = """
+import json, os, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import build_identity
+events = {"read": [], "publish": []}
+def observe(event, args):
+    if event == "open" and isinstance(args[0], str) and not args[2] & os.O_CREAT:
+        events["read"].append(Path(args[0]).name)
+    if event == "os.link":
+        src, dst, a, b = args
+        held = a >= 0 and b >= 0 and os.path.samestat(os.fstat(a), os.fstat(b))
+        events["publish"].append([str(dst), held and os.path.samestat(os.fstat(a), folder.stat())])
+option = "--artifact-receipt" if "--artifact-receipt" in sys.argv else "--manifest"
+folder = Path(sys.argv[sys.argv.index(option) + 1]).parent
+sys.addaudithook(observe)
+result = build_identity.main(sys.argv[2:])
+print(json.dumps(events), file=sys.stderr)
+sys.exit(result)
+"""
+        result = subprocess.run(
+            [sys.executable, "-B", "-c", probe, str(SCRIPT), command, "--project", str(self.project),
+             "--source-sha", self.sha, "--package", "com.ouroboroscollective.areashencrypt",
+             "--version-code", "7", "--platform", "android", "--profile", "apk",
+             "--unity-version", "6000.6.8f1", "--manifest", str(manifest), *extra],
+            capture_output=True, text=True, check=False)
+        self.assertEqual(0, result.returncode, result.stderr)
+        return json.loads(result.stderr.splitlines()[-1])
+
+    def test_metadata_is_validated_from_the_same_read_as_its_digest(self):
+        self.write("Packages/packages-lock.json",
+                   b'{"dependencies":{"com.fixture":{"source":"embedded","version":"file:com.fixture"}}}')
+        self.write("Packages/com.fixture/package.json", b'{"name":"com.fixture"}')
+        self.git("add", "Packages/com.fixture")
+        manifest = self.root / "source.json"
+        events = self.recorded_io(manifest)
+        rows = json.loads(manifest.read_bytes())["files"]
+        for name in ("manifest.json", "packages-lock.json", "ProjectVersion.txt", "package.json"):
+            with self.subTest(name=name):
+                row, = [r for r in rows if Path(r["path"]).name == name]
+                self.assertEqual(hashlib.sha256((self.project / row["path"]).read_bytes()).hexdigest(),
+                                 row["sha256"])
+                self.assertEqual(1, events["read"].count(name))
+
+    def test_both_private_receipts_are_published_relative_to_the_held_directory(self):
+        folder = self.root / "private"
+        folder.mkdir()
+        manifest, receipt = folder / "source.json", folder / "package.json"
+        capture = self.recorded_io(manifest)
+        stamp, _ = self.stamp(manifest)
+        apk = self.apk_fixture("candidate.apk", stamp)
+        check = self.recorded_io(manifest, "--artifact", str(apk), "--artifact-receipt",
+                                 str(receipt), command="verify-apk")
+        self.assertEqual({manifest, receipt}, set(folder.iterdir()))
+        for path, events in ((manifest, capture), (receipt, check)):
+            with self.subTest(receipt=path.name):
+                self.assertEqual(0, path.stat().st_mode & 0o077)
+                self.assertEqual([[path.name, True]], events["publish"])
+
+
     def test_same_git_base_and_same_bytes_have_same_identity_and_canonical_manifest(self):
         a, one, payload = self.capture("a.json")
         b, two, _ = self.capture("b.json")

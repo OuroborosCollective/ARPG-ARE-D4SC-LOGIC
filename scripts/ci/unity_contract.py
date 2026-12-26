@@ -304,18 +304,25 @@ def _zip64_extra(extra):
 
 def _local_zip_sizes(apk, header):
     compressed, uncompressed, name_length, extra_length = struct.unpack_from('<IIHH', header, 18)
-    if 0xffffffff not in (compressed, uncompressed):
+    requires_zip64 = 0xffffffff in (compressed, uncompressed)
+    if not extra_length and not requires_zip64:
         return compressed, uncompressed
 
-    # ZIP64 local extra fields hold uncompressed size first, then compressed size.
+    # Python 3.10 can write both actual 32-bit sizes and the corresponding
+    # ZIP64 pair. Each recorded size must agree with the central directory.
     apk.seek(name_length, os.SEEK_CUR)
     extra = apk.read(extra_length)
-    zip64 = _zip64_extra(extra) if len(extra) == extra_length else None
-    if zip64 is None or len(zip64) < 16:
+    if len(extra) != extra_length:
+        return None
+    zip64 = _zip64_extra(extra)
+    if zip64 is None:
+        return None if requires_zip64 else (compressed, uncompressed)
+    if len(zip64) < 16:
         return None
     uncompressed64, compressed64 = struct.unpack_from('<QQ', zip64)
-    return (compressed64 if compressed == 0xffffffff else compressed,
-            uncompressed64 if uncompressed == 0xffffffff else uncompressed)
+    if compressed not in (0xffffffff, compressed64) or uncompressed not in (0xffffffff, uncompressed64):
+        return None
+    return compressed64, uncompressed64
 
 
 def _descriptor_matches(apk, header, entry, boundary):

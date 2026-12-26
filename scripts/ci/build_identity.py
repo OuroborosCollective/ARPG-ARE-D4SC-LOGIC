@@ -8,19 +8,21 @@ generated stamp/signing settings; recheck the same inputs to detect drift.
 After the build and removal of generated stamps, verify-apk checks the
 artifact's exact stamp and ZIP digest against the verified source manifest.
 None of these commands prove signature, installed identity, or runtime.
+Run on a POSIX host with directory-relative file operations for both build targets.
 Do not publish the private manifest or real-input diagnostics (paths may appear
 on stderr); execute real private-input checks only with private logs.
 """
 import argparse
+from contextlib import ExitStack, contextmanager
 import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import secrets
 import stat
 import subprocess
 import sys
-import tempfile
 import unicodedata
 import zipfile
 
@@ -125,7 +127,7 @@ def inventory(project):
     return files
 
 
-def hash_file(path, expected):
+def hash_file(path, expected, metadata=None):
     digest = hashlib.sha256()
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
@@ -133,6 +135,8 @@ def hash_file(path, expected):
             raise ValueError(f"input changed during capture: {path.name}")
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
+            if metadata is not None:
+                metadata.extend(block)
         if metadata_identity(os.fstat(stream.fileno())) != expected:
             raise ValueError(f"input changed during capture: {path.name}")
     if metadata_identity(path.lstat()) != expected:
@@ -149,18 +153,19 @@ def unique_object(pairs):
     return result
 
 
-def check_package_metadata(project, files, unity_version):
-    required = ("Packages/manifest.json", "Packages/packages-lock.json",
-                "ProjectSettings/ProjectVersion.txt")
-    if any(path not in files for path in required):
+UNITY_METADATA = ("Packages/manifest.json", "Packages/packages-lock.json",
+                  "ProjectSettings/ProjectVersion.txt")
+
+
+def check_package_metadata(metadata, unity_version):
+    if any(path not in metadata for path in UNITY_METADATA):
         raise ValueError("missing Unity package or project version metadata")
-    version_file = project / required[2]
     version_lines = re.findall(r"^m_EditorVersion:\s*(\S+)\s*$",
-                               version_file.read_text(encoding="utf-8-sig"), re.MULTILINE)
+                               metadata[UNITY_METADATA[2]].decode("utf-8-sig"), re.MULTILINE)
     if version_lines != [unity_version]:
         raise ValueError("Unity project version does not match requested editor version")
-    for path in required[:2]:
-        data = json.loads((project / path).read_text(encoding="utf-8-sig"),
+    for path in UNITY_METADATA[:2]:
+        data = json.loads(metadata[path].decode("utf-8-sig"),
                           object_pairs_hook=unique_object)
         if not isinstance(data, dict) or not isinstance(data.get("dependencies"), dict):
             raise ValueError("invalid Unity package metadata")
@@ -174,9 +179,9 @@ def check_package_metadata(project, files, unity_version):
                 # Only the matching, inventoried Packages/<name> tree is permitted.
                 embedded = f"Packages/{name}/package.json"
                 if (not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name) or
-                        value.get("version") != f"file:{name}" or embedded not in files):
+                        value.get("version") != f"file:{name}" or embedded not in metadata):
                     raise ValueError("embedded package missing or outside the inventoried package root")
-                package = json.loads((project / embedded).read_text(encoding="utf-8-sig"),
+                package = json.loads(metadata[embedded].decode("utf-8-sig"),
                                      object_pairs_hook=unique_object)
                 if not isinstance(package, dict) or package.get("name") != name:
                     raise ValueError("embedded package name does not match the inventoried package")
@@ -208,11 +213,16 @@ def snapshot(project, source_sha, package, version_code, platform, profile, unit
     for path in files:
         if path not in tracked and not any(path == p or path.startswith(p + "/") for p in local):
             raise ValueError(f"unpermitted local input: {path}")
-    check_package_metadata(project, files, unity_version)
+    # Decode the exact bytes that supplied each manifest digest, including embedded packages.
+    metadata = {}
     rows = []
     for path in sorted(files):
+        if path in UNITY_METADATA or re.fullmatch(r"Packages/[^/]+/package\.json", path):
+            metadata[path] = bytearray()
+        digest = hash_file(project / path, files[path], metadata.get(path))
         rows.append({"path": path, "origin": "tracked" if path in tracked else "local",
-                     "size_bytes": files[path][3], "sha256": hash_file(project / path, files[path])})
+                     "size_bytes": files[path][3], "sha256": digest})
+    check_package_metadata(metadata, unity_version)
     if inventory(project) != files or repository_identity(project, source_sha) != tracked:
         raise ValueError("Unity inputs or Git index changed during capture")
     return {"schema": SCHEMA, "scope": "unity-project-source-roots",
@@ -222,8 +232,7 @@ def snapshot(project, source_sha, package, version_code, platform, profile, unit
             "files": rows}
 
 
-def receipt_path(path, project):
-    target = path.parent.resolve(strict=True) / path.name
+def validate_receipt_path(target, project):
     for root in ROOTS:
         if target.is_relative_to(project / root):
             raise ValueError("manifest output outside Unity input roots required")
@@ -236,27 +245,68 @@ def receipt_path(path, project):
             git(project, "check-ignore", "--quiet", "--", target.relative_to(project).as_posix())
         except subprocess.CalledProcessError as error:
             raise ValueError("private output outside the checkout or in ignored Builds required") from error
-    return target
+
+
+@contextmanager
+def receipt_path(path, project):
+    # Hold the canonical parent across validation, input hashing and publication.
+    # Open each component relative to its predecessor, without following a new link.
+    parent = path.parent.resolve(strict=True)
+    if path.name in ("", ".", ".."):
+        raise ValueError("private receipt file name required")
+    if os.name != "posix" or not {os.open, os.stat, os.link, os.unlink} <= os.supports_dir_fd:
+        raise ValueError("private receipt handling requires directory-relative file operations")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    directory = os.open(parent.anchor, flags)
+    try:
+        for part in parent.parts[1:]:
+            child = os.open(part, flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        target = parent / path.name
+        validate_receipt_path(target, project)
+        if not os.path.samestat(parent.lstat(), os.fstat(directory)):
+            raise ValueError("private receipt directory changed during validation")
+        yield directory, path.name
+    finally:
+        os.close(directory)
+
+
+def receipt_exists(target):
+    directory, name = target
+    try:
+        os.stat(name, dir_fd=directory, follow_symlinks=False)
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def receipt_matches(target, payload):
+    directory, name = target
+    try:
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+    except FileNotFoundError:
+        return False
+    with os.fdopen(fd, "rb") as stream:
+        return stat.S_ISREG(os.fstat(fd).st_mode) and stream.read(len(payload) + 1) == payload
 
 
 def create_private_receipt(target, payload):
-    if os.path.lexists(target):
-        raise ValueError("manifest already exists; choose a fresh path")
-    temporary = None
+    directory, name = target
+    # The temporary and final names share one validated directory descriptor.
+    # Linking the completed file is atomic and refuses an existing destination.
+    temporary = ".build-receipt-" + secrets.token_hex(16)
+    fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
     try:
-        # A same-directory temporary file has private mode, and a hardlink
-        # publishes its complete bytes atomically without overwriting existing names.
-        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
-            temporary = Path(stream.name)
+        with os.fdopen(fd, "wb") as stream:
             stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
-        os.link(temporary, target)
+        os.link(temporary, name, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
     except FileExistsError as error:
         raise ValueError("manifest already exists; choose a fresh path") from error
     finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+        os.unlink(temporary, dir_fd=directory)
 
 
 def public_identity(data, digest):
@@ -339,35 +389,36 @@ def main(argv=None):
                         help="New private APK receipt; verify-apk only.")
     args = parser.parse_args(argv)
     try:
-        project = args.project.resolve(strict=True)
-        target = receipt_path(args.manifest, project)
-        if args.command == "verify-apk":
-            if args.artifact is None or args.artifact_receipt is None:
-                raise ValueError("verify-apk requires --artifact and --artifact-receipt")
-            output = receipt_path(args.artifact_receipt, project)
-            if os.path.lexists(output):
-                raise ValueError("artifact receipt already exists; choose a fresh path")
-        elif args.artifact is not None or args.artifact_receipt is not None:
-            raise ValueError("artifact arguments require verify-apk")
-        if args.command == "capture" and os.path.lexists(target):
-            raise ValueError("manifest already exists; choose a fresh path")
-        data = snapshot(project, args.source_sha, args.package, args.version_code,
-                        args.platform, args.profile, args.unity_version, args.allow_local)
-        payload = canonical_bytes(data)
-        digest = hashlib.sha256(payload).hexdigest()
-        if args.command == "capture":
-            create_private_receipt(target, payload)
-        elif target.is_symlink() or not target.is_file() or target.read_bytes() != payload:
-            raise ValueError("manifest does not match current source inputs and profile")
-        if args.command == "stamp":
-            sys.stdout.buffer.write(canonical_bytes(public_identity(data, digest)))
-            return 0
-        if args.command == "verify-apk":
-            result = apk_identity_receipt(args.artifact, public_identity(data, digest))
-            receipt = canonical_bytes(result)
-            create_private_receipt(output, receipt)
-            sys.stdout.buffer.write(receipt)
-            return 0
+        with ExitStack() as receipts:
+            project = args.project.resolve(strict=True)
+            target = receipts.enter_context(receipt_path(args.manifest, project))
+            if args.command == "verify-apk":
+                if args.artifact is None or args.artifact_receipt is None:
+                    raise ValueError("verify-apk requires --artifact and --artifact-receipt")
+                output = receipts.enter_context(receipt_path(args.artifact_receipt, project))
+                if receipt_exists(output):
+                    raise ValueError("artifact receipt already exists; choose a fresh path")
+            elif args.artifact is not None or args.artifact_receipt is not None:
+                raise ValueError("artifact arguments require verify-apk")
+            if args.command == "capture" and receipt_exists(target):
+                raise ValueError("manifest already exists; choose a fresh path")
+            data = snapshot(project, args.source_sha, args.package, args.version_code,
+                            args.platform, args.profile, args.unity_version, args.allow_local)
+            payload = canonical_bytes(data)
+            digest = hashlib.sha256(payload).hexdigest()
+            if args.command == "capture":
+                create_private_receipt(target, payload)
+            elif not receipt_matches(target, payload):
+                raise ValueError("manifest does not match current source inputs and profile")
+            if args.command == "stamp":
+                sys.stdout.buffer.write(canonical_bytes(public_identity(data, digest)))
+                return 0
+            if args.command == "verify-apk":
+                result = apk_identity_receipt(args.artifact, public_identity(data, digest))
+                receipt = canonical_bytes(result)
+                create_private_receipt(output, receipt)
+                sys.stdout.buffer.write(receipt)
+                return 0
     except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         print(f"Build input identity refused: {error}", file=sys.stderr)
         return 1
