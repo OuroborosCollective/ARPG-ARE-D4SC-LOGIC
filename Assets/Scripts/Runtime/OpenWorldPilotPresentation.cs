@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using AreArpg.Core;
 using UnityEngine;
+using Input = AreArpg.UnityClient.PlayerDevice;
 using UnityEngine.Rendering;
 
 namespace AreArpg.UnityClient

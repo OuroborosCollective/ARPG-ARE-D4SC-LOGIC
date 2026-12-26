@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using AreArpg.Core;
 using UnityEngine;
+using Input = AreArpg.UnityClient.PlayerDevice;
 using UnityEngine.SceneManagement;
 namespace AreArpg.UnityClient
 {

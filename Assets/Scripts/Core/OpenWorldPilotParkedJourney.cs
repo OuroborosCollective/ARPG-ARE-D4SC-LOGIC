@@ -5,7 +5,9 @@ namespace AreArpg.Core
     public sealed partial class CharacterProgression
     {
         private const string PilotParkedJourneyId="openworld-parked-journey.v1";
-        internal bool AllowsPilotParkedJourney=>_sections.TryGetValue(PilotParkedJourneyId,out var value)&&value=="parked"&&
+        internal bool AllowsPilotParkedJourney => CanParkPilotJourney &&
+            _sections.TryGetValue(PilotParkedJourneyId, out var value) && value == "parked";
+        internal bool CanParkPilotJourney =>
             EntryAct==2&&Journey.Active&&Journey.Location==0&&Freight.Reported&&Woodland.ReachedAschenzoll;
         internal void SetPilotParkedJourney(bool value)
         {

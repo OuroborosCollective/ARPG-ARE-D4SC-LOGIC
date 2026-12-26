@@ -152,7 +152,7 @@ namespace AreArpg.UnityClient
             if(!_storageFault&&saved!=null)saved.Social.EnableForge();
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
-            _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
+            _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.OpenWorldPilotTransit?.Seed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
                 saved != null ? saved.UnlockedCryptDepth : System.Numerics.BigInteger.One, InstalledEquipmentCatalog(), _journeyMaps);
             if (!_storageFault && !_game.ResumeHealthCheckpoint())
             {

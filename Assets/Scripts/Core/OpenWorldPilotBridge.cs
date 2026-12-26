@@ -80,6 +80,8 @@ namespace AreArpg.Core
         public static bool TryBeginDeparture(ArenaSimulation game)
         {
             if(game==null||game.ActiveResourceLand!=null||game.Progression.OpenWorldPilotTransit.HasValue||!ResourceLandExpedition.CanDepart(game))return false;
+            // Older Act II saves have no pilot marker. Only park a completed Journey after all departure gates pass.
+            if (game.Progression.Journey.Active) game.Progression.SetPilotParkedJourney(true);
             game.SetMoveInput(0,0);
             game.Progression.SetOpenWorldPilotTransit(new OpenWorldPilotTransitState(false,game.ResourceLandWorldSeed,game.CurrentTick,(int)game.PlayerXmm,(int)game.PlayerZmm,0));
             return true;

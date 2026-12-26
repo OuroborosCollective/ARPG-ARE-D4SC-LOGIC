@@ -17,6 +17,7 @@ internal static class SerachCourtReturnTests
     public static void Run(Action<bool, string> check)
     {
         var maps = JourneyPilotTests.Maps();
+        LegacyVillageBridge(check, maps);
 
         // In every state of Serach's quest the gate opens and the court can be saved: no quest, an offer not yet answered,
         // a declined offer.
@@ -135,6 +136,72 @@ internal static class SerachCourtReturnTests
         var village = new ArenaSimulation(71, p, BigInteger.One, LootCatalog.Version1, maps);
         if (village.ArrivalScenePending) village.CompleteArrivalScene();
         return village;
+    }
+
+    // #878. The pre-pilot Act II checkpoint is valid *without* a parked-journey
+    // section. Entering the bridge must not drop the earlier Journey, its seed,
+    // map or Serach's quest. Invalid station history cannot be made valid by travel.
+    private static void LegacyVillageBridge(Action<bool, string> check, JourneyMapCatalog maps)
+    {
+        const string marker = "openworld-parked-journey.v1";
+        foreach (string token in new[] { null, "1,w", "1,a", "1,d" })
+        {
+            var village = VillageAfterJourney(maps, token);
+            var p = village.Progression;
+            string label = "legacy-village-bridge-" + (token ?? "none");
+            string journey = p.Journey.Token();
+            VillagePlaceTests.Walk(village, 20000, 0);
+            check(p.EntryAct == 2 && p.Journey.Active && p.Journey.Location == 0 &&
+                p.Freight.Reported && p.Woodland.ReachedAschenzoll && !p.TryGetSection(marker, out _) &&
+                Roundtrip(village, maps), label + "-original-checkpoint");
+            check(ResourceLandExpedition.CanDepart(village) && OpenWorldPilotBridge.TryBeginDeparture(village),
+                label + "-can-start");
+            string saved = p.SaveString();
+            check(!CharacterProgression.TryLoad(saved, out _), label + "-requires-map");
+            bool loaded = CharacterProgression.TryLoad(saved, maps, out var restored);
+            check(loaded && restored.SaveString() == saved && restored.StableHash == p.StableHash,
+                label + "-load-exact-transit");
+            if (!loaded) continue;
+            var bridge = new ArenaSimulation(71, restored, BigInteger.One, LootCatalog.Version1, maps);
+            check(restored.AllowsPilotParkedJourney && restored.Journey.Token() == journey &&
+                restored.SerachQuestToken == (token ?? "") && restored.SerachFirstMeeting == (token != null) &&
+                OpenWorldPilotBridge.TryRestore(bridge), label + "-restores-quest-and-anchor");
+            bridge.SetMoveInput(10000, 0);
+            bridge.Step();
+            check(restored.OpenWorldPilotTransit?.DistanceMm > 0 && Roundtrip(bridge, maps),
+                label + "-step-roundtrip");
+            bridge.SetMoveInput(-10000, 0);
+            bridge.Step();
+            check(OpenWorldPilotBridge.TryFinishAtVillage(bridge) && Roundtrip(bridge, maps) &&
+                restored.Journey.Token() == journey && restored.SerachQuestToken == (token ?? ""),
+                label + "-back-home");
+        }
+
+        var gate = VillageAfterJourney(maps, "1,a");
+        VillagePlaceTests.Walk(gate, 20000, 0);
+        string valid = gate.Progression.SaveString();
+        check(CharacterProgression.TryLoad(valid, maps, out var malformed), "legacy-village-marker-control");
+        malformed.SetSection(marker, "parked?");
+        check(!CharacterProgression.TryLoad(malformed.SaveString(), maps, out _),
+            "legacy-village-malformed-marker-refused");
+
+        void Reject(string name, Action<CharacterProgression> corrupt)
+        {
+            if (!CharacterProgression.TryLoad(valid, maps, out var value)) throw new InvalidOperationException(name);
+            var invalid = new ArenaSimulation(71, value, BigInteger.One, LootCatalog.Version1, maps);
+            corrupt(value);
+            string before = value.SaveString();
+            bool can = ResourceLandExpedition.CanDepart(invalid);
+            bool began = OpenWorldPilotBridge.TryBeginDeparture(invalid);
+            check(!can && !began && !value.OpenWorldPilotTransit.HasValue && before == value.SaveString(),
+                "legacy-village-refuses-without-mutation-" + name);
+            value.SetPilotParkedJourney(true);
+            check(!CharacterProgression.TryLoad(value.SaveString(), maps, out _),
+                "legacy-village-forged-parked-marker-refused-" + name);
+        }
+        Reject("journey-still-travelling", p => p.Journey.Location = 1);
+        Reject("freight-unreported", p => p.Freight.Reported = false);
+        Reject("station-unreached", p => p.Woodland.ReachedAschenzoll = false);
     }
 
     private static bool Roundtrip(ArenaSimulation w, JourneyMapCatalog maps)
