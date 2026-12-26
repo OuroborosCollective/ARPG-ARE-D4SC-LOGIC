@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts/ci/build_identity.py"
@@ -234,6 +235,116 @@ class BuildIdentityTests(unittest.TestCase):
         self.write("Assets/SOURCE.cs", b"different")
         target = self.root / "bad.json"
         self.assert_rejected(self.invoke(target, "--allow-local", "Assets/SOURCE.cs"), target, "case-colliding input")
+
+    def stamp(self, manifest):
+        run = self.invoke(manifest, command="stamp")
+        self.assertEqual(0, run.returncode, run.stderr)
+        return run.stdout.encode("utf-8"), json.loads(run.stdout)
+
+    def apk_fixture(self, name, stamp=None, shadow=None):
+        # Actual ZIP bytes with only the minimum structural fixture entries.
+        # Not a Unity build, signed package, Android install, or runtime test.
+        path = self.root / name
+        with zipfile.ZipFile(path, 'w', compression=zipfile.ZIP_STORED) as archive:
+            for entry in ('AndroidManifest.xml', 'classes.dex',
+                          'lib/arm64-v8a/libil2cpp.so', 'lib/arm64-v8a/libunity.so'):
+                archive.writestr(entry, b'ZIP fixture, not an Android binary' * 40)
+            if stamp is not None:
+                archive.writestr('assets/ARE/BuildIdentity.json', stamp)
+            if shadow is not None:
+                archive.writestr('assets/are/buildidentity.JSON', shadow)
+        return path
+
+    def apk_check(self, manifest, apk, receipt):
+        return self.invoke(manifest, '--artifact', str(apk), '--artifact-receipt', str(receipt),
+                           command='verify-apk')
+
+    def test_stamp_is_canonical_and_contains_only_public_identity(self):
+        self.write('Assets/PrivateArt/private-name.bin', b'private fixture bytes')
+        manifest, summary, _ = self.capture('inputs.json', '--allow-local', 'Assets/PrivateArt')
+        run = self.invoke(manifest, '--allow-local', 'Assets/PrivateArt', command='stamp')
+        self.assertEqual(0, run.returncode, run.stderr)
+        stamp = json.loads(run.stdout)
+        self.assertEqual({'schema', 'build_id', 'manifest_sha256', 'source_commit_sha', 'package',
+                          'version_code', 'platform', 'profile', 'unity_editor_version'}, set(stamp))
+        self.assertEqual('are.arpg.build-identity.v1', stamp['schema'])
+        for key in ('build_id', 'manifest_sha256', 'source_commit_sha'):
+            self.assertEqual(summary[key], stamp[key])
+        self.assertEqual(7, stamp['version_code'])
+        self.assertEqual('apk', stamp['profile'])
+        self.assertEqual(run.stdout, json.dumps(stamp, ensure_ascii=False, sort_keys=True,
+                                                separators=(',', ':')) + '\n')
+        self.assertNotIn('private-name', run.stdout)
+        self.assertNotIn('private fixture bytes', run.stdout)
+
+    def test_stamp_refuses_manifest_drift(self):
+        manifest, _, _ = self.capture('inputs.json')
+        self.write('Assets/source.cs', b'drift')
+        run = self.invoke(manifest, command='stamp')
+        self.assertNotEqual(0, run.returncode)
+        self.assertIn('manifest does not match', run.stderr)
+        self.assertEqual('', run.stdout)
+
+    def test_stale_streaming_identity_is_refused_even_when_local_path_allowed(self):
+        self.write('Assets/StreamingAssets/ARE/BuildIdentity.json', b'stale')
+        target = self.root / 'bad.json'
+        self.assert_rejected(self.invoke(target, '--allow-local', 'Assets/StreamingAssets'),
+                             target, 'generated build stamp')
+
+    def test_apk_readback_binds_actual_zip_bytes_to_exact_stamp_without_install_claim(self):
+        manifest, _, _ = self.capture('inputs.json')
+        raw, stamp = self.stamp(manifest)
+        apk = self.apk_fixture('test.apk', raw)
+        receipt = self.root / 'apk-receipt.json'
+        run = self.apk_check(manifest, apk, receipt)
+        self.assertEqual(0, run.returncode, run.stderr)
+        got = json.loads(receipt.read_bytes())
+        self.assertEqual(got, json.loads(run.stdout))
+        self.assertEqual('are.arpg.apk-identity-receipt.v1', got['schema'])
+        self.assertEqual(stamp, got['identity'])
+        self.assertEqual(hashlib.sha256(apk.read_bytes()).hexdigest(), got['apk_sha256'])
+        self.assertEqual(apk.stat().st_size, got['apk_size_bytes'])
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), got['stamp_sha256'])
+        for key in ('signature_status', 'android_install_status', 'android_runtime_status',
+                    'android_manifest_identity_status'):
+            self.assertEqual('not-verified', got[key])
+
+    def test_apk_missing_wrong_shadow_or_noncanonical_stamp_is_refused(self):
+        manifest, _, _ = self.capture('inputs.json')
+        raw, _ = self.stamp(manifest)
+        for index, (payload, shadow, diagnostic) in enumerate((
+                (None, None, 'missing identity stamp'),
+                (raw.replace(b'"version_code":7', b'"version_code":8'), None, 'identity stamp does not match'),
+                (raw + b'\n', None, 'identity stamp does not match'),
+                (raw, raw, 'ambiguous identity stamp'))):
+            with self.subTest(index=index):
+                apk = self.apk_fixture(f'bad-{index}.apk', payload, shadow)
+                receipt = self.root / f'bad-{index}.json'
+                self.assert_rejected(self.apk_check(manifest, apk, receipt), receipt, diagnostic)
+
+    def test_apk_receipt_does_not_overwrite_existing_or_source_artifact(self):
+        manifest, _, _ = self.capture('inputs.json')
+        raw, _ = self.stamp(manifest)
+        apk = self.apk_fixture('test.apk', raw)
+        original = apk.read_bytes()
+        for target in (apk, manifest):
+            run = self.apk_check(manifest, apk, target)
+            self.assertNotEqual(0, run.returncode)
+        self.assertEqual(original, apk.read_bytes())
+        receipt = self.project / 'public.json'
+        self.assert_rejected(self.apk_check(manifest, apk, receipt), receipt, 'private output')
+
+    def test_apk_receipt_rejects_source_drift_and_corrupt_zip(self):
+        manifest, _, _ = self.capture('inputs.json')
+        raw, _ = self.stamp(manifest)
+        apk = self.apk_fixture('test.apk', raw)
+        receipt = self.root / 'receipt.json'
+        baseline = (self.project / 'Assets/source.cs').read_bytes()
+        self.write('Assets/source.cs', b'drift')
+        self.assert_rejected(self.apk_check(manifest, apk, receipt), receipt, 'manifest does not match')
+        self.write('Assets/source.cs', baseline)
+        apk.write_bytes(b'not a ZIP')
+        self.assert_rejected(self.apk_check(manifest, apk, receipt), receipt, 'APK')
 
 
 if __name__ == "__main__":

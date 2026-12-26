@@ -18,10 +18,14 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+import zipfile
 
 
 ROOTS = ("Assets", "Packages", "ProjectSettings")
-STAMP_PATHS = {"assets/resources/are/buildstamp.txt", "assets/resources/are/buildstamp.txt.meta"}
+STAMP_PATHS = {"assets/resources/are/buildstamp.txt", "assets/resources/are/buildstamp.txt.meta",
+               "assets/streamingassets/are/buildidentity.json",
+               "assets/streamingassets/are/buildidentity.json.meta"}
+APK_STAMP = "assets/ARE/BuildIdentity.json"
 SECRET_SUFFIXES = {".keystore", ".jks", ".p12", ".pfx", ".pem", ".key"}
 SCHEMA = "are.arpg.build-input-manifest.v1"
 
@@ -251,9 +255,62 @@ def create_private_receipt(target, payload):
             temporary.unlink(missing_ok=True)
 
 
+def public_identity(data, digest):
+    # Never embed the private manifest, input paths, signatures, or an artifact's
+    # self-referential digest. Use the same exact bytes for injection/readback.
+    return {"schema": "are.arpg.build-identity.v1", "build_id": "ac1-" + digest[:16],
+            "manifest_sha256": digest, **{key: data[key] for key in (
+                "source_commit_sha", "package", "version_code", "platform", "profile",
+                "unity_editor_version")}}
+
+
+def apk_identity_receipt(path, identity):
+    """Check actual APK ZIP bytes and the expected exact StreamingAssets stamp.
+
+    Reuse the repository's existing structural APK verifier. No signature,
+    Android manifest identity, installed build, or effective build projection
+    is verified here; a stamp alone cannot prove how the APK was built.
+    """
+    from unity_contract import inspect_apk
+
+    if identity["platform"] != "android" or path.suffix.lower() != ".apk":
+        raise ValueError("APK readback requires Android identity and an .apk file")
+    initial = path.lstat()
+    if not stat.S_ISREG(initial.st_mode):
+        raise ValueError("APK input must be a non-symlink regular file")
+    original = metadata_identity(initial)
+    checked = inspect_apk(path)
+    expected = canonical_bytes(identity)
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        if metadata_identity(os.fstat(stream.fileno())) != original:
+            raise ValueError("APK changed during identity readback")
+        with zipfile.ZipFile(stream) as archive:
+            # Reject duplicates, case aliases and alternate locations: the
+            # inspector already validates every ZIP entry's local data and CRC.
+            matches = [entry for entry in archive.infolist()
+                       if path_key(entry.filename.rsplit("/", 1)[-1]) == "buildidentity.json"]
+            if len(matches) > 1:
+                raise ValueError("APK ambiguous identity stamp")
+            if not matches or matches[0].filename != APK_STAMP:
+                raise ValueError("APK missing identity stamp at expected path")
+            entry = matches[0]
+            if entry.file_size != len(expected) or archive.read(entry) != expected:
+                raise ValueError("APK identity stamp does not match verified source manifest")
+        if metadata_identity(os.fstat(stream.fileno())) != original:
+            raise ValueError("APK changed during identity readback")
+    if metadata_identity(path.lstat()) != original or checked["size_bytes"] != initial.st_size:
+        raise ValueError("APK changed during identity readback")
+    return {"schema": "are.arpg.apk-identity-receipt.v1", "identity": identity,
+            "stamp_path": APK_STAMP, "stamp_sha256": hashlib.sha256(expected).hexdigest(),
+            "apk_sha256": checked["sha256"], "apk_size_bytes": checked["size_bytes"],
+            "signature_status": "not-verified", "android_manifest_identity_status": "not-verified",
+            "android_install_status": "not-verified", "android_runtime_status": "not-verified"}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("capture", "verify"))
+    parser.add_argument("command", choices=("capture", "verify", "stamp", "verify-apk"))
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--package", required=True)
@@ -264,10 +321,21 @@ def main(argv=None):
     parser.add_argument("--allow-local", action="append", default=[])
     parser.add_argument("--manifest", type=Path, required=True,
                         help="Private receipt outside the Unity input roots; capture never overwrites.")
+    parser.add_argument("--artifact", type=Path, help="APK to inspect with verify-apk only.")
+    parser.add_argument("--artifact-receipt", type=Path,
+                        help="New private APK receipt; verify-apk only.")
     args = parser.parse_args(argv)
     try:
         project = args.project.resolve(strict=True)
         target = receipt_path(args.manifest, project)
+        if args.command == "verify-apk":
+            if args.artifact is None or args.artifact_receipt is None:
+                raise ValueError("verify-apk requires --artifact and --artifact-receipt")
+            output = receipt_path(args.artifact_receipt, project)
+            if os.path.lexists(output):
+                raise ValueError("artifact receipt already exists; choose a fresh path")
+        elif args.artifact is not None or args.artifact_receipt is not None:
+            raise ValueError("artifact arguments require verify-apk")
         if args.command == "capture" and os.path.lexists(target):
             raise ValueError("manifest already exists; choose a fresh path")
         data = snapshot(project, args.source_sha, args.package, args.version_code,
@@ -278,7 +346,16 @@ def main(argv=None):
             create_private_receipt(target, payload)
         elif target.is_symlink() or not target.is_file() or target.read_bytes() != payload:
             raise ValueError("manifest does not match current source inputs and profile")
-    except (OSError, ValueError, UnicodeError, subprocess.CalledProcessError) as error:
+        if args.command == "stamp":
+            sys.stdout.buffer.write(canonical_bytes(public_identity(data, digest)))
+            return 0
+        if args.command == "verify-apk":
+            result = apk_identity_receipt(args.artifact, public_identity(data, digest))
+            receipt = canonical_bytes(result)
+            create_private_receipt(output, receipt)
+            sys.stdout.buffer.write(receipt)
+            return 0
+    except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         print(f"Build input identity refused: {error}", file=sys.stderr)
         return 1
     # Deliberately no local paths, private bytes, keys or manifest rows on stdout.
