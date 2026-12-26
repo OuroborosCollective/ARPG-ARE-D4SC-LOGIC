@@ -64,6 +64,32 @@ class BuildIdentityTests(unittest.TestCase):
         self.assertIn(diagnostic, run.stderr)
         self.assertFalse(manifest.exists())
 
+    def test_receipt_under_searchable_parent_needs_no_directory_listing(self):
+        ancestor = self.root / "search-only"
+        folder = ancestor / "private"
+        folder.mkdir(parents=True)
+        manifest = folder / "source.json"
+        ancestor.chmod(0o100)
+        try:
+            for command in ("capture", "verify"):
+                run = self.invoke(manifest, command=command)
+                self.assertEqual(0, run.returncode, run.stderr)
+            self.assertTrue(manifest.is_file())
+        finally:
+            ancestor.chmod(0o700)
+
+    def test_moved_receipt_directory_cancels_the_write(self):
+        from scripts.ci import build_identity
+
+        folder = self.root / "reports"
+        archived = self.root / "archived"
+        folder.mkdir()
+        with build_identity.receipt_path(folder / "digest.json", self.project) as target:
+            folder.rename(archived)
+            with self.assertRaises((ValueError, FileNotFoundError)):
+                build_identity.create_private_receipt(target, b"{}")
+        self.assertEqual([], list(archived.iterdir()))
+
     def recorded_io(self, manifest, *extra, command="capture"):
         # Observe real filesystem operations in a separate process. Audit hooks are process-wide.
         probe = """

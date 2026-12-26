@@ -14,6 +14,7 @@ on stderr); execute real private-input checks only with private logs.
 """
 import argparse
 from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -247,54 +248,69 @@ def validate_receipt_path(target, project):
             raise ValueError("private output outside the checkout or in ignored Builds required") from error
 
 
+@dataclass(frozen=True)
+class ReceiptPath:
+    directory: int
+    requested: Path
+    parent: Path
+    project: Path
+
+    def validate(self):
+        # A long capture can outlive a folder rotation. Check the original name
+        # and the canonical directory against the open handle at each commit.
+        if (self.requested.parent.resolve(strict=True) != self.parent or
+                not os.path.samestat(self.parent.lstat(), os.fstat(self.directory))):
+            raise ValueError("private receipt directory changed during validation")
+        validate_receipt_path(self.parent / self.requested.name, self.project)
+
+
 @contextmanager
 def receipt_path(path, project):
-    # Hold the canonical parent across validation, input hashing and publication.
-    # Open each component relative to its predecessor, without following a new link.
     parent = path.parent.resolve(strict=True)
     if path.name in ("", ".", ".."):
         raise ValueError("private receipt file name required")
     if os.name != "posix" or not {os.open, os.stat, os.link, os.unlink} <= os.supports_dir_fd:
         raise ValueError("private receipt handling requires directory-relative file operations")
-    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    # Searching by name does not require listing the ancestors on Linux.
+    access = getattr(os, "O_PATH", getattr(os, "O_SEARCH", os.O_RDONLY))
+    flags = access | os.O_DIRECTORY | os.O_NOFOLLOW
     directory = os.open(parent.anchor, flags)
     try:
         for part in parent.parts[1:]:
             child = os.open(part, flags, dir_fd=directory)
             os.close(directory)
             directory = child
-        target = parent / path.name
-        validate_receipt_path(target, project)
-        if not os.path.samestat(parent.lstat(), os.fstat(directory)):
-            raise ValueError("private receipt directory changed during validation")
-        yield directory, path.name
+        target = ReceiptPath(directory, path, parent, project)
+        target.validate()
+        yield target
     finally:
         os.close(directory)
 
 
 def receipt_exists(target):
-    directory, name = target
     try:
-        os.stat(name, dir_fd=directory, follow_symlinks=False)
+        os.stat(target.requested.name, dir_fd=target.directory, follow_symlinks=False)
         return True
     except FileNotFoundError:
         return False
 
 
 def receipt_matches(target, payload):
-    directory, name = target
+    target.validate()
     try:
-        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+        fd = os.open(target.requested.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                     dir_fd=target.directory)
     except FileNotFoundError:
         return False
     with os.fdopen(fd, "rb") as stream:
-        return stat.S_ISREG(os.fstat(fd).st_mode) and stream.read(len(payload) + 1) == payload
+        matched = stat.S_ISREG(os.fstat(fd).st_mode) and stream.read(len(payload) + 1) == payload
+    target.validate()
+    return matched
 
 
 def create_private_receipt(target, payload):
-    directory, name = target
-    # The temporary and final names share one validated directory descriptor.
-    # Linking the completed file is atomic and refuses an existing destination.
+    target.validate()
+    directory, name = target.directory, target.requested.name
     temporary = ".build-receipt-" + secrets.token_hex(16)
     fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
     try:
@@ -302,9 +318,21 @@ def create_private_receipt(target, payload):
             stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
-        os.link(temporary, name, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
-    except FileExistsError as error:
-        raise ValueError("manifest already exists; choose a fresh path") from error
+            created = os.fstat(stream.fileno())
+        target.validate()
+        try:
+            os.link(temporary, name, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
+        except FileExistsError as error:
+            raise ValueError("manifest already exists; choose a fresh path") from error
+        try:
+            target.validate()
+            if not os.path.samestat(created, os.stat(name, dir_fd=directory, follow_symlinks=False)):
+                raise ValueError("private receipt changed during publication")
+        except (OSError, ValueError, RuntimeError):
+            # Roll back only our own link through the same held directory.
+            if os.path.samestat(created, os.stat(name, dir_fd=directory, follow_symlinks=False)):
+                os.unlink(name, dir_fd=directory)
+            raise
     finally:
         os.unlink(temporary, dir_fd=directory)
 
@@ -416,10 +444,11 @@ def main(argv=None):
             if args.command == "verify-apk":
                 result = apk_identity_receipt(args.artifact, public_identity(data, digest))
                 receipt = canonical_bytes(result)
+                target.validate()
                 create_private_receipt(output, receipt)
                 sys.stdout.buffer.write(receipt)
                 return 0
-    except (OSError, ValueError, UnicodeError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         print(f"Build input identity refused: {error}", file=sys.stderr)
         return 1
     # Deliberately no local paths, private bytes, keys or manifest rows on stdout.
