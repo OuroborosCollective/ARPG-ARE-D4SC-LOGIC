@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Capture or recheck a private, pre-build Unity source-input receipt (#881).
+"""Capture/recheck Unity source inputs and inspect an APK identity stamp (#881).
 
-This is not an artifact, install, signature or runtime receipt. It hashes actual
-checkout bytes under Assets, Packages and ProjectSettings (including .meta),
-not Unity's later package cache or effective build projection. Capture on an
-isolated, stable checkout before injecting generated stamp/signing settings;
-recheck the same inputs to detect drift. Do not publish the private manifest.
+Capture, verify and stamp hash actual checkout bytes under Assets, Packages
+and ProjectSettings (including .meta), not Unity's later package cache or
+effective build projection. Capture on a stable checkout before injecting
+generated stamp/signing settings; recheck the same inputs to detect drift.
+After the build and removal of generated stamps, verify-apk checks the
+artifact's exact stamp and ZIP digest against the verified source manifest.
+None of these commands prove signature, installed identity, or runtime.
+Do not publish the private manifest.
 """
 import argparse
 import hashlib
