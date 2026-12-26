@@ -115,7 +115,7 @@ namespace AreArpg.Core
         public bool AtReturn => Within(Xmm, Zmm, _spawnX, _spawnZ);
 
         public static bool CanDepart(ArenaSimulation game) =>
-            game != null && game.IsVillage && game.Progression.EntryAct == 2 && !game.Progression.ResourceLandRoute.HasValue && game.InsidePlace == VillagePlace.None &&
+            game != null && game.IsVillage && game.Progression.EntryAct == 2 && !game.Progression.ResourceLandRoute.HasValue && !game.Progression.OpenWorldPilotTransit.HasValue && game.InsidePlace == VillagePlace.None &&
             !game.GameOver && !game.LootOnGround && ValidVillageAnchor(game.PlayerXmm, game.PlayerZmm);
 
         internal static bool ValidVillageAnchor(long x, long z) =>
@@ -123,8 +123,9 @@ namespace AreArpg.Core
             z >= EntranceZmm - PassageRadiusMm && z <= EntranceZmm + PassageRadiusMm &&
             Within(x, z, EntranceXmm, EntranceZmm) && EntryWorldLayout.CanStand(x, z);
 
-        public ResourceLandExpedition(byte[] data)
+        public ResourceLandExpedition(byte[] data, bool pilotPacks=false)
         {
+            _pilotPackEnabled=pilotPacks;
             if (data == null) throw new ArgumentNullException(nameof(data));
             using (var sha = SHA256.Create())
             {
@@ -305,8 +306,9 @@ namespace AreArpg.Core
 
         public bool TryBind(ArenaSimulation game)
         {
-            if (_village != null || game == null || game.ActiveResourceLand != null || !game.IsVillage || game.Progression.EntryAct != 2 || game.Progression.Journey.Active ||
+            if (_village != null || game == null || game.ActiveResourceLand != null || game.Progression.OpenWorldPilotTransit.HasValue || !game.IsVillage || game.Progression.EntryAct != 2 || (game.Progression.Journey.Active&&!game.Progression.AllowsPilotParkedJourney) ||
                 game.InsidePlace != VillagePlace.None || game.GameOver || game.LootOnGround) return false;
+            if(!_pilotPackEnabled&&game.Progression.PilotPacks?.ActiveSite>=0)return false;
             var saved = game.Progression.ResourceLandRoute;
             if (saved.HasValue)
             {
@@ -320,6 +322,7 @@ namespace AreArpg.Core
             else if (!CanDepart(game)) return false;
             _village = game;
             game.ActiveResourceLand = this;
+            BindPilotPacks();
             Remember();
             PlanGathering(saved.HasValue);
             return true;
@@ -343,8 +346,9 @@ namespace AreArpg.Core
 
         public bool TryReturn()
         {
-            if (_village == null || InMansion || !AtReturn || ActiveEncounterIndex >= 0) return false;
+            if (_village == null || _village.Progression.PilotCliffVisit.HasValue || InMansion || !AtReturn || ActiveEncounterIndex >= 0) return false;
             if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
+            Packs?.Release();
             _village.Progression.WildwoodFight = null;
             _village.Progression.ResourceLandRoute = null;
             _village.ActiveResourceLand = null;
@@ -362,7 +366,9 @@ namespace AreArpg.Core
         public bool AbandonToVillage()
         {
             if (_village == null) return false;
+            _village.Progression.SetPilotCliffVisit(null);
             if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
+            Packs?.Release();
             _village.Progression.WildwoodFight = null;
             _village.Progression.ResourceLandRoute = null;
             _village.ActiveResourceLand = null;
@@ -378,6 +384,8 @@ namespace AreArpg.Core
             // As TryReturn and AbandonToVillage: the hero keeps the health he had in the saved fight.
             var fight = game.Progression.WildwoodFight;
             if (fight != null) game.ReturnFromWildwood(fight.HeroHealth);
+            game.Progression.PilotPacks?.Release();
+            game.Progression.SetPilotCliffVisit(null);
             game.Progression.WildwoodFight = null;
             game.Progression.ResourceLandRoute = null;
             return true;
@@ -448,12 +456,14 @@ namespace AreArpg.Core
         /// <summary>Advance exactly one game tick with the usual normalized directional input.</summary>
         public void Step(long xbp, long zbp, long moveSpeedBp)
         {
+            if(_village?.Progression.PilotCliffVisit.HasValue==true)return;
             MoveEncounterPlayer(xbp, zbp, moveSpeedBp, false);
             StepEncounters(false, false);
         }
 
         public bool TryMove(long xbp, long zbp, long moveSpeedBp)
         {
+            if(_village?.Progression.PilotNorthTransit.HasValue==true||_village?.Progression.PilotCliffVisit.HasValue==true)return false;
             xbp = FixedMath.Clamp(xbp, -10000, 10000);
             zbp = FixedMath.Clamp(zbp, -10000, 10000);
             long squared = xbp * xbp + zbp * zbp;

@@ -34,7 +34,7 @@ namespace AreArpg.UnityClient
             get
             {
                 if (!string.IsNullOrEmpty(EditorTestSaveKey)) return EditorTestSaveKey;
-                return _entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1";
+                return OpenWorldPilotActivation.UsesPrivateSaveSlot ? (_entryProfile ? "ARE_OPENWORLD_PILOT_entry_v1" : "ARE_OPENWORLD_PILOT_character_ac1") : (_entryProfile ? "ARE_ARPG_entry_v1" : "ARE_ARPG_character_ac1");
             }
         }
         private string CharacterSaveKey => _regionalSaveSlot ? LegacyCharacterKey + "_regional_v1" : LegacyCharacterKey;
@@ -161,6 +161,7 @@ namespace AreArpg.UnityClient
             }
             if (!_storageFault)
             {
+                ArmPilotCityDepartureFromLoadedAnchor();
                 _game.Progression.Equipment.Enable(_game.Progression);
                 EnableInstalledJewelry();
             }
@@ -878,7 +879,13 @@ namespace AreArpg.UnityClient
                     if (part.name == "South vault wall" && Mathf.Abs(part.position.x) < 5f) part.gameObject.SetActive(false);
                 BuildOssuaryFallback();
             }
-            if (_game.InKilnYard) { AddCourtAshPlain(root.transform); AddKilnYard(root.transform); }
+            if (_game.InKilnYard)
+            {
+                AddCourtAshPlain(root.transform);
+                if (OpenWorldPilotRuntimeEnabled && !OpenWorldPilotKilnSupports.TryBind(root.transform))
+                    Debug.LogWarning("Pilot fitted kiln supports unavailable; original art preserved.");
+                AddKilnYard(root.transform);
+            }
             if (_game.IsVillage)
             {
                 var floor = root.transform.Find("Art_EntryVillageWorld/Ground");
@@ -1482,6 +1489,26 @@ namespace AreArpg.UnityClient
                 SetMessage(() => UiText.T("Deine Beute liegt noch hier. Sichere sie vor dem Durchgang."));
                 return;
             }
+            if(PilotCityActive)return;
+            if(OpenWorldPilotRuntimeEnabled&&_game.IsPilotRoadCityPassage)
+            {
+                // Both original arrival anchors sit beyond their gate trigger. Walking away
+                // (including from a cold restored arrival) must not send the hero back through it.
+                long dz=_game.PlayerZmm-_game.PrevPlayerZmm;
+                bool towardGate=_game.InImmergruen?dz<0||_moveWorldZ< -200:dz>0||_moveWorldZ>200;
+                bool idleAtOriginalGate=dz==0&&Math.Abs(_moveWorldZ)<200&&!SuppressPilotCityIdleReturn();
+                if((towardGate||idleAtOriginalGate)&&!_pilotCityCancelled&&!StartPilotCity())SetMessage(()=>UiText.T("Der begehbare Zugang zum Stadttor ist derzeit nicht verfügbar."));
+                return;
+            }
+            if(PilotRoadActive)return;
+            if(OpenWorldPilotRuntimeEnabled&&_game.IsPilotStationRoadPassage)
+            {
+                long dz=_game.PlayerZmm-_game.PrevPlayerZmm;
+                bool towardGate=_game.InJourney?dz<0||_moveWorldZ< -200:dz>0||_moveWorldZ>200;
+                bool idleAtOriginalGate=dz==0&&Math.Abs(_moveWorldZ)<200;
+                if((towardGate||idleAtOriginalGate)&&!_pilotRoadCancelled&&!StartPilotRoad())SetMessage(()=>UiText.T("Der begehbare Reisezugang ist derzeit nicht verfügbar."));
+                return;
+            }
             if (_game.AtNordwechsel && !_game.NordwechselOpen)
             {
                 SetCanonicalMessage(_game.HungerObjective);
@@ -1520,6 +1547,7 @@ namespace AreArpg.UnityClient
         private void InstallNewRunPresented(ArenaSimulation next, Func<string> message)
         {
             ResetWorldInteractions();
+            HidePilotEscort();
             _game = next;
             _actorAnimations.Clear();
             RegisterActorMotion(_hero);
@@ -1639,7 +1667,7 @@ namespace AreArpg.UnityClient
                 try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return; }
                 catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return; }
             }
-            else if (_resourceLand != null || _resourceBusy) return;
+            else if (_resourceLand != null || _resourceBusy || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
             if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
             else HaltMoveInput();
@@ -1809,7 +1837,7 @@ namespace AreArpg.UnityClient
                 if ((_game.Progression.EntryAct >= 2 || _game.CryptCleared) && _game.AtAnyPassage)
                 {
                     AdvanceCrypt();
-                    if (_storageFault) break;
+                    if (_storageFault||PilotRoadActive||PilotCityActive) break;
                 }
                 if (StepVillageDoors()) break;
             }
@@ -1907,12 +1935,16 @@ namespace AreArpg.UnityClient
             }
             if (_hero != null)
             {
-                float x = Mathf.Lerp(_game.PrevPlayerXmm, _game.PlayerXmm, alpha) / 1000f;
-                float z = Mathf.Lerp(_game.PrevPlayerZmm, _game.PlayerZmm, alpha) / 1000f;
+                bool rebase = OpenWorldPilotRuntimeEnabled && _pilotVillageArrivalRebaseTick == _game.CurrentTick;
+                if (!rebase) _pilotVillageArrivalRebaseTick = null;
+                float heroAlpha = rebase ? 1f : alpha;
+                float x = Mathf.Lerp(_game.PrevPlayerXmm, _game.PlayerXmm, heroAlpha) / 1000f;
+                float z = Mathf.Lerp(_game.PrevPlayerZmm, _game.PlayerZmm, heroAlpha) / 1000f;
                 _hero.position = new Vector3(x, 1.05f + GroundHeight(x,z) + WalkSurfaceHeight(x, z), z);
                 AnimateActor(_hero, _sceneActive ? 0 : _game.PlayerXmm - _game.PrevPlayerXmm, _sceneActive ? 0 : _game.PlayerZmm - _game.PrevPlayerZmm);
                 HoldTargetFacing();
             }
+            PresentNormalPilotEscort();
             UpdateHeroCameraContext();
             MonsterState windingWarden = null;
             foreach (MonsterState enemy in _game.Monsters)
@@ -2036,6 +2068,9 @@ namespace AreArpg.UnityClient
             GUI.skin = AshenGuiSkin();
             try
             {
+                if(PilotHiddenFjordActive){DrawPilotFjordGuestInteraction(layout);return;}
+                if (DrawPilotAlchemistInteraction(layout)) return;
+                if (DrawPilotHiddenFjordEscortHint(layout)) return;
                 if (DrawWorldConversation(layout)) return;
                 if (_villageBoardOpen && DrawVillageBoard(layout)) return;
                 if (_sitePanelOpen && DrawVillageSite(layout)) return;

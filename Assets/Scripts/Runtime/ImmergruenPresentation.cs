@@ -344,6 +344,8 @@ namespace AreArpg.UnityClient
                             tile.SetParent(_immergruenRoot, false);
                             tile.localPosition = new Vector3(ImmergruenTileOriginX + (tx + .5f) * ImmergruenTileSize, 0f, ImmergruenTileOriginZ + (tz + .5f) * ImmergruenTileSize);
                             ReportNeuroArt("Immergrün-Kachel " + tx + "_" + tz, PassiveArtVisuals.TryBind(tile, "Immergruen/Tile_" + tx + "_" + tz));
+                            if (OpenWorldPilotRuntimeEnabled && !OpenWorldPilotCitySurface.ApplyMeadowVariant(tile, tx, tz))
+                                Debug.LogWarning("Pilot meadow variant unavailable for city tile " + tx + "_" + tz);
                             _immergruenTiles[key] = tile;
                         }
                         else if (!tile.gameObject.activeSelf) tile.gameObject.SetActive(true);

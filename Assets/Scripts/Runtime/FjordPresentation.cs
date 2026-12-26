@@ -14,7 +14,7 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private const string FjordExteriorName = "Fjord und Außenburg", FjordInteriorName = "Saal und Seitenkammern";
-        private Transform _fjordExterior, _fjordInterior, _fjordGorge, _fjordHuntress;
+        private Transform _fjordExterior, _fjordInterior, _fjordGorge, _fjordHuntress, _pilotHubBarrier;
 
         // Torgefälle, on the east shoulder of the approach. This waypoint does not own movement, quests or saves.
         private const long FjordHuntressXmm = -40000, FjordHuntressZmm = 23000;
@@ -24,7 +24,7 @@ namespace AreArpg.UnityClient
         private void BuildFjordScenery()
         {
             _fjordLamps.Clear();
-            _fjordExterior = _fjordInterior = _fjordGorge = _fjordHuntress = null;
+            _fjordExterior = _fjordInterior = _fjordGorge = _fjordHuntress = _pilotHubBarrier = null;
             var layout = _journeyMaps?.Borderland?.FjordLayout;
             if (_game.FjordMap == null || layout == null) return;
             var root = new GameObject("Rotwellen und Klippenburg").transform;
@@ -55,7 +55,7 @@ namespace AreArpg.UnityClient
             FjordFire(_fjordInterior, "Archivkerzen", -63.4f, 2.1f, 109.7f, 9f, 3f);
             FjordFire(_fjordInterior, "Feuer der Rüstkammer", -20.7f, 2.1f, 109.7f, 9f, 3f);
             FjordFire(_fjordInterior, "Thronglut", -48.8f, 4.1f, 133.7f, 15f, 6f);
-            FreightSign("Fjord_Westweg", "← Rotwellen", new Vector3(-12.2f, 1.1f, -1.15f));
+            if(!OpenWorldPilotRuntimeEnabled||!_game.Progression.PilotNorthVisit.HasValue)FreightSign("Fjord_Westweg", "← Rotwellen", new Vector3(-12.2f, 1.1f, -1.15f));
             FreightSign("Fjord_Nordtor", "↑ Klippenburg", new Vector3(-46.4f, 1.1f, 13.8f));
             RefreshFjordRooms();
         }
@@ -141,6 +141,38 @@ namespace AreArpg.UnityClient
                     new Vector3(9.5f, height, north - south), rock);
                 massif.SetParent(_fjordGorge, true);
             }
+            if(OpenWorldPilotRuntimeEnabled&&_game.Progression.PilotNorthVisit.HasValue)
+            {
+                // Match the source gorge's side rock masses; no invented gate, quest or physics owner.
+                // The actual Core pilot visit collision owns the boundary x=-14m.
+                bool south=_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
+                float x=south?-12f:-16f;
+                _pilotHubBarrier=new GameObject("OpenWorld hub rock separation").transform;
+                _pilotHubBarrier.SetParent(_fjordGorge,false);
+                // Keep the exact existing pilot boundary volume, but cover the visibly flat
+                // rectangular block with the reviewed native rock wall. The original host
+                // remains a fallback when private art is unavailable; Core still owns travel.
+                var wall=ChapterShape(PrimitiveType.Cube,"OpenWorld_Hub_StoneBoundary",new Vector3(x,3.6f,-4f),new Vector3(4f,8f,6f),rock,"CaveRockWall");
+                wall.SetParent(_pilotHubBarrier,true);
+                var wallRenderers=wall.GetComponentsInChildren<Renderer>(true).Where(r=>r.enabled).ToArray();
+                if(wallRenderers.Length>0)
+                {
+                    Bounds b=wallRenderers[0].bounds;foreach(var r in wallRenderers)b.Encapsulate(r.bounds);
+                    float shift=south?Mathf.Max(0,-14f-b.min.x):Mathf.Min(0,-14f-b.max.x);
+                    wall.position+=Vector3.right*shift;
+                }
+                // Existing ashen rock visual breaks the flat face. Keep its actual bounds
+                // beyond the legal half, even when a private mesh has unusual dimensions.
+                var cap=ChapterShape(PrimitiveType.Cube,"OpenWorld_Hub_RockDetail",new Vector3(x,4f,-4f),new Vector3(3.8f,7.8f,5.8f),rock,"AshRocks");
+                cap.SetParent(_pilotHubBarrier,true);
+                var renderers=cap.GetComponentsInChildren<Renderer>(true);
+                if(renderers.Length>0)
+                {
+                    Bounds b=renderers[0].bounds;foreach(var r in renderers)b.Encapsulate(r.bounds);
+                    float shift=south?Mathf.Max(0,-14f-b.min.x):Mathf.Min(0,-14f-b.max.x);
+                    cap.position+=Vector3.right*shift;
+                }
+            }
             foreach (var deck in _fjordExterior.GetComponentsInChildren<Transform>(true))
                 if (deck.parent == _fjordExterior && layout.Zones.Any(z => z.Place == FjordPlace.HarbourRoad && z.Name == deck.name))
                 { deck.SetParent(_fjordGorge, true); break; }
@@ -159,6 +191,11 @@ namespace AreArpg.UnityClient
         private void RefreshFjordRooms()
         {
             if (_fjordExterior == null || _fjordInterior == null) return;
+            if(_pilotHubBarrier!=null&&_game.Progression.PilotNorthVisit.HasValue)
+            {
+                bool south=_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
+                _pilotHubBarrier.gameObject.SetActive((_game.PlayerXmm<BorderlandMaps.FjordEdgeXmm)==south);
+            }
             var place = _game.FjordPlace;
             bool hall = place == FjordPlace.Hall;
             bool hallVisible = hall || place == FjordPlace.Bailey || place == FjordPlace.CastleRoad;

@@ -1,0 +1,129 @@
+using System;
+using System.Globalization;
+
+namespace AreArpg.Core
+{
+    /// <summary>Pilot-only, deterministic exterior connector authority. Only the village/Wildwood bridge is admitted.
+    /// Existing village and expedition authorities remain parked while this optional connector state owns movement.</summary>
+    public readonly struct OpenWorldPilotTransitState
+    {
+        public const string Id = "openworld-pilot-bridge.v1";
+        public const long EndXmm = 196723, EndZmm = 0;
+        public readonly bool Returning;
+        public readonly ulong Seed, ParkedTick;
+        public readonly int AnchorXmm, AnchorZmm;
+        public readonly long DistanceMm;
+        public long LengthMm => FixedMath.IntegerSqrt((EndXmm-AnchorXmm)*(EndXmm-AnchorXmm)+(EndZmm-AnchorZmm)*(EndZmm-AnchorZmm));
+        public long Xmm => AnchorXmm+(EndXmm-AnchorXmm)*DistanceMm/LengthMm;
+        public long Zmm => AnchorZmm+(EndZmm-AnchorZmm)*DistanceMm/LengthMm;
+        internal OpenWorldPilotTransitState(bool returning,ulong seed,ulong tick,int x,int z,long distance)
+        { Returning=returning;Seed=seed;ParkedTick=tick;AnchorXmm=x;AnchorZmm=z;DistanceMm=distance; }
+        internal OpenWorldPilotTransitState WithDistance(long distance) =>
+            new OpenWorldPilotTransitState(Returning,Seed,ParkedTick,AnchorXmm,AnchorZmm,distance);
+        internal ResourceLandRouteState Anchor => new ResourceLandRouteState(false,4723,299880,Seed,ParkedTick,AnchorXmm,AnchorZmm);
+        internal string Token()
+        {
+            var c=CultureInfo.InvariantCulture;
+            return Id+"|"+ResourceLandRouteState.LayoutHash+"|"+(Returning?"return":"depart")+"|"+Seed.ToString("X16",c)+"|"+ParkedTick.ToString(c)+"|"+AnchorXmm.ToString(c)+"|"+AnchorZmm.ToString(c)+"|"+DistanceMm.ToString(c);
+        }
+        internal static bool TryRead(string token,out OpenWorldPilotTransitState state)
+        {
+            state=default;
+            if(string.IsNullOrEmpty(token)||token.Length>220)return false;
+            var c=CultureInfo.InvariantCulture;var f=token.Split('|');
+            if(f.Length!=8||f[0]!=Id||f[1]!=ResourceLandRouteState.LayoutHash||(f[2]!="return"&&f[2]!="depart")||
+               !ulong.TryParse(f[3],NumberStyles.AllowHexSpecifier,c,out ulong seed)||
+               !ulong.TryParse(f[4],NumberStyles.None,c,out ulong tick)||
+               !int.TryParse(f[5],NumberStyles.AllowLeadingSign,c,out int x)||
+               !int.TryParse(f[6],NumberStyles.AllowLeadingSign,c,out int z)||
+               !long.TryParse(f[7],NumberStyles.None,c,out long distance)||
+               !ResourceLandExpedition.ValidVillageAnchor(x,z))return false;
+            var q=new OpenWorldPilotTransitState(f[2]=="return",seed,tick,x,z,distance);
+            if(distance<0||distance>q.LengthMm||q.Token()!=token)return false;
+            state=q;return true;
+        }
+    }
+
+    public sealed partial class CharacterProgression
+    {
+        public OpenWorldPilotTransitState? OpenWorldPilotTransit { get; private set; }
+        internal void SetOpenWorldPilotTransit(OpenWorldPilotTransitState? state)
+        {
+            OpenWorldPilotTransit=state;
+            if(state.HasValue)SetSection(OpenWorldPilotTransitState.Id,state.Value.Token());
+            else _sections.Remove(OpenWorldPilotTransitState.Id);
+        }
+        private bool RestoreOpenWorldPilotTransit()
+        {
+            OpenWorldPilotTransit=null;
+            if(!_sections.TryGetValue(OpenWorldPilotTransitState.Id,out var token))return true;
+            if(EntryAct!=2||(Journey.Active&&!AllowsPilotParkedJourney)||ResourceLandRoute.HasValue||!OpenWorldPilotTransitState.TryRead(token,out var s))return false;
+            var forge=Social.Forge;
+            if(forge!=null&&(!ForgeVillageCheckpoint.TryRead(forge.Checkpoint,out var village)||(village!=null&&!s.Anchor.Matches(village))))return false;
+            OpenWorldPilotTransit=s;return true;
+        }
+    }
+
+    public static class OpenWorldPilotBridge
+    {
+        public static bool AnchorMatches(ArenaSimulation game,OpenWorldPilotTransitState s) =>
+            game!=null&&game.ActiveResourceLand==null&&!game.Progression.ResourceLandRoute.HasValue&&game.IsVillage&&game.InsidePlace==VillagePlace.None&&
+            !game.GameOver&&!game.LootOnGround&&game.ResourceLandWorldSeed==s.Seed&&game.CurrentTick==s.ParkedTick&&game.PlayerXmm==s.AnchorXmm&&game.PlayerZmm==s.AnchorZmm;
+        public static bool TryRestore(ArenaSimulation game)
+        {
+            if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue)return false;
+            var s=game.Progression.OpenWorldPilotTransit.Value;
+            if(AnchorMatches(game,s))return true;
+            return game.ActiveResourceLand==null&&!game.Progression.ResourceLandRoute.HasValue&&game.IsVillage&&game.InsidePlace==VillagePlace.None&&
+                !game.GameOver&&!game.LootOnGround&&game.RestoreResourceLandAnchor(s.Anchor)&&AnchorMatches(game,s);
+        }
+        public static bool TryBeginDeparture(ArenaSimulation game)
+        {
+            if(game==null||game.ActiveResourceLand!=null||game.Progression.OpenWorldPilotTransit.HasValue||!ResourceLandExpedition.CanDepart(game))return false;
+            game.SetMoveInput(0,0);
+            game.Progression.SetOpenWorldPilotTransit(new OpenWorldPilotTransitState(false,game.ResourceLandWorldSeed,game.CurrentTick,(int)game.PlayerXmm,(int)game.PlayerZmm,0));
+            return true;
+        }
+        public static bool TryBeginReturn(ArenaSimulation game)
+        {
+            if(game==null||game.Progression.OpenWorldPilotTransit.HasValue||game.ActiveResourceLand==null||!game.Progression.ResourceLandRoute.HasValue)return false;
+            var old=game.Progression.ResourceLandRoute.Value;var land=game.ActiveResourceLand;
+            if(game.GameOver||game.LootOnGround||!land.AtReturn||land.InMansion||land.ActiveEncounterIndex>=0)return false;
+            var s=new OpenWorldPilotTransitState(true,old.VillageSeed,old.ParkedTick,old.VillageXmm,old.VillageZmm,0);
+            if(!land.TryReturn())return false;
+            // Existing return action owns health, rewards and route clear, not the bridge.
+            if(!AnchorMatches(game,s))throw new InvalidOperationException("Existing village return anchor differs");
+            game.SetMoveInput(0,0);
+            game.Progression.SetOpenWorldPilotTransit(s.WithDistance(s.LengthMm));return true;
+        }
+        public static bool Advance(ArenaSimulation game,long worldXInputBp)
+        {
+            if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue||!TryRestore(game))return false;
+            var s=game.Progression.OpenWorldPilotTransit.Value;
+            long input=FixedMath.Clamp(worldXInputBp,-10000,10000);
+            if(Math.Abs(input)<200)return false;
+            long delta=ArenaSimulation.PlayerSpeedMmPerTick*input/10000;
+            long next=Math.Max(0,Math.Min(s.LengthMm,s.DistanceMm+delta));
+            if(next==s.DistanceMm)return false;
+            game.Progression.SetOpenWorldPilotTransit(s.WithDistance(next));return true;
+        }
+        public static bool TryCompleteDeparture(ArenaSimulation game,ResourceLandExpedition land)
+        {
+            if(game==null||land==null||!game.Progression.OpenWorldPilotTransit.HasValue)return false;
+            var s=game.Progression.OpenWorldPilotTransit.Value;
+            if(s.Returning||s.DistanceMm!=s.LengthMm||!TryRestore(game))return false;
+            game.SetMoveInput(0,0);
+            game.Progression.SetOpenWorldPilotTransit(null);
+            if(land.TryBind(game))return true;
+            game.Progression.SetOpenWorldPilotTransit(s);return false;
+        }
+        public static bool TryFinishAtVillage(ArenaSimulation game)
+        {
+            if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue||!TryRestore(game))return false;
+            var s=game.Progression.OpenWorldPilotTransit.Value;
+            if(s.DistanceMm!=0)return false;
+            game.SetMoveInput(0,0);
+            game.Progression.SetOpenWorldPilotTransit(null);return true;
+        }
+    }
+}

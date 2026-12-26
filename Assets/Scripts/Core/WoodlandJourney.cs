@@ -16,6 +16,9 @@ namespace AreArpg.Core
                 int act=Progression.EntryAct;
                 if(act==4&&Near(MillForestXmm,MillForestZmm))return 8;
                 if(act==8) { if(Near(0,-48000))return 4; if(Near(0,48000))return 10; if(Near(-36000,0))return 9; }
+                // Pilot revisits use their actual Wildwood return connector, never the older
+                // discrete forest exit. The first original story visit is not a pilot revisit.
+                if(act==10&&Progression.PilotNorthVisit.HasValue)return 0;
                 if((act==9||act==10)&&Near(0,-18000))return 8;
                 return 0;
             }
@@ -27,13 +30,18 @@ namespace AreArpg.Core
             if(act==9)return Math.Abs(x)<=10000&&z>=-20000&&z<=14000;
             return act==10&&Math.Abs(x)<=14000&&z>=-20000&&z<=20000;
         }
-        private bool CombatSight(long ax,long az,long bx,long bz) => FjordActive ? FjordMaps.FjordSight(ax, az, bx, bz) : RegionalMap != null ?
+        private bool CombatSight(long ax,long az,long bx,long bz) => InPilotRedCryptTechnical ? RedCryptGeometry.HasSightWithGate(ax,az,bx,bz,PilotRedCryptGateEligible) : FjordActive ? PilotHubSpokeAllows(ax)&&PilotHubSpokeAllows(bx)&&FjordMaps.FjordSight(ax, az, bx, bz) : RegionalMap != null ?
             _journeyMaps.Borderland.HasSight(Progression.EntryAct, ax, az, bx, bz) : InKilnYard ? KilnHasSight(ax, az, bx, bz) : InJourney?JourneyGeometry.HasSight(ax,az,bx,bz):IsVillage&&Progression.EntryAct==2?EntryWorldLayout.HasSight(ax,az,bx,bz):InForest?Progression.Woodland.Layout.HasSight(ax,az,bx,bz):!InDungeon||Progression.Dungeon.Current.Layout.HasSight(ax,az,bx,bz);
         private void InitializeWoodland()
         {
             var w=Progression.Woodland;
             PlayerXmm=PrevPlayerXmm=0;
             PlayerZmm=PrevPlayerZmm=InForest?-45000:-15000;
+            if(Progression.EntryAct==10&&Progression.PilotNorthVisit?.Spoke==OpenWorldPilotSpoke.South)
+            {
+                PlayerXmm=PrevPlayerXmm=OpenWorldPilotSpokeGeometry.LocalArrivalX(OpenWorldPilotSpoke.South);
+                PlayerZmm=PrevPlayerZmm=OpenWorldPilotSpokeGeometry.LocalArrivalZ(OpenWorldPilotSpoke.South);
+            }
             CurrentTick=w.Tick;
             if(InForest) { GroundLoot.AddRange(w.Loot); Monsters.AddRange(w.Monsters); }
             // A respawn resets the player checkpoint, never the surviving run's random stream.
@@ -45,6 +53,7 @@ namespace AreArpg.Core
         }
         private void SaveWoodlandPlayer()
         {
+            if(InPilotRedCryptTechnical){SavePilotRedCryptTechnicalPlayer();return;}
             SaveJourneyPlayer();
             if(!InWoodlandRegion)return;
             var w=Progression.Woodland;w.Tick=CurrentTick;

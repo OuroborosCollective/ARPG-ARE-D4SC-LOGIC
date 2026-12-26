@@ -27,7 +27,7 @@ namespace AreArpg.Core
             string loot=string.Join("/",Loot.Select(l=>JourneyNumbers.Join(l.Id,l.Xmm,l.Zmm,l.WeaponBonus)+","+(l.Item==null?"-":l.Item.Token())));
             return head+"~"+monsters+"~"+loot;
         }
-        internal bool Read(string token,int maximumHealth,ulong seed,int depth,CharacterProgression p,HashSet<BigInteger> ordinals)
+        internal bool Read(string token,int maximumHealth,ulong seed,int depth,CharacterProgression p,HashSet<BigInteger> ordinals,bool allowPilotLegacyFragments=false)
         {
             var f=token.Split('~');if(f.Length!=3)return false;
             var a=JourneyNumbers.Read(f[0],18);if(a==null)return false;
@@ -62,8 +62,12 @@ namespace AreArpg.Core
                 if(m!=null)
                 {
                     string receipt=string.Join(",",v.Skip(4));
-                    if(!m.IsDead||n[3]!=(m.Kind==0?8:m.Kind==1?17:34)||!LootItem.TryRead(receipt,out item)||item.KillOrdinal>p.LootOrdinal||!ordinals.Add(item.KillOrdinal))return false;
-                    var c=receipt.Split(',');if(c[1]!=seed.ToString("X16",CultureInfo.InvariantCulture)||c[2]!=Math.Max(1,depth).ToString(CultureInfo.InvariantCulture)||c[4]!=id.ToString(CultureInfo.InvariantCulture)||c[5]!=m.Kind.ToString(CultureInfo.InvariantCulture)||!ulong.TryParse(c[3],out var killTick)||killTick>Tick)return false;
+                    if(!m.IsDead||n[3]!=(m.Kind==0?8:m.Kind==1?17:34))return false;
+                    if(!(allowPilotLegacyFragments&&receipt=="-"))
+                    {
+                        if(!LootItem.TryRead(receipt,out item)||item.KillOrdinal>p.LootOrdinal||!ordinals.Add(item.KillOrdinal))return false;
+                        var c=receipt.Split(',');if(c[1]!=seed.ToString("X16",CultureInfo.InvariantCulture)||c[2]!=Math.Max(1,depth).ToString(CultureInfo.InvariantCulture)||c[4]!=id.ToString(CultureInfo.InvariantCulture)||c[5]!=m.Kind.ToString(CultureInfo.InvariantCulture)||!ulong.TryParse(c[3],out var killTick)||killTick>Tick)return false;
+                    }
                 }
                 else
                 {

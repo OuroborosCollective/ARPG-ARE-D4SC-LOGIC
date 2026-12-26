@@ -275,6 +275,8 @@ namespace AreArpg.Core
         /// <summary>Use the existing passage gate and carry surviving player resources into the next approved world.</summary>
         public ArenaSimulation TryTraversePassage()
         {
+            if(InPilotRedCryptTechnical||Progression.PilotHiddenFjordVisit.HasValue||Progression.PilotAlchemistHutVisit.HasValue)return null;
+            if((Progression.PilotRoadTransit.HasValue&&!_pilotRoadPreparing)||(Progression.PilotCityTransit.HasValue&&!_pilotCityPreparing))return null;
             if (AtJourneyPassage) return TraverseJourney();
             if (AtWoodlandPassage) return TraverseWoodland();
             if (!AtAnyPassage || GameOver) return null;
@@ -335,7 +337,7 @@ namespace AreArpg.Core
         public int ChapterId { get { return CryptDepth.IsOne ? 1 : 2; } }
         public string ChapterName { get { return InImmergruenCastle ? "Immergrün – Die Burg" : InImmergruen ? "Immergrün" : InJourney ? (InJourneyCave ? "Seitenhöhle – Ebene " + Progression.Journey.Depth : "Waldweg jenseits von Aschenzoll") : InWoodlandRegion ? (InForest ? "Der Wald nach Aschenzoll" : Progression.EntryAct == 9 ? "Die Bärenhöhle" : BorderlandMaps.FjordTitle(FjordPlace)) : InDungeon ? "Krypta unter der Muehle - Ebene " + Progression.Dungeon.Depth : Progression.EntryAct == 7 ? "Das Rattlernest" : Progression.EntryAct == 6 ? "Die verborgene Krypta" : Progression.EntryAct == 5 ? "Der alte Speicher" : Progression.EntryAct == 4 ? "Die alte Muehle" : Progression.EntryAct == 3 ? "Die Aschestrasse" : InRavenRefuge ? "Aschenwacht – Zuflucht der Schwarzen Raben" : InKilnYard ? KilnYard.Title : InCourt ? (PlayerZmm >= CourtLayout.BellCourtZmm ? "Aschenwacht – Der Glockenhof" : "Aschenwacht – Der entweihte Vorhof") : Progression.EntryAct == 2 ? (InsidePlace != VillagePlace.None ? VillagePlaceLayout.Name(InsidePlace) + " von Aschengrenze" : "Die Aschengrenze") : (ChapterId == 1 ? "Ashen Crypt" : "Ember Rift"); } }
         /// <summary>Legacy chapter one or the explicit entry's second act hosts the existing social scene.</summary>
-        public bool IsVillage { get { return (Progression.EntryAct == 2 && !Progression.InCourt) || (Progression.EntryAct == 0 && ChapterId == 1); } }
+        public bool IsVillage { get { return !InPilotRedCryptTechnical && ((Progression.EntryAct == 2 && !Progression.InCourt) || (Progression.EntryAct == 0 && ChapterId == 1)); } }
         public bool CryptCleared { get { return !GameOver && Monsters.TrueForAll(m => m.IsDead || m.Rift == RiftFoe.Warlord); } }
         private long _directionXbp;
         private long _directionZbp;
@@ -393,6 +395,12 @@ namespace AreArpg.Core
             }
             else if (Progression.EntryAct > 0 && !cryptDepth.IsOne)
                 throw new ArgumentOutOfRangeException(nameof(cryptDepth), "The prologue requires its depth-one checkpoint.");
+            if(InPilotRedCryptTechnical)
+            {
+                PlayerHealth=MaxPlayerHealth;_rng=new DeterministicRng(seed);InitializePilotRedCryptTechnical();
+                Progression.JourneyCapture=SavePilotRedCryptTechnicalPlayer;
+                RestoreAnnouncedBlows();CaptureRestSpawns();return;
+            }
             Progression.Supplies.EnterArea(SupplyArea);
             PlayerHealth = MaxPlayerHealth;
             _rng = new DeterministicRng(InJourney ? JourneySeed : InForest ? Progression.Woodland.Seed : InDungeon ? Progression.Dungeon.Seed : seed);
@@ -850,8 +858,9 @@ namespace AreArpg.Core
         /// <summary>Apply arena bounds and the active chapter collision model using integer coordinates.</summary>
         public bool CanStand(long x, long z)
         {
+            if(InPilotRedCryptTechnical)return RedCryptGeometry.CanStandWithGate(x,z,PilotRedCryptGateEligible);
             if (InJourney) return JourneyGeometry.CanStand(x,z) && (!InJourneyCave || Progression.Journey.Depth==Progression.Journey.FloorCount || z<=21000 || JourneyForwardOpen);
-            if (InWoodlandRegion) return FjordActive ? FjordMaps.CanStandAct10(x, z) : CanStandInWoodland(Progression.EntryAct, Progression.Woodland.Layout, x, z);
+            if (InWoodlandRegion) return FjordActive ? PilotHubSpokeAllows(x)&&FjordMaps.CanStandAct10(x, z) : CanStandInWoodland(Progression.EntryAct, Progression.Woodland.Layout, x, z);
             if (IsVillage && Progression.EntryAct == 2)
             {
                 // The rooms of the village houses lie outside the square; inside one, its walls and furniture decide.
@@ -966,6 +975,50 @@ namespace AreArpg.Core
 
         public void Step()
         {
+            if(Progression.PilotHiddenFjordVisit.HasValue)
+            {
+                Impacts.Clear();Heals.Clear();StepPilotHiddenFjordTechnicalVisit(_directionXbp,_directionZbp);return;
+            }
+            if(Progression.PilotCliffVisit.HasValue)
+            {
+                Impacts.Clear(); Heals.Clear();
+                StepPilotCliffVisit(_directionXbp,_directionZbp);
+                return;
+            }
+            if(Progression.PilotAlchemistHutVisit.HasValue)
+            {
+                Impacts.Clear();Heals.Clear();StepPilotAlchemistHutVisit(_directionXbp);return;
+            }
+            if(Progression.PilotCityTransit.HasValue)
+            {
+                Impacts.Clear(); Heals.Clear();
+                StepPilotCityTransit(_directionZbp);
+                return;
+            }
+            if(Progression.PilotRoadTransit.HasValue)
+            {
+                Impacts.Clear(); Heals.Clear();
+                StepPilotRoadTransit(_directionZbp);
+                return;
+            }
+            if(Progression.PilotNorthVisit?.Returning==true)
+            {
+                Impacts.Clear(); Heals.Clear();
+                StepPilotNorthReturn(_directionZbp);
+                return;
+            }
+            if (Progression.PilotNorthTransit.HasValue)
+            {
+                Impacts.Clear(); Heals.Clear();
+                StepPilotNorthTransit(_directionZbp);
+                return;
+            }
+            if (Progression.OpenWorldPilotTransit.HasValue)
+            {
+                Impacts.Clear(); Heals.Clear();
+                OpenWorldPilotBridge.Advance(this, _directionXbp);
+                return;
+            }
             CurrentTick++;
             // What one tick decided is read by the presentation after it; a tick after defeat must not repeat it.
             Impacts.Clear();
@@ -1103,9 +1156,9 @@ namespace AreArpg.Core
                         enemy.Role != MonsterRole.None ? MonsterRoles.SpeedMmPerTick(enemy.Role, enemy.Family) : (enemy.Kind >= 2 ? 190 : MonsterSpeedMmPerTick);
                     long nx = enemy.Xmm + (PlayerXmm - enemy.Xmm) * speed / distance;
                     long nz = enemy.Zmm + (PlayerZmm - enemy.Zmm) * speed / distance;
-                    if (CanStand(nx, nz)) { enemy.Xmm = nx; enemy.Zmm = nz; }
-                    else if (CanStand(nx, enemy.Zmm)) enemy.Xmm = nx;
-                    else if (CanStand(enemy.Xmm, nz)) enemy.Zmm = nz;
+                    if (CanStandForEnemy(enemy,nx, nz)) { enemy.Xmm = nx; enemy.Zmm = nz; }
+                    else if (CanStandForEnemy(enemy,nx, enemy.Zmm)) enemy.Xmm = nx;
+                    else if (CanStandForEnemy(enemy,enemy.Xmm, nz)) enemy.Zmm = nz;
                 }
                 else if (!CombatV2 && enemy.Role != MonsterRole.None && MonsterRoles.TelegraphTicks(enemy.Role) > 0)
                 {
@@ -1259,7 +1312,7 @@ namespace AreArpg.Core
                 else Progression.RecordCompanionKill();
                 // Generated places roll with their own seed. They used revision 1 whatever catalog the world was given;
                 // a revision-2 world now rolls everything with its catalog, and the crypt floors count as depth.
-                bool place = InJourney || InDungeon || InForest, second = LootRevisionTwo;
+                bool place = InPilotRedCryptTechnical || InJourney || InDungeon || InForest, second = LootRevisionTwo;
                 LootCatalog catalog = second ? _lootCatalog : place ? LootCatalog.Version1 : _lootCatalog;
                 ulong lootSeed = InJourney ? JourneySeed : InForest ? Progression.Woodland.Seed : InDungeon ? Progression.Dungeon.Seed : _runSeed;
                 Progression.AwardJewelry(lootSeed);
