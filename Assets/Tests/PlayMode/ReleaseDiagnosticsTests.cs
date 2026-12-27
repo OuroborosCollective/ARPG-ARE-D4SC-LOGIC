@@ -114,4 +114,3 @@ namespace AreArpg.PlayMode.Tests
         }
     }
 }
-
