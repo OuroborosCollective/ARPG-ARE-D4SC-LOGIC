@@ -6535,6 +6535,14 @@ Der Test vor der Reparatur (Git-Baum `52b523740a6824c7b365f83cf1fd9bf6b87f068b`)
 
 Serena fand vier Aufrufstellen im vorhandenen Index. Die Methode war bytegleich, alle vier Aufrufe wurden am Basisstand nachgeprüft. Die sechs befragten Director-Abteilungen für Persistenz, Core, Tests, Übergänge, Welt und Android enthielten sich. Die privaten Teststände bleiben auf dem VPS. Die Abnahme des durchgehenden Außenwegs und der Gerätetest bleiben offen. Diese Änderung aktualisiert den ausgelieferten Testbuild nicht.
 
+### 2026-12-27 · #878, Siedlungstag und Torsperre von Immergrün
+
+Auf `46c04e7d4041b774a4cc339fffdffc9282931abd` veränderte ein Ausflug in den Wildwald die abgefragte Torsperre der entfernten Stadt. Der neue Test im vorhandenen Wildwald-Kaltstart scheitert mit Mondtick 19.199 bei unveränderter Schmiede. Der Außenhimmel darf weiterlaufen. Für Nacht, Tag und Torsperre von Immergrün zählt der Kalender der Siedlung. Das Speicherformat und der 100-ms-Takt bleiben unverändert.
+
+Der Testbaum `c46f268a7e11b22f01c402eebce0b185cbe105d7` scheitert bei `wildwood-curfew-parked-city-19199`. Auf `c8a2127c4033ab8ed15557e682b6c2aa6824c178` bestanden mit den privaten Karten 37.776 Core-Prüfungen einschließlich der acht Zeitpunkte. Der Test Guard, 526 C#-Quellen je Android-Editorprofil und der gemeinsame Prüfstand mit #898 bei `2a2e03fd` (37.850 Core-Prüfungen) bestanden. Die erste Auswahl der Compiler-Eingaben bezog weitere Arbeitsdateien ein und wurde vor der Kompilierung abgewiesen. Die korrigierte Auswahl ist nach Git-Baum geprüft.
+
+Im isolierten Unity-Fall `Issue878WildwoodNightCannotSetTheParkedImmergruenCurfew` wechselte vorher das Tor von zu auf offen und der Tag von 1 auf 0. Nach der Korrektur blieben Tor und Tag beim Rückweg und Neuladen stabil. XML-SHA-256 vorher `d46cd3130a34119d307790e0b2c4a7acb83ddc7d78019f03fd410799cbc748f1`, nachher `7c73e6085bf7e25ba096b7bccb0d53901a60c820b68357162fcbfd9b205eaf61`. Die beiden Produktionsdateien und die Testdatei sind jeweils bytegleich mit den geprüften Bäumen. Der übrige Pallisade-Stand weicht ab. Die Prüfung umfasst die Fernabfrage am Übergang. Der Gang durch das Stadttor, die gesamte Außenwelt und der Gerätevergleich bleiben offen.
+
 ### 2026-12-27 · #878, Unity-Regression zum Hafen nach #896
 
 Auf Grundlage von `0f5b376e84cbe71c92938b8ade39a7c0da0939a9` prüft `FjordCheckpointSurvivesACompletedJourneyReturn` den regulären Reisebefehl und die Rückkehr vom Wald. Nach dem Fußweg zum Fjord speichert der Test über den Laufzeitcode. Er liest beide Slots und kontrolliert nach dem erneuten Laden Position, Lebenspunkte und Reise-Seed.
