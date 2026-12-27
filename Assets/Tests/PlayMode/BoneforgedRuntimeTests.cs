@@ -55,12 +55,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Less(r.bounds.SqrDistance(RightHand().position), .04f, def.Id);
                 // Save through the normal pause path, then discard the entire scene and runtime.
                 typeof(ArenaRuntime).GetMethod("OnApplicationPause", Flags).Invoke(_runtime, new object[] { true });
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var checkpoint));
+                Assert.AreEqual(def.Id, checkpoint.Equipment.Weapon?.Definition.Id);
                 Assert.IsTrue(SceneManager.SetActiveScene(_previous));
                 yield return SceneManager.UnloadSceneAsync(_scene);
                 Assert.IsTrue(equipped == null);
                 _scene = SceneManager.CreateScene("AshenEntry");
                 Assert.IsTrue(SceneManager.SetActiveScene(_scene));
-                _runtime = new GameObject("BoneforgedReload").AddComponent<ArenaRuntime>();
+                _runtime = StartEntryInFixtureSlot("BoneforgedReload");
                 _runtime.enabled = false;
                 yield return null;
                 Assert.AreNotSame(character, Game.Progression);
