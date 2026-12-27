@@ -727,6 +727,22 @@ internal static class ResourceLandVestibuleTests
         require(resumed.TryBind(rebound) && resumed.SkyTicks == 1 &&
             WorldSkyClock.CurrentPhaseTicks(rebound) == WorldSkyClock.CurrentPhaseTicks(village) &&
             WorldSkyClock.CurrentLunarTicks(rebound) == WorldSkyClock.CurrentLunarTicks(village), "wildwood-orbit-resumes-on-the-same-sky");
+        // An outing can cross several sky boundaries while the city stays at the saved village tick.
+        ulong moon = WorldSkyClock.CurrentLunarTicks(rebound);
+        require(moon < 1000 && !rebound.Progression.Journey.CityLicence &&
+            !rebound.ImmergruenNight && rebound.CityGateOpen && rebound.SkyDay == 0,
+            "wildwood-curfew-fresh-village");
+        foreach (ulong phase in new[] { 19199UL, 19200UL, 19734UL, 19735UL, 37865UL, 37866UL, 38399UL, 38400UL })
+        {
+            for (; moon < phase; moon++) resumed.AdvanceSkyTick();
+            require(WorldSkyClock.CurrentLunarTicks(rebound) == phase &&
+                WorldSkyClock.CurrentDay(rebound) == phase / WorldSkyClock.TicksPerDay &&
+                WorldSkyClock.CurrentPhaseTicks(rebound) == WorldSkyClock.PhaseTicks(phase),
+                "wildwood-curfew-outdoor-clock-" + phase);
+            require(reloaded.Social.Forge.ProcessedTicks == parkedForge &&
+                rebound.SkyDay == 0 && !rebound.ImmergruenNight && rebound.CityGateOpen,
+                "wildwood-curfew-parked-city-" + phase);
+        }
         for (ulong i = 1; i < WorldSkyClock.TicksPerLunarCycle; i++) land.AdvanceSkyTick();
         land.RecordSkyAtCheckpoint();
         require(land.SkyTicks == 0 && progress.ResourceLandRoute.Value.Token() == first.Token() &&
