@@ -151,7 +151,14 @@ namespace AreArpg.UnityClient
             }
             if (_distanceMessage == null || !_lastDistance.Equals(distance))
             {
-                _distanceMessage = "Held " + distance.ToString("0.0", CultureInfo.InvariantCulture) + " m neben seiner Core-Position";
+                // Compare exactly what the player sees, even near a rounding boundary.
+                const string prefix = "Held ", suffix = " m neben seiner Core-Position";
+                Span<char> digits = stackalloc char[48];
+                if (!distance.TryFormat(digits, out int n, "0.0", CultureInfo.InvariantCulture))
+                    _distanceMessage = prefix + distance.ToString("0.0", CultureInfo.InvariantCulture) + suffix;
+                else if (_distanceMessage == null || _distanceMessage.Length != prefix.Length + n + suffix.Length ||
+                         !_distanceMessage.AsSpan(prefix.Length, n).SequenceEqual(digits.Slice(0, n)))
+                    _distanceMessage = prefix + new string(digits.Slice(0, n)) + suffix;
                 _lastDistance = distance;
             }
             Evidence(Anzeige, false, _distanceMessage);
