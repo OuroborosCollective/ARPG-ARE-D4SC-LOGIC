@@ -6480,11 +6480,11 @@ Echter RED reproduzierte drei Textboxen statt dauerhaftem HUD; neuer Canvas lies
 ## 27.12.2026 · Lokale Pakete in der Build-Kennung
 <a id="lokale-pakete-881"></a>
 
-Das auf Pallisade aktive externe Editorpaket gehört zu den Quellen, die der Build liest. Die Eingangsprüfung brach dort ab. Die Prüfung akzeptiert einen lokalen Ordner jetzt nur über eine explizite Angabe wie `--bind-package com.example.editor /absolute/path`. Bei der Erfassung und jedem erneuten Abgleich sind dieselben Angaben nötig.
+Das auf Pallisade aktive externe Editorpaket gehört zu den Quellen, die der Build liest. Die Eingangsprüfung brach dort ab. Die Prüfung akzeptiert einen lokalen Ordner jetzt nur über eine explizite Angabe wie `--bind-package com.example.editor /absolute/path`. Bei der Erfassung und jedem erneuten Abgleich sind dieselben Angaben nötig. In einem gebundenen Ordner führen Datei- und Ordnernamen mit einem Punkt am Anfang auf jeder Verzeichnisebene zum Abbruch.
 
 - Der Ordner muss als direkte Abhängigkeit exakt zu manifest.json, packages-lock.json und package.json passen. Die Dateien werden unter logischen Paketpfaden erfasst. Ohne Bindung bleibt das bisherige Format bestehen und externe Pakete führen weiterhin zum Abbruch. Die öffentliche Kennung enthält weder Ordnernamen noch eine Dateiliste. Verzeichnisse und Ausgaben der realen Prüfung bleiben privat.
 - Auf Basis `471bea91` scheiterten zunächst vier neue Tests. Nach der Änderung bestanden zweimal 46 von 46. Zwei private Projektsichten enthielten je 44.672 Eingaben inklusive 1.640 Paketdateien. Ein geänderter Test führte zu unterschiedlichen Kennungen. Das erneute Einlesen vor der Stempelausgabe bestätigte beide Werte.
-- Auf `ee58eceb1e5095d2194698ef437fa763bd733ec3` bestanden je 118 Vorprüfungen unter Python 3.10, 3.11 und 3.12. Die 37.850 lokalen Core-Prüfungen stammen vom identischen Core aus #900. Keine Änderung der Unity-Projektdateien, des Spielstands oder der Build-Workflows. Offen sind die Einbindung in alle Spieler-Builds und die Prüfung auf dem Gerät.
+- Der erste PR-Stand `873a580fb6e0853be9751e99d8755ccf3c529ddd` auf Basis `ee58eceb` bestand je 118 Vorprüfungen unter Python 3.10, 3.11 und 3.12. Mit der ergänzten Hilfe und der Prüfung versteckter Einträge bestanden je 119 auf Prüfbaum `88a46fd0b503213692761da563fad298e1122d1c`. Die 37.850 lokalen Core-Prüfungen stammen vom identischen Core aus #900. Keine Änderung der Unity-Projektdateien, des Spielstands oder der Build-Workflows. Offen sind die Einbindung in alle Spieler-Builds und die Prüfung auf dem Gerät.
 
 ## 27.12.2026 · Speicherzuweisungen im Neuro-Wächter
 <a id="watcher-881-20261227"></a>

@@ -6,6 +6,8 @@ and ProjectSettings (including .meta), not Unity's later package cache or
 effective build projection. Opt in to an exact local folder with --bind-package
 NAME /absolute/directory. Only a matching direct dependency from both manifest
 and lock can be bound. Its files appear under logical Packages/NAME paths.
+Bound folders must not contain files or directories whose names begin with
+a dot at any depth. Capture rejects these entries instead of skipping them.
 Capture on a stable checkout before injecting
 generated stamp/signing settings; recheck the same inputs to detect drift.
 After the build and removal of generated stamps, the verification commands check the
@@ -552,7 +554,8 @@ def main(argv=None):
     parser.add_argument("--unity-version", required=True)
     parser.add_argument("--allow-local", action="append", default=[])
     parser.add_argument("--bind-package", action="append", nargs=2, default=[], metavar=("NAME", "DIR"),
-                        help="Bind a direct file: dependency to this exact private absolute folder.")
+                        help="Bind a direct file: dependency to this exact private absolute folder. "
+                             "Bound folders reject dot-prefixed files and directories at any depth.")
     parser.add_argument("--manifest", type=Path, required=True,
                         help="Private receipt outside the Unity input roots; capture never overwrites.")
     parser.add_argument("--artifact", type=Path, help="APK, Play bundle or Windows player ZIP to inspect.")

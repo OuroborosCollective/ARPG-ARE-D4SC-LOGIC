@@ -403,6 +403,19 @@ sys.exit(result)
         out = self.root / "overlap.json"
         self.assert_package_refusal(self.invoke(out, *binding), out, "package")
 
+    def test_external_package_refuses_hidden_entries_at_any_depth(self):
+        folder, binding = self.bind_folder()
+        for name in (".gitignore", "Subdir/.index", "Subdir/Editor/.config/settings"):
+            with self.subTest(name=name):
+                f = folder / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(b"hidden")
+                out = self.root / "hidden.json"
+                try:
+                    self.assert_package_refusal(self.invoke(out, *binding), out, "hidden local package input")
+                finally:
+                    f.unlink()
+
     def test_external_package_gets_the_same_input_checks(self):
         folder, binding = self.bind_folder()
         for name, why in (("credentials.jks", "secret"), ("editor.cs", "case-colliding"),
