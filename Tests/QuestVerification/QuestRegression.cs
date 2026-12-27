@@ -225,6 +225,39 @@ internal static class QuestRegression
         var forest=mill.TryTraversePassage();
         Check(Read(forest,"station ahead",(0,48000)).Contains("Aschenzoll"),"continue to station");
     }
+    static void RepeatDungeon()
+    {
+        var w=CryptDungeonTests.Enter();
+        var run=w.Progression.Dungeon.Run;
+        CryptDungeonTests.WalkFight(w,0,ArenaSimulation.ReturnPassageZmm);
+        w=w.TryTraversePassage();
+        Must(w!=null && w.Progression.EntryAct==5 && w.Progression.Dungeon.Active &&
+            w.Progression.Dungeon.NeedsNewRun,"retreat to storehouse");
+        Move(w,0,18000);
+        Check(!w.TryGetStoryDestination(H.BeginDungeonRun,out _,out _,out _) &&
+            !w.ActOnHunger(H.BeginDungeonRun).Accepted,"seal cannot restart an active dungeon");
+        var north=(0L,ArenaSimulation.PassageZmm);
+        var text=Read(w,"retreat",north);
+        Check(text.Contains("Norden") && text.Contains("Krypta") && !text.Contains("Siegel"),"return route / "+text);
+        w=WoodlandTests.Reload(w);
+        Check(Read(w,"retreat reload",north)==text,"saved route to the crypt");
+        bool previous=UiText.English;
+        try
+        {
+            UiText.English=true;
+            var en=Read(w,"retreat EN",north);
+            Check(en.Contains("north") && en.Contains("crypt") && !en.Contains("seal"),"return route EN / "+en);
+        }
+        finally { UiText.English=previous; }
+        Move(w,0,ArenaSimulation.PassageZmm);
+        w=w.TryTraversePassage();
+        Must(w!=null && w.InDungeon,"northern passage re-enters crypt");
+        var d=w.Progression.Dungeon;
+        Check(d.Run==run+1 && d.Depth==1 && !d.NeedsNewRun,"northern passage starts exactly one new run");
+        var map=d.Current.Layout;
+        Must(map.HasKey && !d.Current.KeyTaken,"new floor has a key");
+        Check(Read(w,"new run",(map.KeyXmm,map.KeyZmm)).Contains("Schlüssel"),"new run points to its own key");
+    }
     static void Dungeon(ulong seed)
     {
         var w=CryptDungeonTests.Enter(false,seed);
@@ -353,6 +386,7 @@ internal static class QuestRegression
         Run("Serach",Serach);
         HudProbe.Published=true;Run("Serach authored",Serach);HudProbe.Published=false;
         foreach(ulong seed in new ulong[]{123,321,710})Run("crypt "+seed,()=>Dungeon(seed));
+        Run("repeat dungeon",RepeatDungeon);
         Run("transport",FollowUp);
         foreach(var d in new[]{H.Protect,H.Reveal,H.Replace}) Run("accept",()=>NewQuest(d));
         foreach(bool first in new[]{true,false})foreach(bool pelt in new[]{true,false}) Run("two tasks",()=>Both(first,pelt));

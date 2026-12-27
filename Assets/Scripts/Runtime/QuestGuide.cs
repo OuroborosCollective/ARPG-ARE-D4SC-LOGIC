@@ -165,10 +165,7 @@ namespace AreArpg.UnityClient
             if (act==5 && c.Active)
             {
                 if (c.Approach!=SealApproach.Undecided)
-                {
-                    if (p.Dungeon.NeedsNewRun) return Site(H.BeginDungeonRun,"Beginne den Abstieg am Siegel.","Begin the descent at the seal.");
                     return Exit(true,"Steige im Norden in die Krypta hinab.","Enter the crypt to the north.");
-                }
                 if ((c.Clues&1)==0) return Site(H.StoreBandage,"Prüfe den Verband im Westen.","Inspect the bandage to the west.");
                 if ((c.Clues&2)==0) return Site(H.StoreTracks,"Untersuche die Schleifspur im Südosten.","Examine the drag marks to the southeast.");
                 if ((c.Clues&4)==0) return Site(H.InspectSeal,"Untersuche das Siegel im Norden.","Examine the seal to the north.");

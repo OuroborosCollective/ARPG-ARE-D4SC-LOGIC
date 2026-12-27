@@ -6514,3 +6514,9 @@ Vor Annahme blieben Serachs Fundorte in den fünf geprüften Angebotszuständen 
 Die Regressionen für den Türfreiraum sind in CoreVerification enthalten. Die privaten Geometrieprüfungen unter Tools/Verification/Mansion874 sind nur für eine getrennte Editorprüfung vorgesehen. PlayMode für den Questtracker und den Türdurchlauf, die Sichtprüfung der Übergänge sowie der Nachweis der integrierten Außenwelt bleiben offen. Kein APK- oder Tablet-Nachweis. Die Aufgaben #873, #874 und #878 bleiben offen.
 
 [Privater Nachweis zur Konsolidierung](https://github.com/OuroborosCollective/evidenz-logbuch/commit/02cb2d17db6502d6841b9a75ff487e45576d8b5b) · [Prüfrunde auf der lokalen Pallisade-Basis](https://github.com/OuroborosCollective/evidenz-logbuch/blob/3abb659c12d360c6fadb74b75594333bb32131be/projects/github.com/ouroboroscollective/arpg-are-d4sc-logic/entries/20261227T1017Z-873-874-questannahme-und-tuer.md)
+
+### 2026-12-27 · PR #895 nach dem Rückzug aus der Krypta
+
+Auf `5dc5519e992d1d5de5ac709bdc8acd96a9d2358c` schlugen mit dem neuen Test `RepeatDungeon` acht Prüfungen fehl. Das Siegel ließ keinen Neustart zu. Der Tracker zeigte trotzdem den Siegeltext und keinen Kartenpunkt. Serena lokalisierte beide Übergänge im Pallisade-Index. Die Zielabfrage wurde am PR-Stand geprüft. Die zehn befragten Director-Abteilungen enthielten sich.
+
+Der Tracker verwendet jetzt denselben Norddurchgang wie beim ersten Abstieg. Die Simulation bleibt unverändert. Der Test prüft den Rückzug aus Ebene 1, den gesperrten Siegelweg, den deutschen und englischen Hinweis, den Kartenpunkt vor und nach dem Laden, genau einen Neustart und den Schlüssel der neuen Ebene. Auf Pallisade bestanden am korrigierten Code 3.983 Verhaltensprüfungen, 25 Quellprüfungen und 37.733 Core-Prüfungen mit lokalen Karten. Der neue Fall läuft unter `bash Tests/QuestVerification/run.sh` ohne Unity-Editor. Die visuelle Prüfung des Wiedereinstiegs bleibt offen.
