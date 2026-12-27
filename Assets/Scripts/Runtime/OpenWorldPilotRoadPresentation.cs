@@ -36,6 +36,7 @@ namespace AreArpg.UnityClient
         {
             if(_pilotRoadCancelled||!EnsurePilotRoadSurface(_game.InJourney))return false;
             if(!_game.TryBeginPilotRoadTransit()){ReleasePilotRoadSurface();return false;}
+            _movementTouch.TransferTo(_resourceTouch);
             var pose=OpenWorldPilotProjection.Capture(_game);_pilotRoadX=pose.WorldXmm;_pilotRoadZ=pose.WorldZmm;
             _pilotRoadAccumulator=0;_pilotRoadMoved=false;SaveCharacter();return !_storageFault;
         }
@@ -95,8 +96,9 @@ namespace AreArpg.UnityClient
                 if(next==null){SetMessage(()=>UiText.T("Der ursprüngliche Reisezugang ist nicht verfügbar."));return true;}
                 WriteCharacterCheckpoint(next.Progression,next.SaveHealthCheckpoint());
                 if(_storageFault)return true;
-                ReleasePilotRoadSurface();_resourceTouch.Reset();
+                ReleasePilotRoadSurface();
                 InstallNewRunPresented(next,()=>UiText.T(state.Returning?"Aschenzoll":"Reisewald"));
+                _resourceTouch.TransferTo(_movementTouch);
                 float hx=next.PlayerXmm*.001f,hz=next.PlayerZmm*.001f;
                 _hero.position=new Vector3(hx,1.05f+GroundHeight(hx,hz)+WalkSurfaceHeight(hx,hz),hz);
                 RefreshCameraOccluders();_cameraRig?.SnapToTarget();RefreshWorldSky();_regionFade=0;UpdateHud();return true;
@@ -104,7 +106,7 @@ namespace AreArpg.UnityClient
             long progressInput=state.Returning?-z:z;
             if(state.DistanceMm==0&&progressInput< -200&&_game.TryCancelPilotRoadTransit())
             {
-                _pilotRoadCancelled=true;SaveCharacter();ReleasePilotRoadSurface();_resourceTouch.Reset();_accumulator=0;
+                _pilotRoadCancelled=true;SaveCharacter();ReleasePilotRoadSurface();_resourceTouch.TransferTo(_movementTouch);_accumulator=0;
             }
             return true;
         }

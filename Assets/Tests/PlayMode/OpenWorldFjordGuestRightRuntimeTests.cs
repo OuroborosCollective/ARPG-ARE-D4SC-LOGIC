@@ -17,6 +17,7 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed class OpenWorldFjordGuestRightRuntimeTests
     {
+        readonly PilotQaSaveSlot qaSlot=new PilotQaSaveSlot();
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         const string Slot="ARE_OPENWORLD_PILOT_QA_FJORD_GUEST_RIGHT";
         const string Fixture="Assets/Tests/PlayMode/AlchemistHutFixture/escort-accepted-courtyard.txt";
@@ -163,6 +164,9 @@ namespace AreArpg.PlayMode.Tests
             Object.DestroyImmediate(runtime.gameObject);runtime=null;yield return null;SceneManager.SetActiveScene(previous);yield return SceneManager.UnloadSceneAsync(w);
             w=SceneManager.CreateScene("AshenEntry");runtime=Open(w);yield return null;Pose();
         }
+        [SetUp]
+        public void CaptureTimeScale(){oldScale=Time.timeScale;}
+
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -170,7 +174,7 @@ namespace AreArpg.PlayMode.Tests
             if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
             if(w.IsValid()&&w.isLoaded&&SceneManager.sceneCount>1)yield return SceneManager.UnloadSceneAsync(w);
             if(old!=null)for(int i=0;i<old.Length;i++)if(old[i]!=null)old[i].SetActive(active[i]);
-            foreach(var k in new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"})PlayerPrefs.DeleteKey(k);PlayerPrefs.Save();
+            qaSlot.Release();
         }
         static Animator BodyAnimator(string host)
         {
@@ -201,10 +205,10 @@ namespace AreArpg.PlayMode.Tests
         {
             Assert.AreEqual("OuroborosCollective",Application.companyName);
             var source=AssetDatabase.LoadAssetAtPath<TextAsset>(Fixture);Assert.IsNotNull(source);
-            oldScale=Time.timeScale;Time.timeScale=0;previous=SceneManager.GetActiveScene();
+            Time.timeScale=0;previous=SceneManager.GetActiveScene();
             old=previous.GetRootGameObjects().Where(r=>r.GetComponent<ArenaRuntime>()!=null||r.GetComponentsInChildren<Camera>(true).Length!=0||r.GetComponentsInChildren<Light>(true).Length!=0||r.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();
             active=old.Select(r=>r.activeSelf).ToArray();foreach(var r in old)r.SetActive(false);
-            Assert.IsFalse(PlayerPrefs.HasKey(Slot));PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
+            qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
             w=SceneManager.CreateScene("AshenEntry");runtime=Open(w);yield return null;Pose();
             var surface=(OpenWorldPilotHiddenFjordSurface)Read(runtime,"_pilotHiddenFjordSurface");
             Assert.IsNotNull(surface);Assert.AreEqual(2,surface.GroundColliderCount);Assert.AreEqual(47,surface.InstanceCount);Assert.AreEqual(124936L,surface.PlacedTriangles);
@@ -254,10 +258,10 @@ namespace AreArpg.PlayMode.Tests
         {
             Assert.AreEqual("OuroborosCollective",Application.companyName);
             var source=AssetDatabase.LoadAssetAtPath<TextAsset>(Fixture);Assert.IsNotNull(source);
-            oldScale=Time.timeScale;Time.timeScale=0;previous=SceneManager.GetActiveScene();
+            Time.timeScale=0;previous=SceneManager.GetActiveScene();
             old=previous.GetRootGameObjects().Where(r=>r.GetComponent<ArenaRuntime>()!=null||r.GetComponentsInChildren<Camera>(true).Length!=0||r.GetComponentsInChildren<Light>(true).Length!=0||r.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();
             active=old.Select(r=>r.activeSelf).ToArray();foreach(var r in old)r.SetActive(false);
-            Assert.IsFalse(PlayerPrefs.HasKey(Slot));PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
+            qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
             w=SceneManager.CreateScene("AshenEntry");runtime=Open(w);yield return null;Pose();
             var actor=BodyAnimator("ARE Meisteralchemist - journey escort");
             var speaker=BodyAnimator("ARE Fjord village speaker - source stand-in");
@@ -299,10 +303,10 @@ namespace AreArpg.PlayMode.Tests
         {
             Assert.AreEqual("OuroborosCollective",Application.companyName);
             var source=AssetDatabase.LoadAssetAtPath<TextAsset>(Fixture);Assert.IsNotNull(source);
-            oldScale=Time.timeScale;Time.timeScale=0;previous=SceneManager.GetActiveScene();
+            Time.timeScale=0;previous=SceneManager.GetActiveScene();
             old=previous.GetRootGameObjects().Where(r=>r.GetComponent<ArenaRuntime>()!=null||r.GetComponentsInChildren<Camera>(true).Length!=0||r.GetComponentsInChildren<Light>(true).Length!=0||r.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();
             active=old.Select(r=>r.activeSelf).ToArray();foreach(var r in old)r.SetActive(false);
-            Assert.IsFalse(PlayerPrefs.HasKey(Slot));PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
+            qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
             w=SceneManager.CreateScene("AshenEntry");runtime=Open(w);yield return null;Pose();
             Assert.IsTrue(Game().Progression.EnteredAlchemistFjordFissure&&Game().Progression.AcceptedAlchemistEscape);
             Assert.IsFalse(Game().Progression.AlchemistFluchtProtectionFulfilled);

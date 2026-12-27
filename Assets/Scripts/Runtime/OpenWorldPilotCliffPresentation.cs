@@ -32,14 +32,14 @@ namespace AreArpg.UnityClient
         {
             if(!CanStartPilotUpperCliff||!EnsurePilotUpperCitySurface())return false;
             if(!_game.TryBeginPilotUpperCliffVisit()){ReleasePilotUpperCitySurface();return false;}
-            _pilotCliffAccumulator=0;_pilotCliffMoved=false;_resourceTouch.Reset();_pilotCliffSnap=true;
+            _pilotCliffAccumulator=0;_pilotCliffMoved=false;_pilotCliffSnap=true;
             if(!ShowPilotCliffHero()){_game.TryEndPilotUpperCliffVisit();ReleasePilotUpperCitySurface();return false;}
             SaveCharacter();return !_storageFault;
         }
         private bool FinishPilotUpperCliff()
         {
             if(!_game.TryEndPilotUpperCliffVisit())return false;
-            SaveCharacter();ReleasePilotUpperCitySurface();_pilotCliffAccumulator=0;_pilotCliffMoved=false;_resourceTouch.Reset();_game.SetMoveInput(0,0);_pilotCliffSnap=true;
+            SaveCharacter();ReleasePilotUpperCitySurface();_pilotCliffAccumulator=0;_pilotCliffMoved=false;_game.SetMoveInput(0,0);_pilotCliffSnap=true;
             return ShowPilotCliffHero()&&!_storageFault;
         }
         private float _pilotCliffAccumulator;

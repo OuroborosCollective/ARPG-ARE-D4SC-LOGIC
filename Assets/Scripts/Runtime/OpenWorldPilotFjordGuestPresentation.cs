@@ -9,7 +9,7 @@ namespace AreArpg.UnityClient
         private OpenWorldPilotFjordGuestSurface _pilotFjordGuestSurface;
         private Transform _pilotFjordSpeaker,_pilotFjordGuard;
         private const string PilotFjordGuardResource="ARE/Fjordwellen/Guard";
-        private bool _pilotFjordGuestRequested;
+        private bool _pilotFjordGuestRequested, _pilotFjordGuestUnavailable;
         private bool PilotFjordStoryActive=>PilotHiddenFjordActive&&_game.Progression.AdmittedAlchemistFjordFissure&&_game.Progression.AcceptedAlchemistEscape;
         private bool EnsurePilotFjordGuestSurface()
         {
@@ -68,7 +68,7 @@ namespace AreArpg.UnityClient
         }
         private void ReleasePilotFjordGuestSurface()
         {
-            _pilotFjordGuestSurface?.Dispose();_pilotFjordGuestSurface=null;_pilotFjordGuestRequested=false;
+            _pilotFjordGuestSurface?.Dispose();_pilotFjordGuestSurface=null;_pilotFjordGuestRequested=false;_pilotFjordGuestUnavailable=false;
             if(_pilotFjordSpeaker!=null){_actorAnimations.Remove(_pilotFjordSpeaker);_pilotFjordSpeaker.gameObject.SetActive(false);Destroy(_pilotFjordSpeaker.gameObject);_pilotFjordSpeaker=null;}
             if(_pilotFjordGuard!=null){_actorAnimations.Remove(_pilotFjordGuard);_pilotFjordGuard.gameObject.SetActive(false);Destroy(_pilotFjordGuard.gameObject);_pilotFjordGuard=null;}
         }
@@ -86,7 +86,7 @@ namespace AreArpg.UnityClient
         }
         private string PilotFjordGuestActionLabel()
         {
-            if(!PilotFjordStoryActive)return null;
+            if(_pilotFjordGuestUnavailable||!PilotFjordStoryActive)return null;
             switch(_game.Progression.PilotFjordGuestStage)
             {
                 case PilotFjordGuestStage.None:return _game.AtPilotFjordMeeting?"Zuflucht erbitten":null;

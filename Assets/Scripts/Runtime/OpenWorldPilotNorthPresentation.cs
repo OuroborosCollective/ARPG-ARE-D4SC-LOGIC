@@ -192,15 +192,33 @@ namespace AreArpg.UnityClient
             if(fault!=null){Debug.LogException(fault);yield return SceneManager.UnloadSceneAsync(_resourceScene);ClearMansionBindings();_resourceBusy=false;yield break;}
             WriteCharacterCheckpoint(next.Progression,next.SaveHealthCheckpoint());
             if(_storageFault){yield return SceneManager.UnloadSceneAsync(_resourceScene);ClearMansionBindings();_resourceBusy=false;yield break;}
-            // Build original parked village projection, then bind the already validated original source layout.
-            SceneManager.SetActiveScene(_resourceDepartureScene);
-            _resourceSunWasEnabled=_sun!=null&&_sun.enabled;_resourceHudWasEnabled=_hudCanvas!=null&&_hudCanvas.enabled;_resourceFarPlane=_camera.farClipPlane;
-            bool south=PilotSouth;
-            var heading=_hero.rotation;
-            InstallNewRunPresented(next,()=>UiText.T("Ressourcenland"));
-            ReleasePilotNorthSurface();_regionFade=0;
-            if(south){_cameraRig?.RebaseHeading(-90f);heading=Quaternion.Euler(0,-90,0)*heading;}
-            CommitWildwoodEntryCore(layout,roots,true,preserveLiveHubTouch:true,liveHubHeading:heading);RefreshPilotWildwoodBackdrop();
+            try
+            {
+                try
+                {
+                    // Build original parked village projection, then bind the already validated original source layout.
+                    SceneManager.SetActiveScene(_resourceDepartureScene);
+                    _resourceSunWasEnabled=_sun!=null&&_sun.enabled;_resourceHudWasEnabled=_hudCanvas!=null&&_hudCanvas.enabled;_resourceFarPlane=_camera.farClipPlane;
+                    bool south=PilotSouth;
+                    var heading=_hero.rotation;
+                    InstallNewRunPresented(next,()=>UiText.T("Ressourcenland"));
+                    ReleasePilotNorthSurface();_regionFade=0;
+                    if(south){_cameraRig?.RebaseHeading(-90f);heading=Quaternion.Euler(0,-90,0)*heading;}
+                    CommitWildwoodEntryCore(layout,roots,true,preserveLiveHubTouch:true,liveHubHeading:heading);RefreshPilotWildwoodBackdrop();
+                }
+                catch(Exception e){fault=e;}
+                if(fault!=null)
+                {
+                    Debug.LogException(fault);
+                    // The checkpoint already owns the returning expedition, even if installation failed early.
+                    _game=next;
+                    _resourceDeparturePosition=ResourceVillageGatePose();
+                    _regionFade=0;
+                    ReleasePilotNorthSurface();
+                    yield return AbandonWildwoodEntry(layout,fault);
+                }
+            }
+            finally { _resourceBusy=false; }
         }
     }
 }

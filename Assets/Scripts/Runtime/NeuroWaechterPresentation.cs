@@ -1,4 +1,5 @@
 using UnityEngine;
+using PilotSpace = AreArpg.Core.OpenWorldPilotProjection.Space;
 using UnityEngine.Profiling;
 
 namespace AreArpg.UnityClient
@@ -18,13 +19,38 @@ namespace AreArpg.UnityClient
             Neuro.ObserveFrame(Time.unscaledDeltaTime, Profiler.GetTotalAllocatedMemoryLong());
             if (_game != null && _hero != null && !_game.GameOver)
             {
-                long x = _game.PlayerXmm, z = _game.PlayerZmm;
+                Vector3 expected = new Vector3(_game.PlayerXmm * .001f, 0f, _game.PlayerZmm * .001f);
                 if (OpenWorldPilotRuntimeEnabled)
                 {
                     var pose = AreArpg.Core.OpenWorldPilotProjection.Capture(_game);
-                    if (pose.HasWorldPose) { x = pose.WorldXmm; z = pose.WorldZmm; }
+                    var world = new Vector3(pose.WorldXmm * .001f, 0f, pose.WorldZmm * .001f);
+                    // Match the rendered frame. Towns, stations and the forest road retain local player coordinates.
+                    switch (pose.Location)
+                    {
+                        case PilotSpace.NorthTransit:
+                            if (_pilotNorthSurface != null) expected = _pilotNorthSurface.LocalFromWorld(world);
+                            break;
+                        case PilotSpace.RoadTransit:
+                            if (_pilotRoadSurface != null) expected = _pilotRoadSurface.LocalFromWorld(world);
+                            break;
+                        case PilotSpace.CityTransit:
+                        case PilotSpace.AlchemistHut:
+                            if (_pilotCitySurface != null) expected = _pilotCitySurface.LocalFromWorld(world);
+                            break;
+                        case PilotSpace.MansionInteriorInstance:
+                            expected = ResourceLandOffset + new Vector3(pose.LocalXmm * .001f, 0f, pose.LocalZmm * .001f);
+                            break;
+                        case PilotSpace.BridgeTransit:
+                        case PilotSpace.WildwoodExterior:
+                        case PilotSpace.CliffApproach:
+                        case PilotSpace.UpperCliffApproach:
+                        case PilotSpace.BlackCityTechnical:
+                        case PilotSpace.HiddenFjordTechnical:
+                            expected = world;
+                            break;
+                    }
                 }
-                Neuro.ObservePresentation(x / 1000f, z / 1000f, _hero.position.x, _hero.position.z);
+                Neuro.ObservePresentation(expected.x, expected.z, _hero.position.x, _hero.position.z);
             }
         }
 

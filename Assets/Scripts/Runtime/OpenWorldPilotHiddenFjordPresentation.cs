@@ -14,7 +14,7 @@ namespace AreArpg.UnityClient
         private readonly List<Renderer> _pilotHiddenFjordParkedRenderers=new List<Renderer>();
         private float _pilotHiddenFjordAccumulator;
         private long _pilotHiddenFjordX,_pilotHiddenFjordZ;
-        private bool _pilotHiddenFjordMoved,_pilotHiddenFjordSnap;
+        private bool _pilotHiddenFjordMoved,_pilotHiddenFjordSnap,_pilotHiddenFjordStepped;
         private bool PilotHiddenFjordActive=>OpenWorldPilotRuntimeEnabled&&_game?.Progression.PilotHiddenFjordVisit.HasValue==true;
 
         private void ParkHiddenFjordRenderer(Transform root)
@@ -53,7 +53,7 @@ namespace AreArpg.UnityClient
             ReleasePilotFjordGuestSurface();
             _pilotHiddenFjordSurface?.Dispose();_pilotHiddenFjordSurface=null;
             foreach(var r in _pilotHiddenFjordParkedRenderers)if(r!=null)r.forceRenderingOff=false;
-            _pilotHiddenFjordParkedRenderers.Clear();_pilotHiddenFjordAccumulator=0;_pilotHiddenFjordMoved=_pilotHiddenFjordSnap=false;
+            _pilotHiddenFjordParkedRenderers.Clear();_pilotHiddenFjordAccumulator=0;_pilotHiddenFjordMoved=_pilotHiddenFjordSnap=_pilotHiddenFjordStepped=false;
         }
         private bool ShowPilotHiddenFjordHero()
         {
@@ -66,13 +66,22 @@ namespace AreArpg.UnityClient
             else if(!_pilotHiddenFjordSurface.TryGround(x,z,out y))return false;
             _hero.position=new Vector3(x,y+1.05f,z);
             PresentFjordPilotEscort();
-            if(!PresentPilotFjordGuest())return false;
+            if(!_pilotFjordGuestUnavailable&&!PresentPilotFjordGuest())
+            {
+                ReleasePilotFjordGuestSurface();
+                _pilotFjordGuestUnavailable=true;
+                ReportNeuroArt("Fjord-Gastrecht",false);
+                SetMessage(()=>UiText.English?"Fjord characters unavailable. You can still return.":"Fjordfiguren fehlen. Der Rückweg bleibt offen.");
+            }
+            bool animate=_pilotHiddenFjordSnap||_pilotHiddenFjordStepped||SimulationPaused||
+                p.WorldXmm!=_pilotHiddenFjordX||p.WorldZmm!=_pilotHiddenFjordZ;
             if(_pilotHiddenFjordSnap)
             {
                 _pilotHiddenFjordSnap=false;_pilotHiddenFjordX=p.WorldXmm;_pilotHiddenFjordZ=p.WorldZmm;
                 _cameraRig?.SetOccluders(_pilotHiddenFjordSurface.CameraOccluders);_cameraRig?.SnapToTarget();
             }
-            AnimateActor(_hero,p.WorldXmm-_pilotHiddenFjordX,p.WorldZmm-_pilotHiddenFjordZ);
+            if(animate)AnimateActor(_hero,p.WorldXmm-_pilotHiddenFjordX,p.WorldZmm-_pilotHiddenFjordZ);
+            _pilotHiddenFjordStepped=false;
             _pilotHiddenFjordX=p.WorldXmm;_pilotHiddenFjordZ=p.WorldZmm;return true;
         }
         private void ClearHiddenFjordPendingActions()
@@ -85,7 +94,9 @@ namespace AreArpg.UnityClient
         }
         private bool PollPilotHiddenFjord()
         {
-            if(!ShowPilotHiddenFjordHero()){_storageFault=true;SetMessage(()=>UiText.T("Der gespeicherte Reiseweg ist nicht verfügbar."));UpdateHud();return true;}
+            var layout=CurrentHudLayout();
+            if(PollPilotTravelMenu(layout,ref _pilotHiddenFjordAccumulator))return true;
+            if(!ShowPilotHiddenFjordHero()){SetMessage(()=>UiText.T("Der gespeicherte Reiseweg ist nicht verfügbar."));UpdateHud();return true;}
             ClearHiddenFjordPendingActions();
             if(Input.GetKeyDown(KeyCode.E))QueuePilotFjordGuestAction();
             ProcessPilotFjordGuestAction();
@@ -95,14 +106,13 @@ namespace AreArpg.UnityClient
             if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow))x+=10000;
             if(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow))z+=10000;
             if(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow))z-=10000;
-            var layout=CurrentHudLayout();
             if(!Application.isMobilePlatform){HandleResourceLandZoom(layout,Input.mousePosition,Input.mouseScrollDelta.y);HandleResourceLandOrbit(layout,Input.mousePosition,Input.GetMouseButtonDown(1),Input.GetMouseButton(1));}
             else _orbitMouseHeld=false;
             _cameraRig?.BeginTouchFrame();bool captured=false;
             for(int i=0;i<Input.touchCount;i++)
             {
                 var touch=Input.GetTouch(i);bool safe=layout.IsWithinSafeArea(touch.position);Vector2 point=layout.ToGuiTouch(touch.position);
-                _cameraRig?.ObserveTouch(touch.fingerId,touch.phase,point,safe&&!layout.MoveRect.Contains(point));
+                _cameraRig?.ObserveTouch(touch.fingerId,touch.phase,point,safe&&!layout.MoveRect.Contains(point)&&!layout.BlocksCameraGesture(point,false,false,false,false));
                 var control=safe&&layout.MoveRect.Contains(point)?ArenaHudControl.Move:ArenaHudControl.None;
                 if(!_resourceTouch.TryMove(touch.fingerId,touch.phase,point,layout,control,out Vector2 direction))continue;
                 captured=true;x=(long)(direction.x*10000);z=(long)(direction.y*10000);
@@ -113,6 +123,7 @@ namespace AreArpg.UnityClient
             for(int i=0;i<CatchUpLimit&&_pilotHiddenFjordAccumulator>=TickSeconds;i++)
             {
                 _pilotHiddenFjordAccumulator-=TickSeconds;
+                _pilotHiddenFjordStepped=true;
                 var before=_game.Progression.PilotHiddenFjordVisit.Value;
                 _game.SetMoveInput(x,z);_game.Step();
                 var after=_game.Progression.PilotHiddenFjordVisit.Value;

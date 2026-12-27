@@ -53,6 +53,7 @@ namespace AreArpg.UnityClient
         {
             if(_pilotCityCancelled||!EnsurePilotCitySurface(_game.InImmergruen))return false;
             if(!_game.TryBeginPilotCityTransit()){ReleasePilotCitySurface();return false;}
+            _movementTouch.TransferTo(_resourceTouch);
             var pose=OpenWorldPilotProjection.Capture(_game);_pilotCityX=pose.WorldXmm;_pilotCityZ=pose.WorldZmm;
             _pilotCityAccumulator=0;_pilotCityMoved=false;SaveCharacter();return !_storageFault;
         }
@@ -200,8 +201,9 @@ namespace AreArpg.UnityClient
                 if(_storageFault)return true;
                 bool curfew=state.Returning&&_game.ImmergruenCurfew;
                 var heading=_hero.rotation;
-                ReleasePilotCitySurface();_resourceTouch.Reset();
+                ReleasePilotCitySurface();
                 InstallNewRunPresented(next,()=>UiText.T(curfew?ArenaSimulation.ImmergruenLeaveText:state.Returning?"Reisewald":"Immergrün"));
+                _resourceTouch.TransferTo(_movementTouch);
                 _pilotCityDepartureClearance=state.Returning;
                 float hx=next.PlayerXmm*.001f,hz=next.PlayerZmm*.001f;
                 _hero.position=new Vector3(hx,1.05f+GroundHeight(hx,hz)+WalkSurfaceHeight(hx,hz),hz);
@@ -211,7 +213,7 @@ namespace AreArpg.UnityClient
             long progressInput=z;
             if(state.DistanceMm==0&&progressInput< -200&&_game.TryCancelPilotCityTransit())
             {
-                _pilotCityCancelled=true;SaveCharacter();ReleasePilotCitySurface();_resourceTouch.Reset();_accumulator=0;
+                _pilotCityCancelled=true;SaveCharacter();ReleasePilotCitySurface();_resourceTouch.TransferTo(_movementTouch);_accumulator=0;
             }
             return true;
         }

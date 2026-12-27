@@ -370,6 +370,7 @@ namespace AreArpg.Core
         public bool AbandonToVillage()
         {
             if (_village == null) return false;
+            _village.Progression.SetPilotNorthTransit(null);
             _village.Progression.SetPilotCliffVisit(null);
             if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
             Packs?.Release();
@@ -389,6 +390,7 @@ namespace AreArpg.Core
             var fight = game.Progression.WildwoodFight;
             if (fight != null) game.ReturnFromWildwood(fight.HeroHealth);
             game.Progression.PilotPacks?.Release();
+            game.Progression.SetPilotNorthTransit(null);
             game.Progression.SetPilotCliffVisit(null);
             game.Progression.WildwoodFight = null;
             game.Progression.ResourceLandRoute = null;

@@ -20,6 +20,7 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed class OpenWorldHiddenFjordBudgetTests
     {
+        readonly PilotQaSaveSlot qaSlot=new PilotQaSaveSlot();
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         const string Slot="ARE_OPENWORLD_PILOT_QA_HIDDEN_FJORD_BUDGET_20261225";
         const string Folder="Assets/Tests/PlayMode/HiddenFjordFixture/";
@@ -138,6 +139,9 @@ namespace AreArpg.PlayMode.Tests
             SceneManager.SetActiveScene(previous);yield return SceneManager.UnloadSceneAsync(w);
             w=SceneManager.CreateScene("AshenEntry");runtime=Open(w);yield return null;BindTarget();MakeAudit();Pose();
         }
+        [SetUp]
+        public void CaptureTimeScale(){oldScale=Time.timeScale;}
+
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -148,19 +152,19 @@ namespace AreArpg.PlayMode.Tests
             if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
             if(w.IsValid()&&w.isLoaded&&SceneManager.sceneCount>1)yield return SceneManager.UnloadSceneAsync(w);
             if(old!=null)for(int i=0;i<old.Length;i++)if(old[i]!=null)old[i].SetActive(active[i]);
-            foreach(var k in new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"})PlayerPrefs.DeleteKey(k);PlayerPrefs.Save();
+            qaSlot.Release();
         }
         [UnityTest,Timeout(900000)]
         public IEnumerator GenuineWalkAllFjordSitesChecksBodyCameraAndFrameBudget()
         {
             Assert.AreEqual("OuroborosCollective",Application.companyName);
             var source=AssetDatabase.LoadAssetAtPath<TextAsset>(Folder+"actual-station-seam.txt");Assert.IsNotNull(source);
-            oldScale=Time.timeScale;Time.timeScale=0;oldQuality=QualitySettings.GetQualityLevel();QualitySettings.SetQualityLevel(2,true);
+            Time.timeScale=0;oldQuality=QualitySettings.GetQualityLevel();QualitySettings.SetQualityLevel(2,true);
             tri=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Triangles Count",1);draw=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count",1);passes=ProfilerRecorder.StartNew(ProfilerCategory.Render,"SetPass Calls Count",1);
             target=RenderTexture.GetTemporary(960,540,24);previous=SceneManager.GetActiveScene();
             old=previous.GetRootGameObjects().Where(r=>r.GetComponent<ArenaRuntime>()!=null||r.GetComponentsInChildren<Camera>(true).Length!=0||r.GetComponentsInChildren<Light>(true).Length!=0||r.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();
             active=old.Select(r=>r.activeSelf).ToArray();foreach(var r in old)r.SetActive(false);
-            Assert.IsFalse(PlayerPrefs.HasKey(Slot));PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
+            qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text.Trim());PlayerPrefs.Save();
             w=SceneManager.CreateScene("AshenEntry");runtime=Open(w);yield return null;BindTarget();
             var game=Game(runtime);Assert.IsTrue(game.InAschenzoll&&game.Progression.HeardAlchemistCurfewHint);
             Assert.IsFalse(game.Progression.PilotHiddenFjordVisit.HasValue);long sourceX=game.PlayerXmm,sourceZ=game.PlayerZmm;ulong sourceTick=game.CurrentTick;

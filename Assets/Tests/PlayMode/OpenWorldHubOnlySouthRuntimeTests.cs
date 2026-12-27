@@ -17,6 +17,7 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed class OpenWorldHubOnlySouthRuntimeTests
     {
+        readonly PilotQaSaveSlot qaSlot=new PilotQaSaveSlot();
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         const string Zone="Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
         const string Slot="ARE_OPENWORLD_PILOT_QA_native_hubonly_south_20261225_a1";
@@ -96,7 +97,7 @@ namespace AreArpg.PlayMode.Tests
             if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
             if(village.IsValid()&&village.isLoaded&&SceneManager.sceneCount>1)yield return SceneManager.UnloadSceneAsync(village);
             if(old!=null)for(int i=0;i<old.Length;i++)if(old[i]!=null)old[i].SetActive(active[i]);
-            foreach(var key in new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"})PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();
+            qaSlot.Release();
         }
         [UnityTest,Timeout(1200000)]
         public IEnumerator OriginalUnlockedSouthGateTravelsToFjordAndBack()
@@ -106,7 +107,7 @@ namespace AreArpg.PlayMode.Tests
             var source=AssetDatabase.LoadAssetAtPath<TextAsset>(Fixture+"actual-unlocked-village.txt");Assert.IsNotNull(source);
             previous=SceneManager.GetActiveScene();old=previous.GetRootGameObjects().Where(r=>r.GetComponent<ArenaRuntime>()!=null||r.GetComponentsInChildren<Camera>(true).Length!=0||r.GetComponentsInChildren<Light>(true).Length!=0||r.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();
             active=old.Select(r=>r.activeSelf).ToArray();foreach(var r in old)r.SetActive(false);
-            Assert.IsFalse(PlayerPrefs.HasKey(Slot));PlayerPrefs.SetString(Slot,source.text);PlayerPrefs.Save();
+            qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text);PlayerPrefs.Save();
             village=SceneManager.CreateScene("AshenEntry");runtime=Open(village);yield return null;
             var g=Game(runtime);Assert.IsTrue(g.IsVillage&&g.Progression.Woodland.ReachedAschenzoll);Assert.IsFalse(g.Progression.Freight.Reported);
             TestContext.WriteLine("BOOT_VILLAGE "+g.PlayerXmm+","+g.PlayerZmm+" canDepart="+ResourceLandExpedition.CanDepart(g));

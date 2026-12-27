@@ -302,6 +302,82 @@ internal static class ResourceLandVestibuleTests
         }
     }
 
+    // The projected foot position includes the rotating lateral offset.
+    private static void CliffStepContract879(Action<bool, string> require)
+    {
+        const long speed = ArenaSimulation.PlayerSpeedMmPerTick;
+        OpenWorldPilotCliffVisit At(long d, long side) => new OpenWorldPilotCliffVisit(
+            OpenWorldPilotCliffPath.GateXmm, OpenWorldPilotCliffPath.GateZmm, d, side);
+        bool Within(OpenWorldPilotCliffVisit a, OpenWorldPilotCliffVisit b, long limit)
+        {
+            var p = a.WorldPose;
+            var q = b.WorldPose;
+            long dx = q.X - p.X, dz = q.Z - p.Z;
+            return dx * dx + dz * dz <= limit * limit && Math.Abs(b.OffsetMm) <= b.MaxOffsetMm;
+        }
+        var bend = At(224500, -750);
+        var moved = bend.Advance(9489, 3156, speed);
+        var p = bend.WorldPose;
+        var q = moved.WorldPose;
+        Console.WriteLine($"Cliff 879: ({p.X},{p.Z}) -> ({q.X},{q.Z}) budget {speed}");
+        require(speed == 620 && moved.DistanceMm > bend.DistanceMm && Within(bend, moved, speed),
+            "cliff-879-outside-bend");
+        require(bend.Advance(0, 0, speed).Token() == bend.Token() &&
+            bend.Advance(9489, 3156, 0).Token() == bend.Token(), "cliff-879-idle");
+        require(At(0, 0).Advance(5000, 0, speed).DistanceMm == speed / 2, "cliff-879-analog");
+        foreach (int side in new[] { -750, 0, 750 })
+        foreach (int sign in new[] { 1, -1 })
+        {
+            long length = OpenWorldPilotCliffPath.LengthMm;
+            var v = At(sign > 0 ? 0 : length, 0);
+            long end = sign > 0 ? length : 0;
+            bool valid = true;
+            int steps = 0;
+            while (v.DistanceMm != end && steps++ < 10000)
+            {
+                var t = v.Tangent;
+                long budget = steps % 3 == 0 ? 370 : speed;
+                var next = v.Advance(sign * t.X, sign * t.Z, budget);
+                if (!Within(v, next, budget) || sign * (next.DistanceMm - v.DistanceMm) <= 0 ||
+                    !OpenWorldPilotCliffVisit.TryRead(next.Token(), out var saved) ||
+                    saved.WorldPose != next.WorldPose) { valid = false; break; }
+                v = At(next.DistanceMm, Math.Sign(side) * next.MaxOffsetMm);
+            }
+            require(valid && v.DistanceMm == end && v.OffsetMm == 0, $"cliff-879-sweep-{side}-{sign}");
+        }
+    }
+
+    private static void WildwoodRecovery879(Action<bool, string> require)
+    {
+        foreach (bool bind in new[] { false, true })
+        {
+            if (bind && !File.Exists(WildwoodLayoutPath)) continue;
+            var p = CharacterProgression.CreateEntryProfile();
+            require(p.EnterVillage(), "recovery-879-village-" + bind);
+            p.Social.EnableForge();
+            var game = new ArenaSimulation(9863, p);
+            require(game.CompleteArrivalScene(), "recovery-879-arrival-" + bind);
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+            game.SetMoveInput(0, 0);
+            var leg = new OpenWorldPilotNorthTransit(262328, 597240, 620, OpenWorldPilotSpoke.North);
+            p.ResourceLandRoute = new ResourceLandRouteState(false, leg.LocalXmm, leg.LocalZmm,
+                game.ResourceLandWorldSeed, game.CurrentTick, (int)game.PlayerXmm, (int)game.PlayerZmm);
+            var land = bind ? new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath), true) : null;
+            if (bind) require(land.TryBind(game), "recovery-879-layout-bound");
+            p.SetPilotNorthTransit(leg);
+            require(p.TryGetSection(OpenWorldPilotNorthTransit.Id, out _), "recovery-879-route-present-" + bind);
+            require(bind ? land.AbandonToVillage() : ResourceLandExpedition.ForgetRoute(game),
+                "recovery-879-release-" + bind);
+            require(game.ActiveResourceLand == null && !p.ResourceLandRoute.HasValue && !p.PilotNorthTransit.HasValue &&
+                !p.TryGetSection(OpenWorldPilotNorthTransit.Id, out _) &&
+                CharacterProgression.TryLoad(p.SaveString(), out var saved) && saved.SaveString() == p.SaveString(),
+                "recovery-879-no-orphan-" + bind);
+        }
+    }
+
     public static void Run(Action<bool, string> require)
     {
         SectionContract(require);
@@ -309,6 +385,8 @@ internal static class ResourceLandVestibuleTests
         BridgeStepContract878(require);
         FailedBridgeLanding878(require);
         SpokeStepContract878(require);
+        CliffStepContract879(require);
+        WildwoodRecovery879(require);
         GuestBookContract(require);
         MansionCurseTests.Run(require);
         SkullBearerSlotContract(require);

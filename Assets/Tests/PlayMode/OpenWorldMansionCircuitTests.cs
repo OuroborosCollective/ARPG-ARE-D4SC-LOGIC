@@ -17,6 +17,7 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed class OpenWorldMansionCircuitTests
     {
+        readonly PilotQaSaveSlot qaSlot=new PilotQaSaveSlot();
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         const string Zone="Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
         const string Slot="ARE_OPENWORLD_PILOT_QA_mansion_20261225_attempt3";
@@ -116,6 +117,9 @@ namespace AreArpg.PlayMode.Tests
         Scene village,previous;
         GameObject[] old; bool[] active;
         float oldScale;
+        [SetUp]
+        public void CaptureTimeScale(){oldScale=Time.timeScale;}
+
         [UnityTearDown]
         public IEnumerator Clean()
         {
@@ -126,8 +130,8 @@ namespace AreArpg.PlayMode.Tests
             if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
             if(village.IsValid()&&village.isLoaded&&SceneManager.sceneCount>1)yield return SceneManager.UnloadSceneAsync(village);
             if(old!=null)for(int i=0;i<old.Length;i++)if(old[i]!=null)old[i].SetActive(active[i]);
-            foreach(var key in new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"})PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();
-            if(oldScale>0)Time.timeScale=oldScale;
+            qaSlot.Release();
+            Time.timeScale=oldScale;
         }
         [UnityTest,Timeout(900000)]
         public IEnumerator RealRuntimeWalksBridgeMansionInteriorAndReturns()
@@ -138,8 +142,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood"));
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/OpenWorldPilot/BridgeTerrain"));
             Assert.IsNotNull(Resources.Load<Shader>("AshenBackdrop"));
-            Assert.IsFalse(PlayerPrefs.HasKey(Slot),"Expected a distinct fresh pilot test slot.");
-            oldScale=Time.timeScale;
+            qaSlot.Acquire(Slot);
+
             previous=SceneManager.GetActiveScene();old=previous.GetRootGameObjects().Where(root=>root.GetComponent<ArenaRuntime>()!=null||root.GetComponentsInChildren<Camera>(true).Length!=0||root.GetComponentsInChildren<Light>(true).Length!=0||root.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();active=old.Select(r=>r.activeSelf).ToArray();
             foreach(var r in old)r.SetActive(false);
             var p=CharacterProgression.CreateEntryProfile();

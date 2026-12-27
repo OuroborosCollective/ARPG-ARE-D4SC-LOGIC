@@ -13,8 +13,46 @@ using AreArpg.UnityClient;
 using Object=UnityEngine.Object;
 namespace AreArpg.PlayMode.Tests
 {
+    // A failed precondition must never give teardown ownership of somebody else's checkpoint.
+    internal sealed class PilotQaSaveSlot
+    {
+        private string[] owned;
+
+        public void Acquire(string slot)
+        {
+            Assert.IsNull(owned);
+            var keys=new[]{slot,slot+"_backup",slot+"_regional_v1",slot+"_regional_v1_backup"};
+            foreach(var key in keys) Assert.IsFalse(PlayerPrefs.HasKey(key),"Occupied pilot QA key "+key);
+            owned=keys;
+        }
+
+        public void Release()
+        {
+            if(owned==null)return;
+            foreach(var key in owned)PlayerPrefs.DeleteKey(key);
+            PlayerPrefs.Save();
+            owned=null;
+        }
+    }
+
     public sealed class PallisadeOpenWorldPromotionTests
     {
+        readonly PilotQaSaveSlot qaSlot=new PilotQaSaveSlot();
+        [Test]
+        public void Issue879OccupiedRegionalBackupSurvivesRejectedSlot()
+        {
+            const string key=Slot+"_regional_v1_backup";
+            Assert.IsFalse(PlayerPrefs.HasKey(key));
+            try
+            {
+                PlayerPrefs.SetString(key,"owned by another run");
+                Assert.Throws<AssertionException>(()=>qaSlot.Acquire(Slot));
+                qaSlot.Release();
+                Assert.AreEqual("owned by another run",PlayerPrefs.GetString(key));
+            }
+            finally{PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();}
+        }
+
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         const string Slot="ARE_PALLISADE_OPENWORLD_QA_original_save_20261226";
         [UnityTest,Timeout(120000)]
@@ -48,7 +86,7 @@ namespace AreArpg.PlayMode.Tests
                 // No existing production PlayerPrefs key is read or written; exercise the exact old source in a QA slot.
                 slot.SetValue(r,Slot);Assert.AreEqual(Slot,prop.GetValue(r));
                 var source=AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Tests/PlayMode/OpenWorldNorthFixture/actual-unlocked-village.txt");
-                Assert.IsNotNull(source);Assert.IsFalse(PlayerPrefs.HasKey(Slot));PlayerPrefs.SetString(Slot,source.text);PlayerPrefs.Save();
+                Assert.IsNotNull(source);qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text);PlayerPrefs.Save();
                 host.SetActive(true);yield return null;
                 var g=r.Simulation;Assert.IsTrue(g.IsVillage&&g.Progression.Woodland.ReachedAschenzoll);
                 Assert.IsFalse(g.Progression.Freight.Reported);Assert.IsFalse(g.Progression.OpenWorldPilotTransit.HasValue);
@@ -61,7 +99,7 @@ namespace AreArpg.PlayMode.Tests
             {
                 if(host!=null)Object.DestroyImmediate(host);
                 if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
-                foreach(var k in new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"})PlayerPrefs.DeleteKey(k);PlayerPrefs.Save();
+                qaSlot.Release();
                 for(int i=0;i<old.Length;i++)if(old[i]!=null)old[i].SetActive(active[i]);
             }
             if(scene.IsValid()&&scene.isLoaded)yield return SceneManager.UnloadSceneAsync(scene);

@@ -10,6 +10,100 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class OpenWorldWalkThroughGateTests
     {
+        // Use the original save on the Reisewald side. The first idle frame
+        // enters the city connector, so start the touch before that frame.
+        IEnumerator EnterCityConnector879(bool hold)
+        {
+            var save = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Tests/PlayMode/OpenWorldImmergruenFixture/actual-original-road-city-gate.txt");
+            Assert.IsNotNull(save);
+            Object.DestroyImmediate(runtime.gameObject);
+            runtime = null;
+            PlayerPrefs.SetString(Slot, save.text);
+            PlayerPrefs.Save();
+            Open();
+            Assert.IsTrue(Game.InJourney && !Game.InImmergruen);
+            if (hold) HubTouch878(Vector2.zero);
+            yield return null;
+            for (int i = 0; i < 10 && !Game.Progression.PilotCityTransit.HasValue; i++)
+            {
+                if (hold) HubTouch878(Vector2.up);
+                yield return null;
+            }
+            Assert.IsTrue(Game.Progression.PilotCityTransit.HasValue, "Expected authored city entrance");
+            Assert.IsFalse(Read<bool>("_storageFault"));
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue879CityConnectorRetainsHeldFingerOnEntryAndReversal()
+        {
+            yield return EnterCityConnector879(true);
+            var local = Read<ArenaHudTouchCapture>("_movementTouch");
+            var transit = Read<ArenaHudTouchCapture>("_resourceTouch");
+            int finger = phone.GetTouch(0).fingerId;
+            Assert.IsFalse(local.IsCaptured);
+            Assert.AreEqual(finger, transit.FingerId);
+            var origin = transit.Origin;
+            long before = Game.Progression.PilotCityTransit.Value.DistanceMm;
+            yield return StickUntil(Vector2.up, () => Game.Progression.PilotCityTransit.Value.DistanceMm > before,
+                "Same finger advances through the city gate", 8);
+            yield return StickUntil(Vector2.down, () => !Game.Progression.PilotCityTransit.HasValue,
+                "Reverse at the gate without lifting", 24);
+            Assert.AreEqual(finger, local.FingerId);
+            Assert.AreEqual(origin, local.Origin);
+            Assert.IsFalse(transit.IsCaptured);
+            phone.LiftAll();
+            phone.Commit();
+            yield return null;
+            Assert.IsFalse(local.IsCaptured || transit.IsCaptured);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue879CityDiagnosticUsesTheRenderedOriginAndStillDetectsDrift()
+        {
+            yield return EnterCityConnector879(false);
+            yield return null;
+            var pose = OpenWorldPilotProjection.Capture(Game);
+            Assert.AreEqual(OpenWorldPilotProjection.Space.CityTransit, pose.Location);
+            var hero = Read<Transform>("_hero");
+            var surface = Read<OpenWorldPilotCitySurface>("_pilotCitySurface");
+            var expected = surface.LocalFromWorld(new Vector3(pose.WorldXmm * .001f, surface.Origin.y, pose.WorldZmm * .001f));
+            Assert.AreEqual(expected.x, hero.position.x, .002f);
+            Assert.AreEqual(expected.z, hero.position.z, .002f);
+            var node = Read<NeuroWaechter>("_neuro").Node(NeuroWaechter.Anzeige);
+            var observe = typeof(ArenaRuntime).GetMethod("UpdateNeuroWaechter", Hidden);
+            for (int i = 0; i < NeuroWaechter.FailEvidence; i++) observe.Invoke(runtime, null);
+            Assert.AreEqual(0, node.Evidenz, "A floating origin must not count as drift");
+            var original = hero.position;
+            try
+            {
+                hero.position += Vector3.right * 2.9f;
+                observe.Invoke(runtime, null);
+                Assert.AreEqual(1, node.Evidenz);
+            }
+            finally { hero.position = original; }
+            observe.Invoke(runtime, null);
+            Assert.AreEqual(0, node.Evidenz);
+        }
+
+        [UnityTest, Timeout(240000)]
+        public IEnumerator Issue879BridgeRoutesInventoryTapWithoutMoving()
+        {
+            yield return Approach();
+            yield return PressGateKey();
+            Assert.IsTrue(Bridge.HasValue);
+            long distance = Bridge.Value.DistanceMm;
+            phone.Tap(Layout, Layout.MenuButtonRect(1).center);
+            phone.Commit();
+            yield return null;
+            Assert.IsTrue(runtime.MenuOpen);
+            Assert.AreEqual(1, runtime.MenuTab);
+            phone.Commit();
+            yield return null;
+            Assert.AreEqual(distance, Bridge.Value.DistanceMm);
+            runtime.CloseMenu();
+        }
+
         // Independent legacy control. Driving the supported keyboard binding for
         // setup keeps these cases reachable even when automatic entry is broken.
         sealed class GateKey : IPlayerDevice

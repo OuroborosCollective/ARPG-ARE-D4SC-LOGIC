@@ -2169,6 +2169,37 @@ namespace AreArpg.Core
         }
         public bool AnchorMatches(ResourceLandRouteState r)=>!r.InMansion&&r.Xmm==LocalXmm&&r.Zmm==LocalZmm;
         internal OpenWorldPilotCliffVisit With(long d,long l)=>new OpenWorldPilotCliffVisit(LocalXmm,LocalZmm,d,l);
+        internal OpenWorldPilotCliffVisit Advance(long xbp, long zbp, long speed)
+        {
+            var t = Tangent;
+            long forward = FixedMath.Clamp((xbp * t.X + zbp * t.Z) / 10000, -10000, 10000);
+            long sideways = FixedMath.Clamp((-xbp * t.Z + zbp * t.X) / 10000, -10000, 10000);
+            if (Math.Abs(forward) < 200) forward = 0;
+            if (Math.Abs(sideways) < 200) sideways = 0;
+            if (speed <= 0 || (forward == 0 && sideways == 0)) return this;
+
+            // Limit the rendered horizontal step, not just the centreline parameter.
+            // On a bend the normal rotates, so even a constant offset adds motion.
+            var origin = WorldPose;
+            var best = this;
+            long low = 0, high = speed;
+            while (low < high)
+            {
+                long step = high == speed ? speed : low + (high - low + 1) / 2;
+                long d = FixedMath.Clamp(DistanceMm + step * forward / 10000, 0, LengthMm);
+                long limit = With(d, 0).MaxOffsetMm;
+                var next = With(d, FixedMath.Clamp(OffsetMm + step * sideways / 10000, -limit, limit));
+                var pose = next.WorldPose;
+                long dx = pose.X - origin.X, dz = pose.Z - origin.Z;
+                if (dx * dx + dz * dz <= speed * speed)
+                {
+                    low = step;
+                    best = next;
+                }
+                else high = step - 1;
+            }
+            return best;
+        }
         internal string Token()
         {
             var c=CultureInfo.InvariantCulture;
@@ -2240,15 +2271,9 @@ namespace AreArpg.Core
             if(Progression.PilotUpperCliffVisit.HasValue){StepPilotUpperCliffVisit(xbp,zbp);return;}
             var v=Progression.PilotCliffVisit.Value;
             ActiveResourceLand.AdvanceSkyTick();ActiveResourceLand.RecordSkyAtCheckpoint();
-            var t=v.Tangent;
-            long forward=FixedMath.Clamp((xbp*t.X+zbp*t.Z)/10000,-10000,10000);
-            long sideways=FixedMath.Clamp((-xbp*t.Z+zbp*t.X)/10000,-10000,10000);
-            if(Math.Abs(forward)<200)forward=0;if(Math.Abs(sideways)<200)sideways=0;
             long speed=PlayerSpeedMmPerTick*FixedMath.Clamp(Progression.MoveSpeedBp,0,10000)/10000;
-            long d=FixedMath.Clamp(v.DistanceMm+speed*forward/10000,0,v.LengthMm);
-            var next=v.With(d,0);
-            long l=FixedMath.Clamp(v.OffsetMm+speed*sideways/10000,-next.MaxOffsetMm,next.MaxOffsetMm);
-            if(d!=v.DistanceMm||l!=v.OffsetMm)Progression.SetPilotCliffVisit(v.With(d,l));
+            var next=v.Advance(xbp,zbp,speed);
+            if(next.DistanceMm!=v.DistanceMm||next.OffsetMm!=v.OffsetMm)Progression.SetPilotCliffVisit(next);
         }
         public bool TryEndPilotCliffVisit()
         {

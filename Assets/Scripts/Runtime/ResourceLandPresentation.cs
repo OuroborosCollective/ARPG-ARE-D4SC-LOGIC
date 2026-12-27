@@ -608,7 +608,7 @@ namespace AreArpg.UnityClient
             if(PilotCliffActive)
             {
                 if(!ShowPilotCliffHero())
-                { _storageFault=true;SetMessage(()=>UiText.English?"Saved cliff route cannot be displayed.":"Der gespeicherte Klippenweg kann nicht dargestellt werden."); }
+                    throw new InvalidOperationException("Saved cliff route cannot be displayed.");
             }
             else ShowResourceLandHero();
             _hero.rotation = liveHubHeading ?? Quaternion.Euler(0, 90, 0);
