@@ -156,7 +156,7 @@ namespace AreArpg.UnityClient
                 view.Root.gameObject.SetActive(true); view.From = view.To; view.To = ground + Vector3.up * .94f;
                 var step = view.To - view.From; step.y = 0;
                 bool moving = step.sqrMagnitude > .00001f;
-                int windup = _resourceLand.ActiveEncounterIndex == i ? _resourceLand.EncounterWindup : 0;
+                int windup = _resourceLand.EncounterWindupAt(i);
                 if (moving) view.Root.rotation = Quaternion.LookRotation(step);
                 else if (windup > 0 && !view.Warned && (dx != 0 || dz != 0)) view.Root.rotation = Quaternion.LookRotation(new Vector3(-dx, 0, -dz));
                 foreach (var rig in view.Rigs)
@@ -222,7 +222,7 @@ namespace AreArpg.UnityClient
 
         private void RefreshWildwoodWarning()
         {
-            int active = _resourceLand.ActiveEncounterIndex;
+            int active = _resourceLand.EncounterAttackerIndex;
             if (active < 0 || _resourceLand.EncounterWindup <= 0)
             {
                 if (_wildwoodWarning != null) _wildwoodWarning.enabled = false;
@@ -261,6 +261,7 @@ namespace AreArpg.UnityClient
         private bool AdvanceWildwoodCombat(long steerX, long steerZ)
         {
             int target = _resourceLand.ActiveEncounterIndex;
+            int oldAttacker=_resourceLand.EncounterAttackerIndex,oldWindup=_resourceLand.EncounterWindup;
             var events = _resourceLand.StepEncounters(_wildwoodStrike, _wildwoodDodge, steerX, steerZ);
             _wildwoodStrike = _wildwoodDodge = false;
             if (target < 0) target = _resourceLand.ActiveEncounterIndex;
@@ -276,6 +277,15 @@ namespace AreArpg.UnityClient
             {
                 if (_cameraRig != null) _cameraRig.Shake(.07f, .16f);
                 foreach (var rig in _heroMeleeAnimations) if (HeroHas(rig, HitTrigger)) rig.SetTrigger(HitTrigger);
+            }
+            if(_resourceLand.PilotLastHitEncounter>=0)target=_resourceLand.PilotLastHitEncounter;
+            int attacker=_resourceLand.EncounterAttackerIndex;
+            bool newWindup=attacker>=0&&_resourceLand.EncounterWindup>0&&(oldAttacker!=attacker||oldWindup==0);
+            if(OpenWorldPilotRuntimeEnabled&&_atmosphere!=null&&_hero!=null)
+            {
+                Vector3 At(int index)=>index<0?_hero.position:ResourceLandOffset+new Vector3(_resourceLand.EncounterX(index)*.001f,_resourceLand.EncounterHeight(index)*.001f+.75f,_resourceLand.EncounterZ(index)*.001f);
+                int kind=target<0?0:_resourceLand.EncounterAt(target).Kind;
+                _atmosphere.WildwoodCombat(events,_game.Progression.Equipment.Weapon?.Definition,_hero.position,At(target),kind,At(attacker),newWindup);
             }
             if ((events & WildwoodCombatEvent.Reward) != 0 && target >= 0)
             {
@@ -300,6 +310,7 @@ namespace AreArpg.UnityClient
 
         private string ResourceCombatText()
         {
+            if(PilotCliffActive)return UiText.English?"Cliff approach":"Klippenaufstieg";
             int active=_resourceLand.ActiveEncounterIndex;
             if(active<0)
             {
@@ -307,7 +318,7 @@ namespace AreArpg.UnityClient
                 int nearest=_resourceLand.NearestEncounter();
                 if(nearest<0)return "";
                 var guard=_resourceLand.EncounterAt(nearest);
-                return UiText.T("Fährte · ")+UiText.T(guard.Name)+"\n"+ResourceBearing(guard.HomeX,guard.HomeZ);
+                return UiText.T("Fährte · ")+UiText.T(guard.Name)+"\n"+ResourceBearing(_resourceLand.EncounterX(nearest),_resourceLand.EncounterZ(nearest));
             }
             var w=_resourceLand.EncounterAt(active);
             string action=_resourceLand.EncounterWindup>0?UiText.T(" · Schlag kommt"):"";

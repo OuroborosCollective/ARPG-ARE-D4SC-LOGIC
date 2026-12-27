@@ -88,7 +88,7 @@ namespace AreArpg.Core
                 j.LeaveCastle();var streets=(ImmergruenLayout)j.City.Geometry;x=streets.HasGate?streets.GateX:streets.ReturnX;z=streets.HasGate?streets.GateZ:streets.ReturnZ;
             }
             else if(InImmergruen&&passage==5){j.EnterCastle(_journeyMaps.Castle);x=j.Castle.Geometry.ReturnX;z=j.Castle.Geometry.ReturnZ;}
-            else if(InImmergruen){j.LeaveCity();x=j.Route.Geometry.ForwardX;z=j.Route.Geometry.ForwardZ;}
+            else if(InImmergruen){if(ImmergruenCurfew)p.RememberAlchemistCurfewHint();j.LeaveCity();x=j.Route.Geometry.ForwardX;z=j.Route.Geometry.ForwardZ;}
             else if(passage==4){j.EnterCity(_journeyMaps.City);x=j.City.Geometry.ReturnX;z=j.City.Geometry.ReturnZ;}
             else if(!wasCave&&passage==-1){j.Location=0;j.RouteNeedsNewRun=true;p.Woodland.RestartPlayer();}
             else if(!wasCave&&passage==2){j.EnterCave();x=j.Current.Geometry.ReturnX;z=j.Current.Geometry.ReturnZ;}

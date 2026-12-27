@@ -33,9 +33,381 @@ internal static class ResourceLandVestibuleTests
     private static readonly long[] BowlToHall = { 485548, 585652, 483105, 574159, 482953, 565630 };
     private static readonly long[] BowlToBook = { 485111, 586000, 484019, 580865, 473942, 582752, 466273, 585148, 466481, 586126, 464503, 588847, 465387, 593004, 461260, 596437, 452297, 598258 };
 
+    // #878. Exercise the original #277 mask, the published seeded checkpoint
+    // and canonical rejection in the full save container, without a test parser.
+    private static void GatherSectionContract878(Action<bool, string> require)
+    {
+        const string section = "wildwood-gathering.v1";
+        foreach (var token in new[] { "1,9", "2,0000000000000000,0,0", "2,FEDEC001FF001122,17,131081" })
+        {
+            var p = new CharacterProgression();
+            p.SetSection(section, token);
+            string save = p.SaveString();
+            require(CharacterProgression.TryLoad(save, out var loaded) && loaded.SaveString() == save &&
+                loaded.TryGetSection(section, out var kept) && kept == token, "gather-878-accept-" + token);
+        }
+        foreach (var token in new[] { "1,09", "1,262144", "2,0000000000000457,3,262144",
+            "2,0000000000000457,03,0", "2,abc0000000000000,0,0", "2,0000000000000457,18446744073709551616,0" })
+        {
+            var p = new CharacterProgression();
+            p.SetSection(section, token);
+            require(!CharacterProgression.TryLoad(p.SaveString(), out _), "gather-878-refuse-" + token);
+        }
+    }
+
+    // Real Wildwood layout and real skill rewards. The spot is selected from
+    // this revision's terrain, because the two released spot plans differ.
+    private static void AuthoredGatherCheckpoint878(Action<bool, string> require)
+    {
+        const string section = "wildwood-gathering.v1";
+        const ulong seed = 1111;
+        var data = File.ReadAllBytes(WildwoodLayoutPath);
+        var p = CharacterProgression.CreateEntryProfile();
+        require(p.EnterVillage(), "gather-878-village");
+        p.Social.EnableForge();
+        var game = new ArenaSimulation(9863, p);
+        require(game.CompleteArrivalScene(), "gather-878-arrival");
+        VillagePlaceTests.Walk(game, 20000, 0);
+        var land = new ResourceLandExpedition(data);
+        require(land.TryBind(game) && land.GatherSpotCount == 9, "gather-878-real-layout");
+
+        ResourceLandExpedition Reopen(string checkpoint, out ArenaSimulation cold)
+        {
+            if (!CharacterProgression.TryLoad(checkpoint, out var loaded) || loaded.SaveString() != checkpoint)
+                throw new InvalidOperationException("Wildwood checkpoint did not round-trip");
+            cold = new ArenaSimulation(9863, loaded);
+            var next = new ResourceLandExpedition(data);
+            if (!next.TryBind(cold)) throw new InvalidOperationException("Wildwood rebind failed");
+            return next;
+        }
+
+        // Old pilot/Pallisade saves carry no section. First #277 saves contain a
+        // mask only. A published seeded save must not be re-rolled during binding.
+        string unseeded = p.SaveString();
+        require(!p.TryGetSection(section, out _) && Reopen(unseeded, out _).GatherSpotUses(0) == 0,
+            "gather-878-old-route-without-section");
+        foreach (var token in new[] { "1,9", "2,FEDEC001FF001122,17,131081" })
+        {
+            if (!CharacterProgression.TryLoad(unseeded, out var old)) throw new InvalidOperationException("Bad fixture");
+            old.SetSection(section, token);
+            var resumed = Reopen(old.SaveString(), out var rebound);
+            require(resumed.GatherSpotUses(0) == 1 && resumed.GatherSpotUses(1) == 2 &&
+                resumed.GatherSpotUses(8) == (token[0] == '1' ? 0 : 2) &&
+                rebound.Progression.TryGetSection(section, out var state) && state == token,
+                "gather-878-existing-mask-and-seed-survive-bind-" + token[0]);
+        }
+
+        land.SetGatherSeed(seed);
+        int target = -1;
+        long nearest = long.MaxValue;
+        for (int i = 0; i < land.GatherSpotCount; i++)
+        {
+            long x = land.GatherSpotX(i) - land.Xmm, z = land.GatherSpotZ(i) - land.Zmm;
+            long d = x * x + z * z;
+            if (d < nearest) { target = i; nearest = d; }
+        }
+        for (int step = 0; step < 180 && land.NearGatherSpot < 0; step++)
+        {
+            long x = land.GatherSpotX(target) - land.Xmm, z = land.GatherSpotZ(target) - land.Zmm;
+            long scale = Math.Max(Math.Abs(x), Math.Abs(z));
+            land.Step(x * 10000 / scale, z * 10000 / scale, p.MoveSpeedBp);
+        }
+        require(land.NearGatherSpot == target && target >= 0, "gather-878-reached-on-foot");
+        for (int use = 1; use <= 3; use++)
+        {
+            require(land.TryGatherSpot(target, out _) && land.GatherSpotUses(target) == use,
+                "gather-878-earned-use-" + use);
+            string saved = p.SaveString();
+            var restored = Reopen(saved, out var rebuilt);
+            string expected = "2,0000000000000457," + use + "," + (use << (2 * target));
+            require(restored.Xmm == land.Xmm && restored.Zmm == land.Zmm && restored.NearGatherSpot == target &&
+                restored.GatherSpotX(target) == land.GatherSpotX(target) && restored.GatherSpotZ(target) == land.GatherSpotZ(target) &&
+                rebuilt.Progression.Crafting.Token() == p.Crafting.Token(), "gather-878-position-and-stock-" + use);
+            require(restored.GatherSpotUses(target) == use && restored.GatherSpotAvailable(target) == (use < 3),
+                "gather-878-use-count-after-cold-load-" + use);
+            require(rebuilt.Progression.TryGetSection(section, out var exact) && exact == expected,
+                "gather-878-seed-sequence-and-mask-" + use);
+        }
+        var exhausted = Reopen(p.SaveString(), out var after);
+        string before = after.Progression.SaveString();
+        require(!exhausted.TryGatherSpot(target, out _) && after.Progression.SaveString() == before,
+            "gather-878-no-fourth-action-without-rest");
+        // Apply the actual lantern rest effect. Rest resets the uses, never
+        // the action counter, and the next yield must continue the sequence.
+        game.RefillFlaskAndGatherSpots();
+        var rested = Reopen(p.SaveString(), out var restedGame);
+        require(rested.GatherSpotUses(target) == 0 && rested.GatherSpotAvailable(target) &&
+            restedGame.Progression.TryGetSection(section, out var reset) && reset == "2,0000000000000457,3,0",
+            "gather-878-rest-preserves-seed-and-sequence");
+        require(rested.TryGatherSpot(target, out _) && restedGame.Progression.TryGetSection(section, out var nextToken) &&
+            nextToken == "2,0000000000000457,4," + (1 << (2 * target)), "gather-878-next-action-after-rest");
+    }
+
+    // #878. Exercise the exact integer position seen by the camera on each
+    // real bridge tick. No authored Wildwood meshes or route override required.
+    // Endpoints sampled on the two real hub walks. This part also runs without the private landscape.
+    private static void SpokeStepContract878(Action<bool, string> require)
+    {
+        Check(OpenWorldPilotSpoke.North, 262328, 597240, 0, -12520, 217646, 220126);
+        Check(OpenWorldPilotSpoke.South, 362387, 1930, -17480, -4000, 150759, 153237);
+
+        void Check(OpenWorldPilotSpoke spoke, int x, int z, int stationX, int stationZ, long outbound, long inbound)
+        {
+            var route = new OpenWorldPilotNorthTransit(x, z, 0, spoke);
+            long ax = route.StartXmm, az = route.StartZmm;
+            string label = "spoke-step-878-" + spoke;
+            require(route.AtNorthGate && route.LengthMm == outbound && ArenaSimulation.TickMs == 100, label + "-source");
+            CheckLeg(route.TargetXmm, route.TargetZmm, outbound, "-landing");
+            CheckLeg(OpenWorldPilotSpokeGeometry.WorldX(spoke, stationX, stationZ),
+                OpenWorldPilotSpokeGeometry.WorldZ(spoke, stationX, stationZ), inbound, "-return");
+
+            void CheckLeg(long bx, long bz, long length, string leg)
+            {
+                (long X, long Z) Point(long d) => OpenWorldPilotSpokeGeometry.Position(spoke, ax, az, bx, bz, d);
+                long Advance(long d, long step) => OpenWorldPilotSpokeGeometry.Advance(spoke, ax, az, bx, bz, d, step);
+                long Squared(long from, long to)
+                {
+                    var p = Point(from);
+                    var q = Point(to);
+                    long dx = q.X - p.X, dz = q.Z - p.Z;
+                    return dx * dx + dz * dz;
+                }
+
+                require(OpenWorldPilotSpokeGeometry.Length(spoke, ax, az, bx, bz) == length &&
+                    Point(0) == (ax, az) && Point(length) == (bx, bz), label + leg + "-exact");
+                foreach (int sign in new[] { 1, -1 })
+                foreach (bool mixed in new[] { false, true })
+                {
+                    int[] inputs = mixed ? new[] { 12, 309, 620, 123, 619, 201 } : new[] { 620 };
+                    long d = sign > 0 ? 0 : length, end = length - d;
+                    bool idle = true, bounded = true, maximal = true;
+                    for (int tick = 0; d != end && tick < 2000; tick++)
+                    {
+                        idle &= Advance(d, 0) == d;
+                        long budget = inputs[tick % inputs.Length];
+                        long requested = Math.Max(0, Math.Min(length, d + sign * budget));
+                        long next = Advance(d, sign * budget);
+                        if (sign * (next - d) <= 0 || sign * (requested - next) < 0 ||
+                            Squared(d, next) == 0 || Squared(d, next) > budget * budget)
+                        {
+                            bounded = false;
+                            break;
+                        }
+                        if (next != requested)
+                            maximal &= Squared(d, requested) > budget * budget && Squared(d, next + sign) > budget * budget;
+                        d = next;
+                    }
+                    string name = label + leg + (sign > 0 ? "-forward" : "-back") + (mixed ? "-mixed" : "-full");
+                    require(idle && bounded && maximal && d == end && Advance(end, sign * 620) == end, name);
+                }
+            }
+        }
+    }
+
+    private static void FailedBridgeLanding878(Action<bool, string> require)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "bridge-abort-878-enter");
+        progress.Social.EnableForge();
+        var game = new ArenaSimulation(9863, progress);
+        require(game.CompleteArrivalScene(), "bridge-abort-878-arrival");
+        game.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+        game.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+        game.SetMoveInput(0, 0);
+        long x = game.PlayerXmm, z = game.PlayerZmm;
+        ulong tick = game.CurrentTick;
+        string gate = progress.SaveString();
+        require(!OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
+            progress.SaveString() == gate, "bridge-abort-878-refuse-idle");
+        require(OpenWorldPilotBridge.TryBeginDeparture(game), "bridge-abort-878-start");
+        game.SetMoveInput(10000, 0);
+        game.Step();
+        string midway = progress.SaveString();
+        require(progress.OpenWorldPilotTransit.Value.DistanceMm > 0 &&
+            !OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
+            progress.SaveString() == midway, "bridge-abort-878-refuse-midway");
+        for (int i = 0; i < 320; i++)
+        {
+            var position = progress.OpenWorldPilotTransit.Value;
+            if (position.DistanceMm == position.LengthMm) break;
+            game.SetMoveInput(10000, 0);
+            game.Step();
+        }
+        var end = progress.OpenWorldPilotTransit.Value;
+        require(end.DistanceMm == end.LengthMm && OpenWorldPilotBridge.AnchorMatches(game, end),
+            "bridge-abort-878-reached-end");
+        require(OpenWorldPilotBridge.TryAbortFailedDeparture(game) && !progress.OpenWorldPilotTransit.HasValue &&
+            !progress.ResourceLandRoute.HasValue && game.ActiveResourceLand == null, "bridge-abort-878-release");
+        require(ArenaSimulation.TickMs == 100 && tick == game.CurrentTick && x == game.PlayerXmm &&
+            z == game.PlayerZmm && progress.SaveString() == gate, "bridge-abort-878-original-anchor-and-save");
+        require(!OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
+            CharacterProgression.TryLoad(progress.SaveString(), out var saved) && saved.SaveString() == gate &&
+            !saved.OpenWorldPilotTransit.HasValue, "bridge-abort-878-no-retry-on-reopen");
+    }
+
+
+    private static void BridgeStepContract878(Action<bool, string> require)
+    {
+        foreach (int lane in new[] { -3, 0, 3 })
+        {
+            string label = "bridge-step-878-" + lane;
+            var progress = CharacterProgression.CreateEntryProfile();
+            require(progress.EnterVillage(), label + "-village");
+            progress.Social.EnableForge();
+            var game = new ArenaSimulation(9863, progress);
+            require(game.CompleteArrivalScene(), label + "-arrival");
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350 + lane * 620; i++) game.Step();
+
+            long homeX = game.PlayerXmm, homeZ = game.PlayerZmm;
+            ulong tick = game.CurrentTick;
+            require(ArenaSimulation.TickMs == 100 && homeZ != 0 && OpenWorldPilotBridge.TryBeginDeparture(game),
+                label + "-off-axis");
+            foreach (int sign in new[] { 1, -1 })
+            {
+                string route = label + (sign > 0 ? "-east" : "-west");
+                var start = progress.OpenWorldPilotTransit.Value;
+                long end = sign > 0 ? start.LengthMm : 0;
+                bool bounded = true;
+                for (int i = 0; i < 420 && progress.OpenWorldPilotTransit.Value.DistanceMm != end; i++)
+                {
+                    var before = progress.OpenWorldPilotTransit.Value;
+                    bool diagonal = i % 4 == 2;
+                    long x = sign * (diagonal ? 6000 : 10000);
+                    game.SetMoveInput(x, diagonal ? 8000 : 0);
+                    game.Step();
+                    var after = progress.OpenWorldPilotTransit.Value;
+                    long dx = after.Xmm - before.Xmm, dz = after.Zmm - before.Zmm;
+                    long limit = ArenaSimulation.PlayerSpeedMmPerTick * Math.Abs(x) / 10000;
+                    long advanced = sign * (after.DistanceMm - before.DistanceMm);
+                    bounded &= advanced > 0 && advanced <= limit && dx * dx + dz * dz <= limit * limit &&
+                        game.CurrentTick == tick && after.ParkedTick == tick;
+                }
+                require(bounded, route + "-no-projected-overspeed");
+                var endpoint = progress.OpenWorldPilotTransit.Value;
+                require(endpoint.DistanceMm == end && endpoint.Xmm == (sign > 0 ? OpenWorldPilotTransitState.EndXmm : homeX) &&
+                    endpoint.Zmm == (sign > 0 ? OpenWorldPilotTransitState.EndZmm : homeZ), route + "-physical-endpoint");
+                string checkpoint = progress.SaveString();
+                game.SetMoveInput(0, 0);
+                game.Step();
+                require(progress.SaveString() == checkpoint && CharacterProgression.TryLoad(checkpoint, out var saved) &&
+                    saved.SaveString() == checkpoint && saved.OpenWorldPilotTransit?.DistanceMm == end, route + "-neutral-save");
+            }
+            require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.PlayerXmm == homeX &&
+                game.PlayerZmm == homeZ && game.CurrentTick == tick, label + "-anchor-restored");
+        }
+    }
+
+    // The projected foot position includes the rotating lateral offset.
+    private static void CliffStepContract879(Action<bool, string> require)
+    {
+        const long speed = ArenaSimulation.PlayerSpeedMmPerTick;
+        OpenWorldPilotCliffVisit At(long d, long side) => new OpenWorldPilotCliffVisit(
+            OpenWorldPilotCliffPath.GateXmm, OpenWorldPilotCliffPath.GateZmm, d, side);
+        bool Within(OpenWorldPilotCliffVisit a, OpenWorldPilotCliffVisit b, long limit)
+        {
+            var p = a.WorldPose;
+            var q = b.WorldPose;
+            long dx = q.X - p.X, dz = q.Z - p.Z;
+            return dx * dx + dz * dz <= limit * limit && Math.Abs(b.OffsetMm) <= b.MaxOffsetMm;
+        }
+        var bend = At(224500, -750);
+        var moved = bend.Advance(9489, 3156, speed);
+        var p = bend.WorldPose;
+        var q = moved.WorldPose;
+        Console.WriteLine($"Cliff 879: ({p.X},{p.Z}) -> ({q.X},{q.Z}) budget {speed}");
+        require(speed == 620 && moved.DistanceMm > bend.DistanceMm && Within(bend, moved, speed),
+            "cliff-879-outside-bend");
+        require(bend.Advance(0, 0, speed).Token() == bend.Token() &&
+            bend.Advance(9489, 3156, 0).Token() == bend.Token(), "cliff-879-idle");
+        require(At(0, 0).Advance(5000, 0, speed).DistanceMm == speed / 2, "cliff-879-analog");
+        foreach (int side in new[] { -750, 0, 750 })
+        foreach (int sign in new[] { 1, -1 })
+        {
+            long length = OpenWorldPilotCliffPath.LengthMm;
+            var v = At(sign > 0 ? 0 : length, 0);
+            long end = sign > 0 ? length : 0;
+            bool valid = true;
+            int steps = 0;
+            while (v.DistanceMm != end && steps++ < 10000)
+            {
+                var t = v.Tangent;
+                long budget = steps % 3 == 0 ? 370 : speed;
+                var next = v.Advance(sign * t.X, sign * t.Z, budget);
+                if (!Within(v, next, budget) || sign * (next.DistanceMm - v.DistanceMm) <= 0 ||
+                    !OpenWorldPilotCliffVisit.TryRead(next.Token(), out var saved) ||
+                    saved.WorldPose != next.WorldPose) { valid = false; break; }
+                v = At(next.DistanceMm, Math.Sign(side) * next.MaxOffsetMm);
+            }
+            require(valid && v.DistanceMm == end && v.OffsetMm == 0, $"cliff-879-sweep-{side}-{sign}");
+
+            var anchor = At(length, 0);
+            long upperLength = OpenWorldPilotUpperCliffPath.LengthMm;
+            var upper = new OpenWorldPilotUpperCliffVisit(sign > 0 ? 0 : upperLength, 0);
+            long upperEnd = sign > 0 ? upperLength : 0;
+            valid = true;
+            steps = 0;
+            while (upper.DistanceMm != upperEnd && steps++ < 10000)
+            {
+                var t = upper.Tangent;
+                long budget = steps % 3 == 0 ? 370 : speed;
+                var step = anchor.AdvanceCliff(upper, sign * t.X, sign * t.Z, budget);
+                var next = new OpenWorldPilotUpperCliffVisit(step.Distance, step.Offset);
+                long dx = next.WorldPose.X - upper.WorldPose.X, dz = next.WorldPose.Z - upper.WorldPose.Z;
+                if (dx * dx + dz * dz > budget * budget || Math.Abs(next.OffsetMm) > next.MaxOffsetMm ||
+                    sign * (next.DistanceMm - upper.DistanceMm) <= 0 ||
+                    !OpenWorldPilotUpperCliffVisit.TryRead(next.Token(), out var saved) ||
+                    saved.WorldPose != next.WorldPose) { valid = false; break; }
+                upper = new OpenWorldPilotUpperCliffVisit(step.Distance, Math.Sign(side) * next.MaxOffsetMm);
+            }
+            require(valid && upper.DistanceMm == upperEnd && upper.OffsetMm == 0, $"cliff-879-upper-sweep-{side}-{sign}");
+        }
+    }
+
+    private static void WildwoodRecovery879(Action<bool, string> require)
+    {
+        foreach (bool bind in new[] { false, true })
+        {
+            if (bind && !File.Exists(WildwoodLayoutPath)) continue;
+            var p = CharacterProgression.CreateEntryProfile();
+            require(p.EnterVillage(), "recovery-879-village-" + bind);
+            p.Social.EnableForge();
+            var game = new ArenaSimulation(9863, p);
+            require(game.CompleteArrivalScene(), "recovery-879-arrival-" + bind);
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+            game.SetMoveInput(0, 0);
+            var leg = new OpenWorldPilotNorthTransit(262328, 597240, 620, OpenWorldPilotSpoke.North);
+            p.ResourceLandRoute = new ResourceLandRouteState(false, leg.LocalXmm, leg.LocalZmm,
+                game.ResourceLandWorldSeed, game.CurrentTick, (int)game.PlayerXmm, (int)game.PlayerZmm);
+            var land = bind ? new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath), true) : null;
+            if (bind) require(land.TryBind(game), "recovery-879-layout-bound");
+            p.SetPilotNorthTransit(leg);
+            require(p.TryGetSection(OpenWorldPilotNorthTransit.Id, out _), "recovery-879-route-present-" + bind);
+            require(bind ? land.AbandonToVillage() : ResourceLandExpedition.ForgetRoute(game),
+                "recovery-879-release-" + bind);
+            require(game.ActiveResourceLand == null && !p.ResourceLandRoute.HasValue && !p.PilotNorthTransit.HasValue &&
+                !p.TryGetSection(OpenWorldPilotNorthTransit.Id, out _) &&
+                CharacterProgression.TryLoad(p.SaveString(), out var saved) && saved.SaveString() == p.SaveString(),
+                "recovery-879-no-orphan-" + bind);
+        }
+    }
+
     public static void Run(Action<bool, string> require)
     {
         SectionContract(require);
+        GatherSectionContract878(require);
+        BridgeStepContract878(require);
+        FailedBridgeLanding878(require);
+        SpokeStepContract878(require);
+        CliffStepContract879(require);
+        WildwoodRecovery879(require);
         GuestBookContract(require);
         MansionCurseTests.Run(require);
         SkullBearerSlotContract(require);
@@ -46,7 +418,9 @@ internal static class ResourceLandVestibuleTests
             AuthoredVestibule(require);
             AuthoredOldSaveInHouse(require);
             AuthoredSkyOrbit(require);
+            AuthoredGatherCheckpoint878(require);
             AuthoredPlayModeRoute(require);
+            AuthoredBridgeReturn(require);
             AuthoredSkullBearerApproach(require);
             LeaveOnlyFromThePorch(require);
         }
@@ -597,6 +971,59 @@ internal static class ResourceLandVestibuleTests
         var again = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
         require(again.TryBind(village) && again.EncounterHealth(skull) == 0 && p.LifetimeKills == kills + 1,
             "skull-ford-new-expedition-cannot-reward-again");
+    }
+
+    private static void AuthoredBridgeReturn(Action<bool, string> require)
+    {
+        byte[] bytes = File.ReadAllBytes(WildwoodLayoutPath);
+        for (int lateral = -3; lateral <= 3; lateral++)
+        {
+            string label = "wildwood-pilot-return-" + lateral;
+            var progress = CharacterProgression.CreateEntryProfile();
+            require(progress.EnterVillage(), label + "-village");
+            progress.Social.EnableForge();
+            var game = new ArenaSimulation(9863, progress);
+            require(game.CompleteArrivalScene(), label + "-arrival");
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+            long homeX = game.PlayerXmm, homeZ = game.PlayerZmm;
+            require(OpenWorldPilotBridge.TryBeginDeparture(game), label + "-departure");
+            var departure = progress.OpenWorldPilotTransit.Value;
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm < departure.LengthMm; i++) game.Step();
+            var land = new ResourceLandExpedition(bytes, true);
+            require(OpenWorldPilotBridge.TryCompleteDeparture(game, land), label + "-land");
+            long speed = progress.MoveSpeedBp;
+            long limit = ArenaSimulation.PlayerSpeedMmPerTick * speed / 10000;
+            for (int i = 0; i < Math.Abs(lateral); i++) land.Step(0, Math.Sign(lateral) * 10000, speed);
+            for (int i = 0; i < 8; i++) land.Step(10000, 0, speed);
+            require(!land.AtReturn && !land.StepToBridgeAnchor(speed), label + "-outside");
+            for (int i = 0; i < 16 && !land.AtReturn; i++) land.Step(-10000, 0, speed);
+            string before = progress.SaveString();
+            require(land.AtReturn && !land.AtBridgeAnchor && !OpenWorldPilotBridge.TryBeginReturn(game) &&
+                game.ActiveResourceLand == land && before == progress.SaveString(), label + "-refuse-snap");
+            for (int i = 0; i < 8 && !land.AtBridgeAnchor; i++)
+            {
+                long x = land.Xmm, z = land.Zmm;
+                require(land.StepToBridgeAnchor(speed), label + "-approach-" + i);
+                land.StepEncounters(false, false);
+                long dx = land.Xmm - x, dz = land.Zmm - z;
+                require(dx * dx + dz * dz <= limit * limit &&
+                    CharacterProgression.TryLoad(progress.SaveString(), out var saved) &&
+                    saved.StableHash == progress.StableHash, label + "-bounded-save-" + i);
+            }
+            var last = OpenWorldPilotProjection.Capture(game);
+            require(land.AtBridgeAnchor && OpenWorldPilotBridge.TryBeginReturn(game), label + "-transfer");
+            var first = OpenWorldPilotProjection.Capture(game);
+            require(last.WorldXmm == first.WorldXmm && last.WorldZmm == first.WorldZmm &&
+                !progress.ResourceLandRoute.HasValue && progress.OpenWorldPilotTransit.Value.Returning, label + "-seam");
+            game.SetMoveInput(-10000, 0);
+            for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm > 0; i++) game.Step();
+            require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.PlayerXmm == homeX && game.PlayerZmm == homeZ,
+                label + "-home");
+        }
     }
 
     /// <summary>Needs the authored Wildwood heights: the PlayMode route's fixed legs (MansionRouteFixture) on the real rules, from

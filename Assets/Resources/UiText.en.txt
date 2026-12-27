@@ -1779,3 +1779,39 @@ Rabentod deutet schweigend auf den Turm.	Rabentod silently points toward the tow
 Die Steinplatte gibt den Weg unter den Turm frei.	The stone slab reveals the way beneath the tower.
 Das dritte Zeichen antwortet. Die Steinplatte lässt sich öffnen.	The third sign answers. The stone slab can now be opened.
 Das Zeichen antwortet mit einem schwachen roten Schimmer.	The sign answers with a faint red glimmer.
+Zur Alchemistenhütte gehen	Approach the alchemist’s hut
+Mit dem Meisteralchemisten sprechen	Speak to the master alchemist
+Fluchthilfe zusagen	Agree to help him escape
+Meisteralchemist: Ich wurde gezwungen, ein Betäubungsmittel für einen übergroßen Rattler herzustellen. Hilf mir bei der Flucht zurück Richtung Glutklamm.	Master alchemist: I was forced to make a sedative for an oversized Rattler. Help me escape back towards Glutklamm.
+Du sagst dem Meisteralchemisten deine Hilfe bei der Flucht Richtung Glutklamm zu.	You agree to help the master alchemist escape towards Glutklamm.
+Der Open-World-Weg kann derzeit nicht dargestellt werden.	The open-world route cannot be displayed right now.
+Der begehbare Reisezugang ist derzeit nicht verfügbar.	The walkable travel access is currently unavailable.
+Der begehbare Zugang zum Stadttor ist derzeit nicht verfügbar.	The walkable access to the city gate is currently unavailable.
+Der gespeicherte Nordweg kann nicht dargestellt werden.	The saved northern route cannot be displayed.
+Der gespeicherte Open-World-Weg ist nicht verfügbar.	The saved open-world route is unavailable.
+Der gespeicherte Reiseweg ist nicht verfügbar.	The saved travel route is unavailable.
+Der ursprüngliche Aschenzoll-Zugang ist nicht verfügbar.	The original Aschenzoll access is unavailable.
+Der ursprüngliche Reisezugang ist nicht verfügbar.	The original travel access is unavailable.
+Nach Aschenzoll	To Aschenzoll
+Nach Rotwellen	To Rotwellen
+Verborgenes Fjorddorf	Hidden fjord village
+Zurück ins Ressourcenland	Back to the resource lands
+Verborgene Felsspalte betreten	Enter the hidden fissure
+Begleite den Meisteralchemisten durch die Felsspalte.	Escort the master alchemist through the fissure.
+Begleite den Meisteralchemisten zum Versammlungsplatz.	Escort the master alchemist to the assembly shelter.
+Bitte den Dorfsprecher um Schutz.	Ask the village speaker for protection.
+Richte die Unterkunft ein.	Furnish the lodging.
+Gehe zum Wachposten und stelle die Wache auf.	Go to the guard post and station the guard.
+Sprich mit dem Meisteralchemisten.	Speak to the master alchemist.
+Das Halbmondzeichen ist als Hinweis vermerkt.	The crescent mark has been recorded as a clue.
+Zuflucht erbitten	Request refuge
+Schutzgespräch führen	Discuss protection
+Unterkunft einrichten	Furnish the lodging
+Wache aufstellen	Station the guard
+Transportzeichen erfragen	Ask about the transport mark
+Meisteralchemist: Ich suche keinen neuen Herrn. Nur einen Ort, an dem ich wieder Nein sagen darf.	Master alchemist: I seek no new master. Only a place where I may say no again.
+Dorfsprecher: Unser Zugang muss verborgen bleiben. Der Meisteralchemist erhält Schutz, du erhältst begrenztes Geleit. Die Forderung nach Wiedergutmachung bleibt.	Village speaker: Our access must remain hidden. The master alchemist receives protection, and you receive limited safe conduct. The demand for restitution remains.
+Dorfsprecher: Unser Zugang muss verborgen bleiben. Der Meisteralchemist erhält Schutz.	Village speaker: Our access must remain hidden. The master alchemist receives protection.
+Die Unterkunft ist eingerichtet. Eine Wache fehlt noch.	The lodging is furnished. A guard is still needed.
+Die Unterkunft ist eingerichtet und bewacht. Der Fluchtschutz ist erfüllt.	The lodging is furnished and guarded. The protection of the fleeing witness is fulfilled.
+Meisteralchemist: Am Boden meiner Liefergefäße war ein kleiner Halbmond eingeritzt. Suche an der nächsten Transportstelle nach dieser Kennzeichnung.	Master alchemist: A small crescent was engraved on the underside of my delivery vessels. Look for that mark at the next transport site.

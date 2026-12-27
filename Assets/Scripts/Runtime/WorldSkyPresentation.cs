@@ -69,7 +69,8 @@ namespace AreArpg.UnityClient
         private ArenaSimulation _worldSkyGame;
         private string _worldSkySite;
         private Light _worldSkyBoundLight;
-        private bool _worldSkyInExpedition;
+        private bool _worldSkyInExpedition, _worldSkyInTransit;
+        private bool PilotTravelActive => PilotBridgeActive || PilotNorthActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive;
         private readonly System.Collections.Generic.List<Renderer> _hiddenExterior = new System.Collections.Generic.List<Renderer>();
         private readonly System.Collections.Generic.List<Terrain> _hiddenResourceTerrain = new System.Collections.Generic.List<Terrain>();
 
@@ -112,15 +113,24 @@ namespace AreArpg.UnityClient
             foreach (var backdrop in _worldSkyBackdrops)
             {
                 backdrop.SetSkyDomeVisible(false);
-                if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
+                if (!outside || PilotTravelActive || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
                     foreach (var renderer in backdrop.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             }
             // An interior owns its frame: no exterior relief behind its walls. The Wildwood brings its own terrain.
             // The Rotwellen fjord has continuous local architecture: the station's remote relief stays hidden there.
             // Immergrün brings its whole city: neither the station's relief nor the borderland stand around it.
-            if (!outside || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
+            if (!outside || PilotTravelActive || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
                 foreach (var land in FindObjectsByType<BorderlandLandscape>(FindObjectsSortMode.None))
                     foreach (var renderer in land.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
+            // This exact baked village-only far ridge (not an interactive asset) spans
+            // the new neighbouring world and otherwise draws a bright floating slab.
+            if(OpenWorldPilotRuntimeEnabled && (PilotTravelActive || _game.ActiveResourceLand!=null))
+                foreach(var part in _chapterScenery)
+                {
+                    if(part==null)continue;
+                    var ridge=part.Find("Art_EntryVillageWorld/VillageRollingHorizonPass1");
+                    if(ridge!=null)foreach(var renderer in ridge.GetComponentsInChildren<Renderer>(true))HideExteriorRenderer(renderer);
+                }
             // Under the mansion roof the Wildwood's own trees and terrain stay behind the walls as well.
             if (_game.ActiveResourceLand == null || outside || !_resourceScene.isLoaded || _mansionEntrance == null) return;
             foreach (var renderer in _resourceExteriorRenderers)
@@ -135,15 +145,16 @@ namespace AreArpg.UnityClient
             bool outdoors = WorldHorizonSite.IsOutdoors(_game);
             string site = WorldHorizonSite.For(_game);
             bool expedition = _game.ActiveResourceLand != null;
+            bool transit = PilotTravelActive;
             int area = _game.CurrentAreaId + 1000 * (int)_game.InsidePlace;
             bool changed = _worldSkyGame != _game || _worldSkyArea != area || _worldSkySite != site ||
-                _worldSkyOutdoor != outdoors || _worldSkyInExpedition != expedition || _worldSkyBoundLight != _sun;
+                _worldSkyOutdoor != outdoors || _worldSkyInExpedition != expedition || _worldSkyInTransit != transit || _worldSkyBoundLight != _sun;
             bool reduced = _atmosphere != null && _atmosphere.ReducedEffects;
             if (changed)
             {
                 if (_worldSkyBoundLight != null && _worldSkyBoundLight != _sun) _worldSkyBoundLight.enabled = false;
                 _worldSkyGame = _game; _worldSkySite = site; _worldSkyArea = area;
-                _worldSkyInExpedition = expedition; _worldSkyOutdoor = outdoors; _worldSkyBoundLight = _sun;
+                _worldSkyInExpedition = expedition; _worldSkyInTransit = transit; _worldSkyOutdoor = outdoors; _worldSkyBoundLight = _sun;
                 _worldSkyPhase = ulong.MaxValue;
                 RebindSkyGeometry(outdoors);
             }

@@ -8,6 +8,8 @@ namespace AreArpg.UnityClient
         public static bool IsOutdoors(ArenaSimulation game)
         {
             if (game == null || game.InRavenRefuge) return false;
+            if(game.Progression.PilotHiddenFjordVisit.HasValue)return true;
+            if ((game.Progression.OpenWorldPilotTransit.HasValue||game.Progression.PilotNorthTransit.HasValue||game.Progression.PilotNorthVisit?.Returning==true)) return true;
             // The Wildwood and its mansion forecourt lie under the open sky; the mansion rooms do not.
             if (game.ActiveResourceLand != null) return !game.ActiveResourceLand.UnderMansionRoof;
             // The Nordwechsel/Glutklamm rift and the legacy arena (its open camp and the Ember Rift) have their own
@@ -25,13 +27,13 @@ namespace AreArpg.UnityClient
         /// </summary>
         public static bool CanShowGenericRidges(ArenaSimulation game)
         {
-            if (game == null || game.InCourt || game.InKilnYard) return false;
+            if (game == null || game.Progression.PilotHiddenFjordVisit.HasValue || game.InCourt || game.InKilnYard || (game.Progression.OpenWorldPilotTransit.HasValue||game.Progression.PilotNorthTransit.HasValue||game.Progression.PilotNorthVisit?.Returning==true)) return false;
             return IsOutdoors(game);
         }
 
         public static string For(ArenaSimulation game)
         {
-            if (game == null || game.InRavenRefuge || game.ActiveResourceLand != null || game.InsidePlace != VillagePlace.None || game.InDungeon || game.InJourneyCave) return null;
+            if (game == null || game.Progression.PilotHiddenFjordVisit.HasValue || game.InRavenRefuge || game.ActiveResourceLand != null || (game.Progression.OpenWorldPilotTransit.HasValue||game.Progression.PilotNorthTransit.HasValue||game.Progression.PilotNorthVisit?.Returning==true) || game.InsidePlace != VillagePlace.None || game.InDungeon || game.InJourneyCave) return null;
             if (game.InKilnYard) return "kiln";
             if (game.InCourt) return game.PlayerZmm >= CourtLayout.BellCourtZmm ? "bellcourt" : "forecourt";
             switch (game.CurrentAreaId)

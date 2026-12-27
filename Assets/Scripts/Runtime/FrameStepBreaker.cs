@@ -16,7 +16,7 @@ namespace AreArpg.UnityClient
         internal enum FrameStep
         {
             Watcher, ResourceLand, Input, Simulation, Road, Companion, Investigation, Rattler, VillageEconomy, Presentation, WorldTargets,
-            Camera, SerachBark, SerachPresence, SerachVoice, Hud, Menu, Count,
+            Camera, SerachBark, SerachPresence, SerachVoice, Hud, Menu, Performance, Count,
         }
 
         internal const int StepTripAfter = 3;

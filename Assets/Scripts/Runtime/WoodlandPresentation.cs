@@ -189,6 +189,17 @@ namespace AreArpg.UnityClient
         private void BuildWoodlandAnchor()
         {
             bool cave=_game.Progression.EntryAct==9;
+            bool pilot=!cave&&OpenWorldPilotRuntimeEnabled&&_game.Progression.PilotNorthVisit.HasValue;
+            bool pilotSouth=pilot&&_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
+            if(pilotSouth&&_game.InFjord)
+            {
+                // In the isolated south spoke the source harbour owns its own art.
+                // The old station across the new rock boundary is not rendered as a second path.
+                var gate=ChapterShape(PrimitiveType.Cylinder,"Woodland_Passage_Ressourcenland",new Vector3(-15,GroundHeight(-15,-4)+.04f,-4),new Vector3(3.6f,.02f,3.6f),new Color(.45f,.73f,.78f));
+                _woodlandPortals.Add(gate);
+                FreightSign("Pilot_SouthReturn","Ressourcenland",new Vector3(-16.6f,GroundHeight(-16.6f,-4)+1.2f,-4));
+                BuildFjordScenery();return;
+            }
             var floor=ChapterShape(PrimitiveType.Cube,cave?"BearCave_Floor":"Aschenzoll_Arrival_Ground",new Vector3(0,-.15f,0),new Vector3(cave?22:30,.3f,42),new Color(.3f,.29f,.27f));
             if(!cave)FreightGroundMaterial(floor,"CryptSubfloor",new Vector2(7.5f,10.5f));
             var earth=cave?Resources.Load<Material>("ARE/Visuals/WoodlandGround"):null;
@@ -197,7 +208,8 @@ namespace AreArpg.UnityClient
                 var material=new Material(earth);material.mainTextureScale=new Vector2(5.5f,10.5f);material.color=new Color(.7f,.63f,.54f);
                 floor.GetComponent<Renderer>().sharedMaterial=material;floor.gameObject.AddComponent<WoodlandMeshOwner>().Material=material;
             }
-            WoodlandPortal("Zurück zum Wald",0,-18);
+            if(pilot)WoodlandPortal("Ressourcenland",0,-15);
+            else WoodlandPortal("Zurück zum Wald",0,-18);
             if(cave)
             {
                 var rock = Resources.Load<Texture2D>("ARE/Visuals/BearDenStone");

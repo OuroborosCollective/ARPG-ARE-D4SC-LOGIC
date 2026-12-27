@@ -154,6 +154,7 @@ namespace AreArpg.Core
         /// <summary>Capture committed health, enemies and their pending rewards; commands and windups are ephemeral.</summary>
         public string SaveHealthCheckpoint()
         {
+            if(InPilotRedCryptTechnical){SavePilotRedCryptTechnicalPlayer();return Progression.SaveString();}
             if (!CombatV2) return Progression.SaveString();
             if (RegionalMap != null && RequiresRegionalPose) return Progression.SaveString();
             if (CombatHealthCheckpoint.UsesExistingOwner(Progression))

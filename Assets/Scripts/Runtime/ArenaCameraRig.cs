@@ -24,6 +24,10 @@ namespace AreArpg.UnityClient
         private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold, _sidestep;
         private bool _entryProfile, _manual, _moving, _danger, _speaking;
         private bool _lateralInput;
+        // Isolated pilot only. Normal entry/combat/user manual framing is unchanged with no callback.
+        private System.Func<Vector3,Vector3,Vector3> _scenicTerrain;
+        public void SetScenicTerrain(System.Func<Vector3,Vector3,Vector3> clearance) { _scenicTerrain=clearance; }
+        private bool ScenicAutomatic=>_scenicTerrain!=null&&!_manual&&!_danger&&!_speaking;
         private Vector3 _focus, _speakerPosition;
         private Bounds? _wardenPulse;
         private Bounds[] _occluders = new Bounds[0];
@@ -213,6 +217,13 @@ namespace AreArpg.UnityClient
             _wardenPulse = wardenPulse;
         }
 
+        // Floating-origin handoff to a source map whose local north is rotated.
+        // Keep the manual orbit, zoom and pitch; only change the coordinate basis.
+        internal void RebaseHeading(float delta)
+        {
+            if(!Finite(delta))return;_yaw=Mathf.Repeat(_yaw+delta,360f);ClearTouches();
+        }
+
         /// <summary>Travel clears old cinematic context while preserving a deliberate manual zoom and heading.</summary>
         public void SnapToTarget()
         {
@@ -220,7 +231,7 @@ namespace AreArpg.UnityClient
             _moving = _danger = _speaking = false; _idleSeconds = _dangerHold = 0;
             _wardenPulse = null;
             SetInteractionFocus(null, false);
-            _framingDistance = Distance; _pitch = ClampPitch(RestPitch + _pitchOffset); _focus = TargetFocus;
+            _framingDistance = ScenicAutomatic?6.8f:Distance; _pitch = ClampPitch((ScenicAutomatic?46f:RestPitch) + _pitchOffset); _focus = TargetFocus;
             Framing = _manual ? HeroFraming.Manual : HeroFraming.Travel;
             _sidestep = 0f;
             _pullIn = _framingDistance - ClearDistance(out _, out _);
@@ -323,7 +334,9 @@ namespace AreArpg.UnityClient
                 eye += rotation * Vector3.right * _sidestep;
             }
             if (LensBlocked(eye)) eye = ClearLensPosition(rotation);
-            if (_sidestep != 0f && (_focus - eye).sqrMagnitude > .0001f)
+            bool scenicAdjusted=false;
+            if(_scenicTerrain!=null){var safe=_scenicTerrain(_focus,eye);scenicAdjusted=(safe-eye).sqrMagnitude>.0001f;eye=safe;}
+            if ((_sidestep != 0f||scenicAdjusted) && (_focus - eye).sqrMagnitude > .0001f)
                 rotation = Quaternion.LookRotation(_focus - eye);
             transform.SetPositionAndRotation(eye, rotation);
             float left = _shakeUntil - Time.unscaledTime;
@@ -442,6 +455,7 @@ namespace AreArpg.UnityClient
             }
             else if (_interactionFocus.HasValue && !_manual && _dangerHold <= 0 && !_speaking)
                 focus += Vector3.ClampMagnitude((_interactionFocus.Value - focus) * .2f, .65f);
+            if(ScenicAutomatic){distance=6.8f;pitch=46f;}
             float blend = 1f - Mathf.Exp(-8f * dt);
             _framingDistance = Mathf.Lerp(_framingDistance, distance, blend);
             _pitch = Mathf.Lerp(_pitch, ClampPitch(pitch + _pitchOffset), blend);

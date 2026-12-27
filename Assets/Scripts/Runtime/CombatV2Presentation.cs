@@ -9,6 +9,16 @@ namespace AreArpg.UnityClient
     /// </summary>
     public sealed partial class ArenaRuntime
     {
+        // The Core and replay keep catalogue names. Translate only the owned prefix at the HUD boundary.
+        public static string PresentedSkillFeedback(SkillResult result, int slot, CharacterProgression progression)
+        {
+            string message = LocalizedSkillFeedback(result, slot, progression);
+            if (UiText.English || string.IsNullOrEmpty(message) || (slot != 0 && slot != 1)) return message;
+            string skill = SkillCatalog.Get(slot).DisplayName;
+            if (!message.StartsWith(skill + ": ", System.StringComparison.Ordinal)) return message;
+            return (slot == 0 ? "Schlag" : "Schwerer Schlag") + message.Substring(skill.Length);
+        }
+
         /// <summary>Render the combat result already decided by the Core. Its message and numeric evidence remain intact.</summary>
         public static string LocalizedSkillFeedback(SkillResult result, int slot, CharacterProgression progression)
         {
@@ -59,7 +69,7 @@ namespace AreArpg.UnityClient
             {
                 _atmosphere.Impact(impact, _game);
                 PresentImpact(impact, impact.Slot);
-                SetMessage(() => LocalizedSkillFeedback(impact, impact.Slot, _game.Progression));
+                SetMessage(() => PresentedSkillFeedback(impact, impact.Slot, _game.Progression));
                 // The practice rank grows on the impact tick; a rank gained without a kill is saved too.
                 bool learned = impact.Slot >= 0 && impact.Slot < _practiceBefore.Length &&
                     _game.Progression.PracticeLevel(impact.Slot) > _practiceBefore[impact.Slot];

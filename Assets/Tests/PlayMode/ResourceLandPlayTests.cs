@@ -60,6 +60,44 @@ namespace AreArpg.PlayMode.Tests
         private static object Read(ArenaRuntime drive, string field) => typeof(ArenaRuntime).GetField(field, Hidden).GetValue(drive);
         private static bool Queue(ArenaRuntime drive) => (bool)typeof(ArenaRuntime).GetMethod("QueueResourceLand", Hidden).Invoke(drive, null);
 
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+        internal static IEnumerator CrossToVillage(ArenaRuntime drive)
+        {
+            var game = drive.Simulation;
+            for (int i = 0; i < 900 && ((bool)Read(drive, "_resourceBusy") || game.ActiveResourceLand != null); i++)
+                yield return null;
+            var bridge = game.Progression.OpenWorldPilotTransit;
+            Assert.IsTrue(bridge.HasValue && bridge.Value.Returning);
+            var anchor = bridge.Value;
+            Assert.AreEqual(anchor.LengthMm, anchor.DistanceMm);
+            int moving = 0;
+            long last = anchor.DistanceMm;
+            drive.ScriptMove((-10000, 0));
+            try
+            {
+                for (int i = 0; i < 2400 && game.Progression.OpenWorldPilotTransit.HasValue; i++)
+                {
+                    Assert.IsFalse((bool)Read(drive, "_storageFault"));
+                    var here = game.Progression.OpenWorldPilotTransit.Value;
+                    Assert.IsTrue(here.Returning && OpenWorldPilotBridge.AnchorMatches(game, here));
+                    Assert.AreEqual(anchor.ParkedTick, game.CurrentTick);
+                    Assert.LessOrEqual(here.DistanceMm, last);
+                    if (here.DistanceMm < last) moving++;
+                    last = here.DistanceMm;
+                    yield return null;
+                }
+            }
+            finally { if (drive != null) drive.ScriptMove(null); }
+            Assert.Greater(moving, 1);
+            Assert.IsFalse(game.Progression.OpenWorldPilotTransit.HasValue);
+            Assert.AreEqual(anchor.AnchorXmm, game.PlayerXmm);
+            Assert.AreEqual(anchor.AnchorZmm, game.PlayerZmm);
+            Assert.AreEqual(anchor.ParkedTick, game.CurrentTick);
+            Assert.IsFalse((bool)Read(drive, "_storageFault"));
+        }
+
+#endif
+
         internal static string WithoutRoute(string save)
         {
             string[] fields = save.Split('|');

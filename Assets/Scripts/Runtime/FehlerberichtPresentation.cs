@@ -32,13 +32,18 @@ namespace AreArpg.UnityClient
         public static FehlerArt FehlerArtOf(LogType type) =>
             type == LogType.Exception ? FehlerArt.Ausnahme : type == LogType.Error ? FehlerArt.Fehler : type == LogType.Assert ? FehlerArt.Pruefung : FehlerArt.Keiner;
 
-        public FehlerKontext CurrentFehlerKontext()
+        internal static string CurrentBuildIdentity()
         {
             var stamp = Resources.Load<TextAsset>(BuildStampResource);
+            return BuildIdentity.Parse(stamp != null ? stamp.text : null, UiText.English ? "unknown" : "unbekannt");
+        }
+
+        public FehlerKontext CurrentFehlerKontext()
+        {
             var k = new FehlerKontext
             {
                 Version = Application.version,
-                Build = stamp != null ? stamp.text.Trim() : Application.isEditor ? "Editor" : "unbekannt",
+                Build = CurrentBuildIdentity(),
                 Geraet = SystemInfo.deviceModel,
                 System = SystemInfo.operatingSystem,
                 Grafik = SystemInfo.graphicsDeviceName + " (" + SystemInfo.graphicsDeviceType + ")",

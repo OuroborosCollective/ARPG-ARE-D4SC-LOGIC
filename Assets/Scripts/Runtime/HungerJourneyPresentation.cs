@@ -20,10 +20,14 @@ namespace AreArpg.UnityClient
         private int _pendingHungerAction = -1;
         private Transform _returnPassage;
 
-        /// <summary>Keep the journal control separate from movement, combat, pickup and camera targets.</summary>
-        /// <summary>The journal button sits at the right end of the quest tracker.</summary>
+        /// <summary>The journal reserves the same space for drawing and touch in either locale.</summary>
         public static Rect HungerToggleRect(ArenaHudLayout layout)
-        { Rect q = layout.QuestTrackerRect; return new Rect(q.xMax - 98f, q.y + 6f, 92f, q.height - 12f); }
+        {
+            // 15-point bold SPUREN plus the panel's two 14-unit insets needs 97 logical units.
+            const float width = 104f;
+            Rect q = layout.QuestTrackerRect;
+            return new Rect(q.xMax - width - 4f, q.y + 6f, width, q.height - 12f);
+        }
 
         /// <summary>One modal layout is shared by desktop drawing and physical Android touch routing.</summary>
         private static Rect HungerPanel(ArenaHudLayout layout)

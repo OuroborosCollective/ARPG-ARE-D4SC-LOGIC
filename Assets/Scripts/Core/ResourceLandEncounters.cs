@@ -55,25 +55,25 @@ namespace AreArpg.Core
             Remember(); owner.ActiveResourceLand = null; _village = null; return true;
         }
 
-        public int EncounterCount => EncounterSlots;
-        public WildwoodEncounter EncounterAt(int i) => EncounterDefinition(i);
+        public int EncounterCount => EncounterSlots+PackCount;
+        public WildwoodEncounter EncounterAt(int i) => IsPackIndex(i)?PilotPackState.Roster[PackIndex(i)].Definition:EncounterDefinition(i);
         private WildwoodFightState Fight => _village?.Progression.WildwoodFight;
-        public int ActiveEncounterIndex => Fight?.Active ?? -1;
+        public int ActiveEncounterIndex => PackActiveIndex>=0?PackActiveIndex:Fight?.Active??-1;
         public int ExpeditionHealth => Fight?.HeroHealth ?? _village?.PlayerHealth ?? 0;
-        public int ExpeditionStamina => Fight?.Stamina ?? CombatV2Rules.StaminaMax;
-        public int EncounterWindup => Fight?.Windup ?? 0;
-        public int EncounterHealth(int i) =>
+        public int ExpeditionStamina => Packs?.ActiveSite>=0?Packs.Stamina:Fight?.Stamina??CombatV2Rules.StaminaMax;
+        public int EncounterWindup => Packs?.ActiveSite>=0?Packs.Windup:Fight?.Windup??0;
+        public int EncounterHealth(int i) => IsPackIndex(i)?Packs.HP[PackIndex(i)]:
             (i == NightScribeIndex && !NightScribePresent) ||
             (i == SkullBearerIndex && _village?.Progression.SkullBearerDefeated == true)
                 ? 0 : Fight?.Health[i] ?? EncounterDefinition(i).MaxHealth;
-        public int EncounterX(int i) => ActiveEncounterIndex == i ? Fight.X : EncounterDefinition(i).HomeX;
-        public int EncounterZ(int i) => ActiveEncounterIndex == i ? Fight.Z : EncounterDefinition(i).HomeZ;
+        public int EncounterX(int i) => IsPackIndex(i)?Packs.X[PackIndex(i)]:(Fight?.Active==i?Fight.X:EncounterDefinition(i).HomeX);
+        public int EncounterZ(int i) => IsPackIndex(i)?Packs.Z[PackIndex(i)]:(Fight?.Active==i?Fight.Z:EncounterDefinition(i).HomeZ);
         public long EncounterHeight(int i) => GroundAt(EncounterX(i), EncounterZ(i));
 
-        public int NearestEncounter()
+        private int NearestHistoricalEncounter()
         {
             int best = -1; long bestSquared = long.MaxValue;
-            for (int i = 0; i < EncounterCount; i++)
+            for (int i = 0; i < EncounterSlots; i++)
             {
                 var w = EncounterDefinition(i);
                 if (w.Mansion != InMansion || EncounterHealth(i) == 0) continue;
@@ -82,6 +82,14 @@ namespace AreArpg.Core
                 if (d < bestSquared) { best = i; bestSquared = d; }
             }
             return best;
+        }
+
+        public int NearestEncounter()
+        {
+            int historic=NearestHistoricalEncounter(),pack=NearestPack();
+            if(historic<0)return pack;if(pack<0)return historic;
+            long hx=Xmm-EncounterX(historic),hz=Zmm-EncounterZ(historic),px=Xmm-EncounterX(pack),pz=Zmm-EncounterZ(pack);
+            return px*px+pz*pz<hx*hx+hz*hz?pack:historic;
         }
 
         private bool Sheltered(long x, long z) => Within(x, z, _spawnX, _spawnZ, 6000) ||
@@ -115,6 +123,8 @@ namespace AreArpg.Core
         // The normal stick still steers during action recovery. The roll owns its burst, so stick and roll never move twice.
         public bool MoveEncounterPlayer(long x, long z, long speedBp, bool requestDodge)
         {
+            if(_village?.Progression.PilotCliffVisit.HasValue==true)return false;
+            if(!MovePilotPackHero(x,z,ref speedBp,requestDodge))return false;
             var s = Fight;
             if (s != null && s.Active >= 0)
             {
@@ -158,12 +168,13 @@ namespace AreArpg.Core
         public WildwoodCombatEvent StepEncounters(bool strike, bool dodge, long steerX = 0, long steerZ = 0)
         {
             if (_village == null) return WildwoodCombatEvent.None;
+            if(StepPilotPacks(strike,dodge,steerX,steerZ,out var packEvents))return packEvents;
             var s = Fight;
             var events = WildwoodCombatEvent.None;
             if (s == null || s.Active < 0)
             {
                 if (Sheltered(Xmm, Zmm)) return events;
-                int next = NearestEncounter();
+                int next = NearestHistoricalEncounter();
                 if (next < 0) return events;
                 var w = EncounterDefinition(next);
                 if (!Within(Xmm, Zmm, w.HomeX, w.HomeZ, w.AlertMm) || !GuardSight(w.HomeX, w.HomeZ, Xmm, Zmm)) return events;
