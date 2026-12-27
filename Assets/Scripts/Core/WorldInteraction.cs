@@ -60,7 +60,14 @@ namespace AreArpg.Core
         public bool CanTalkToWorldNpc(int id) => !GameOver && !ArrivalScenePending && HungerContact(id) != null;
 
         /// <summary>Report the location of a currently actionable projected story event.</summary>
-        public bool TryGetWorldStorySite(HungerAction action, out long x, out long z, out int speaker)
+        public bool TryGetWorldStorySite(HungerAction action, out long x, out long z, out int speaker) =>
+            DescribeStorySite(action, true, out x, out z, out speaker);
+
+        /// <summary>Map coordinates, never permission to interact. Only resolved for the current region and stage.</summary>
+        public bool TryGetStoryDestination(HungerAction action, out long x, out long z, out int speaker) =>
+            DescribeStorySite(action, false, out x, out z, out speaker);
+
+        private bool DescribeStorySite(HungerAction action, bool requireReach, out long x, out long z, out int speaker)
         {
             x = z = 0; speaker = -1;
             if (GameOver || InCourt || InKilnYard || InNordwechselRift) return false;
@@ -119,11 +126,11 @@ namespace AreArpg.Core
                         var floor = p.Journey.Current;
                         if (chest >= floor.Geometry.ChestCount || (floor.OpenChests & (1 << chest)) != 0) return false;
                         floor.Geometry.Chest(chest, out x, out z);
-                        return Near(x, z, NpcInteractionRadiusMm) && floor.Geometry.HasSight(PlayerXmm, PlayerZmm, x, z);
+                        return !requireReach || (Near(x, z, NpcInteractionRadiusMm) && floor.Geometry.HasSight(PlayerXmm, PlayerZmm, x, z));
                     }
                     if (!InDungeon || !d.Current.Layout.HasChest(chest) || (d.Current.OpenChests & (1 << chest)) != 0) return false;
                     d.Current.Layout.Chest(chest, out x, out z);
-                    return Near(x, z, NpcInteractionRadiusMm) && d.Current.Layout.HasSight(PlayerXmm, PlayerZmm, x, z);
+                    return !requireReach || (Near(x, z, NpcInteractionRadiusMm) && d.Current.Layout.HasSight(PlayerXmm, PlayerZmm, x, z));
                 case HungerAction.ForestChest0: case HungerAction.ForestChest1: case HungerAction.ForestChest2: case HungerAction.ForestChest3:
                     int forestChest = action - HungerAction.ForestChest0;
                     if (!InForest || !w.Layout.HasChest(forestChest) || (w.OpenChests & (1 << forestChest)) != 0) return false;
@@ -146,12 +153,14 @@ namespace AreArpg.Core
             if (speaker >= 0)
             {
                 if (ArrivalScenePending) return false;
-                var npc = HungerContact(speaker);
+                int id = speaker;
+                var npc = requireReach ? HungerContact(id) :
+                    Npcs.Find(n => n.Id == id && n.Memory.Health > 0 && n.Mood != NpcDisposition.Hostile);
                 if (npc == null) return false;
                 x = npc.Xmm; z = npc.Zmm;
                 return true;
             }
-            return Near(x, z, reach) && (!requireSight || CombatSight(PlayerXmm, PlayerZmm, x, z));
+            return !requireReach || (Near(x, z, reach) && (!requireSight || CombatSight(PlayerXmm, PlayerZmm, x, z)));
         }
     }
 }

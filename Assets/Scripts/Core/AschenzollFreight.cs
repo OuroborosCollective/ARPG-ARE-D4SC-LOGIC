@@ -111,9 +111,9 @@ namespace AreArpg.Core
         }
         private SocialResult ActOnFreight(HungerAction action)
         {
-            var r=new SocialResult { Text="Gehe zur angegebenen Fundstelle. Die Rückfracht ist ein leerer Tierkäfig." };
+            var r=new SocialResult { Text="Hier gibt es dafuer noch keinen neuen Hinweis." };
             var f=Progression.Freight;
-            if(GameOver || !Progression.Woodland.ReachedAschenzoll) return r;
+            if(GameOver || !Progression.Woodland.Active || !Progression.Woodland.ReachedAschenzoll) return r;
             if(action==HungerAction.ReportFreightEvidence)
             {
                 if(Progression.EntryAct!=2 || !f.EvidenceReady || f.Reported) return r;

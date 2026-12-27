@@ -429,11 +429,12 @@ namespace AreArpg.UnityClient
         public static string ObjectiveText(ArenaSimulation game)
         {
             if (game.InRavenRefuge) return UiText.T("Die Schwarzen Raben gewähren hier Zuflucht. Der Ausgang bleibt offen.");
-            if (game.Progression.HungerStage > 0) return UiText.T(game.HungerObjective);
+            var current = QuestGuide.Current(game, UiText.English);
+            if (current.Text != null) return current.Text;
             if (game.InKilnYard) return UiText.T(KilnYard.Objective) + UiText.T(" Funde: ") + KilnYard.FoundCount(game.Progression) + "/2.";
             if (game.InCourt) return UiText.T(CourtLore.Objective) + UiText.T(" Spuren: ") + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
+            if (game.Progression.HungerStage > 0) return UiText.T(game.HungerObjective);
             if (game.Progression.EntryAct == 1) return UiText.T("Verlasse die Krypta. Besiege ihre Wächter und sichere die Beute.");
-            if (game.Progression.EntryAct == 2) return UiText.T("Folge dem Dorfweg: Ilyan hungert, Mara und Dorn erwarten dich.");
             if (game.IsVillage) return UiText.T("Aschengrenze: Lager, Wache und Nordpass.");
             return game.CryptCleared ? UiText.T("Die Halle ist frei. Suche den Weg in die Tiefe.") : UiText.T("Erkunde die Krypta und bezwinge ihre Bewohner.");
         }
@@ -651,6 +652,11 @@ namespace AreArpg.UnityClient
             if (_returnPassage != null)
                 PlaceDot(ref used, (long)(_returnPassage.position.x*1000), (long)(_returnPassage.position.z*1000), new Color(0.35f, 0.85f, 1f), 12f, PerMetre, Radius);
             foreach(var portal in _woodlandPortals) if(portal!=null) PlaceDot(ref used,(long)(portal.position.x*1000),(long)(portal.position.z*1000),new Color(.35f,.85f,1f),12f,PerMetre,Radius);
+            // Draw quest destinations last so an NPC, item or door cannot hide its target.
+            var quest = QuestGuide.Current(_game, UiText.English);
+            var activeQuest = new Color(.32f, 1f, .52f);
+            if (quest.Count > 0) PlaceDot(ref used, quest.X, quest.Z, activeQuest, 16f, PerMetre, Radius);
+            if (quest.Count > 1) PlaceDot(ref used, quest.SecondX, quest.SecondZ, activeQuest, 16f, PerMetre, Radius);
             for (int i = used; i < _hudDots.Count; i++) _hudDots[i].enabled = false;
             string region = LocalizedChapterName(_game);
             if (_hudMinimapLabel.text != region)
