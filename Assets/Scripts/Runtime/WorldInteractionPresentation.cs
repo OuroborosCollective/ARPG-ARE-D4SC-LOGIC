@@ -32,6 +32,7 @@ namespace AreArpg.UnityClient
         }
 
         private readonly List<WorldTarget> _worldTargets = new List<WorldTarget>();
+        private readonly GUIContent _pickupCaption = new GUIContent();
         private readonly HashSet<(WorldTargetKind, int)> _seenInteractions = new HashSet<(WorldTargetKind, int)>();
         private WorldTarget _worldConversation;
         private Action _pendingWorldInteraction;
@@ -213,16 +214,35 @@ namespace AreArpg.UnityClient
             bool takeRation = _game.Progression.EntryAct == 2 && camp;
             bool donate = _game.CanDonateCampRation;
             bool Blocks(Vector2 p) => layout.BlocksCameraGesture(p, false, nearNpc, camp, mastery, takeRation, donate);
-            bool speaker = IsSpeakerLabel(_worldTargets[index].Kind);
+            var target = _worldTargets[index];
+            bool speaker = IsSpeakerLabel(target.Kind);
+            bool pickup = target.Kind == WorldTargetKind.Relic ||
+                (target.Kind == WorldTargetKind.Story && target.Id == (int)HungerAction.TakeFreightOriginal);
+            float width = 110f, height = 48f;
+            if (pickup)
+            {
+                // On the first Update the IMGUI skin may still be awaiting OnGUI.
+                if (_ashenSkin == null) width = 132f;
+                else
+                {
+                    _pickupCaption.text = target.Verb;
+                    GUIStyle box = _ashenSkin.box;
+                    width = Mathf.Clamp(Mathf.Ceil(box.CalcSize(_pickupCaption).x) + 2f, width, layout.Width - 8f);
+                    height = Mathf.Max(height, Mathf.Ceil(box.CalcHeight(_pickupCaption, width)));
+                }
+            }
             var rows = speaker ? SpeakerLabelRows : WorldLabelRows;
             var columns = speaker ? SpeakerLabelColumns : WorldLabelColumns;
             foreach (int dy in rows)
                 foreach (int dx in columns)
                 {
-                    float x = Mathf.Clamp(point.x - 55f + dx, 4f, layout.Width - 114f);
-                    float y = Mathf.Clamp(point.y + dy, 4f, layout.Height - 52f);
-                    var label = new Rect(x, y, 110f, 48f);
-                    if (speaker && layout.OverlapsCombatControl(label)) continue;
+                    float x = Mathf.Clamp(point.x - width * .5f + dx * ((width + 4f) / 114f), 4f, layout.Width - width - 4f);
+                    float y = Mathf.Clamp(point.y + dy, 4f, layout.Height - height - 4f);
+                    var label = new Rect(x, y, width, height);
+                    if (_courtTrackerExtension.height > 0f && label.Overlaps(_courtTrackerExtension)) continue;
+                    if ((speaker || pickup) && layout.OverlapsCombatControl(label)) continue;
+                    if (pickup && (label.Overlaps(layout.QuestTrackerRect) || label.Overlaps(layout.MoveRect) ||
+                        label.Overlaps(layout.PickupRect))) continue;
                     if (Blocks(label.center) || Blocks(label.min) || Blocks(label.max) ||
                         Blocks(new Vector2(label.xMin, label.yMax)) || Blocks(new Vector2(label.xMax, label.yMin))) continue;
                     bool occupied = false;

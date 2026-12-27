@@ -42,6 +42,7 @@ namespace AreArpg.UnityClient
         /// that slides over them must not orbit the camera.</summary>
         private bool BlocksActionHudCameraGesture(ArenaHudLayout layout, Vector2 point)
         {
+            if (_courtTrackerExtension.Contains(point)) return true;
             if (ResourceLandShowsGatherHud && layout.ContextActionRect.Contains(point)) return true;
             if (!CanShowLanternAtHand) return false;
             var crafting = _game.Progression.Crafting;
