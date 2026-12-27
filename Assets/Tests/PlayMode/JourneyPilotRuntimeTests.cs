@@ -64,6 +64,49 @@ namespace AreArpg.PlayMode.Tests
             // Prepared prior-story/power fixture. New travel, combat, loot and persistence below use production paths.
             typeof(ArenaRuntime).GetMethod("InstallNewRun",Flags).Invoke(_runtime,new object[]{new ArenaSimulation(71,p,1,LootCatalog.Version1,NativeJourneyMaps),"Aschenzoll"});
         }
+        [UnityTest, Timeout(420000)]
+        public IEnumerator FjordCheckpointSurvivesACompletedJourneyReturn()
+        {
+            InstallJourneyStationFixture();
+            MoveStory(0, 18000);
+            TravelStory();
+            yield return null;
+            Assert.IsTrue(Game.InJourney);
+            var seed = Game.Progression.Journey.CaveSeed;
+            JourneyNativeWalk(Game.JourneyGeometry.ReturnX, Game.JourneyGeometry.ReturnZ, false);
+            TravelStory();
+            yield return null;
+            Assert.IsTrue(Game.InAschenzoll && Game.Progression.Journey.Active);
+            Assert.AreEqual(0, Game.Progression.Journey.Location);
+            string station = PlayerPrefs.GetString(_keys[0]);
+            Assert.IsTrue(CharacterProgression.TryLoad(station, NativeJourneyMaps, out var before));
+            Assert.AreEqual(seed, before.Journey.CaveSeed);
+            Assert.IsFalse((bool)typeof(ArenaRuntime).GetField("_storageFault", Flags).GetValue(_runtime));
+
+            MoveStory(-10000, -4000);
+            MoveStory(-18000, -4000);
+            MoveStory(-42000, -4000);
+            Assert.IsTrue(Game.InFjord);
+            long x = Game.PlayerXmm, z = Game.PlayerZmm;
+            var health = Game.PlayerHealth;
+            typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, Type.EmptyTypes, null).Invoke(_runtime, null);
+            Assert.IsFalse((bool)typeof(ArenaRuntime).GetField("_storageFault", Flags).GetValue(_runtime),
+                "The harbour must accept the returning traveller's checkpoint");
+            string harbour = PlayerPrefs.GetString(_keys[0]);
+            Assert.AreNotEqual(station, harbour);
+            Assert.AreEqual(station, PlayerPrefs.GetString(_keys[1]), "Keep the last verified checkpoint as backup");
+            Assert.IsTrue(CharacterProgression.TryLoad(harbour, NativeJourneyMaps, out var verified));
+            Assert.AreEqual(harbour, verified.SaveString());
+            Assert.AreEqual(Game.Progression.StableHash, verified.StableHash);
+            yield return ReloadEntryCheckpoint();
+            Assert.IsTrue(Game.InFjord && Game.Progression.Journey.Active && Game.Progression.Freight.Reported);
+            Assert.AreEqual(x, Game.PlayerXmm);
+            Assert.AreEqual(z, Game.PlayerZmm);
+            Assert.AreEqual(health, Game.PlayerHealth);
+            Assert.AreEqual(seed, Game.Progression.Journey.CaveSeed);
+            Assert.IsFalse((bool)typeof(ArenaRuntime).GetField("_storageFault", Flags).GetValue(_runtime));
+        }
+
         // Software-rendered native verification runs under the shared one-core VPS budget.
         [UnityTest, Timeout(600000)]
         public IEnumerator WorldForgePilotWalksFightsSavesAndRegeneratesItsFourFloorSideCave()

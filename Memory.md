@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-27 [#878 · Unity] `FjordCheckpointSurvivesACompletedJourneyReturn` läuft vom Reisewald über Aschenzoll zum Hafen. Vor #896 löste das Rücklesen die Schreibsperre aus. Mit dem korrigierten Leser bestanden auf Pallisade die Prüfungen von Hauptstand, Sicherung und Wiedereinstieg.
+
 - 2026-12-27 [#878] Am Rotwellen-Fjord prüfte der Lader nach der Rückkehr aus dem Wald zu früh den gesamten Spielstand. Er prüft dort zuerst den Reiseabschnitt. Drei Fehler auf f79a6154 reproduziert, danach 172 Hafen- und 37.759 Core-Prüfungen auf Pallisade bestanden.
 
 - 2026-12-27 [#873/#874] Pallisade konsolidiert. Vorgriffe, Türüberschneidung, falsche Rückwege und unsichere QA-Bereinigung reproduziert. Der Tracker führt zur offenen Abgabe oder zum Norddurchgang. Gegen d5219a84 bestanden 37.733 Core-, 4.088 Quest- und fünf Speicherschutzfälle. Sichtprüfung offen.
