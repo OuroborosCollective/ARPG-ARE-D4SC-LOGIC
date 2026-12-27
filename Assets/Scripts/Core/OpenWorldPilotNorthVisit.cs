@@ -67,13 +67,15 @@ namespace AreArpg.Core
     }
     public sealed partial class ArenaSimulation
     {
-        // A voluntary open-world revisit owns only the spoke actually walked. The
-        // original first story journey (no visit marker) keeps its original local link.
-        // Old experimental checkpoints on the opposite side may walk back to their
-        // recorded spoke; after rejoining it the new restriction applies.
+        // A first story visit still reaches the local freight desk and returns through
+        // the woods. Only the route walked through Wildwood grants the onward passage.
+        // Old saves beyond the shore can return to the station once, without a teleport.
         private bool PilotHubSpokeAllows(long x)
         {
-            if(!InWoodlandRegion||Progression.EntryAct!=10||!Progression.PilotNorthVisit.HasValue)return true;
+            if (!InWoodlandRegion || Progression.EntryAct != 10) return true;
+            if (!Progression.PilotNorthVisit.HasValue)
+                return _journeyMaps?.CentralHub != true || PlayerXmm < BorderlandMaps.FjordEdgeXmm ||
+                    x >= BorderlandMaps.FjordEdgeXmm;
             bool south=Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
             bool currentSouth=PlayerXmm<BorderlandMaps.FjordEdgeXmm;
             return currentSouth!=south||(x<BorderlandMaps.FjordEdgeXmm)==south;

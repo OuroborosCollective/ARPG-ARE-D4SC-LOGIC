@@ -1,0 +1,237 @@
+using System;
+using System.IO;
+using AreArpg.Core;
+using AshenCrypt.WorldForge.Core;
+
+internal static class OpenWorldHubTests
+{
+    const string Wildwood = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
+    const string Section = "transport-slate-trail.v1";
+
+    // A real, previously unlocked cliff approach, with time set by its persisted outing.
+    static ArenaSimulation Cliff(ulong moon, bool atPad)
+    {
+        var p = AschenzollTests.Station().Progression;
+        p.TravelHunger(2, false);
+        var game = new ArenaSimulation(71, p, 1, LootCatalog.Version1);
+        game.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+        game.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+        ulong sky = (WorldSkyClock.TicksPerLunarCycle + moon - WorldSkyClock.CurrentLunarTicks(game)) % WorldSkyClock.TicksPerLunarCycle;
+        p.ResourceLandRoute = new ResourceLandRouteState(false, OpenWorldPilotCliffPath.GateXmm,
+            OpenWorldPilotCliffPath.GateZmm, 71, game.CurrentTick, (int)game.PlayerXmm, (int)game.PlayerZmm, sky);
+        if (!new ResourceLandExpedition(File.ReadAllBytes(Wildwood), true).TryBind(game) ||
+            !game.TryBeginPilotCliffVisit()) throw new Exception("hub fixture cliff");
+        var visit = p.PilotCliffVisit.Value;
+        if (atPad) p.SetPilotCliffVisit(visit.With(visit.LengthMm, 0));
+        return game;
+    }
+
+    static void CheckStation(Action<bool,string> check)
+    {
+        ForgedWorldMap Read(string map) => ForgedWorldMap.FromBytes(File.ReadAllBytes("Assets/Resources/ARE/" + map + ".bytes"));
+        var border = new BorderlandMaps(Read("RegionalMaps/" + RegionNetwork.Aschenstrasse),
+            Read("RegionalMaps/" + RegionNetwork.AlteMuehle), Read("RegionalMaps/" + BorderlandMaps.FjordAsset));
+        var maps = new JourneyMapCatalog(border, new[] { Read("JourneyMaps/Wald_v1_731904") });
+        foreach (bool central in new[] { false, true })
+        {
+            var p = AschenzollTests.Station().Progression;
+            p.Freight.Clues = 7;
+            p.Freight.Choice = FreightChoice.Secured;
+            p.Freight.OriginalCollected = p.Freight.Reported = true;
+            var game = new ArenaSimulation(71, p, System.Numerics.BigInteger.One, LootCatalog.Version1,
+                central ? maps.WithCentralHub() : maps);
+            check(game.CanStand(-14500, -4000) == !central, "hub-station-ferry-" + central);
+            game.SetMoveInput(0, 10000);
+            for (int i = 0; i < 80 && game.PlayerZmm < 17100; i++) game.Step();
+            check(game.PlayerZmm >= 17100 && (game.JourneyPassage == 1) == !central &&
+                (game.TryTraversePassage() != null) == !central, "hub-station-exit-" + central);
+        }
+    }
+
+    static void ProtectedWitness(CharacterProgression p)
+    {
+        p.Freight.Clues = 7;
+        p.Freight.Choice = FreightChoice.Secured;
+        p.Freight.OriginalCollected = p.Freight.Reported = true;
+        p.RememberAlchemistCurfewHint();
+        p.RememberMetMasterAlchemist();
+        p.RememberAcceptedAlchemistEscape();
+        p.RememberAlchemistFjordAdmission();
+        p.RememberAlchemistFjordCrossing();
+        for (var stage = PilotFjordGuestStage.Requested; stage <= PilotFjordGuestStage.CrescentKnown; stage++)
+            if (!p.AdvancePilotFjordGuestStage(stage)) throw new Exception("hub guest fixture " + stage);
+    }
+
+    static void Lesson(Action<bool,string> check)
+    {
+        var p = AschenzollTests.Station().Progression;
+        ProtectedWitness(p);
+        var game = new ArenaSimulation(71, p, 1, LootCatalog.Version1);
+        p.SetPilotNorthVisit(new OpenWorldPilotNorthVisit(default, -1));
+        game.SetMoveInput(0, 10000);
+        for (int i = 0; i < 80 && game.PlayerZmm < 17651; i++) game.Step();
+        game.SetMoveInput(-10000, 0);
+        for (int i = 0; i < 30 && game.PlayerXmm > -13000; i++) game.Step();
+        if (!game.TryBeginPilotHiddenFjordEscortVisit())
+            throw new Exception($"hub fissure {game.PlayerXmm},{game.PlayerZmm}");
+        check(!game.TrySlateAction(SlateStage.Lesson), "hub-no-lesson-outside-lodging");
+        var anchor = p.PilotHiddenFjordVisit.Value;
+        for (int dx = -1000; dx <= 1000; dx += 500)
+        {
+            long x = OpenWorldPilotFjordGuestLayout.LodgingX + dx, z = OpenWorldPilotFjordGuestLayout.LodgingZ;
+            if (OpenWorldPilotFjordGuestLayout.CanStand(x, z, true))
+            {
+                p.SetPilotHiddenFjordVisit(anchor.WithPose(x,z));
+                break;
+            }
+        }
+        check(game.AtPilotFjordLodging && game.SlateAction == SlateStage.Lesson &&
+            !game.TrySlateAction(SlateStage.Accepted), "hub-lesson-before-offer");
+        int stock = p.Crafting.PotionCount(PotionType.Ward);
+        check(game.TrySlateAction(SlateStage.Lesson) && !game.TrySlateAction(SlateStage.Lesson) &&
+            p.Crafting.PotionCount(PotionType.Ward) == stock + 1 &&
+            p.SlateTrail == SlateStage.Lesson, "hub-one-batch-no-auto-accept");
+        check(game.TrySlateAction(SlateStage.Accepted) && !game.TrySlateAction(SlateStage.Accepted) &&
+            !game.TrySlateAction(SlateStage.Tracks), "hub-accept-once-no-remote-search");
+    }
+
+    static void CheckWaiting(Action<bool,string> check)
+    {
+        var g = Cliff(19735, true);
+        var p = g.Progression;
+        check(!g.TryWaitForSlateWindow(), "hub-no-wait-without-letter");
+        ProtectedWitness(p);
+        foreach (var step in new[] { SlateStage.Lesson, SlateStage.Accepted, SlateStage.Tracks, SlateStage.Vessel, SlateStage.Letter })
+            if (!p.RecordSlateStep(step)) throw new Exception("wait fixture " + step);
+        void Wait(ulong expected)
+        {
+            var a = OpenWorldPilotProjection.Capture(g);
+            var stage = p.SlateTrail;
+            var tick = g.CurrentTick;
+            var forge = p.Social.Forge.ProcessedTicks;
+            int health = g.ActiveResourceLand.ExpeditionHealth;
+            check(g.CanWaitForSlateWindow && g.TryWaitForSlateWindow() && !g.TryWaitForSlateWindow() &&
+                WorldSkyClock.CurrentLunarTicks(g) == expected, "hub-wait-first-open-tick-" + expected);
+            var b = OpenWorldPilotProjection.Capture(g);
+            check(a.WorldXmm == b.WorldXmm && a.WorldZmm == b.WorldZmm && a.Location == b.Location &&
+                stage == p.SlateTrail && tick == g.CurrentTick && forge == p.Social.Forge.ProcessedTicks &&
+                health == g.ActiveResourceLand.ExpeditionHealth && !p.PilotBlackCityTechnicalVisit.HasValue,
+                "hub-wait-sky-only-" + expected);
+            string save = g.SaveHealthCheckpoint();
+            check(CharacterProgression.TryLoad(save, out var saved) && saved.SaveString() == save &&
+                saved.ResourceLandRoute?.SkyTicks == g.ActiveResourceLand.SkyTicks,
+                "hub-wait-reload-" + expected);
+        }
+        Wait(37866);
+        check(g.TryBeginPilotUpperCliffVisit(), "hub-wait-and-reveal");
+        g.SetMoveInput(0,0);
+        for (int i = 0; i < 534; i++) g.Step();
+        check(!g.CanWaitForSlateWindow, "hub-no-wait-on-climb");
+        p.SetPilotUpperCliffVisit(new OpenWorldPilotUpperCliffVisit(OpenWorldPilotUpperCliffPath.LengthMm,0));
+        Wait(19200);
+        for (int i = 0; i < 535; i++) g.Step();
+        g.SetMoveInput(10000,0);
+        g.Step();
+        check(!p.PilotBlackCityTechnicalVisit.HasValue && g.CanWaitForSlateWindow, "hub-no-entry-credit-after-wait");
+    }
+
+    static void Travel(Action<bool,string> check)
+    {
+        var game = Cliff(19100, false);
+        var p = game.Progression;
+        ProtectedWitness(p);
+        var lower = p.PilotCliffVisit.Value;
+        p.SetPilotCliffVisit(lower.With(lower.JoinLengthMm + ArenaSimulation.SlateTracksMm, 0));
+        check(!game.TrySlateTarget(out _, out _) && !game.TrySlateAction(SlateStage.Tracks),
+            "hub-never-inspect-before-acceptance");
+        p.RecordSlateStep(SlateStage.Lesson);
+        p.RecordSlateStep(SlateStage.Accepted);
+        void Step(long x, long z) { game.SetMoveInput(x,z); game.Step(); }
+        void Reload(string phase)
+        {
+            string s = game.SaveHealthCheckpoint();
+            check(CharacterProgression.TryLoad(s, out var saved) && saved.SlateTrail == p.SlateTrail &&
+                saved.SaveString() == s, "hub-canonical-reload-" + phase);
+        }
+        foreach (var stage in new[] { SlateStage.Tracks, SlateStage.Vessel, SlateStage.Letter })
+        {
+            for (int i = 0; i < 16 && game.SlateAction != stage; i++) Step(10000,0);
+            check(!game.TrySlateAction(SlateStage.Guard) && game.TrySlateAction(stage) &&
+                !game.TrySlateAction(stage), "hub-only-next-" + stage);
+            Reload(stage.ToString());
+        }
+        p.SetPilotCliffVisit(lower.With(lower.LengthMm,0));
+        check(!game.TryBeginPilotUpperCliffVisit(), "hub-letter-alone-insufficient");
+        for (int i = 0; i < 110 && !game.CanBeginPilotUpperCliffVisit; i++) Step(0,0);
+        check(game.TryBeginPilotUpperCliffVisit() && p.SlateTrail == SlateStage.Revealed,
+            "hub-reveal-requires-letter-and-window");
+        p.SetPilotUpperCliffVisit(new OpenWorldPilotUpperCliffVisit(OpenWorldPilotUpperCliffPath.LengthMm,0));
+        Step(10000,0);
+        for (int i = 0; i < 8; i++) Step(10000,0);
+        check(p.PilotBlackCityTechnicalVisit?.Xmm == ArenaSimulation.SlateGuardX &&
+            !game.TrySlateAction(SlateStage.Reception) && game.TrySlateAction(SlateStage.Guard),
+            "hub-guard-before-reception");
+        Reload("guard");
+        for (int i = 0; i < 20; i++) Step(10000,0);
+        for (int i = 0; i < 7; i++) Step(0,-10000);
+        check(game.TrySlateAction(SlateStage.Reception) && !game.TrySlateAction(SlateStage.Reception) &&
+            !game.TrySlateTarget(out _,out _), "hub-reception-final");
+        Reload("reception");
+        for (int i = 0; i < 7; i++) Step(0,10000);
+        for (int i = 0; i < 535 && WorldSkyClock.CurrentLunarTicks(game) < 19734; i++) Step(0,0);
+        for (int i = 0; i < 25; i++) Step(-10000,0);
+        check(p.PilotBlackCityTechnicalVisit?.Xmm < OpenWorldPilotBlackCityTechnicalLayout.GateX,
+            "hub-free-exit-after-window");
+        for (int i = 0; i < 3; i++) Step(10000,10000);
+        check(p.PilotBlackCityTechnicalVisit?.Xmm < OpenWorldPilotBlackCityTechnicalLayout.GateX,
+            "hub-no-diagonal-reentry-after-window");
+        // A held thumb rarely produces exactly zero lateral input at the 7 m wide exit.
+        for (int i = 0; i < 10 && p.PilotBlackCityTechnicalVisit.HasValue; i++)
+        {
+            var a = OpenWorldPilotProjection.Capture(game);
+            Step(-9900, 900);
+            var b = OpenWorldPilotProjection.Capture(game);
+            long dx = a.WorldXmm - b.WorldXmm, dz = a.WorldZmm - b.WorldZmm;
+            check(dx*dx + dz*dz <= ArenaSimulation.PlayerSpeedMmPerTick * ArenaSimulation.PlayerSpeedMmPerTick,
+                "hub-analog-exit-speed-" + i);
+        }
+        check(!p.PilotBlackCityTechnicalVisit.HasValue && p.PilotUpperCliffVisit?.AtCityThreshold == true,
+            "hub-analog-rejoins-cliff-outside-window");
+    }
+
+    internal static void Run(Action<bool, string> check)
+    {
+        CheckStation(check);
+        Lesson(check);
+        var original = CharacterProgression.CreateEntryProfile();
+        string before = original.SaveString();
+        check(CharacterProgression.TryLoad(before, out var copy) && copy.SaveString() == before,
+            "hub-legacy-byte-identical");
+        foreach (string value in new[] { "lesson", "accepted", "tracks", "vessel", "letter", "revealed", "guard", "reception", "other" })
+        {
+            original.SetSection(Section, value);
+            check(!CharacterProgression.TryLoad(original.SaveString(), out _), "hub-reject-unearned-" + value);
+        }
+
+        for (ulong tick = 0; tick < WorldSkyClock.TicksPerLunarCycle; tick++)
+        {
+            bool open = (tick >= 19200 && tick <= 19734) || (tick >= 37866 && tick <= 38399);
+            if (OpenWorldPilotGates.BlackCityTimeAllowsTravel(tick, false) != open ||
+                !OpenWorldPilotGates.BlackCityTimeAllowsTravel(tick, true))
+                throw new Exception("hub lunar crossing at " + tick);
+        }
+
+        if (File.Exists(Wildwood))
+        {
+            CheckWaiting(check);
+            Travel(check);
+            var early = Cliff(19200, true);
+            check(WorldSkyClock.CurrentLunarTicks(early) == 19200 &&
+                early.Progression.PilotCliffVisit.Value.AtWaitingPad, "hub-open-window-real-pad");
+            check(!early.CanBeginPilotUpperCliffVisit && !early.TryBeginPilotUpperCliffVisit() &&
+                !early.Progression.PilotUpperCliffVisit.HasValue, "hub-moon-alone-does-not-reveal-city");
+        }
+    }
+}

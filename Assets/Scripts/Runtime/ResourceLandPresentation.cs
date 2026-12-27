@@ -856,12 +856,14 @@ namespace AreArpg.UnityClient
                     "\n" + UiText.T(_resourceLand.MansionCurseLifted ? "Hausfluch gelöst" : "Hausfluch aktiv");
             if (OpenWorldPilotRuntimeEnabled && !_resourceLand.InMansion)
             {
+                var trail = SlateObjective();
+                if (trail != null) return trail + "\n" + ResourceBearing(OpenWorldPilotCliffPath.GateXmm, OpenWorldPilotCliffPath.GateZmm);
                 var gate = OpenWorldPilotGates.Nearby(_game);
                 if (gate != OpenWorldPilotGates.Gate.None && gate != OpenWorldPilotGates.Gate.Village)
                 {
                     var check = OpenWorldPilotGates.Check(_game,gate);
                     string name = gate == OpenWorldPilotGates.Gate.AschenzollNorth ? "Aschenzoll / Immergrün" :
-                        gate == OpenWorldPilotGates.Gate.RotwellenFjordSouth ? "Rotwellen-Fjord" : "Schwarze Schieferstadt";
+                        gate == OpenWorldPilotGates.Gate.RotwellenFjordSouth ? "Rotwellen-Fjord" : (UiText.English ? "Eastern cliffs" : "Ostklippen");
                     string reason = gate==OpenWorldPilotGates.Gate.BlackCityEast ?
                         (CanStartPilotCliff?(UiText.English?"Cliff approach open":"Klippenweg offen"):(UiText.English?"Approach the path marker":"Zum Weganfang gehen")) :
                         check == OpenWorldPilotGates.Status.OriginalStoryLocked ?
@@ -894,8 +896,19 @@ namespace AreArpg.UnityClient
             {
                 if(PilotCliffActive)
                 {
-                    if(PilotUpperCliffActive&&_game.Progression.PilotUpperCliffVisit.Value.DistanceMm==0&&GUI.Button(layout.ContextActionRect,UiText.English?"Return to waiting ledge":"Zurück zum Warteplatz"))FinishPilotUpperCliff();
-                    else if(CanStartPilotUpperCliff&&GUI.Button(layout.ContextActionRect,UiText.English?"Continue to city gate":"Weiter zum Stadttor"))StartPilotUpperCliff();
+                    if (_game.CanWaitForSlateWindow)
+                    {
+                        if (GUI.Button(layout.ContextActionRect, UiText.English ? "Wait for night and a half moon" : "Auf Nacht und Halbmond warten"))
+                            WaitForSlateWindow();
+                        return true;
+                    }
+                    var action = _game.SlateAction;
+                    if (action != SlateStage.None)
+                    {
+                        if (GUI.Button(layout.ContextActionRect, SlateLabel(action))) PerformSlateAction(action);
+                    }
+                    else if(PilotUpperCliffActive&&_game.Progression.PilotUpperCliffVisit.Value.DistanceMm==0&&GUI.Button(layout.ContextActionRect,UiText.English?"Return to waiting ledge":"Zurück zum Warteplatz"))FinishPilotUpperCliff();
+                    else if(CanStartPilotUpperCliff&&GUI.Button(layout.ContextActionRect,UiText.English?"Follow the opening path":"Dem Weg im Nebel folgen"))StartPilotUpperCliff();
                     else if(!PilotUpperCliffActive&&_game.Progression.PilotCliffVisit.Value.DistanceMm==0&&GUI.Button(layout.ContextActionRect,UiText.English?"Return to resource land":"Zurück ins Ressourcenland"))FinishPilotCliff();
                     return true;
                 }

@@ -44,6 +44,7 @@ namespace AreArpg.Core
         }
         private bool RestorePilotFjordGuestRight()
         {
+            if(!RestoreSlateTrail())return false;
             if(TryGetSection(FjordGuestSection,out var raw)&&
                 (!AcceptedAlchemistEscape||!EnteredAlchemistFjordFissure||PilotFjordGuestStage==PilotFjordGuestStage.None))return false;
             if(AdmittedAlchemistFjordFissure&&PilotHiddenFjordVisit.HasValue)

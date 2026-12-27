@@ -17,7 +17,12 @@ namespace AreArpg.Core
             get
             {
                 if(GameOver)return 0;
-                if(!InJourney)return InAschenzoll&&Progression.Freight.Reported&&Near(0,18000)?1:0;
+                if (!InJourney)
+                {
+                    bool north = _journeyMaps?.CentralHub != true ||
+                        Progression.PilotNorthVisit?.Spoke == OpenWorldPilotSpoke.North;
+                    return north && InAschenzoll && Progression.Freight.Reported && Near(0, 18000) ? 1 : 0;
+                }
                 var g=JourneyGeometry;
                 // Immergrün: its arrival is the only passage and leads back to the road's end.
                 if(InImmergruenCastle)return Near(g.ReturnX,g.ReturnZ)?-1:0;

@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-27 [#877] Alle vier Orte führen über das Ressourcenland. Sprünge der Mondphase, zwei Umgehungen in Aschenzoll und der seitlich blockierte Rückweg sind korrigiert. Unterricht, angenommene Spurensuche und Nacht mit Halbmond führen bis zum Annahmehaus. Pallisade prüfte 12 Richtungen und 81 Neuladungen mit freiwilligem Warten.
+
 - 2026-12-27 [#878 · Unity] `FjordCheckpointSurvivesACompletedJourneyReturn` läuft vom Reisewald über Aschenzoll zum Hafen. Vor #896 löste das Rücklesen die Schreibsperre aus. Mit dem korrigierten Leser bestanden auf Pallisade die Prüfungen von Hauptstand, Sicherung und Wiedereinstieg.
 
 - 2026-12-27 [#878] Am Rotwellen-Fjord prüfte der Lader nach der Rückkehr aus dem Wald zu früh den gesamten Spielstand. Er prüft dort zuerst den Reiseabschnitt. Drei Fehler auf f79a6154 reproduziert, danach 172 Hafen- und 37.759 Core-Prüfungen auf Pallisade bestanden.

@@ -81,7 +81,7 @@ namespace AreArpg.UnityClient
                 case PilotFjordGuestStage.Granted:return "Richte die Unterkunft ein.";
                 case PilotFjordGuestStage.Furnished:return "Gehe zum Wachposten und stelle die Wache auf.";
                 case PilotFjordGuestStage.Guarded:return "Sprich mit dem Meisteralchemisten.";
-                default:return "Das Halbmondzeichen ist als Hinweis vermerkt.";
+                default:return SlateObjective();
             }
         }
         private string PilotFjordGuestActionLabel()
@@ -94,12 +94,13 @@ namespace AreArpg.UnityClient
                 case PilotFjordGuestStage.Granted:return _game.AtPilotFjordLodging?"Unterkunft einrichten":null;
                 case PilotFjordGuestStage.Furnished:return _game.AtPilotFjordGuard?"Wache aufstellen":null;
                 case PilotFjordGuestStage.Guarded:return _game.AtPilotFjordLodging?"Transportzeichen erfragen":null;
-                default:return null;
+                default:return SlateLabel(_game.SlateAction);
             }
         }
         private bool QueuePilotFjordGuestAction()
         {
             if(_storageFault||SimulationPaused||PilotFjordGuestActionLabel()==null)return false;
+            _slateQueued = _game.SlateAction;
             _pilotFjordGuestRequested=true;return true;
         }
         private void DrawPilotFjordGuestInteraction(ArenaHudLayout layout)
@@ -122,7 +123,7 @@ namespace AreArpg.UnityClient
                 case PilotFjordGuestStage.Granted:result=_game.TryFurnishAlchemistLodging();break;
                 case PilotFjordGuestStage.Furnished:result=_game.TryPostAlchemistGuard();break;
                 case PilotFjordGuestStage.Guarded:result=_game.TryHearAlchemistTransportClue();break;
-                default:return;
+                default:PerformSlateAction(_slateQueued);return;
             }
             SetCanonicalMessage(result.Text);
             if(result.Accepted)SaveCharacter();
