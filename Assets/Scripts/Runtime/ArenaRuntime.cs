@@ -1662,6 +1662,15 @@ namespace AreArpg.UnityClient
         {
             // Each step of the frame is contained by its own circuit breaker (FrameStepBreaker.cs, open beta 2026-12-16).
             if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); RescaleWorldIfResized(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
+            _stepTicksThisFrame = 0;
+            bool arenaFrame = UpdateNativeFrame();
+            // One sample per Update, including frames owned by an expedition or a parked route.
+            if (StepClosed(FrameStep.Performance)) try { UpdatePerformanceProbes(arenaFrame); StepOk(FrameStep.Performance); } catch (Exception e) { StepFailed(FrameStep.Performance, e); }
+        }
+
+        /// <returns>True when the ordinary arena step and entity counters apply.</returns>
+        private bool UpdateNativeFrame()
+        {
             if (_storageFault)
             {
                 if (_resourceHudCanvas != null) _resourceHudCanvas.enabled = false;
@@ -1669,16 +1678,16 @@ namespace AreArpg.UnityClient
                 // The expedition parked the village canvas. Show only its storage-fault panel:
                 // UpdateHud already disables the actual village gameplay and defeat controls.
                 if (_resourceLand != null && _hudCanvas != null) _hudCanvas.enabled = true;
-                return;
+                return false;
             }
             // The Wildwood runs its whole frame here; a failing or resting Wildwood holds still instead of throwing each frame,
             // and the arena path never runs in its place (review of #432).
             if (StepClosed(FrameStep.ResourceLand))
             {
-                try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return; }
-                catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return; }
+                try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return false; }
+                catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return false; }
             }
-            else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return;
+            else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return false;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
             if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
             else HaltMoveInput();
@@ -1882,6 +1891,7 @@ namespace AreArpg.UnityClient
             if (StepClosed(FrameStep.SerachVoice)) try { UpdateSerachVoice(); StepOk(FrameStep.SerachVoice); } catch (Exception e) { StepFailed(FrameStep.SerachVoice, e); }
             if (StepClosed(FrameStep.Hud)) try { UpdateHud(); StepOk(FrameStep.Hud); } catch (Exception e) { StepFailed(FrameStep.Hud, e); }
             if (StepClosed(FrameStep.Menu)) try { UpdateMenu(); StepOk(FrameStep.Menu); } catch (Exception e) { StepFailed(FrameStep.Menu, e); }
+            return true;
         }
 
         /// <summary>Project actual game state as visuals; never create a second stock owner.</summary>
@@ -1901,7 +1911,6 @@ namespace AreArpg.UnityClient
             UpdateTotenhainWatch();
             UpdateSerachEmbers();
             UpdateMemorySnapshots();
-            UpdatePerformanceProbes();
             ReportFullyDrawnWhenPlayable();
             UpdateOrselFigure();
             UpdateCombatFeel();

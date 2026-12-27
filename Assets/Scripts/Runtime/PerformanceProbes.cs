@@ -70,19 +70,23 @@ namespace AreArpg.UnityClient
             }
         }
 
-        private void UpdatePerformanceProbes()
+        private void UpdatePerformanceProbes(bool arenaFrame)
         {
-            double stepMs = _stepTicksThisFrame * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            CoreStepCounter.Value = (long)(_stepTicksThisFrame * (1e9 / System.Diagnostics.Stopwatch.Frequency));
-            _stepTicksThisFrame = 0;
             if (_game == null) return;
-            int enemies = 0;
-            foreach (var monster in _game.Monsters) if (!monster.IsDead) enemies++;
-            EnemyCounter.Value = enemies;
-            LootCounter.Value = _game.GroundLoot.Count;
+            double? stepMs = null;
+            int enemies = 0, loot = 0;
+            if (arenaFrame)
+            {
+                stepMs = _stepTicksThisFrame * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                CoreStepCounter.Value = (long)(_stepTicksThisFrame * (1e9 / System.Diagnostics.Stopwatch.Frequency));
+                foreach (var monster in _game.Monsters) if (!monster.IsDead) enemies++;
+                loot = _game.GroundLoot.Count;
+                EnemyCounter.Value = enemies;
+                LootCounter.Value = loot;
+            }
             if (!PerformanceLogOn) return;
             if (_performanceLog == null) _performanceLog = gameObject.AddComponent<PerformanceLog>();
-            _performanceLog.Sample(_game.ChapterName, stepMs, enemies, _game.GroundLoot.Count);
+            _performanceLog.SampleRuntime(_storageFault ? null : _game, stepMs, enemies, loot);
         }
     }
 }

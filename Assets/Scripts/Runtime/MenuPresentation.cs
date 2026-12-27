@@ -743,7 +743,7 @@ namespace AreArpg.UnityClient
             help.text = Application.isMobilePlatform
                 ? UiText.T("<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen")
                 : UiText.T("<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen");
-            FitMenuText("HelpViewport", new Rect(16f, 140f, colW - 32f, size.y - 244f), 0f, help);
+            FitMenuText("HelpViewport", new Rect(16f, 140f, colW - 32f, size.y - 296f), 0f, help);
         }
 
         /// <summary>Switches menus, buttons and hints between German and English; the HUD rebuilds on its next update.</summary>
@@ -756,6 +756,14 @@ namespace AreArpg.UnityClient
         /// <summary>Issue #337: share, copy or clear the kept errors. Buttons as tall as the other menu buttons.</summary>
         private void BuildFehlerberichtRow(Transform view, float colW, float height)
         {
+            string build = CurrentBuildIdentity();
+            string title = UiText.English ? "Copy build ID" : "Build-ID kopieren";
+            AshenUiTheme.MenuButton("BuildIDKopieren", view, new Rect(16f, height - 148f, colW - 32f, 44f),
+                title + "  ·  " + build, () =>
+                {
+                    GUIUtility.systemCopyBuffer = build;
+                    SetMessage(() => UiText.English ? "Build ID copied." : "Build-ID kopiert.");
+                }, fontSize: 13);
             var status = AshenUiTheme.Label("FehlerberichtStatus", view, 13, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
             AshenUiTheme.Place(status.rectTransform, new Rect(16f, height - 96f, colW - 32f, 28f));
             int count = Fehler.Count;
