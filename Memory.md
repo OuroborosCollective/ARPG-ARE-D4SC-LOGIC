@@ -4446,6 +4446,8 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 
 - 2026-12-26 [#881 · PR #893, QA-Teilpaket] Privates Quellmanifest und APK-Stamp an dieselben gelesenen Bytes gebunden. Ausgabeort bis zur Bestätigung geprüft, doppelte ZIP64-Größen abgeglichen. Lokal je 32 Identitäts- und 31 APK-Tests auf Python 3.10–3.12 sowie 37.432 Core-Prüfungen bestanden. [Handoff](docs/evidence/quality-sky-20261116/logbook-handoff.md#build-identity-881-20261226). Builder und Geräteabnahme bleiben offen.
 
+- 2026-12-27 [#881 · Lokale Unity-Pakete] Die Eingangsprüfung bindet ein ausdrücklich gewähltes lokales Paket an Manifest, Lockdatei und Paketinhalt. Der erste reale Durchlauf scheiterte am externen Editorpaket. Mit Bindung wurden 44.672 Eingaben zweimal gelesen. Je 118 Vorprüfungen in drei Python-Versionen bestanden. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#lokale-pakete-881).
+
 - 2026-12-27 [#881 · Leistungsdiagnose] Der Neuro-Wächter formatiert nur auffällige Werte und verwendet gleichbleibende Meldungen erneut. In Unity verursachten 1.200 unauffällige Beobachtungspaare zuvor 8.400 zusätzliche Zuweisungen, danach keine. Vier PlayMode-Fälle und 37.776 Core-Prüfungen bestanden. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#watcher-881-20261227).
 
 - 2026-12-26 [#881 · Paketprüfung] Die Build-Prüfung liest zusätzlich AAB und Windows-ZIP und weist mehrdeutige Kennungen schon vor dem Build ab. Sieben kollidierende Eingaben wurden zuvor akzeptiert. Auf Basis `ee748d7c` je 114 Vorprüfungen unter Python 3.10–3.12 und 37.432 lokale Core-Prüfungen bestanden. [Prüfgrenzen und Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#player-receipts-881-20261226).

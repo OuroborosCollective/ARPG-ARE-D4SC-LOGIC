@@ -3,7 +3,10 @@
 
 Capture, verify and stamp hash actual checkout bytes under Assets, Packages
 and ProjectSettings (including .meta), not Unity's later package cache or
-effective build projection. Capture on a stable checkout before injecting
+effective build projection. Opt in to an exact local folder with --bind-package
+NAME /absolute/directory. Only a matching direct dependency from both manifest
+and lock can be bound. Its files appear under logical Packages/NAME paths.
+Capture on a stable checkout before injecting
 generated stamp/signing settings; recheck the same inputs to detect drift.
 After the build and removal of generated stamps, the verification commands check the
 artifact's exact stamp and ZIP digest against the verified source manifest.
@@ -110,17 +113,40 @@ def metadata_identity(info):
             info.st_mtime_ns, info.st_ctime_ns)
 
 
-def inventory(project):
+def package_bindings(project, requested, outputs):
+    """Only operator-selected roots, never paths inferred from the source tree."""
+    roots = {}
+    for name, value in requested:
+        folder = Path(value)
+        if (not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name) or name in roots or
+                not folder.is_absolute() or value != str(folder) or
+                any(c in value for c in ("\\", "?", "#", "%", ":")) or
+                any(ord(c) < 32 or ord(c) == 127 for c in value) or
+                not folder.is_dir() or folder.resolve(strict=True) != folder):
+            raise ValueError("invalid or duplicate local package binding")
+        for other in (project, *roots.values()):
+            if folder.is_relative_to(other) or other.is_relative_to(folder):
+                raise ValueError("overlapping local package roots")
+        for target in outputs:
+            if target is not None and target.parent.resolve(strict=True).is_relative_to(folder):
+                raise ValueError("receipt output inside a local package")
+        roots[name] = folder
+    return roots
+
+
+def inventory(project, bindings=None):
     files = {}
     seen = {}
     folders = set()
 
-    def walk(directory):
+    def walk(directory, prefix, external=False):
         if directory.is_symlink() or not directory.is_dir():
             raise ValueError(f"missing or symbolic link input root/directory: {directory.name}")
         with os.scandir(directory) as entries:
             for entry in entries:
-                rel = validate_relative(Path(entry.path).relative_to(project).as_posix())
+                rel = validate_relative(prefix + "/" + entry.name)
+                if external and entry.name.startswith("."):
+                    raise ValueError("hidden local package input")
                 reject_secret(rel)
                 key = path_key(rel)
                 if key in seen and seen[key] != rel:
@@ -135,14 +161,19 @@ def inventory(project):
                                "assets/streamingassets/are/buildidentity.json"):
                         raise ValueError(f"generated build stamp already present: {rel}")
                     folders.add(rel)
-                    walk(Path(entry.path))
+                    walk(Path(entry.path), rel, external)
                 elif stat.S_ISREG(info.st_mode):
                     files[rel] = metadata_identity(info)
                 else:
                     raise ValueError(f"nonregular input: {rel}")
 
     for root in ROOTS:
-        walk(project / root)
+        walk(project / root, root)
+    for name, folder in (bindings or {}).items():
+        prefix = f"Packages/{name}"
+        if folder.resolve(strict=True) != folder or path_key(prefix) in seen:
+            raise ValueError("local package moved or shadowed by project content")
+        walk(folder, prefix, external=True)
     # A folder's importer sidecar is an ordinary hashed input. Only exempt it
     # after seeing the corresponding real directory, regardless of scan order.
     for rel in files:
@@ -183,9 +214,33 @@ UNITY_METADATA = ("Packages/manifest.json", "Packages/packages-lock.json",
                   "ProjectSettings/ProjectVersion.txt")
 
 
-def check_package_metadata(metadata, unity_version):
+def check_bound_packages(metadata, bindings):
+    manifest, lock = (json.loads(metadata[p].decode("utf-8-sig"), object_pairs_hook=unique_object)
+                      for p in UNITY_METADATA[:2])
+    if not all(isinstance(d, dict) and isinstance(d.get("dependencies"), dict) for d in (manifest, lock)):
+        raise ValueError("invalid Unity package metadata")
+    for name, folder in bindings.items():
+        descriptor = metadata.get(f"Packages/{name}/package.json")
+        entry = lock["dependencies"].get(name)
+        uri = "file:" + str(folder)
+        if (manifest["dependencies"].get(name) != uri or not isinstance(entry, dict) or
+                entry.get("source") != "local" or type(entry.get("depth")) is not int or
+                entry["depth"] != 0 or entry.get("version") != uri or not descriptor):
+            raise ValueError("local package binding must match manifest, direct lock and package.json")
+        data = json.loads(descriptor.decode("utf-8-sig"), object_pairs_hook=unique_object)
+        if not isinstance(data, dict) or data.get("name") != name:
+            raise ValueError("local package name mismatch")
+        deps = data.get("dependencies", {})
+        if (not isinstance(deps, dict) or deps != entry.get("dependencies", {}) or
+                any(not isinstance(v, str) or v.lower().startswith("file:") for v in deps.values())):
+            raise ValueError("local package dependencies differ or refer to another folder")
+
+
+def check_package_metadata(metadata, unity_version, bindings=None):
     if any(path not in metadata for path in UNITY_METADATA):
         raise ValueError("missing Unity package or project version metadata")
+    if bindings:
+        check_bound_packages(metadata, bindings)
     version_lines = re.findall(r"^m_EditorVersion:\s*(\S+)\s*$",
                                metadata[UNITY_METADATA[2]].decode("utf-8-sig"), re.MULTILINE)
     if version_lines != [unity_version]:
@@ -196,6 +251,9 @@ def check_package_metadata(metadata, unity_version):
         if not isinstance(data, dict) or not isinstance(data.get("dependencies"), dict):
             raise ValueError("invalid Unity package metadata")
         for name, value in data["dependencies"].items():
+            if bindings and name in bindings:
+                # The exact manifest and lock entries were checked together above.
+                continue
             if isinstance(value, str) and value.lower().startswith("file:"):
                 raise ValueError("local package dependency is outside the manifest contract")
             if not isinstance(value, dict):
@@ -215,7 +273,8 @@ def check_package_metadata(metadata, unity_version):
                 raise ValueError("local package dependency is outside the manifest contract")
 
 
-def snapshot(project, source_sha, package, version_code, platform, profile, unity_version, allow_local):
+def snapshot(project, source_sha, package, version_code, platform, profile, unity_version, allow_local,
+             bindings=None):
     project = project.resolve(strict=True)
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+", package):
         raise ValueError("invalid package identifier")
@@ -229,14 +288,22 @@ def snapshot(project, source_sha, package, version_code, platform, profile, unit
     for path in local:
         reject_secret(path)
     tracked = repository_identity(project, source_sha)
-    files = inventory(project)
-    missing = tracked - files.keys()
+    files = inventory(project, bindings)
+    external = {}
+    if bindings:
+        for path in files:
+            parts = path.split("/", 2)
+            if parts[0] == "Packages" and parts[1] in bindings:
+                external[path] = bindings[parts[1]] / parts[2]
+    # External bytes may never substitute for a missing Git input.
+    physical = files.keys() - external.keys()
+    missing = tracked - physical
     if missing:
         raise ValueError(f"missing tracked input: {min(missing)}")
     for path in local:
-        if path not in files and not any(p.startswith(path + "/") for p in files):
+        if path not in physical and not any(p.startswith(path + "/") for p in physical):
             raise ValueError(f"permitted local input path missing: {path}")
-    for path in files:
+    for path in physical:
         if path not in tracked and not any(path == p or path.startswith(p + "/") for p in local):
             raise ValueError(f"unpermitted local input: {path}")
     # Decode the exact bytes that supplied each manifest digest, including embedded packages.
@@ -245,13 +312,15 @@ def snapshot(project, source_sha, package, version_code, platform, profile, unit
     for path in sorted(files):
         if path in UNITY_METADATA or re.fullmatch(r"Packages/[^/]+/package\.json", path):
             metadata[path] = bytearray()
-        digest = hash_file(project / path, files[path], metadata.get(path))
-        rows.append({"path": path, "origin": "tracked" if path in tracked else "local",
+        digest = hash_file(external.get(path, project / path), files[path], metadata.get(path))
+        origin = "tracked" if path in tracked else "local"
+        rows.append({"path": path, "origin": "local-package" if path in external else origin,
                      "size_bytes": files[path][3], "sha256": digest})
-    check_package_metadata(metadata, unity_version)
-    if inventory(project) != files or repository_identity(project, source_sha) != tracked:
+    check_package_metadata(metadata, unity_version, bindings)
+    if inventory(project, bindings) != files or repository_identity(project, source_sha) != tracked:
         raise ValueError("Unity inputs or Git index changed during capture")
-    return {"schema": SCHEMA, "scope": "unity-project-source-roots",
+    return {"schema": "are.arpg.build-input-manifest.v2" if bindings else SCHEMA,
+            "scope": "unity-project-source-roots-and-local-packages" if bindings else "unity-project-source-roots",
             "source_commit_sha": source_sha, "package": package,
             "version_code": version_code, "platform": platform, "profile": profile,
             "unity_editor_version": unity_version, "input_roots": list(ROOTS),
@@ -482,6 +551,8 @@ def main(argv=None):
     parser.add_argument("--profile", required=True)
     parser.add_argument("--unity-version", required=True)
     parser.add_argument("--allow-local", action="append", default=[])
+    parser.add_argument("--bind-package", action="append", nargs=2, default=[], metavar=("NAME", "DIR"),
+                        help="Bind a direct file: dependency to this exact private absolute folder.")
     parser.add_argument("--manifest", type=Path, required=True,
                         help="Private receipt outside the Unity input roots; capture never overwrites.")
     parser.add_argument("--artifact", type=Path, help="APK, Play bundle or Windows player ZIP to inspect.")
@@ -491,6 +562,7 @@ def main(argv=None):
     try:
         with ExitStack() as receipts:
             project = args.project.resolve(strict=True)
+            bindings = package_bindings(project, args.bind_package, (args.manifest, args.artifact_receipt))
             target = receipts.enter_context(receipt_path(args.manifest, project))
             if args.command in PLAYER_COMMANDS:
                 if args.artifact is None or args.artifact_receipt is None:
@@ -503,7 +575,7 @@ def main(argv=None):
             if args.command == "capture" and receipt_exists(target):
                 raise ValueError("manifest already exists; choose a fresh path")
             data = snapshot(project, args.source_sha, args.package, args.version_code,
-                            args.platform, args.profile, args.unity_version, args.allow_local)
+                            args.platform, args.profile, args.unity_version, args.allow_local, bindings)
             payload = canonical_bytes(data)
             digest = hashlib.sha256(payload).hexdigest()
             if args.command == "capture":
