@@ -55,6 +55,7 @@ namespace AreArpg.UnityClient
             _resourceStaminaFill=FilledBar("ExpeditionStaminaFill",staminaBack.transform,new Color(.62f,.78f,.30f,1f),2f);
             _resourceStaminaLabel=ResourceHudLabel("ExpeditionStamina",staminaBack.transform,new Rect(0,0,w,23),13,TextAnchor.MiddleCenter);
 
+            BuildSlateRadar(layout);
             var tracker=AshenUiTheme.Frame("ExpeditionTracker",_resourceHudRoot,layout.QuestTrackerRect);
             float q=layout.QuestTrackerRect.width-18;
             _resourceRouteLabel=ResourceHudLabel("ExpeditionRoute",tracker.transform,new Rect(9,4,q,43),13,TextAnchor.UpperLeft);
@@ -94,7 +95,8 @@ namespace AreArpg.UnityClient
             _resourceHpLabel.text=UiText.T("Leben")+" "+hp+"/"+maxHp;
             _resourceStaminaLabel.text=UiText.T("Ausdauer")+" "+stamina+"/"+AreArpg.Core.CombatV2Rules.StaminaMax;
             _resourceRouteLabel.text=ResourceRouteText();
-            _resourceCombatLabel.text=ResourceCombatText();
+            UpdateSlateRadar();
+            _resourceCombatLabel.text=PilotCliffActive ? (_slateNotice?.Invoke() ?? "") : ResourceCombatText();
             bool engaged=_resourceLand.ActiveEncounterIndex>=0;
             _resourceStrikeFace.color=_resourceDodgeFace.color=engaged?Color.white:new Color(.46f,.46f,.46f,.8f);
             Vector2 origin=_resourceTouch.IsCaptured?_resourceTouch.Origin:layout.MoveRect.center;
@@ -112,4 +114,3 @@ namespace AreArpg.UnityClient
         }
     }
 }
-

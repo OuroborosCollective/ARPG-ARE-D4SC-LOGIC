@@ -340,6 +340,7 @@ namespace AreArpg.Core
         {
             target = HealTargetKind.None; index = -1;
             if (GameOver) return "Besiegt";
+            if (Progression.PilgrimWalk.HasValue) return "Noch mitten in einer Bewegung";
             if (!Progression.Healing.Learned) return "Wundschluss ist noch nicht erlernt";
             if (!CombatV2) return "Wundschluss gibt es nur im neuen Kampfsystem";
             if (ActionKind != CombatActionKind.None && ActionKind != CombatActionKind.Guard) return "Noch mitten in einer Bewegung";

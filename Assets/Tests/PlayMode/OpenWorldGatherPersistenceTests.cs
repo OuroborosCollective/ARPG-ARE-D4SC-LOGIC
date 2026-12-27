@@ -29,8 +29,10 @@ namespace AreArpg.PlayMode.Tests
         // request. Supply only the actual keyboard edge through PlayerDevice.
         sealed class HarvestKey878 : IPlayerDevice
         {
-            public bool GetKey(KeyCode key) => key == KeyCode.E;
-            public bool GetKeyDown(KeyCode key) => key == KeyCode.E;
+            readonly KeyCode action;
+            public HarvestKey878(KeyCode action = KeyCode.E) { this.action = action; }
+            public bool GetKey(KeyCode key) => key == action;
+            public bool GetKeyDown(KeyCode key) => key == action;
             public bool GetMouseButton(int button) => false;
             public bool GetMouseButtonDown(int button) => false;
             public Vector3 MousePosition => Vector3.zero;
@@ -72,6 +74,23 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             phone.Commit();
             yield return null;
+            // The nearest bush can be inside an encounter in an older map.
+            // Use the ordinary Space binding while still at that spot. Never
+            // bypass the encounter lock or alter the saved harvest counts.
+            int encounter = Land.ActiveEncounterIndex;
+            int attempts = 0;
+            while (Land.ActiveEncounterIndex >= 0 && attempts < 110)
+            {
+                Assert.AreEqual(target, Land.NearGatherSpot);
+                PlayerDevice.Scripted = new HarvestKey878(KeyCode.Space);
+                try { yield return null; }
+                finally { PlayerDevice.Scripted = phone; }
+                yield return null;
+                attempts++;
+                Assert.IsTrue(Land != null && !Busy && !Game.GameOver && !Read<bool>("_storageFault"));
+                Assert.AreEqual(0, Land.GatherSpotUses(target));
+            }
+            TestContext.WriteLine($"Before harvest encounter={encounter} attack inputs={attempts} spot={target}");
             Assert.AreEqual(target, Land.NearGatherSpot);
             Assert.AreEqual(-1, Land.ActiveEncounterIndex);
             Assert.IsTrue(Land.GatherSpotAvailable(target));

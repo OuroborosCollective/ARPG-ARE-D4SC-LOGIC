@@ -319,6 +319,98 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(Game.Progression.SaveString(), restored.SaveString());
         }
 
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Issue878WestboundBridgeKeepsTheWildwoodSkyOnScreen()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            yield return Until(() => Busy || Land != null, "East to Wildwood", 180);
+            runtime.ScriptMove((0, 0));
+            yield return Until(() => !Busy && Land != null, "Wildwood landing", 180);
+            Assert.IsTrue(Land.AtReturn && Land.AtBridgeAnchor);
+            var parked = Game.CurrentTick;
+            var forge = Game.Progression.Social.Forge.ProcessedTicks;
+            for (int i = 0; i < 36; i++) yield return null;
+            Assert.GreaterOrEqual(Land.SkyTicks, 30UL);
+            Assert.AreEqual(parked, Game.CurrentTick);
+            Assert.AreEqual(forge, Game.Progression.Social.Forge.ProcessedTicks);
+
+            float Phase()
+            {
+                var sky = RenderSettings.skybox;
+                Assert.IsNotNull(sky, "The outdoor sky must still be bound");
+                Assert.IsTrue(sky.HasProperty("_CloudPhase"));
+                return sky.GetFloat("_CloudPhase");
+            }
+
+            ulong live = WorldSkyClock.CurrentLunarTicks(Game);
+            float last = Phase();
+            float rad = 2f * Mathf.PI / WorldSkyClock.TicksPerDay;
+            Assert.AreEqual(WorldSkyClock.PhaseTicks(live) * rad, last, .001f);
+            runtime.ScriptMove((-10000, 0));
+            float worst = 0f;
+            for (int frame = 0; frame < 360 && (Busy || !Bridge.HasValue); frame++)
+            {
+                yield return null;
+                Assert.IsFalse(Read<bool>("_storageFault") || Game.GameOver);
+                float next = Phase();
+                worst = Mathf.Max(worst, Mathf.Abs(Mathf.DeltaAngle(last * Mathf.Rad2Deg, next * Mathf.Rad2Deg)) * Mathf.Deg2Rad / rad);
+                last = next;
+            }
+            runtime.ScriptMove((0, 0));
+            Assert.IsFalse(Busy);
+            Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+            CheckPose(OpenWorldPilotProjection.Space.BridgeTransit);
+            Assert.AreEqual(parked, Game.CurrentTick);
+            Assert.AreEqual(forge, Game.Progression.Social.Forge.ProcessedTicks);
+            TestContext.WriteLine($"DUSK878 before={live} after={WorldSkyClock.CurrentLunarTicks(Game)} apparentStep={worst}");
+            Assert.LessOrEqual(worst, 1.05f, "The sky jumped back on the return to the village bridge");
+            yield return Reopen();
+            Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+            Assert.AreEqual(last, Phase(), .001f, "A cold restart changed the visible sky over the bridge");
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Issue878WildwoodNightCannotSetTheParkedImmergruenCurfew()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            yield return Until(() => Busy || Land != null, "East to Wildwood", 180);
+            runtime.ScriptMove((0, 0));
+            yield return Until(() => !Busy && Land != null, "Wildwood landing", 180);
+            Assert.IsTrue(Land.AtReturn && Land.AtBridgeAnchor);
+            ulong forge = Game.Progression.Social.Forge.ProcessedTicks;
+            ulong parked = Game.CurrentTick;
+            Assert.IsFalse(Game.Progression.Journey.CityLicence);
+            Assert.Less(forge, 1000UL, "Expected the fresh courtyard calendar");
+            Assert.IsTrue(Game.CityGateOpen && !Game.ImmergruenNight);
+            Assert.AreEqual(0UL, Game.SkyDay);
+            // Advance only the real Wildwood clock across midnight and a day boundary.
+            // Every advance uses the same Core path as an idle expedition update.
+            for (ulong i = 0; i < WorldSkyClock.TicksPerDay * 2 && WorldSkyClock.CurrentLunarTicks(Game) != 19200UL; i++)
+                Land.AdvanceSkyTick();
+            Assert.AreEqual(19200UL, WorldSkyClock.CurrentLunarTicks(Game));
+            yield return null;
+            ulong moon = WorldSkyClock.CurrentLunarTicks(Game);
+            Assert.IsTrue(OpenWorldPilotGates.BlackCityTimeAllowsTravel(moon, false));
+            bool night = Game.ImmergruenNight, gate = Game.CityGateOpen;
+            ulong day = Game.SkyDay;
+            runtime.ScriptMove((-10000, 0));
+            yield return Until(() => !Busy && Bridge.HasValue, "Return onto the bridge", 180);
+            runtime.ScriptMove((0, 0));
+            Assert.IsTrue(Bridge.Value.Returning);
+            Assert.AreEqual(parked, Game.CurrentTick);
+            Assert.AreEqual(forge, Game.Progression.Social.Forge.ProcessedTicks);
+            TestContext.WriteLine($"CURFEW878 forge={forge} moon={moon} day={day}->{Game.SkyDay} night={night}->{Game.ImmergruenNight} gate={gate}->{Game.CityGateOpen}");
+            Assert.AreEqual(gate, Game.CityGateOpen, "The distant city gate flipped at the Wildwood exit");
+            Assert.AreEqual(night, Game.ImmergruenNight);
+            Assert.AreEqual(day, Game.SkyDay);
+            Assert.IsTrue(gate && !night && day == 0UL);
+            yield return Reopen();
+            Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning && Game.CityGateOpen && !Game.ImmergruenNight);
+            Assert.AreEqual(0UL, Game.SkyDay);
+        }
+
         [UnityTest, Timeout(900000)]
         public IEnumerator WalkOutAndBackAcrossBothSeamsWithColdRestarts()
         {

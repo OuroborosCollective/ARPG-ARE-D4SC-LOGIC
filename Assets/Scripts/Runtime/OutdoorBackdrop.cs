@@ -15,6 +15,7 @@ namespace AreArpg.UnityClient
         private Material _land, _sky;
         private MeshRenderer _skyRenderer;
         private bool _groundTextured;
+        private bool _villageRoad, _ashRoad;
         private Light _sun;
         private Color _groundColor = Color.white;
 
@@ -72,8 +73,21 @@ namespace AreArpg.UnityClient
             return root.transform;
         }
 
-        private void Build(int act)
+        // The neighbouring road contributes its forward slopes only. The
+        // current area keeps the sky, distant horizon, rocks and near floor.
+        internal static void BuildRoadApproach(Transform owner)
         {
+            var slopes = new GameObject("Road northern slopes");
+            slopes.transform.SetParent(owner, false);
+            slopes.AddComponent<OutdoorBackdrop>().Build(3, true);
+        }
+
+        private bool _approach;
+        private void Build(int act, bool approach = false)
+        {
+            _approach = approach;
+            _ashRoad = act == 3 && OpenWorldPilotActivation.Active;
+            _villageRoad = act == 2 && OpenWorldPilotActivation.Active;
             var shader = Resources.Load<Shader>("AshenBackdrop");
             _land = new Material(shader) { name = "Ashen distant landscape", renderQueue = 2000 };
             _land.SetFloat("_FogStrength", 0);
@@ -96,9 +110,6 @@ namespace AreArpg.UnityClient
                     _land.SetFloat("_GlowStrength", Mathf.Min(4f, ground.GetColor("_EmissionColor").maxColorComponent));
                 }
             }
-            _sky = new Material(shader) { name = "Ashen overcast sky", renderQueue = 1000 };
-            _sky.SetFloat("_ZWrite", 0); _sky.SetFloat("_FogStrength", 0);
-
             // Ash-grey land to the horizon (owner direction 2026-11-20: an ash world, not green meadows).
             // Pale like the ash snow underfoot and cooler towards the horizon, where the land meets the sky.
             var soil = new Color(.43f, .43f, .44f);
@@ -107,6 +118,10 @@ namespace AreArpg.UnityClient
             var far = new Color(.30f, .32f, .35f);
             AddBand("Outdoor_GroundSkirt", 0, 1, soil, near, act);
             AddBand("Outdoor_NearRidge", 1, 2, near, middle, act);
+            if (approach) return;
+            _sky = new Material(shader) { name = "Ashen overcast sky", renderQueue = 1000 };
+            _sky.SetFloat("_ZWrite", 0); _sky.SetFloat("_FogStrength", 0);
+
             AddBand("Outdoor_FarRidge", 2, 3, middle, far, act);
             AddBand("Outdoor_OuterSlope", 3, 4, far, far, act);
             AddSky();
@@ -137,7 +152,7 @@ namespace AreArpg.UnityClient
             }
         }
 
-        private static Vector3 RingPoint(int ring, float angle, int act)
+        private Vector3 RingPoint(int ring, float angle, int act)
         {
             float x = Mathf.Sin(angle), z = Mathf.Cos(angle);
             if (ring == 0)
@@ -150,6 +165,23 @@ namespace AreArpg.UnityClient
             float radiusOut = ring == 1 ? 57 : ring == 2 ? 110 : ring == 3 ? 185 : 235;
             float height = ring == 1 ? .2f + 2 * wave * Mathf.Abs(x) :
                 ring == 2 ? 2 + 6 * wave : ring == 3 ? 5 + 12 * wave : 2;
+            // Continue the inner skirt below the joined street. Shared
+            // endpoints on adjacent strips must get exactly the same height.
+            if ((_villageRoad || _ashRoad) && z > 0f && ring <= 2)
+            {
+                float bank = Mathf.InverseLerp(12f, 30f, Mathf.Abs(x * radiusOut));
+                height = Mathf.SmoothStep(-.13f, height, bank);
+            }
+            // The courtyard lies below the village skirt. Lower its centre
+            // under the ash sheet, fading back into the original embankment.
+            // Ring 0 is shared with the playable village and stays unchanged.
+            if (_villageRoad && z < 0f && ring <= 2)
+            {
+                float bank = Mathf.InverseLerp(12f, 30f, Mathf.Abs(x * radiusOut));
+                float underCourt = AreArpg.Core.OpenWorldPilotProjection.CourtOffsetYmm * .001f - .5f;
+                // The path crosses the inner strip roughly halfway out.
+                height = Mathf.SmoothStep(2f * underCourt, height, bank);
+            }
             return new Vector3(x * radiusOut, height, z * radiusOut);
         }
 
@@ -164,10 +196,33 @@ namespace AreArpg.UnityClient
                 vertices[i * 2 + 1] = RingPoint(outer, angle, act);
                 colors[i * 2] = innerColor; colors[i * 2 + 1] = outerColor;
             }
-            var renderer = AddMesh(label, vertices, colors, StripTriangles(Segments), _land);
+            var triangles = StripTriangles(Segments);
+            // The forward bank belongs to the through road. A streamed plate
+            // may replace the distant skyline, but not this shared piece of ground.
+            bool roadBank = _ashRoad && inner == 1;
+            if (_approach || roadBank)
+            {
+                // Both quarter turns abut the east/west diameter. Render
+                // the same two north-facing arc segments as on the live road.
+                const int quarter = Segments / 4 * 6;
+                if (roadBank && !_approach)
+                {
+                    // Keep the original reverse slope as a fallback if the plate is absent.
+                    // Only retain the southern half so culling is based on its real bounds.
+                    var back = new Vector3[Segments + 2];
+                    var tint = new Color[back.Length];
+                    System.Array.Copy(vertices, Segments / 2, back, 0, back.Length);
+                    System.Array.Copy(colors, Segments / 2, tint, 0, back.Length);
+                    _distantRidges.Add(AddMesh("Outdoor_ReverseSlope", back, tint,
+                        StripTriangles(Segments / 2), _land));
+                }
+                System.Array.Copy(triangles, 3 * quarter, triangles, quarter, quarter);
+                System.Array.Resize(ref triangles, 2 * quarter);
+            }
+            var renderer = AddMesh(label, vertices, colors, triangles, _land);
             // The first strip continues the floor at the playable edge. The authored horizon
             // substitutes only the three distant generic slopes beyond it.
-            if (inner > 0) _distantRidges.Add(renderer);
+            if (inner > 0 && !roadBank) _distantRidges.Add(renderer);
         }
 
         private static int[] StripTriangles(int segments)

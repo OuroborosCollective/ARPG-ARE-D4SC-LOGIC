@@ -26,6 +26,7 @@ namespace AreArpg.PlayMode.Tests
 
         public readonly ScriptedPhone Phone = new ScriptedPhone();
         public readonly List<string> Trail = new List<string>();
+        internal System.Action<string> FrameTrace878;
         public int Frames { get; private set; }
         public int Deaths { get; private set; }
         public int StoryTaps { get; private set; }
@@ -79,7 +80,9 @@ namespace AreArpg.PlayMode.Tests
         {
             if (Phone.StickDown && !StickCaptured && Frames > 0) Phone.ForgetStick(); // the game let go of the finger
             Phone.Commit();
+            FrameTrace878?.Invoke("commit");
             yield return null;
+            FrameTrace878?.Invoke("next");
             Frames++;
             if (Frames > _frameBudget) Assert.Fail("The run took longer than " + _frameBudget + " frames: " + Describe());
         }
@@ -134,6 +137,22 @@ namespace AreArpg.PlayMode.Tests
                 if (Interrupted()) { path = null; yield return Frame(); world = Game; continue; }
                 var g = Game;
                 if (!ReferenceEquals(g, world) || (stop != null && stop())) { Phone.Stick(Layout, null); yield break; }
+                // The native district stays parked at the door until the whole
+                // path has been walked. Keep using the real movement finger.
+                if (g.Progression.PilgrimWalk is OpenWorldPilotPilgrimWalk walk)
+                {
+                    if (Frames - progressAt > 25) Assert.Fail(what + ": no progress on the pilgrim path: " + Describe());
+                    Steer(walk.FromCourt ? -10000 : 0, walk.FromCourt ? 0 : -10000);
+                    yield return Frame();
+                    if (Game.Progression.PilgrimWalk is OpenWorldPilotPilgrimWalk after)
+                    {
+                        Assert.AreEqual(walk.FromCourt, after.FromCourt);
+                        long step = after.DistanceMm - walk.DistanceMm;
+                        Assert.That(step, Is.InRange(0L, ArenaSimulation.PlayerSpeedMmPerTick), what);
+                        if (step > 0) progressAt = Frames;
+                    }
+                    continue;
+                }
                 Vector2Int target = goal();
                 long dx = target.x - g.PlayerXmm, dz = target.y - g.PlayerZmm, d2 = dx * dx + dz * dz;
                 if (d2 <= reachMm * reachMm)
@@ -167,7 +186,8 @@ namespace AreArpg.PlayMode.Tests
         {
             if (worldX == 0 && worldZ == 0) { Phone.Stick(Layout, null); return; }
             var rig = Read<ArenaCameraRig>("_cameraRig");
-            float yaw = rig != null ? rig.Yaw * Mathf.Deg2Rad : 0f, cos = Mathf.Cos(yaw), sin = Mathf.Sin(yaw);
+            float heading = rig == null ? 0f : Game.Progression.PilgrimWalk.HasValue ? rig.ViewYaw : rig.Yaw;
+            float yaw = heading * Mathf.Deg2Rad, cos = Mathf.Cos(yaw), sin = Mathf.Sin(yaw);
             // The game turns the stick by the camera yaw (HeroCameraPresentation.CameraRelativeMove); undo that turn.
             float x = worldX * cos - worldZ * sin, z = worldX * sin + worldZ * cos;
             Phone.Stick(Layout, new Vector2(x, z).normalized);

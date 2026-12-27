@@ -14,6 +14,7 @@ namespace AreArpg.UnityClient
         private OpenWorldPilotNorthSurface _pilotNorthSurface;
         private float _pilotNorthAccumulator;
         private bool _pilotNorthMoved,_pilotNorthSnap;
+        private bool _pilotNorthLandingPending;
         private long _pilotNorthLastX,_pilotNorthLastZ;
         private bool PilotNorthActive=>OpenWorldPilotRuntimeEnabled&&_game!=null&&
             (_game.Progression.PilotNorthTransit.HasValue||_game.Progression.PilotNorthVisit?.Returning==true);
@@ -144,6 +145,21 @@ namespace AreArpg.UnityClient
             }
             return true;
         }
+        // Scene completion can resume on either side of Update. Publish from the
+        // final busy poll, after it has checked whether the same contact survived.
+        // The next ordinary 100 ms tick consumes the next live stick sample.
+        private void PublishPilotNorthLanding()
+        {
+            _pilotNorthLandingPending=false;
+            _resourceBusy=false;
+            if(_resourceLand==null)
+            {
+                _resourceTouch.TransferTo(_movementTouch);
+                UpdateHud();
+            }
+            else RefreshResourceHud(CurrentHudLayout());
+        }
+
         private IEnumerator CommitPilotNorthStation()
         {
             var next=_game.TryPreparePilotNorthStation();
@@ -164,7 +180,6 @@ namespace AreArpg.UnityClient
             if(_hudCanvas!=null)_hudCanvas.enabled=_resourceHudWasEnabled;
             _camera.farClipPlane=_resourceFarPlane;if(_sun!=null)_sun.enabled=_resourceSunWasEnabled;
             InstallNewRunPresented(next,()=>UiText.T(next.Progression.PilotNorthVisit?.Spoke==OpenWorldPilotSpoke.South?"Rotwellen":"Aschenzoll"));
-            _resourceTouch.TransferTo(_movementTouch);
             // The harbour's local frame is +90 degrees relative to the exterior. Keep the same physical look and stick.
             if(south)_cameraRig?.RebaseHeading(90f);
             // Native station coordinates are the local floating origin of the global station;
@@ -173,7 +188,7 @@ namespace AreArpg.UnityClient
             _hero.position=new Vector3(hx,1.05f+GroundHeight(hx,hz)+WalkSurfaceHeight(hx,hz),hz);
             if(south)_hero.rotation=Quaternion.Euler(0,90,0)*heading;
             RefreshCameraOccluders();_cameraRig?.SnapToTarget();RefreshWorldSky();_regionFade=0;
-            _resourceBusy=false;UpdateHud();
+            _pilotNorthLandingPending=true;
         }
         private IEnumerator CommitPilotNorthWildwood()
         {
@@ -205,7 +220,9 @@ namespace AreArpg.UnityClient
                     InstallNewRunPresented(next,()=>UiText.T("Ressourcenland"));
                     ReleasePilotNorthSurface();_regionFade=0;
                     if(south){_cameraRig?.RebaseHeading(-90f);heading=Quaternion.Euler(0,-90,0)*heading;}
-                    CommitWildwoodEntryCore(layout,roots,true,preserveLiveHubTouch:true,liveHubHeading:heading);RefreshPilotWildwoodBackdrop();
+                    CommitWildwoodEntryCore(layout,roots,true,preserveLiveHubTouch:true,liveHubHeading:heading);
+                    RefreshPilotWildwoodBackdrop();
+                    if (!_storageFault) _pilotNorthLandingPending = true;
                 }
                 catch(Exception e){fault=e;}
                 if(fault!=null)
@@ -219,7 +236,7 @@ namespace AreArpg.UnityClient
                     yield return AbandonWildwoodEntry(layout,fault);
                 }
             }
-            finally { _resourceBusy=false; }
+            finally { _resourceBusy = _pilotNorthLandingPending; }
         }
     }
 }

@@ -115,8 +115,12 @@ namespace AreArpg.Core
         public bool AtReturn => Within(Xmm, Zmm, _spawnX, _spawnZ);
 
         public static bool CanDepart(ArenaSimulation game) =>
-            game != null && game.IsVillage && game.Progression.EntryAct == 2 && !game.Progression.ResourceLandRoute.HasValue && !game.Progression.OpenWorldPilotTransit.HasValue && game.InsidePlace == VillagePlace.None &&
+            game != null && game.IsVillage && game.Progression.EntryAct == 2 &&
+            (!game.Progression.Journey.Active || game.Progression.CanParkPilotJourney) &&
+            !game.Progression.ResourceLandRoute.HasValue && !game.Progression.OpenWorldPilotTransit.HasValue && game.InsidePlace == VillagePlace.None &&
             !game.GameOver && !game.LootOnGround && ValidVillageAnchor(game.PlayerXmm, game.PlayerZmm);
+
+        public static bool IsVillageGate(long x, long z) => ValidVillageAnchor(x, z);
 
         internal static bool ValidVillageAnchor(long x, long z) =>
             x >= EntranceXmm - PassageRadiusMm && x <= EntranceXmm + PassageRadiusMm &&
@@ -324,7 +328,7 @@ namespace AreArpg.Core
             game.ActiveResourceLand = this;
             BindPilotPacks();
             Remember();
-            PlanGathering();
+            PlanGathering(saved.HasValue);
             return true;
         }
 
@@ -366,6 +370,7 @@ namespace AreArpg.Core
         public bool AbandonToVillage()
         {
             if (_village == null) return false;
+            _village.Progression.SetPilotNorthTransit(null);
             _village.Progression.SetPilotCliffVisit(null);
             if (Fight != null) _village.ReturnFromWildwood(Fight.HeroHealth);
             Packs?.Release();
@@ -385,6 +390,7 @@ namespace AreArpg.Core
             var fight = game.Progression.WildwoodFight;
             if (fight != null) game.ReturnFromWildwood(fight.HeroHealth);
             game.Progression.PilotPacks?.Release();
+            game.Progression.SetPilotNorthTransit(null);
             game.Progression.SetPilotCliffVisit(null);
             game.Progression.WildwoodFight = null;
             game.Progression.ResourceLandRoute = null;
@@ -459,6 +465,24 @@ namespace AreArpg.Core
             if(_village?.Progression.PilotCliffVisit.HasValue==true)return;
             MoveEncounterPlayer(xbp, zbp, moveSpeedBp, false);
             StepEncounters(false, false);
+        }
+
+        public bool AtBridgeAnchor => Xmm == ReturnXmm && Zmm == ReturnZmm;
+
+        // Finish the actual walk on Wildwood ground before handing authority to the bridge.
+        // Round the divisor up so even a diagonal step cannot exceed the tick budget.
+        public bool StepToBridgeAnchor(long moveSpeedBp)
+        {
+            if (_village == null || !AtReturn || InMansion || ActiveEncounterIndex >= 0 ||
+                _village.GameOver || _village.LootOnGround || _village.Progression.PilotNorthTransit.HasValue ||
+                _village.Progression.PilotCliffVisit.HasValue || AtBridgeAnchor) return false;
+            long dx = ReturnXmm - Xmm, dz = ReturnZmm - Zmm;
+            long squared = dx * dx + dz * dz;
+            long speed = ArenaSimulation.PlayerSpeedMmPerTick * FixedMath.Clamp(moveSpeedBp, 0, 20000) / 10000L;
+            if (squared <= speed * speed) return TryStep(dx, dz);
+            long distance = FixedMath.IntegerSqrt(squared);
+            if (distance * distance < squared) distance++;
+            return TryStep(dx * speed / distance, dz * speed / distance);
         }
 
         public bool TryMove(long xbp, long zbp, long moveSpeedBp)

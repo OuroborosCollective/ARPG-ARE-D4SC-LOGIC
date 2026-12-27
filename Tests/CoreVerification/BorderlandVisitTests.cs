@@ -17,6 +17,7 @@ internal static class BorderlandVisitTests
         MansionSectionInsideRegionalSave(check, maps);
         WildwoodLayoutRejectsForeignBytes(check);
         FollowingAndWaiting(check, maps);
+        MillStreetReplay(check, maps);
         var start = HunterEncounterTests.Road();
         var old = start.Progression.SaveString();
         check(CharacterProgression.TryLoad(old, maps, out var profile) && profile.SaveString() == old, "regional-old-inner-byte-identical");
@@ -78,6 +79,97 @@ internal static class BorderlandVisitTests
                     CharacterProgression.TryLoad(roadReturn.Progression.SaveString(), maps, out _), "regional-return-passage-reloads");
             }
         }
+    }
+
+    // #878. Use the existing road fixture, then real input, passage gates and cold reads.
+    private static void MillStreetReplay(Action<bool, string> check, JourneyMapCatalog maps)
+    {
+        const ulong seed = 0xA11CE2026UL;
+        var p = CharacterProgression.CreateEntryProfile();
+        p.Social.EnableForge();
+        p.UseCombatV2();
+        p.DiscoverHungerClue();
+        p.TravelHunger(3, false);
+        var road = new ArenaSimulation(seed, p, BigInteger.One, LootCatalog.Version4, maps);
+        check(ArenaSimulation.TickMs == 100, "mill-street-fixed-tick");
+
+        void Walk(ArenaSimulation game, long x, long z)
+        {
+            for (int i = 0; i < 170; i++)
+            {
+                long dx = x - game.PlayerXmm, dz = z - game.PlayerZmm;
+                long length = Math.Max(Math.Abs(dx), Math.Abs(dz));
+                if (length <= 350) { game.SetMoveInput(0, 0); return; }
+                game.SetMoveInput(dx * 10000 / length, dz * 10000 / length);
+                game.Step();
+            }
+            throw new InvalidOperationException("Road walk blocked");
+        }
+        CharacterProgression Read(string raw)
+        {
+            if (!CharacterProgression.TryLoad(raw, maps, out var saved) || saved.SaveString() != raw)
+                throw new InvalidDataException("Street save changed on read");
+            return saved;
+        }
+        ArenaSimulation Resume(string raw)
+        {
+            var profile = Read(raw);
+            var cold = new ArenaSimulation(profile.HealthCheckpointSeedOr(seed), profile, BigInteger.One, LootCatalog.Version4, maps);
+            check(cold.ResumeHealthCheckpoint(), "mill-street-resume-health");
+            return cold;
+        }
+        ArenaSimulation Cross(ArenaSimulation source, int direction, int destination)
+        {
+            const long lane = 1200;
+            Walk(source, direction * lane, direction * 20000);
+            for (int i = 0; i < 12 && !source.AtAnyPassage; i++)
+            {
+                source.SetMoveInput(0, 10000 * direction);
+                source.Step();
+            }
+            source.SetMoveInput(0, 0);
+            string original = source.Progression.SaveString();
+            var next = source.TryTraversePassage();
+            check(next != null && !next.AtAnyPassage && next.Progression.EntryAct == destination &&
+                original == source.Progression.SaveString(), "mill-street-preserve-source-" + destination);
+            long offset = direction * OpenWorldPilotProjection.StreetSpacingMm;
+            check(Math.Abs(source.PlayerXmm) >= 800 && source.PlayerXmm == next.PlayerXmm &&
+                source.PlayerZmm == next.PlayerZmm + offset && source.PrevPlayerXmm == next.PrevPlayerXmm &&
+                source.PrevPlayerZmm == next.PrevPlayerZmm + offset, "mill-street-both-samples-" + destination);
+            var before = OpenWorldPilotProjection.Capture(source);
+            var after = OpenWorldPilotProjection.Capture(next);
+            check(before.HasWorldPose && after.HasWorldPose && before.WorldXmm == after.WorldXmm &&
+                before.WorldZmm == after.WorldZmm, "mill-street-world-pose-" + destination);
+            string raw = next.SaveHealthCheckpoint();
+            var cold = Resume(raw);
+            check(cold.ComputeWorldHash() == next.ComputeWorldHash(), "mill-street-cold-arrival-" + destination);
+            return cold;
+        }
+
+        Walk(road, ArenaSimulation.AshRoadBandageXmm, ArenaSimulation.AshRoadBandageZmm);
+        check(road.ActOnHunger(HungerAction.InspectTrail).Accepted, "mill-street-real-trail");
+        var mill = Cross(road, 1, 4);
+        var old = Read(mill.SaveHealthCheckpoint());
+        check(old.TryGetSection("street.step", out var previous), "mill-street-sample-present");
+        mill.SetMoveInput(10000, 0);
+        mill.Step();
+        string moved = mill.SaveHealthCheckpoint();
+        var active = Resume(moved);
+        check(active.ComputeWorldHash() == mill.ComputeWorldHash(), "mill-street-cold-motion");
+        // Explicit downgrade fixture: a reader unaware of the extension retained
+        // the earlier value while the rest of the archive advanced one real tick.
+        var priorReader = Read(moved);
+        priorReader.SetSection("street.step", previous);
+        var resumed = Resume(priorReader.SaveString());
+        check(!resumed.Progression.TryGetSection("street.step", out _) &&
+            resumed.Progression.Social.Forge.ProcessedTicks == mill.Progression.Social.Forge.ProcessedTicks &&
+            resumed.PlayerHealth == mill.PlayerHealth && resumed.Progression.HungerStage == 2,
+            "mill-street-expire-only-older-extension");
+        var bad = Read(moved);
+        bad.SetSection("street.step", "18446744073709551616:" + previous);
+        check(!CharacterProgression.TryLoad(bad.SaveString(), maps, out _), "mill-street-reject-malformed-counter");
+        var returned = Cross(active, -1, 3);
+        check(returned.Progression.Road.Started && returned.Progression.HungerStage == 2, "mill-street-hunter-preserved");
     }
 
     private static void MansionSectionInsideRegionalSave(Action<bool, string> check, JourneyMapCatalog maps)

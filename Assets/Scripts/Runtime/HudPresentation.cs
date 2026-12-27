@@ -71,6 +71,8 @@ namespace AreArpg.UnityClient
             _hudDots.Clear();
             ArenaHudLayout l = CurrentHudLayout();
             _hudCanvas.GetComponent<CanvasScaler>().scaleFactor = l.Scale;
+            // Measuring the first frame after a resize must use the new pixels per unit too.
+            _hudCanvas.scaleFactor = l.Scale;
             _hudRoot = AshenUiTheme.Node("SafeRoot", _hudCanvas.transform);
             float screenH = Mathf.Max(HudScreenHeight, 1f);
             _hudRoot.anchorMin = _hudRoot.anchorMax = new Vector2(0f, 1f);
@@ -118,6 +120,24 @@ namespace AreArpg.UnityClient
             return fill;
         }
 
+        // Fit using the label's own font, wrapping and canvas scale. Pick a logical size
+        // once per content/layout change so the layout and rendered pass use the same type.
+        private static void FitWrappedHudText(Text label)
+        {
+            var box = label.rectTransform.rect;
+            var settings = label.GetGenerationSettings(new Vector2(box.width, 0f));
+            settings.verticalOverflow = VerticalWrapMode.Overflow;
+            int size = label.resizeTextMaxSize;
+            while (size > label.resizeTextMinSize)
+            {
+                settings.fontSize = size;
+                if (label.cachedTextGeneratorForLayout.GetPreferredHeight(label.text, settings) <=
+                    box.height * label.pixelsPerUnit) break;
+                size--;
+            }
+            label.fontSize = size;
+        }
+
         private void BuildStatus(Transform g, ArenaHudLayout l)
         {
             AshenUiTheme.Frame("Status", g, l.StatusPanelRect);
@@ -131,7 +151,10 @@ namespace AreArpg.UnityClient
             AshenUiTheme.Place(lvTag.rectTransform, new Rect(0f, 14f, l.PortraitRect.width, 14f)); lvTag.text = UiText.T("STUFE");
 
             _hudChapter = AshenUiTheme.Label("Chapter", g, 15, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudChapter.rectTransform, new Rect(112f, 20f, l.StatusPanelRect.width - 104f, 24f));
+            // The complete court name occupies two lines. Keep them between the portrait and the health bar.
+            _hudChapter.resizeTextMinSize = 11;
+            _hudChapter.resizeTextMaxSize = 15;
+            AshenUiTheme.Place(_hudChapter.rectTransform, new Rect(112f, 13f, l.StatusPanelRect.width - 104f, 34f));
 
             var hpBack = AshenUiTheme.Image("HealthBack", g, AshenUiTheme.Bar, new Color(0.16f, 0.03f, 0.02f, 0.95f));
             AshenUiTheme.Place(hpBack.rectTransform, l.HealthBarRect);
@@ -154,10 +177,12 @@ namespace AreArpg.UnityClient
 
         private const float TrackerMessageHeight = 30f;
         private const float TrackerInset = 3f;
+        private Rect _courtTrackerExtension;
 
         private void BuildQuestTracker(Transform g, ArenaHudLayout l)
         {
             Rect q = l.QuestTrackerRect;
+            _courtTrackerExtension = default;
             var frame = AshenUiTheme.Frame("QuestTracker", g, q);
             frame.color = new Color(1f, 1f, 1f, 0.82f);
             var marker = AshenUiTheme.Label("Marker", frame.transform, 14, AshenUiTheme.Ember, TextAnchor.UpperLeft, FontStyle.Bold);
@@ -165,15 +190,14 @@ namespace AreArpg.UnityClient
             // The journal can also open in the court and kiln yard before act II.
             float right = _game != null && StoryJournalAvailable ? HungerToggleRect(l).xMin - q.x - 5f : q.width - 10f;
             _hudObjective = AshenUiTheme.Label("Objective", frame.transform, 13, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
-            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(22f, TrackerInset, right - 22f - TrackerInset, q.height - 2f * TrackerInset));
+            AshenUiTheme.Place(_hudObjective.rectTransform, new Rect(22f, TrackerInset, right - 22f, q.height - 2f * TrackerInset));
             _hudObjective.alignByGeometry = true;
             _hudObjective.lineSpacing = 0.94f;
-            _hudObjective.resizeTextForBestFit = true;
             _hudObjective.resizeTextMinSize = 11;
             _hudObjective.resizeTextMaxSize = 13;
             _hudMessage = AshenUiTheme.Label("Message", frame.transform, 11, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             _hudMessage.alignByGeometry = true;
-            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(12f, q.height - TrackerMessageHeight - TrackerInset, right - 12f, TrackerMessageHeight));
+            AshenUiTheme.Place(_hudMessage.rectTransform, new Rect(9f, q.height - TrackerMessageHeight - TrackerInset, right - 9f, TrackerMessageHeight));
         }
 
         private string MillClue => _game.Progression.EntryAct == 3 && _game.AtWorldPassage && !_game.HungerForwardOpen
@@ -239,7 +263,9 @@ namespace AreArpg.UnityClient
             _hudNorth.sizeDelta = new Vector2(18f, 16f); _hudNorth.anchoredPosition = new Vector2(0f, m.height * 0.5f - 9f);
             north.text = "N";
             _hudMinimapLabel = AshenUiTheme.Label("Region", back.transform, 11, AshenUiTheme.Parchment, TextAnchor.LowerCenter, FontStyle.Bold);
-            AshenUiTheme.Place(_hudMinimapLabel.rectTransform, new Rect(14f, m.height - 34f, m.width - 28f, 22f));
+            _hudMinimapLabel.resizeTextMinSize = 10;
+            _hudMinimapLabel.resizeTextMaxSize = 11;
+            AshenUiTheme.Place(_hudMinimapLabel.rectTransform, new Rect(14f, m.height - 54f, m.width - 28f, 42f));
         }
 
         private void BuildTopRightButtons(Transform g, ArenaHudLayout l)
@@ -413,11 +439,12 @@ namespace AreArpg.UnityClient
         public static string ObjectiveText(ArenaSimulation game)
         {
             if (game.InRavenRefuge) return UiText.T("Die Schwarzen Raben gewähren hier Zuflucht. Der Ausgang bleibt offen.");
-            if (game.Progression.HungerStage > 0) return UiText.T(game.HungerObjective);
+            var current = QuestGuide.Current(game, UiText.English);
+            if (current.Text != null) return current.Text;
             if (game.InKilnYard) return UiText.T(KilnYard.Objective) + UiText.T(" Funde: ") + KilnYard.FoundCount(game.Progression) + "/2.";
             if (game.InCourt) return UiText.T(CourtLore.Objective) + UiText.T(" Spuren: ") + CourtLore.Count(game.Progression.CourtTraces) + "/" + CourtLore.Traces.Length + ".";
+            if (game.Progression.HungerStage > 0) return UiText.T(game.HungerObjective);
             if (game.Progression.EntryAct == 1) return UiText.T("Verlasse die Krypta. Besiege ihre Wächter und sichere die Beute.");
-            if (game.Progression.EntryAct == 2) return UiText.T("Folge dem Dorfweg: Ilyan hungert, Mara und Dorn erwarten dich.");
             if (game.IsVillage) return UiText.T("Aschengrenze: Lager, Wache und Nordpass.");
             return game.CryptCleared ? UiText.T("Die Halle ist frei. Suche den Weg in die Tiefe.") : UiText.T("Erkunde die Krypta und bezwinge ihre Bewohner.");
         }
@@ -470,7 +497,12 @@ namespace AreArpg.UnityClient
 
             var p = _game.Progression;
             _hudLevel.text = p.Level.ToString();
-            _hudChapter.text = LocalizedChapterName(_game).ToUpperInvariant();
+            string chapter = LocalizedChapterName(_game).ToUpperInvariant();
+            if (_hudChapter.text != chapter)
+            {
+                _hudChapter.text = chapter;
+                FitWrappedHudText(_hudChapter);
+            }
             _hudHealthFill.fillAmount = Mathf.Clamp01(_game.PlayerHealth / (float)Mathf.Max(1, _game.MaxPlayerHealth));
             _hudHealthText.text = _game.PlayerHealth + " / " + _game.MaxPlayerHealth;
             _hudFocusFill.fillAmount = Mathf.Clamp01(_game.Resource / 100f);
@@ -496,17 +528,31 @@ namespace AreArpg.UnityClient
             }
             _hudXpFill.fillAmount = ExperienceFraction(p);
             string objective = PresentedTrackerObjective();
-            _hudObjective.text = objective;
             // Show the latest event line only when it adds something beyond the objective itself.
             string message = MessageForDisplay;
             bool redundant = message.Length > 12 && objective.Contains(message.Substring(message.IndexOf(':') + 1).Trim().Split('.')[0]);
             string clue = UiText.Dialogue(MillClue) ?? (redundant ? "" : message);
-            if (_hudMessage.text != clue)
+            if (_hudObjective.text != objective || _hudMessage.text != clue)
             {
+                _hudObjective.text = objective;
                 _hudMessage.text = clue;
-                float reserved = clue.Length == 0 ? 0f : TrackerMessageHeight + 1f;
-                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical,
-                    l.QuestTrackerRect.height - 2f * TrackerInset - reserved);
+                var panel = l.QuestTrackerRect;
+                float needed = clue.Length == 0 ? 0f : Mathf.Ceil(_hudMessage.preferredHeight);
+                float reserved = needed == 0f ? 0f : Mathf.Min(TrackerMessageHeight, needed) + 1f;
+                float main = panel.height - 2f * TrackerInset - reserved;
+                _hudObjective.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, main);
+                FitWrappedHudText(_hudObjective);
+
+                // The long forecourt arrival can use the empty camp slot, ending above MOVE.
+                float room = _game.InCourt && !_game.CampPanelVisible ? l.CampPanelRect.yMax - panel.yMax : 0f;
+                float extra = Mathf.Min(room, Mathf.Max(0f, needed - TrackerMessageHeight));
+                _courtTrackerExtension = new Rect(panel.x, panel.yMax, panel.width, extra);
+                var frame = (RectTransform)_hudMessage.transform.parent;
+                frame.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, panel.height + extra);
+                var line = _hudMessage.rectTransform;
+                float lineHeight = needed == 0f ? TrackerMessageHeight : Mathf.Min(needed, TrackerMessageHeight + extra);
+                line.anchoredPosition = new Vector2(line.anchoredPosition.x, TrackerInset + lineHeight - panel.height - extra);
+                line.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, lineHeight);
             }
             _hudMenuBadge.SetActive(p.UnspentMasteryPoints > BigInteger.Zero);
 
@@ -568,11 +614,12 @@ namespace AreArpg.UnityClient
             }
             var pg = _hudPickupGlow.color; pg.a = lootNear ? 0.45f + 0.25f * Mathf.Sin(Time.unscaledTime * 6f) : 0f; _hudPickupGlow.color = pg;
 
-            Vector2 origin = _movementTouch.IsCaptured ? _movementTouch.Origin : l.MoveRect.center;
+            var stick = PilotTravelActive || PilotCliffActive ? _resourceTouch : _movementTouch;
+            Vector2 origin = stick.IsCaptured ? stick.Origin : l.MoveRect.center;
             _hudStickBase.anchoredPosition = new Vector2(origin.x, -origin.y);
-            Vector2 dir = _movementTouch.IsCaptured ? _movementTouch.Direction : KeyboardDirection();
+            Vector2 dir = stick.IsCaptured ? stick.Direction : KeyboardDirection();
             _hudStickKnob.anchoredPosition = new Vector2(dir.x, dir.y) * ArenaHudLayout.StickRadius * 0.62f;
-            float a = _movementTouch.IsCaptured || dir.sqrMagnitude > 0.01f ? 0.95f : 0.55f;
+            float a = stick.IsCaptured || dir.sqrMagnitude > 0.01f ? 0.95f : 0.55f;
             _hudStickBase.GetComponent<Image>().color = new Color(1f, 1f, 1f, a);
             _hudStickKnob.GetComponent<Image>().color = new Color(1f, 1f, 1f, a);
 
@@ -597,6 +644,16 @@ namespace AreArpg.UnityClient
             _hudMinimapDots.localEulerAngles = new Vector3(0f, 0f, yaw);
             float rim = _hudNorth.parent is RectTransform ring ? ring.rect.height * 0.5f - 9f : 73f;
             _hudNorth.anchoredPosition = new Vector2(-Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)) * rim;
+            if (PilotHiddenFjordActive)
+            {
+                int hiddenDots = 0;
+                if (SlateBearing(out var delta))
+                    PlaceDot(ref hiddenDots, _game.PlayerXmm + (long)(delta.x * 1000), _game.PlayerZmm + (long)(delta.y * 1000),
+                        new Color(.32f, 1f, .52f), 16f, PerMetre, Radius);
+                for (int i = hiddenDots; i < _hudDots.Count; i++) _hudDots[i].enabled = false;
+                _hudMinimapLabel.text = UiText.English ? "Hidden fjord" : "Verborgenes Fjorddorf";
+                return;
+            }
             int used = 0;
             foreach (var m in _game.Monsters)
                 if (!m.IsDead) PlaceDot(ref used, m.Xmm, m.Zmm, m.Kind >= 2 ? new Color(1f, 0.25f, 0.1f) : new Color(0.9f, 0.18f, 0.14f), m.Kind >= 2 ? 13f : 9f, PerMetre, Radius);
@@ -615,8 +672,18 @@ namespace AreArpg.UnityClient
             if (_returnPassage != null)
                 PlaceDot(ref used, (long)(_returnPassage.position.x*1000), (long)(_returnPassage.position.z*1000), new Color(0.35f, 0.85f, 1f), 12f, PerMetre, Radius);
             foreach(var portal in _woodlandPortals) if(portal!=null) PlaceDot(ref used,(long)(portal.position.x*1000),(long)(portal.position.z*1000),new Color(.35f,.85f,1f),12f,PerMetre,Radius);
+            // Draw quest destinations last so an NPC, item or door cannot hide its target.
+            var quest = QuestGuide.Current(_game, UiText.English);
+            var activeQuest = new Color(.32f, 1f, .52f);
+            if (quest.Count > 0) PlaceDot(ref used, quest.X, quest.Z, activeQuest, 16f, PerMetre, Radius);
+            if (quest.Count > 1) PlaceDot(ref used, quest.SecondX, quest.SecondZ, activeQuest, 16f, PerMetre, Radius);
             for (int i = used; i < _hudDots.Count; i++) _hudDots[i].enabled = false;
-            _hudMinimapLabel.text = LocalizedChapterName(_game);
+            string region = LocalizedChapterName(_game);
+            if (_hudMinimapLabel.text != region)
+            {
+                _hudMinimapLabel.text = region;
+                FitWrappedHudText(_hudMinimapLabel);
+            }
         }
 
         private void PlaceDot(ref int used, long xmm, long zmm, Color color, float size, float perMetre, float radius)

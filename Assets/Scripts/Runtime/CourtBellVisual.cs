@@ -12,11 +12,16 @@ namespace AreArpg.UnityClient
         private Material _bronze;
         private Transform _bell;
         private Transform _debris;
+        private Transform _courtFrame;
         private float _tollTime = -1f;
         public bool BellVisible => _bell != null && _bell.gameObject.activeSelf;
         public int VisibleFragmentCount => _debris != null && _debris.gameObject.activeSelf ? _debris.childCount : 0;
 
-        public static CourtBellVisual Bind(Transform tower)
+        public static CourtBellVisual Bind(Transform tower) => BindInCourt(tower, null);
+
+        // A neighbouring courtyard has already been translated and rotated.
+        // Use the same meshes without registering a second sound or quest owner.
+        internal static CourtBellVisual BindInCourt(Transform tower, Transform courtFrame)
         {
             if (tower == null) return null;
             var existing = tower.GetComponent<CourtBellVisual>();
@@ -27,6 +32,7 @@ namespace AreArpg.UnityClient
             if (art == null || !art.Valid || filter == null || filter.sharedMesh != art.SourceMesh ||
                 renderer == null || renderer.sharedMaterials.Length <= CourtBellArt.BronzeSlot) return null;
             var view = tower.gameObject.AddComponent<CourtBellVisual>();
+            view._courtFrame = courtFrame;
             view._art = art; view._tower = filter; view._towerRenderer = renderer;
             view._bronze = renderer.sharedMaterials[CourtBellArt.BronzeSlot];
             filter.sharedMesh = art.TowerWithoutBell;
@@ -73,8 +79,10 @@ namespace AreArpg.UnityClient
                 var part = Part("Bronzetrümmer " + (i + 1), _art.Fragments[i], _debris);
                 var t = part.transform; t.localPosition = offsets[i];
                 t.localRotation = Quaternion.Euler(58f + 9f * i, 17f + 73f * i, 22f - 11f * i);
-                Vector3 p = t.position;
+                Vector3 p = _courtFrame == null ? t.position : _courtFrame.InverseTransformPoint(t.position);
                 float ground = CourtLayout.HeightMm((long)(p.x * 1000), (long)(p.z * 1000)) / 1000f;
+                if (_courtFrame != null)
+                    ground = _courtFrame.TransformPoint(new Vector3(p.x, ground, p.z)).y;
                 t.position += Vector3.up * (ground + .035f - part.GetComponent<MeshRenderer>().bounds.min.y);
             }
         }

@@ -34,10 +34,17 @@ namespace AreArpg.UnityClient
             if (!_entryProfile || _game.InDungeon || _game.InWoodlandRegion || _game.InJourney) return;
             int act = _game.Progression.EntryAct;
             if (act != 3 && act != 4) return;
-            bool guard = act == 3;
+            var actor = CreateRegionalWorker(act == 3);
+            if (actor == null) return;
+            _regionalWorker = actor;
+            _chapterScenery.Add(actor);
+        }
+
+        private Transform CreateRegionalWorker(bool guard, bool approach = false)
+        {
             float x = guard ? 4.15f : -7.46f, z = guard ? -1.02f : 2.17f;
             var actor = new GameObject(guard ? "ARE_Schlackengarde" : "ARE_Glockentraegerin").transform;
-            actor.position = new Vector3(x, GroundHeight(x,z), z);
+            actor.position = new Vector3(x, approach ? 0f : GroundHeight(x,z), z);
             actor.rotation = Quaternion.Euler(0f, guard ? -100f : 144f, 0f);
             string character = guard ? (Resources.Load<GameObject>("ARE/Visuals/EntryWatchman") ? "EntryWatchman" : "EntryHero") : "EntryNpc1";
             if (PassiveArtVisuals.TryBindGrounded(actor, character, actor.position.y))
@@ -61,14 +68,13 @@ namespace AreArpg.UnityClient
                 {
                     foreach (var animator in actor.GetComponentsInChildren<Animator>())
                     { animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms; animator.Update(0f); }
-                    _regionalWorker = actor;
-                    _chapterScenery.Add(actor);
-                    return;
+                    return actor;
                 }
             }
             Debug.LogWarning("Ashen Crypt: Arbeitsmontur oder Humanoid fehlt für " + actor.name);
             actor.gameObject.SetActive(false);
             Destroy(actor.gameObject);
+            return null;
         }
 
         private static GameObject RegionalSourcePrefab(RegionalRelic id)

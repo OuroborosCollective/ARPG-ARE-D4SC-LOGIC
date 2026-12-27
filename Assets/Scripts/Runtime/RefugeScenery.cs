@@ -268,18 +268,25 @@ namespace AreArpg.UnityClient
 
         private void AddRoadside(bool mill)
         {
+            PlaceVerge(mill, 0f, 0f);
             for (int side = -1; side <= 1; side += 2)
-            {
+                for (int i = 0; i < 3; i++)
+                    BindClump("Route_OuterRocks_" + side + "_" + i, "AshRocks", new Vector3(side * 31, -.1f, -18 + i * 17), 3.2f, 4f);
+        }
+
+        // Reuse the same authored clumps at the same landmarks in both charts.
+        internal void PlaceVerge(bool mill, float offset, float rise)
+        {
+            for (int side = -1; side <= 1; side += 2)
                 for (int i = 0; i < 6; i++)
                 {
+                    float z = offset - 20 + i * 8;
+                    if (Mathf.Abs(z) > 34f) continue;
                     float x = side * (5.4f + i % 3 * .75f);
                     if (mill && side < 0) x = -15f - i % 2;
                     BindClump("Route_Grass_" + side + "_" + i, "RoadsideShrub" + i % 2,
-                        new Vector3(x, -.08f, -20 + i * 8), 1f, 2.9f, i * 47 + side * 15);
+                        new Vector3(x, rise - .08f, z), 1f, 2.9f, i * 47 + side * 15);
                 }
-                for (int i = 0; i < 3; i++)
-                    BindClump("Route_OuterRocks_" + side + "_" + i, "AshRocks", new Vector3(side * 31, -.1f, -18 + i * 17), 3.2f, 4f);
-            }
         }
 
         /// <summary>

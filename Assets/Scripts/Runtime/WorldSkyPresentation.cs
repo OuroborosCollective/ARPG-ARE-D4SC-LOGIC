@@ -258,6 +258,7 @@ namespace AreArpg.UnityClient
                 }
                 RenderSettings.fogDensity = density;
             }
+            // The sun over Immergruen and the city gate keep the same local schedule.
             ApplyImmergruenSky(WorldSkyClock.CurrentPhaseTicks(_game), reduced, moon);
         }
 

@@ -34,6 +34,64 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Read<bool>("_storageFault"));
         }
 
+        [UnityTest, Timeout(420000)]
+        public IEnumerator Issue878SavedNorthWalkRestoresTheParkedVillageSeed()
+        {
+            // This original Act 10 visit predates the health checkpoint. Its village
+            // was parked with a different seed than the fresh-run default.
+            var save = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Tests/PlayMode/HiddenFjordFixture/actual-station-seam.txt");
+            Assert.IsNotNull(save);
+            Object.DestroyImmediate(runtime.gameObject);
+            runtime = null;
+            PlayerPrefs.SetString(Slot, save.text);
+            PlayerPrefs.Save();
+            Open();
+            Assert.IsTrue(Game.InAschenzoll && Game.Progression.PilotNorthVisit.HasValue);
+            var source = Game.Progression.PilotNorthVisit.Value.Source;
+            Assert.AreEqual(71UL, source.VillageSeed);
+            Assert.IsFalse(Game.CanBeginPilotNorthReturn);
+
+            // Replay the walk around the western shore. Keep the final approach
+            // and the return handoff in the running player loop.
+            Game.SetMoveInput(0, -10000);
+            for (int i = 0; i < 48; i++) Game.Step();
+            Game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 21; i++) Game.Step();
+            Assert.IsTrue(Game.InAschenzoll && !Game.GameOver);
+            Assert.IsFalse(Game.CanBeginPilotNorthReturn);
+            runtime.ScriptMove((0, -10000));
+            yield return Until(() => Game.Progression.PilotNorthVisit?.Returning == true,
+                "Walk through the south end of Aschenzoll");
+            runtime.ScriptMove((0, 0));
+            yield return null;
+            Assert.IsFalse(Read<bool>("_storageFault"));
+            Assert.IsTrue(Game.Progression.PilotNorthVisit.Value.Returning);
+            Game.SetMoveInput(0, -10000);
+            for (int i = 0; i < 900 && Game.Progression.PilotNorthVisit.Value.DistanceMm > 0; i++)
+                Game.Step();
+            Assert.AreEqual(0L, Game.Progression.PilotNorthVisit.Value.DistanceMm);
+            ulong moon = WorldSkyClock.CurrentLunarTicks(Game);
+            TestContext.WriteLine($"NORTH878 parked={source.VillageSeed} active={Game.Progression.HealthCheckpointSeedOr(0)} moon={moon}");
+            yield return null;
+            yield return Until(() => !Busy, "Commit Wildwood return", 180f);
+            Assert.IsFalse(Read<bool>("_storageFault"));
+            Assert.IsNotNull(Land, "The end of the return path must rebind the original Wildwood");
+            Assert.IsTrue(Forest.isLoaded && !Game.Progression.PilotNorthVisit.HasValue);
+            Assert.AreEqual(source.VillageSeed, Game.Progression.ResourceLandRoute.Value.VillageSeed);
+            Assert.AreEqual(source.ParkedTick, Game.CurrentTick);
+            Assert.AreEqual(source.Xmm, Land.Xmm);
+            Assert.AreEqual(source.Zmm, Land.Zmm);
+            Assert.Less(WorldSkyClock.LunarTicks(WorldSkyClock.CurrentLunarTicks(Game) +
+                WorldSkyClock.TicksPerLunarCycle - moon), 30UL);
+            yield return Reopen();
+            yield return Until(() => Land != null && !Busy, "Reopen the returned Wildwood", 180f);
+            Assert.IsFalse(Read<bool>("_storageFault"));
+            Assert.AreEqual(source.VillageSeed, Game.Progression.ResourceLandRoute.Value.VillageSeed);
+            Assert.AreEqual(source.Xmm, Land.Xmm);
+            Assert.AreEqual(source.Zmm, Land.Zmm);
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator Issue879CityConnectorRetainsHeldFingerOnEntryAndReversal()
         {

@@ -47,14 +47,40 @@ namespace AreArpg.Core
     public sealed partial class CharacterProgression
     {
         public OpenWorldPilotTransitState? OpenWorldPilotTransit { get; private set; }
+
+        // Receipts of completed visits remain portable. Active projection and pack ownership require the pilot.
+        public bool RequiresOpenWorldRuntime => PilgrimWalk.HasValue || OpenWorldPilotTransit.HasValue || PilotNorthTransit.HasValue ||
+            PilotNorthVisit.HasValue || PilotRoadTransit.HasValue || PilotCityTransit.HasValue ||
+            PilotCliffVisit.HasValue || PilotHiddenFjordVisit.HasValue || PilotAlchemistHutVisit.HasValue ||
+            PilotPacks?.ActiveSite >= 0;
         internal void SetOpenWorldPilotTransit(OpenWorldPilotTransitState? state)
         {
             OpenWorldPilotTransit=state;
             if(state.HasValue)SetSection(OpenWorldPilotTransitState.Id,state.Value.Token());
             else _sections.Remove(OpenWorldPilotTransitState.Id);
         }
+        // The Forge stays parked during an outing. Carry just its completed
+        // lunar displacement, never a second ticking clock. Absent means zero.
+        private const string PilotMoonSection = "openworld-pilot-moon.v1";
+        internal ulong PilotMoonOffset { get; private set; }
+
+        internal void CompletePilotSky(ulong outing)
+        {
+            PilotMoonOffset = WorldSkyClock.LunarTicks(PilotMoonOffset + WorldSkyClock.LunarTicks(outing));
+            if (PilotMoonOffset == 0) _sections.Remove(PilotMoonSection);
+            else SetSection(PilotMoonSection, PilotMoonOffset.ToString(CultureInfo.InvariantCulture));
+        }
+
         private bool RestoreOpenWorldPilotTransit()
         {
+            PilotMoonOffset = 0;
+            if (_sections.TryGetValue(PilotMoonSection, out var moon))
+            {
+                if (!ulong.TryParse(moon, NumberStyles.None, CultureInfo.InvariantCulture, out ulong offset) ||
+                    offset == 0 || offset >= WorldSkyClock.TicksPerLunarCycle ||
+                    moon != offset.ToString(CultureInfo.InvariantCulture)) return false;
+                PilotMoonOffset = offset;
+            }
             OpenWorldPilotTransit=null;
             if(!_sections.TryGetValue(OpenWorldPilotTransitState.Id,out var token))return true;
             if(EntryAct!=2||(Journey.Active&&!AllowsPilotParkedJourney)||ResourceLandRoute.HasValue||!OpenWorldPilotTransitState.TryRead(token,out var s))return false;
@@ -80,6 +106,8 @@ namespace AreArpg.Core
         public static bool TryBeginDeparture(ArenaSimulation game)
         {
             if(game==null||game.ActiveResourceLand!=null||game.Progression.OpenWorldPilotTransit.HasValue||!ResourceLandExpedition.CanDepart(game))return false;
+            // Older Act II saves have no pilot marker. Only park a completed Journey after all departure gates pass.
+            if (game.Progression.Journey.Active) game.Progression.SetPilotParkedJourney(true);
             game.SetMoveInput(0,0);
             game.Progression.SetOpenWorldPilotTransit(new OpenWorldPilotTransitState(false,game.ResourceLandWorldSeed,game.CurrentTick,(int)game.PlayerXmm,(int)game.PlayerZmm,0));
             return true;
@@ -88,12 +116,14 @@ namespace AreArpg.Core
         {
             if(game==null||game.Progression.OpenWorldPilotTransit.HasValue||game.ActiveResourceLand==null||!game.Progression.ResourceLandRoute.HasValue)return false;
             var old=game.Progression.ResourceLandRoute.Value;var land=game.ActiveResourceLand;
-            if(game.GameOver||game.LootOnGround||!land.AtReturn||land.InMansion||land.ActiveEncounterIndex>=0)return false;
+            if(game.GameOver||game.LootOnGround||!land.AtReturn||!land.AtBridgeAnchor||land.InMansion||land.ActiveEncounterIndex>=0)return false;
             var s=new OpenWorldPilotTransitState(true,old.VillageSeed,old.ParkedTick,old.VillageXmm,old.VillageZmm,0);
+            ulong outing = land.SkyTicks;
             if(!land.TryReturn())return false;
             // Existing return action owns health, rewards and route clear, not the bridge.
             if(!AnchorMatches(game,s))throw new InvalidOperationException("Existing village return anchor differs");
             game.SetMoveInput(0,0);
+            game.Progression.CompletePilotSky(outing);
             game.Progression.SetOpenWorldPilotTransit(s.WithDistance(s.LengthMm));return true;
         }
         public static bool Advance(ArenaSimulation game,long worldXInputBp)
@@ -105,7 +135,13 @@ namespace AreArpg.Core
             long delta=ArenaSimulation.PlayerSpeedMmPerTick*input/10000;
             long next=Math.Max(0,Math.Min(s.LengthMm,s.DistanceMm+delta));
             if(next==s.DistanceMm)return false;
-            game.Progression.SetOpenWorldPilotTransit(s.WithDistance(next));return true;
+            var target=s.WithDistance(next);
+            // Integer projection can spend the full step on X and still move on Z.
+            // With the village gate's slope (< 0.015), one millimetre suffices.
+            long dx=target.Xmm-s.Xmm, dz=target.Zmm-s.Zmm;
+            if(dx*dx+dz*dz>delta*delta)
+                target=s.WithDistance(next-Math.Sign(delta));
+            game.Progression.SetOpenWorldPilotTransit(target);return true;
         }
         public static bool TryCompleteDeparture(ArenaSimulation game,ResourceLandExpedition land)
         {
@@ -117,6 +153,20 @@ namespace AreArpg.Core
             if(land.TryBind(game))return true;
             game.Progression.SetOpenWorldPilotTransit(s);return false;
         }
+        // A failed entry can only release the outbound end of a bridge whose
+        // original village still owns this exact tick. Never repair a changed anchor here.
+        public static bool TryAbortFailedDeparture(ArenaSimulation game)
+        {
+            if (game == null || !game.Progression.OpenWorldPilotTransit.HasValue) return false;
+            var transit = game.Progression.OpenWorldPilotTransit.Value;
+            if (transit.Returning || transit.DistanceMm != transit.LengthMm || !AnchorMatches(game, transit))
+                return false;
+            game.SetMoveInput(0, 0);
+            game.Progression.SetOpenWorldPilotTransit(null);
+            return true;
+        }
+
+
         public static bool TryFinishAtVillage(ArenaSimulation game)
         {
             if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue||!TryRestore(game))return false;
@@ -127,4 +177,3 @@ namespace AreArpg.Core
         }
     }
 }
-
