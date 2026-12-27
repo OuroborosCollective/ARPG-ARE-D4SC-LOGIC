@@ -4448,6 +4448,8 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 
 - 2026-12-27 [#881 · Lokale Unity-Pakete] Die Eingangsprüfung bindet ein ausdrücklich gewähltes lokales Paket an Manifest, Lockdatei und Paketinhalt. Der erste reale Durchlauf scheiterte am externen Editorpaket. Mit Bindung wurden 44.672 Eingaben zweimal gelesen. Je 119 Vorprüfungen in drei Python-Versionen bestanden auf Prüfbaum `88a46fd0` einschließlich versteckter Einträge. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#lokale-pakete-881).
 
+- 2026-12-27 [#878 · Rückweg von Aschenzoll] Der neue PlayMode-Test sichert den Heimweg eines älteren Spielstands mit abweichender Dorfkennung ab. Vor der Korrektur fehlte der Wildwald am Wegende. Nach der Korrektur stimmten Dorfkennung und Position auch nach dem Neuladen. [Vergleich und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#nordweg-878-20261227).
+
 - 2026-12-27 [#881 · Leistungsdiagnose] Der Neuro-Wächter formatiert nur auffällige Werte und verwendet gleichbleibende Meldungen erneut. In Unity verursachten 1.200 unauffällige Beobachtungspaare zuvor 8.400 zusätzliche Zuweisungen, danach keine. Vier PlayMode-Fälle und 37.776 Core-Prüfungen bestanden. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#watcher-881-20261227).
 
 - 2026-12-26 [#881 · Paketprüfung] Die Build-Prüfung liest zusätzlich AAB und Windows-ZIP und weist mehrdeutige Kennungen schon vor dem Build ab. Sieben kollidierende Eingaben wurden zuvor akzeptiert. Auf Basis `ee748d7c` je 114 Vorprüfungen unter Python 3.10–3.12 und 37.432 lokale Core-Prüfungen bestanden. [Prüfgrenzen und Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#player-receipts-881-20261226).

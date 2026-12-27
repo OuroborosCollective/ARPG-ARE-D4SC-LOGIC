@@ -6486,6 +6486,16 @@ Das auf Pallisade aktive externe Editorpaket gehört zu den Quellen, die der Bui
 - Auf Basis `471bea91` scheiterten zunächst vier neue Tests. Nach der Änderung bestanden zweimal 46 von 46. Zwei private Projektsichten enthielten je 44.672 Eingaben inklusive 1.640 Paketdateien. Ein geänderter Test führte zu unterschiedlichen Kennungen. Das erneute Einlesen vor der Stempelausgabe bestätigte beide Werte.
 - Der erste PR-Stand `873a580fb6e0853be9751e99d8755ccf3c529ddd` auf Basis `ee58eceb` bestand je 118 Vorprüfungen unter Python 3.10, 3.11 und 3.12. Mit der ergänzten Hilfe und der Prüfung versteckter Einträge bestanden je 119 auf Prüfbaum `88a46fd0b503213692761da563fad298e1122d1c`. Die 37.850 lokalen Core-Prüfungen stammen vom identischen Core aus #900. Keine Änderung der Unity-Projektdateien, des Spielstands oder der Build-Workflows. Offen sind die Einbindung in alle Spieler-Builds und die Prüfung auf dem Gerät.
 
+## 27.12.2026 · Von Aschenzoll zurück in den Wildwald
+<a id="nordweg-878-20261227"></a>
+
+Ein älterer Spielstand kann einen anderen Dorf-Seed als ein neues Spiel haben. Der Rückweg muss die beim Abmarsch gespeicherte Route wiederherstellen. Der neue Fall `Issue878SavedNorthWalkRestoresTheParkedVillageSeed` verwendet die bestehende Aschenzoll-Fixture. Die Anfahrt nutzt feste Simulationsschritte. Den letzten Wegabschnitt, die Übergabe und das Neuladen prüft der Test mit der laufenden Unity-Präsentation.
+
+- Vergleich auf Pallisade mit demselben Test und der Kalenderkorrektur aus #899. Auf Basis `89d3b790` aus #898 fehlte am Ziel der Wildwald. Auf Basis `2a2e03fd` bestand der Fall. Er prüft Dorfkennung, Position, geparkten Tick und Mondfortschritt sowie die Rückkehr nach erneutem Laden.
+- Prüfbaum `93f363913a8425177c8acd9a0ea33b66dcb42bb0` auf `4510160b`. Gegenüber dem geprüften Baum `db848eeb4f867d457607fb9d1c393096c9d96fdf` sind Assets, Pakete, Projekteinstellungen und Core-Prüfungen identisch. 530 C#-Quellen je Android-Profil. Der 100-ms-Takt, der Spielcode und das Speicherformat bleiben unverändert.
+- Unity 6000.6.8f1 mit Android-Ziel und privater Außenwelt. 562 Tests erkannt, fünf ausgewählt und bestanden, darunter der Rückweg in 56,715 Sekunden. XML SHA-256 `d5c912f18c0678e24822aaef934e99989f9c275fa6a601354862b970be5adbd0`. Nach dem Speichern des Ergebnisses trat beim Wechsel in den Bearbeitungsmodus eine Ausnahme in MightyCore auf.
+- Beim ersten Lauf änderte sich während einer parallelen Editor-Sitzung die Prüfsumme des normalen Profils. Beim getrennten Wiederholungslauf blieb sie konstant. Die frühere Abweichung bleibt ungeklärt. Die vollständige Außenstrecke und die Abnahme auf dem Lenovo stehen aus.
+
 ## 27.12.2026 · Speicherzuweisungen im Neuro-Wächter
 <a id="watcher-881-20261227"></a>
 
