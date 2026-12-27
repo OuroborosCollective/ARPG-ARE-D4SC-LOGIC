@@ -20,6 +20,50 @@ namespace AreArpg.PlayMode.Tests
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         const string Zone="Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
         const string Slot="ARE_PRIVATE_mansion_874_door_20261227";
+        sealed class SaveSlot
+        {
+            static readonly string[] Keys={Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"};
+            public bool Owned { get; private set; }
+
+            public bool TryClaim(Func<string,bool> exists)
+            {
+                if(Owned || Keys.Any(exists))return false;
+                Owned=true;
+                return true;
+            }
+
+            public void Release(Action<string> delete)
+            {
+                if(!Owned)return;
+                Owned=false;
+                foreach(var key in Keys)delete(key);
+            }
+        }
+        readonly SaveSlot saves=new SaveSlot();
+
+        [TestCase("")]
+        [TestCase("_backup")]
+        [TestCase("_regional_v1")]
+        [TestCase("_regional_v1_backup")]
+        public void RefusedRunPreservesExistingSave(string suffix)
+        {
+            var probe=new SaveSlot();
+            var existing=Slot+suffix;
+            Assert.IsFalse(probe.TryClaim(key=>key==existing));
+            probe.Release(key=>Assert.Fail("Refused run deleted "+key));
+        }
+
+        [Test]
+        public void AcceptedRunReleasesOnlyItsFourKeysOnce()
+        {
+            var probe=new SaveSlot();
+            Assert.IsTrue(probe.TryClaim(key=>false));
+            var removed=new System.Collections.Generic.List<string>();
+            probe.Release(removed.Add);
+            probe.Release(removed.Add);
+            CollectionAssert.AreEquivalent(new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"},removed);
+        }
+
         static string ActualSlot(ArenaRuntime r)=>(string)typeof(ArenaRuntime).GetProperty("CharacterSaveKey",Hidden).GetValue(r);
         static object Read(ArenaRuntime r,string field)=>typeof(ArenaRuntime).GetField(field,Hidden).GetValue(r);
         static bool Queue(ArenaRuntime r)=>(bool)typeof(ArenaRuntime).GetMethod("QueueResourceLand",Hidden).Invoke(r,null);
@@ -120,6 +164,7 @@ namespace AreArpg.PlayMode.Tests
         [UnityTearDown]
         public IEnumerator Clean()
         {
+            if(!saves.Owned)yield break;
             if(runtime!=null){runtime.ScriptMove(null);Object.DestroyImmediate(runtime.gameObject);}
             for(int i=0;i<600&&SceneManager.GetSceneByPath(Zone).isLoaded;i++)yield return null;
             var zone=SceneManager.GetSceneByPath(Zone);
@@ -127,7 +172,8 @@ namespace AreArpg.PlayMode.Tests
             if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
             if(village.IsValid()&&village.isLoaded&&SceneManager.sceneCount>1)yield return SceneManager.UnloadSceneAsync(village);
             if(old!=null)for(int i=0;i<old.Length;i++)if(old[i]!=null)old[i].SetActive(active[i]);
-            foreach(var key in new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"})PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();
+            saves.Release(PlayerPrefs.DeleteKey);
+            PlayerPrefs.Save();
             if(oldScale>0)Time.timeScale=oldScale;
         }
         [UnityTest,Timeout(900000)]
@@ -139,7 +185,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood"));
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/OpenWorldPilot/BridgeTerrain"));
             Assert.IsNotNull(Resources.Load<Shader>("AshenBackdrop"));
-            Assert.IsFalse(PlayerPrefs.HasKey(Slot),"Expected a distinct fresh pilot test slot.");
+            Assert.IsTrue(saves.TryClaim(PlayerPrefs.HasKey),"A QA save or backup already exists.");
             oldScale=Time.timeScale;
             previous=SceneManager.GetActiveScene();old=previous.GetRootGameObjects().Where(root=>root.GetComponent<ArenaRuntime>()!=null||root.GetComponentsInChildren<Camera>(true).Length!=0||root.GetComponentsInChildren<Light>(true).Length!=0||root.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();active=old.Select(r=>r.activeSelf).ToArray();
             foreach(var r in old)r.SetActive(false);

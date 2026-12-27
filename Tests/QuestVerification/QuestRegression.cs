@@ -295,6 +295,40 @@ internal static class QuestRegression
                 Walk(0,24000);w=w.TryTraversePassage();
             }
         }
+        Walk(w.Progression.Rattler.Creature.Xmm,w.Progression.Rattler.Creature.Zmm);
+        Must(w.ActOnHunger(H.InspectRoyalBrand).Accepted,"inspect brand");
+        void ReturnRoute(string step)
+        {
+            var text=Read(w,step,(0,ArenaSimulation.ReturnPassageZmm));
+            Check(text.Contains("Ilyan"),step+" pending report / "+text);
+        }
+        for(int depth=3;depth>=1;depth--)
+        {
+            Walk(0,ArenaSimulation.ReturnPassageZmm);
+            w=w.TryTraversePassage();
+            Must(w!=null && (depth==1 ? w.Progression.EntryAct==5 : w.Progression.Dungeon.Depth==depth-1),"leave depth "+depth);
+            ReturnRoute("brand after depth "+depth);
+        }
+        w=WoodlandTests.Reload(w);
+        for(int act=5;act>=3;act--)
+        {
+            ReturnRoute("brand act "+act);
+            Move(w,0,ArenaSimulation.ReturnPassageZmm);
+            w=w.TryTraversePassage();
+            Must(w!=null && w.Progression.EntryAct==act-1,"return from act "+act);
+        }
+        Fixture<object>(typeof(HungerJourneyTests),"Contact",w,0);
+        var ilyan=w.Npcs.First(n=>n.Id==0);
+        Check(Read(w,"brand hand-in",(ilyan.Xmm,ilyan.Zmm)).Contains("Brandmal"),"brand ready for Ilyan");
+        Must(w.ActOnHunger(H.ReportRoyalBrand).Accepted,"report brand");
+        Check(!Read(w,"brand reported").Contains("Brandmal"),"report cleared");
+        for(int act=2;act<5;act++)
+        {
+            Move(w,0,ArenaSimulation.PassageZmm);
+            w=w.TryTraversePassage();
+            Must(w!=null && w.Progression.EntryAct==act+1,"advance from act "+act);
+        }
+        Check(Read(w,"repeat after report",(0,ArenaSimulation.PassageZmm)).Contains("Krypta"),"next run available after report");
     }
     static void Serach()
     {

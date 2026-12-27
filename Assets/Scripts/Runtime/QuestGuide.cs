@@ -56,6 +56,8 @@ namespace AreArpg.UnityClient
             var w=p.Woodland;
             var f=p.Freight;
             var r=p.Rattler;
+            bool reportBrand=r.BrandExamined && !r.Reported;
+            QuestGuide ToIlyan() => Exit(false,"Kehre zu Ilyan ins Dorf zurück.","Return to Ilyan in the village.");
             if (game.InDungeon)
             {
                 var dungeon=p.Dungeon;
@@ -73,6 +75,7 @@ namespace AreArpg.UnityClient
                     return !c.TraceFound
                         ? Site(H.InspectCryptTrace,"Prüfe den frischen Verband an der inneren Tür.","Inspect the fresh bandage at the inner door.")
                         : Site(H.OpenInnerDoor,"Öffne den Riegel der inneren Tür.","Open the bolt on the inner door.");
+                if (dungeon.Depth<=2 && reportBrand) return ToIlyan();
                 if (dungeon.Depth<=2 && game.DungeonForwardOpen)
                     return Exit(true,"Steige im Norden zur nächsten Ebene ab.","Take the northern stairs down.");
                 if (dungeon.Depth==4 || dungeon.Depth==3 && !dungeon.BonusFloor && r.BrandExamined)
@@ -95,7 +98,7 @@ namespace AreArpg.UnityClient
                         : Site(H.ReportCubs,"Berichte Mara von den verschonten Jungen.","Tell Mara about the spared cubs.");
                 if (w.Active && w.Pelts==3)
                     return Site(H.CraftPeltArmor,"Bringe Mara die drei Felle für die Rüstung.","Bring Mara the three pelts for the armour.");
-                if (r.BrandExamined && !r.Reported)
+                if (reportBrand)
                     return Site(H.ReportRoyalBrand,"Berichte Ilyan vom Brandmal.","Tell Ilyan about the brand.");
                 if (c.Active && c.TraceFound && !c.Reported)
                     return Site(H.ReportCrypt,"Berichte Ilyan von der Spur in der Krypta.","Tell Ilyan about the trace in the crypt.");
@@ -164,6 +167,7 @@ namespace AreArpg.UnityClient
                     : Exit(true,"Kehre zur Mühle zurück.","Return to the mill.");
             if (act==5 && c.Active)
             {
+                if (reportBrand) return ToIlyan();
                 if (c.Approach!=SealApproach.Undecided)
                     return Exit(true,"Steige im Norden in die Krypta hinab.","Enter the crypt to the north.");
                 if ((c.Clues&1)==0) return Site(H.StoreBandage,"Prüfe den Verband im Westen.","Inspect the bandage to the west.");
@@ -177,8 +181,8 @@ namespace AreArpg.UnityClient
                 return Site(H.OpenInnerDoor,"Prüfe den Riegel der inneren Tür.","Examine the bolt on the inner door.");
             if (act==7 && r.Creature.IsDead && !r.BrandExamined)
                 return Site(H.InspectRoyalBrand,"Prüfe das Brandmal.","Inspect the brand.");
-            if (act>=3 && act<=7 && (r.BrandExamined && !r.Reported || c.TraceFound && !c.Reported && !r.Active))
-                return Exit(false,"Kehre zu Ilyan ins Dorf zurück.","Return to Ilyan in the village.");
+            if (act>=3 && act<=7 && (reportBrand || c.TraceFound && !c.Reported && !r.Active))
+                return ToIlyan();
             if (act<=4 && !r.Reported) return Exit(true,"Folge dem Nordweg zum Speicher.","Follow the northern path to the storehouse.");
             if (r.Reported && !w.Active) return Idle();
             return default;

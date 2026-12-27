@@ -1,6 +1,6 @@
 <!-- coderabbit-ai-generated:v1 -->
 
-- 2026-12-27 [#873/#874] Pallisade konsolidiert. Vorgriffe, Türüberschneidung und fehlenden Kartenpunkt nach Kryptarückzug reproduziert. Der Tracker folgt aktiven Zielen und führt beim Wiedereinstieg zum Norddurchgang. Gegen d5219a84 bestanden 37.733 Core- und 3.983 Questprüfungen. Sichtprüfung offen.
+- 2026-12-27 [#873/#874] Pallisade konsolidiert. Vorgriffe, Türüberschneidung, falsche Rückwege und unsichere QA-Bereinigung reproduziert. Der Tracker führt zur offenen Abgabe oder zum Norddurchgang. Gegen d5219a84 bestanden 37.733 Core-, 4.088 Quest- und fünf Speicherschutzfälle. Sichtprüfung offen.
 
 - 2026-12-23 [Immergrün #313] Mauerlücken nach dem Neubau 117 → 11 → 0, Stadt D31CD581AB6B2F57. Fehlenden Ladeschritt der Burg wiederhergestellt. Core mit beiden privaten Karten auf a459bdffca98fc7362b3cce6ca63cb5c7dd232e0 mit 33.692 Prüfungen grün. Native Abnahme offen. [Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#immergruen-313-20261223).
 

@@ -67,7 +67,8 @@ for name in ['WorldInteraction.cs','AschenzollFreight.cs','CryptDungeon.cs']:
   ET.SubElement(group,"Compile",Remove="../../Assets/Scripts/Core/"+name)
   ET.SubElement(group,"Compile",Include=str(J/name))
 guide=J/'QuestGuide.cs'
-if guide.is_file():ET.SubElement(group,"Compile",Include=str(guide))
+if not guide.is_file():guide=Path.cwd()/'Assets/Scripts/Runtime/QuestGuide.cs'
+ET.SubElement(group,"Compile",Include=str(guide))
 for test in (out/'Probe.cs',tests/'QuestRegression.cs'):
  ET.SubElement(group,"Compile",Include=str(test))
 ET.SubElement(ET.SubElement(project,"PropertyGroup"),"StartupObject").text="QuestRegression"
