@@ -148,6 +148,8 @@ namespace AreArpg.UnityClient
         }
         private bool PollPilotCity()
         {
+            var layout=CurrentHudLayout();
+            if(PollPilotTravelMenu(layout,ref _pilotCityAccumulator))return true;
             if(!ShowPilotCityHero()){_storageFault=true;SetMessage(()=>UiText.T("Der gespeicherte Reiseweg ist nicht verfügbar."));UpdateHud();return true;}
             if(Input.GetKeyDown(KeyCode.E))QueuePilotAlchemistAction();
             ProcessPilotAlchemistAction();
@@ -157,14 +159,13 @@ namespace AreArpg.UnityClient
             if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow))x+=10000;
             if(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow))z+=10000;
             if(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow))z-=10000;
-            var layout=CurrentHudLayout();
             if(!Application.isMobilePlatform){HandleResourceLandZoom(layout,Input.mousePosition,Input.mouseScrollDelta.y);HandleResourceLandOrbit(layout,Input.mousePosition,Input.GetMouseButtonDown(1),Input.GetMouseButton(1));}
             else _orbitMouseHeld=false;
             _cameraRig?.BeginTouchFrame();bool captured=false;
             for(int i=0;i<Input.touchCount;i++)
             {
                 var touch=Input.GetTouch(i);bool safe=layout.IsWithinSafeArea(touch.position);Vector2 point=layout.ToGuiTouch(touch.position);
-                _cameraRig?.ObserveTouch(touch.fingerId,touch.phase,point,safe&&!layout.MoveRect.Contains(point));
+                _cameraRig?.ObserveTouch(touch.fingerId,touch.phase,point,safe&&!layout.MoveRect.Contains(point)&&!layout.BlocksCameraGesture(point,false,false,false,false));
                 var control=safe&&layout.MoveRect.Contains(point)?ArenaHudControl.Move:ArenaHudControl.None;
                 if(!_resourceTouch.TryMove(touch.fingerId,touch.phase,point,layout,control,out Vector2 direction))continue;
                 captured=true;x=(long)(direction.x*10000);z=(long)(direction.y*10000);

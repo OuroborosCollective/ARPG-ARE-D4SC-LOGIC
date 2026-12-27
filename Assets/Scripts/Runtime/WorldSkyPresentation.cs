@@ -70,7 +70,7 @@ namespace AreArpg.UnityClient
         private string _worldSkySite;
         private Light _worldSkyBoundLight;
         private bool _worldSkyInExpedition, _worldSkyInTransit;
-        private bool PilotSkyTransit => PilotBridgeActive || PilotNorthActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive;
+        private bool PilotTravelActive => PilotBridgeActive || PilotNorthActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive;
         private readonly System.Collections.Generic.List<Renderer> _hiddenExterior = new System.Collections.Generic.List<Renderer>();
         private readonly System.Collections.Generic.List<Terrain> _hiddenResourceTerrain = new System.Collections.Generic.List<Terrain>();
 
@@ -113,18 +113,18 @@ namespace AreArpg.UnityClient
             foreach (var backdrop in _worldSkyBackdrops)
             {
                 backdrop.SetSkyDomeVisible(false);
-                if (!outside || PilotSkyTransit || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
+                if (!outside || PilotTravelActive || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
                     foreach (var renderer in backdrop.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             }
             // An interior owns its frame: no exterior relief behind its walls. The Wildwood brings its own terrain.
             // The Rotwellen fjord has continuous local architecture: the station's remote relief stays hidden there.
             // Immergrün brings its whole city: neither the station's relief nor the borderland stand around it.
-            if (!outside || PilotSkyTransit || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
+            if (!outside || PilotTravelActive || _game.ActiveResourceLand != null || _game.FjordPlace != FjordPlace.None || _game.InImmergruen)
                 foreach (var land in FindObjectsByType<BorderlandLandscape>(FindObjectsSortMode.None))
                     foreach (var renderer in land.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             // This exact baked village-only far ridge (not an interactive asset) spans
             // the new neighbouring world and otherwise draws a bright floating slab.
-            if(OpenWorldPilotRuntimeEnabled && (PilotSkyTransit || _game.ActiveResourceLand!=null))
+            if(OpenWorldPilotRuntimeEnabled && (PilotTravelActive || _game.ActiveResourceLand!=null))
                 foreach(var part in _chapterScenery)
                 {
                     if(part==null)continue;
@@ -145,7 +145,7 @@ namespace AreArpg.UnityClient
             bool outdoors = WorldHorizonSite.IsOutdoors(_game);
             string site = WorldHorizonSite.For(_game);
             bool expedition = _game.ActiveResourceLand != null;
-            bool transit = PilotSkyTransit;
+            bool transit = PilotTravelActive;
             int area = _game.CurrentAreaId + 1000 * (int)_game.InsidePlace;
             bool changed = _worldSkyGame != _game || _worldSkyArea != area || _worldSkySite != site ||
                 _worldSkyOutdoor != outdoors || _worldSkyInExpedition != expedition || _worldSkyInTransit != transit || _worldSkyBoundLight != _sun;

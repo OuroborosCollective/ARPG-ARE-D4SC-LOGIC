@@ -47,6 +47,9 @@ namespace AreArpg.PlayMode.Tests
             long before = Game.Progression.PilotCityTransit.Value.DistanceMm;
             yield return StickUntil(Vector2.up, () => Game.Progression.PilotCityTransit.Value.DistanceMm > before,
                 "Same finger advances through the city gate", 8);
+            var knob = Read<RectTransform>("_hudStickKnob");
+            Assert.Less(Vector2.Distance(knob.anchoredPosition, transit.Direction * ArenaHudLayout.StickRadius * .62f),
+                .01f, "Travel stick must display the captured direction");
             yield return StickUntil(Vector2.down, () => !Game.Progression.PilotCityTransit.HasValue,
                 "Reverse at the gate without lifting", 24);
             Assert.AreEqual(finger, local.FingerId);
@@ -84,6 +87,22 @@ namespace AreArpg.PlayMode.Tests
             finally { hero.position = original; }
             observe.Invoke(runtime, null);
             Assert.AreEqual(0, node.Evidenz);
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue879CityRoutesInventoryTapWithoutMoving()
+        {
+            yield return EnterCityConnector879(false);
+            long distance = Game.Progression.PilotCityTransit.Value.DistanceMm;
+            phone.Tap(Layout, Layout.MenuButtonRect(1).center);
+            phone.Commit();
+            yield return null;
+            Assert.IsTrue(runtime.MenuOpen);
+            Assert.AreEqual(1, runtime.MenuTab);
+            phone.Commit();
+            yield return null;
+            Assert.AreEqual(distance, Game.Progression.PilotCityTransit.Value.DistanceMm);
+            runtime.CloseMenu();
         }
 
         [UnityTest, Timeout(240000)]

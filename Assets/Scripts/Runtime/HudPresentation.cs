@@ -603,7 +603,7 @@ namespace AreArpg.UnityClient
             }
             var pg = _hudPickupGlow.color; pg.a = lootNear ? 0.45f + 0.25f * Mathf.Sin(Time.unscaledTime * 6f) : 0f; _hudPickupGlow.color = pg;
 
-            var stick = PilotBridgeActive ? _resourceTouch : _movementTouch;
+            var stick = PilotTravelActive || PilotCliffActive ? _resourceTouch : _movementTouch;
             Vector2 origin = stick.IsCaptured ? stick.Origin : l.MoveRect.center;
             _hudStickBase.anchoredPosition = new Vector2(origin.x, -origin.y);
             Vector2 dir = stick.IsCaptured ? stick.Direction : KeyboardDirection();

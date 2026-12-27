@@ -344,6 +344,27 @@ internal static class ResourceLandVestibuleTests
                 v = At(next.DistanceMm, Math.Sign(side) * next.MaxOffsetMm);
             }
             require(valid && v.DistanceMm == end && v.OffsetMm == 0, $"cliff-879-sweep-{side}-{sign}");
+
+            var anchor = At(length, 0);
+            long upperLength = OpenWorldPilotUpperCliffPath.LengthMm;
+            var upper = new OpenWorldPilotUpperCliffVisit(sign > 0 ? 0 : upperLength, 0);
+            long upperEnd = sign > 0 ? upperLength : 0;
+            valid = true;
+            steps = 0;
+            while (upper.DistanceMm != upperEnd && steps++ < 10000)
+            {
+                var t = upper.Tangent;
+                long budget = steps % 3 == 0 ? 370 : speed;
+                var step = anchor.AdvanceCliff(upper, sign * t.X, sign * t.Z, budget);
+                var next = new OpenWorldPilotUpperCliffVisit(step.Distance, step.Offset);
+                long dx = next.WorldPose.X - upper.WorldPose.X, dz = next.WorldPose.Z - upper.WorldPose.Z;
+                if (dx * dx + dz * dz > budget * budget || Math.Abs(next.OffsetMm) > next.MaxOffsetMm ||
+                    sign * (next.DistanceMm - upper.DistanceMm) <= 0 ||
+                    !OpenWorldPilotUpperCliffVisit.TryRead(next.Token(), out var saved) ||
+                    saved.WorldPose != next.WorldPose) { valid = false; break; }
+                upper = new OpenWorldPilotUpperCliffVisit(step.Distance, Math.Sign(side) * next.MaxOffsetMm);
+            }
+            require(valid && upper.DistanceMm == upperEnd && upper.OffsetMm == 0, $"cliff-879-upper-sweep-{side}-{sign}");
         }
     }
 

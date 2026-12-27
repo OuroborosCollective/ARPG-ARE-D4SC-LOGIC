@@ -2171,30 +2171,40 @@ namespace AreArpg.Core
         internal OpenWorldPilotCliffVisit With(long d,long l)=>new OpenWorldPilotCliffVisit(LocalXmm,LocalZmm,d,l);
         internal OpenWorldPilotCliffVisit Advance(long xbp, long zbp, long speed)
         {
-            var t = Tangent;
+            var next = AdvanceCliff(null, xbp, zbp, speed);
+            return With(next.Distance, next.Offset);
+        }
+
+        // Both legs retain the lower anchor. Only the active leg supplies the tangent, bounds and world projection.
+        internal (long Distance, long Offset) AdvanceCliff(OpenWorldPilotUpperCliffVisit? upper, long xbp, long zbp, long speed)
+        {
+            long distance = upper?.DistanceMm ?? DistanceMm;
+            long offset = upper?.OffsetMm ?? OffsetMm;
+            long length = upper?.LengthMm ?? LengthMm;
+            var t = upper?.Tangent ?? Tangent;
             long forward = FixedMath.Clamp((xbp * t.X + zbp * t.Z) / 10000, -10000, 10000);
             long sideways = FixedMath.Clamp((-xbp * t.Z + zbp * t.X) / 10000, -10000, 10000);
             if (Math.Abs(forward) < 200) forward = 0;
             if (Math.Abs(sideways) < 200) sideways = 0;
-            if (speed <= 0 || (forward == 0 && sideways == 0)) return this;
+            if (speed <= 0 || (forward == 0 && sideways == 0)) return (distance, offset);
 
             // Limit the rendered horizontal step, not just the centreline parameter.
             // On a bend the normal rotates, so even a constant offset adds motion.
-            var origin = WorldPose;
-            var best = this;
+            var origin = upper?.WorldPose ?? WorldPose;
+            var best = (distance, offset);
             long low = 0, high = speed;
             while (low < high)
             {
                 long step = high == speed ? speed : low + (high - low + 1) / 2;
-                long d = FixedMath.Clamp(DistanceMm + step * forward / 10000, 0, LengthMm);
-                long limit = With(d, 0).MaxOffsetMm;
-                var next = With(d, FixedMath.Clamp(OffsetMm + step * sideways / 10000, -limit, limit));
-                var pose = next.WorldPose;
+                long d = FixedMath.Clamp(distance + step * forward / 10000, 0, length);
+                long limit = upper.HasValue ? OpenWorldPilotUpperCliffPath.MaxOffset(d) : With(d, 0).MaxOffsetMm;
+                long side = FixedMath.Clamp(offset + step * sideways / 10000, -limit, limit);
+                var pose = upper.HasValue ? OpenWorldPilotUpperCliffPath.Pose(d, side) : With(d, side).WorldPose;
                 long dx = pose.X - origin.X, dz = pose.Z - origin.Z;
                 if (dx * dx + dz * dz <= speed * speed)
                 {
                     low = step;
-                    best = next;
+                    best = (d, side);
                 }
                 else high = step - 1;
             }

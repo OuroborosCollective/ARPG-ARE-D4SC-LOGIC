@@ -814,14 +814,12 @@ namespace AreArpg.Core
         private void StepPilotUpperCliffVisit(long xbp,long zbp)
         {
             if(!CliffAnchor()||!Progression.PilotUpperCliffVisit.HasValue||Progression.PilotCliffVisit?.AtWaitingPad!=true)return;
-            var v=Progression.PilotUpperCliffVisit.Value;var t=v.Tangent;
+            var v=Progression.PilotUpperCliffVisit.Value;
             ActiveResourceLand.AdvanceSkyTick();ActiveResourceLand.RecordSkyAtCheckpoint();
-            long forward=FixedMath.Clamp((xbp*t.X+zbp*t.Z)/10000,-10000,10000),sideways=FixedMath.Clamp((-xbp*t.Z+zbp*t.X)/10000,-10000,10000);
-            if(Math.Abs(forward)<200)forward=0;if(Math.Abs(sideways)<200)sideways=0;
             long speed=PlayerSpeedMmPerTick*FixedMath.Clamp(Progression.MoveSpeedBp,0,10000)/10000;
-            long d=FixedMath.Clamp(v.DistanceMm+speed*forward/10000,0,v.LengthMm),max=OpenWorldPilotUpperCliffPath.MaxOffset(d);
-            long l=FixedMath.Clamp(v.OffsetMm+speed*sideways/10000,-max,max);
-            if(d!=v.DistanceMm||l!=v.OffsetMm)Progression.SetPilotUpperCliffVisit(new OpenWorldPilotUpperCliffVisit(d,l));
+            var step = Progression.PilotCliffVisit.Value.AdvanceCliff(v, xbp, zbp, speed);
+            if (step.Distance != v.DistanceMm || step.Offset != v.OffsetMm)
+                Progression.SetPilotUpperCliffVisit(new OpenWorldPilotUpperCliffVisit(step.Distance, step.Offset));
         }
         public bool TryEndPilotUpperCliffVisit()
         {
