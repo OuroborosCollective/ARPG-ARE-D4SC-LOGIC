@@ -434,6 +434,17 @@ internal static class QuestRegression
         string active = Read(station, "accepted return via north", (0,-15000));
         Check(active.Contains("Ressourcenland") && !active.Contains("Schieferstadt"), "only the next return route");
         p.SetPilotNorthVisit(null);
+        Check(Read(station, "no spoke station", (0,-18000)).Contains("Wald"), "station forest exit");
+        p.TravelHunger(8,false);
+        var forest = new ArenaSimulation(71,p,1,LootCatalog.Version1);
+        Check(Read(forest, "return via forest", (0,-48000)).Contains("Mühle"), "forest leads to mill");
+        foreach (var act in new[] { 4, 3 })
+        {
+            p.TravelHunger(act,false);
+            var road = new ArenaSimulation(71,p,1,LootCatalog.Version1);
+            Check(Read(road, "return via act " + act, (0,ArenaSimulation.ReturnPassageZmm)).Contains("Dorf"),
+                "return route goes south " + act);
+        }
         p.TravelHunger(2,false);
         var village = new ArenaSimulation(71,p,1,LootCatalog.Version1);
         string trail = Read(village, "accepted eastern investigation",

@@ -87,6 +87,10 @@ internal static class OpenWorldHubTests
                 break;
             }
         }
+        p.SetSection("transport-alchemist-guest-right.v1", "guarded");
+        var clue = game.TryHearAlchemistTransportClue();
+        check(clue.Accepted && clue.Text.Contains("Halbmond") && !clue.Text.Contains("Suche") &&
+            !game.TryHearAlchemistTransportClue().Accepted, "hub-statement-no-premature-order-or-replay");
         check(game.AtPilotFjordLodging && game.SlateAction == SlateStage.Lesson &&
             !game.TrySlateAction(SlateStage.Accepted), "hub-lesson-before-offer");
         int stock = p.Crafting.PotionCount(PotionType.Ward);

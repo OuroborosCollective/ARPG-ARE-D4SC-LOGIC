@@ -116,12 +116,34 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(2, vessels);
         }
 
+        void CheckNoticeLanguage877()
+        {
+            bool old = UiText.English;
+            try
+            {
+                string Notice(bool english)
+                {
+                    UiText.SetEnglish(english, false);
+                    typeof(ArenaRuntime).GetMethod("RefreshResourceHud", Hidden).Invoke(runtime, new object[]{Layout});
+                    return Read<Text>("_resourceCombatLabel").text;
+                }
+                var de = Notice(false);
+                var en = Notice(true);
+                Assert.IsNotEmpty(de);
+                Assert.IsNotEmpty(en);
+                Assert.AreNotEqual(de, en, "Notice must follow the selected language without replay");
+                Assert.AreEqual(de, Notice(false));
+            }
+            finally { UiText.SetEnglish(old, false); }
+        }
+
         void InspectSlate(SlateStage step)
         {
             Assert.AreEqual(step, Game.SlateAction);
             Assert.IsTrue(Read<RectTransform>("_slateRadar").gameObject.activeSelf);
             typeof(ArenaRuntime).GetMethod("PerformSlateAction", Hidden).Invoke(runtime, new object[]{step});
             Assert.AreEqual(step, Game.Progression.SlateTrail);
+            CheckNoticeLanguage877();
             Assert.IsFalse(Read<bool>("_storageFault"));
         }
 
@@ -134,6 +156,8 @@ namespace AreArpg.PlayMode.Tests
             PlayerPrefs.SetString(Key, saved.text);
             PlayerPrefs.Save();
             yield return Reopen();
+            var maps = typeof(ArenaSimulation).GetField("_journeyMaps", Hidden);
+            Assert.IsTrue(((JourneyMapCatalog)maps.GetValue(Game)).CentralHub, "Loaded play must enforce the hub");
             Assert.IsTrue(Game.Progression.Freight.Reported);
             // Persist only the starting quest history. All clues and both boundaries are played.
             var p = Game.Progression;
@@ -190,10 +214,15 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.CanWaitForSlateWindow);
                 typeof(ArenaRuntime).GetMethod("WaitForSlateWindow", Hidden).Invoke(runtime, null);
                 Assert.IsTrue(Game.PilotCliffCityTimeReady);
+                CheckNoticeLanguage877();
                 runtime.ScriptMove((10000,0));
                 yield return null;
                 Assert.AreEqual(SlateStage.Revealed, Game.Progression.SlateTrail);
+                CheckNoticeLanguage877();
                 SlateFrame("Reveal", Space.UpperCliffApproach);
+                var viewportGate = camera.WorldToViewportPoint(new Vector3(1596f,226f,-180f));
+                Assert.IsTrue(viewportGate.z > 0 && viewportGate.z < camera.farClipPlane &&
+                    viewportGate.x > 0 && viewportGate.x < 1 && viewportGate.y > 0 && viewportGate.y < 1, "First sight of the gate");
                 runtime.ScriptMove((0,0));
                 for (int i=0; i<1500 && !Game.Progression.PilotUpperCliffVisit.Value.AtCityThreshold; i++)
                 {
@@ -208,9 +237,11 @@ namespace AreArpg.PlayMode.Tests
                 yield return null;
                 Assert.IsFalse(Game.Progression.PilotBlackCityTechnicalVisit.HasValue);
                 SlateFrame("Closed", Space.UpperCliffApproach);
+                Assert.IsFalse(Read<ArenaCameraRig>("_cameraRig").Cinematic, "Release the first view before reaching the gate");
                 Assert.IsTrue(Game.CanWaitForSlateWindow);
                 typeof(ArenaRuntime).GetMethod("WaitForSlateWindow", Hidden).Invoke(runtime, null);
                 Assert.IsTrue(Game.PilotCliffCityTimeReady);
+                CheckNoticeLanguage877();
                 for (int i=0; i<15 && Game.SlateAction!=SlateStage.Guard; i++) yield return null;
                 Assert.IsNotNull(Read<Transform>("_slateGuard"));
                 SlateFrame("Guard", Space.BlackCityTechnical);

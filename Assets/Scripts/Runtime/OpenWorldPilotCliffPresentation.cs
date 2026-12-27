@@ -25,9 +25,20 @@ namespace AreArpg.UnityClient
         }
         private void ReleasePilotUpperCitySurface()
         {
+            FinishSlateView();
             _pilotUpperCitySurface?.Dispose();_pilotUpperCitySurface=null;
             if(_pilotCliffSurface!=null){_pilotCliffSurface.SetUpperCliffVisualReplaced(false);_cameraRig?.SetScenicTerrain(_pilotCliffSurface.ClearCameraEye);_cameraRig?.SetOccluders(null);}
         }
+        private float _slateViewUntil;
+
+        private void FinishSlateView()
+        {
+            if (_slateViewUntil == 0f) return;
+            _slateViewUntil = 0f;
+            _cameraRig?.ClearCinematic();
+            _cameraRig?.SnapToTarget();
+        }
+
         private bool StartPilotUpperCliff()
         {
             if(!CanStartPilotUpperCliff||!EnsurePilotUpperCitySurface())return false;
@@ -35,7 +46,17 @@ namespace AreArpg.UnityClient
             if(!_game.TryBeginPilotUpperCliffVisit()){ReleasePilotUpperCitySurface();return false;}
             _pilotCliffAccumulator=0;_pilotCliffMoved=false;_pilotCliffSnap=true;
             if(!ShowPilotCliffHero()){_game.TryEndPilotUpperCliffVisit();ReleasePilotUpperCitySurface();return false;}
-            if (reveal) _slateNotice = SlateFinding(SlateStage.Revealed);
+            if (reveal)
+            {
+                _slateNotice = () => SlateFinding(SlateStage.Revealed);
+                // Frame the actual gate from the ledge. No input lock, time change
+                // or saved camera state. The first movement restores player framing.
+                var ledge = OpenWorldPilotUpperCliffPath.Pose(0,0);
+                var gate = OpenWorldPilotUpperCliffPath.Pose(OpenWorldPilotUpperCliffPath.LengthMm,0);
+                _cameraRig?.SetCinematic(new Vector3(gate.X,gate.Y+2000,gate.Z)*.001f,
+                    new Vector3(ledge.X,ledge.Y+1750,ledge.Z)*.001f);
+                _slateViewUntil = Time.unscaledTime + 2.5f;
+            }
             SaveCharacter();return !_storageFault;
         }
         private bool FinishPilotUpperCliff()
@@ -157,6 +178,9 @@ namespace AreArpg.UnityClient
             }
             if(_resourceTouch.IsCaptured&&!captured)_resourceTouch.Reset();_cameraRig?.EndTouchFrame();
             if(_scriptedMove.HasValue){x=_scriptedMove.Value.x;z=_scriptedMove.Value.z;}else CameraRelativeMove(ref x,ref z);
+            if (_slateViewUntil > 0f && (Time.unscaledTime >= _slateViewUntil ||
+                x != 0 || z != 0 || _game.Progression.PilotUpperCliffVisit?.DistanceMm > 0))
+                FinishSlateView();
             if(SimulationPaused){x=z=0;_pilotCliffAccumulator=0;}else
             {
                 if(CanStartPilotUpperCliff&&x>2000&&StartPilotUpperCliff())return true;

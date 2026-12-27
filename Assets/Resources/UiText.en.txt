@@ -1814,4 +1814,4 @@ Dorfsprecher: Unser Zugang muss verborgen bleiben. Der Meisteralchemist erhält 
 Dorfsprecher: Unser Zugang muss verborgen bleiben. Der Meisteralchemist erhält Schutz.	Village speaker: Our access must remain hidden. The master alchemist receives protection.
 Die Unterkunft ist eingerichtet. Eine Wache fehlt noch.	The lodging is furnished. A guard is still needed.
 Die Unterkunft ist eingerichtet und bewacht. Der Fluchtschutz ist erfüllt.	The lodging is furnished and guarded. The protection of the fleeing witness is fulfilled.
-Meisteralchemist: Am Boden meiner Liefergefäße war ein kleiner Halbmond eingeritzt. Suche an der nächsten Transportstelle nach dieser Kennzeichnung.	Master alchemist: A small crescent was engraved on the underside of my delivery vessels. Look for that mark at the next transport site.
+Meisteralchemist: Am Boden meiner Liefergefäße war ein kleiner Halbmond eingeritzt.	Master alchemist: A small crescent was engraved on the underside of my delivery vessels.

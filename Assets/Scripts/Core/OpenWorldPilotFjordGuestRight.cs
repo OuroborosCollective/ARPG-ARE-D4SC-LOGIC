@@ -97,7 +97,7 @@ namespace AreArpg.Core
         public SocialResult TryHearAlchemistTransportClue()
         {
             if(!AtPilotFjordLodging||!Progression.AdvancePilotFjordGuestStage(PilotFjordGuestStage.CrescentKnown))return new SocialResult{Text="Sprich erst nach erreichtem Schutz mit dem Meisteralchemisten."};
-            return new SocialResult{Accepted=true,Text="Meisteralchemist: Am Boden meiner Liefergefäße war ein kleiner Halbmond eingeritzt. Suche an der nächsten Transportstelle nach dieser Kennzeichnung."};
+            return new SocialResult{Accepted=true,Text="Meisteralchemist: Am Boden meiner Liefergefäße war ein kleiner Halbmond eingeritzt."};
         }
     }
 }

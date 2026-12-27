@@ -96,7 +96,7 @@ namespace AreArpg.UnityClient
             _resourceStaminaLabel.text=UiText.T("Ausdauer")+" "+stamina+"/"+AreArpg.Core.CombatV2Rules.StaminaMax;
             _resourceRouteLabel.text=ResourceRouteText();
             UpdateSlateRadar();
-            _resourceCombatLabel.text=PilotCliffActive ? (_slateNotice ?? "") : ResourceCombatText();
+            _resourceCombatLabel.text=PilotCliffActive ? (_slateNotice?.Invoke() ?? "") : ResourceCombatText();
             bool engaged=_resourceLand.ActiveEncounterIndex>=0;
             _resourceStrikeFace.color=_resourceDodgeFace.color=engaged?Color.white:new Color(.46f,.46f,.46f,.8f);
             Vector2 origin=_resourceTouch.IsCaptured?_resourceTouch.Origin:layout.MoveRect.center;

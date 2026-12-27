@@ -73,7 +73,16 @@ namespace AreArpg.UnityClient
             {
                 float x = jar.X * .001f + i * .72f, z = jar.Z * .001f + .88f;
                 if (_pilotCliffSurface.TryGround(x,z,out float y))
-                    Place("Delivery vessel", "Brennerhof/Vase_" + i, x,y,z);
+                {
+                    var host = Place("Delivery vessel", "Brennerhof/Vase_" + i, x,y,z);
+                    // The pottery was exported with the original courtyard pivot.
+                    // Place the physical base of the mesh on the measured roadbed.
+                    var parts = host.GetComponentsInChildren<Renderer>();
+                    if (parts.Length == 0) continue;
+                    var bounds = parts[0].bounds;
+                    for (int j = 1; j < parts.Length; j++) bounds.Encapsulate(parts[j].bounds);
+                    host.GetChild(0).position += host.position - new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+                }
             }
             var vertices = new List<Vector3>();
             var colors = new List<Color>();

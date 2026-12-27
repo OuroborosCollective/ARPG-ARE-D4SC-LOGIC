@@ -162,7 +162,7 @@ namespace AreArpg.UnityClient
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
             _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.OpenWorldPilotTransit?.Seed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
-                saved != null ? saved.UnlockedCryptDepth : System.Numerics.BigInteger.One, InstalledEquipmentCatalog(), _journeyMaps);
+                saved != null ? saved.UnlockedCryptDepth : System.Numerics.BigInteger.One, InstalledEquipmentCatalog(), PlayJourneyMaps);
             if (!_storageFault && !_game.ResumeHealthCheckpoint())
             {
                 _storageFault = true;
@@ -1475,7 +1475,7 @@ namespace AreArpg.UnityClient
             WriteCharacterCheckpoint(_game.Progression, checkpoint);
             if (_storageFault) return;
             var next = new ArenaSimulation(rift ? progress.HealthCheckpointSeedOr(DemoSeed) : DemoSeed,
-                progress, _game.CryptDepth, InstalledEquipmentCatalog(), _journeyMaps);
+                progress, _game.CryptDepth, InstalledEquipmentCatalog(), PlayJourneyMaps);
             if (rift && !next.ResumeHealthCheckpoint())
             {
                 _storageFault = true;

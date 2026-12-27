@@ -8,8 +8,7 @@ namespace AreArpg.UnityClient
     {
         private RectTransform _slateRadar, _slateDot;
         private Text _slateDistance;
-        private string _slateNotice;
-        private SlateStage _slateQueued;
+        private System.Func<string> _slateNotice;
 
         private static string SlateLabel(SlateStage action)
         {
@@ -50,7 +49,7 @@ namespace AreArpg.UnityClient
             if (_storageFault || SimulationPaused || !_game.TryWaitForSlateWindow()) return;
             _pilotCliffAccumulator = 0;
             _pilotCliffMoved = false;
-            _slateNotice = UiText.English ? "A half moon shines in the night sky." : "Der Halbmond steht am Nachthimmel.";
+            _slateNotice = () => UiText.English ? "A half moon shines in the night sky." : "Der Halbmond steht am Nachthimmel.";
             SaveCharacter();
             RefreshWorldSky();
             RefreshResourceHud(CurrentHudLayout());
@@ -65,7 +64,7 @@ namespace AreArpg.UnityClient
                 return;
             }
             SetMessage(() => SlateFinding(action));
-            _slateNotice = SlateFinding(action);
+            _slateNotice = () => SlateFinding(action);
             SaveCharacter();
         }
 

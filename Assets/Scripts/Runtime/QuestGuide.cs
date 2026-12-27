@@ -117,6 +117,8 @@ namespace AreArpg.UnityClient
                     return Point("Kehre ins Ressourcenland zurück.", "Return to the resource lands.",
                         OpenWorldPilotSpokeGeometry.LocalArrivalX(route.Spoke), OpenWorldPilotSpokeGeometry.LocalArrivalZ(route.Spoke));
                 }
+                if (investigating && !p.PilotNorthVisit.HasValue)
+                    return Point("Kehre durch den Wald ins Dorf zurück.", "Return to the village through the forest.",0,-18000);
                 if (f.Reported && !((w.Choice==CubChoice.Spared && !w.ProtectionOrganized) || w.Pelts==3)) return Idle();
                 if (f.EvidenceReady)
                 {
@@ -143,7 +145,7 @@ namespace AreArpg.UnityClient
             }
             if (w.Active && (act<=4 || act==8 || act==9))
             {
-                bool home=f.EvidenceReady && !f.Reported || w.Choice==CubChoice.Spared && !w.ProtectionOrganized || w.Pelts==3;
+                bool home=investigating || f.EvidenceReady && !f.Reported || w.Choice==CubChoice.Spared && !w.ProtectionOrganized || w.Pelts==3;
                 if (act==9)
                 {
                     if (!w.CubsInspected) return Site(H.InspectCubs,"Untersuche das Nest.","Inspect the nest.");
