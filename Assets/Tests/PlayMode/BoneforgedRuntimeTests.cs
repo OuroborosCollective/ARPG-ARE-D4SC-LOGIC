@@ -6,6 +6,7 @@ using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.SceneManagement;
 
 namespace AreArpg.PlayMode.Tests
 {
@@ -17,9 +18,9 @@ namespace AreArpg.PlayMode.Tests
             RequirePrivateArt(WeaponCatalog.CryptWeapons.Select(x => x.VisualKey).ToArray());
             Assert.AreEqual(5, Game.LootRevision);
             _runtime.enabled = false;
-            var avatar = ArtisanOne("Wanderer").GetComponentsInChildren<Animator>()
+            Animator Hero() => ArtisanOne("Wanderer").GetComponentsInChildren<Animator>()
                 .Single(a => a.isHuman && a.avatar && a.avatar.isValid && a.runtimeAnimatorController);
-            var hand = avatar.GetBoneTransform(HumanBodyBones.RightHand);
+            Transform RightHand() => Hero().GetBoneTransform(HumanBodyBones.RightHand);
             var character = Game.Progression;
             var gear = character.Equipment;
             gear.Enable(character);
@@ -44,16 +45,34 @@ namespace AreArpg.PlayMode.Tests
                 update.Invoke(_runtime, null);
                 yield return null;
                 var equipped = ArtisanOne("Equipped_" + def.Id);
-                Assert.IsTrue(equipped.IsChildOf(hand), def.Id);
+                Assert.IsTrue(equipped.IsChildOf(RightHand()), def.Id);
                 var r = equipped.GetComponentsInChildren<MeshRenderer>().Single();
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh;
                 Assert.IsTrue(r.enabled && r.gameObject.activeInHierarchy && mesh && meshes.Add(mesh), def.Id);
                 Assert.IsTrue(r.sharedMaterial.shader.isSupported, def.Id);
                 foreach (string slot in new[] { "_BaseMap", "_BumpMap", "_MetallicGlossMap" })
                     Assert.IsNotNull(r.sharedMaterial.GetTexture(slot), def.Id + slot);
-                Assert.Less(r.bounds.SqrDistance(hand.position), .04f, def.Id);
-                Assert.IsTrue(CharacterProgression.TryLoad(character.SaveString(), out var loaded), def.Id);
-                Assert.AreEqual(def.Id, loaded.Equipment.Weapon.Definition.Id);
+                Assert.Less(r.bounds.SqrDistance(RightHand().position), .04f, def.Id);
+                // Save through the normal pause path, then discard the entire scene and runtime.
+                typeof(ArenaRuntime).GetMethod("OnApplicationPause", Flags).Invoke(_runtime, new object[] { true });
+                Assert.IsTrue(SceneManager.SetActiveScene(_previous));
+                yield return SceneManager.UnloadSceneAsync(_scene);
+                Assert.IsTrue(equipped == null);
+                _scene = SceneManager.CreateScene("AshenEntry");
+                Assert.IsTrue(SceneManager.SetActiveScene(_scene));
+                _runtime = new GameObject("BoneforgedReload").AddComponent<ArenaRuntime>();
+                _runtime.enabled = false;
+                yield return null;
+                Assert.AreNotSame(character, Game.Progression);
+                character = Game.Progression;
+                gear = character.Equipment;
+                Assert.AreEqual(def.Id, gear.Weapon?.Definition.Id);
+                Assert.AreEqual(receipt.KillOrdinal, gear.Weapon.Ordinal);
+                var restored = ArtisanOne("Equipped_" + def.Id);
+                Assert.IsTrue(restored.IsChildOf(RightHand()), def.Id);
+                var mounted = restored.GetComponentsInChildren<MeshRenderer>().Single();
+                Assert.IsTrue(mounted.enabled && mounted.gameObject.activeInHierarchy, def.Id);
+                Assert.AreSame(mesh, mounted.GetComponent<MeshFilter>().sharedMesh, def.Id);
                 Debug.Log("BONEFORGED_HAND " + def.Id + " " + mesh.name + " " + mesh.GetIndexCount(0) / 3);
                 Assert.IsTrue(Game.TryUnequipWeapon());
                 update.Invoke(_runtime, null);
