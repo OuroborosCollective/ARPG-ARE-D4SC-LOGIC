@@ -172,7 +172,72 @@ internal static class FjordWorldTests
 
         Respawn(check, maps, old);
         Party(check, maps, withoutFjord);
-        RuntimeReadback(check, new JourneyMapCatalog(borderland, new[] { Read("JourneyMaps/Wald_256_731906"), forest, Read("JourneyMaps/Wald_v1_731905") }));
+        var roadMaps = new[] { Read("JourneyMaps/Wald_256_731906"), forest, Read("JourneyMaps/Wald_v1_731905") };
+        var all = new JourneyMapCatalog(borderland, roadMaps);
+        RuntimeReadback(check, all);
+        FjordAfterJourney(check, all, new JourneyMapCatalog(new BorderlandMaps(road, mill), roadMaps));
+    }
+
+    // #878/#877: returning to the station leaves a parked route inside AC20.
+    // The fjord certificate belongs to the enclosing AC22 even if AC21 sits between them.
+    static void FjordAfterJourney(Action<bool, string> check, JourneyMapCatalog maps, JourneyMapCatalog withoutFjord)
+    {
+        foreach (bool skill in new[] { false, true })
+        {
+            string tag = skill ? "fjord-after-journey-skill-" : "fjord-after-journey-";
+            var route = JourneyPilotTests.Enter(maps);
+            JourneyPilotTests.Walk(route, route.JourneyGeometry.ReturnX, route.JourneyGeometry.ReturnZ, false);
+            var station = route.TryTraversePassage() ?? throw new Exception(tag + "no-return-passage");
+            var p = station.Progression;
+            check(!station.InJourney && p.Journey.Active && p.Journey.Location == 0, tag + "returned");
+            if (skill) p.WeaponMastery.Record(WeaponFamily.Sword, 40);
+            string parked = p.Journey.Token();
+            string before = station.SaveHealthCheckpoint();
+            check(CharacterProgression.TryLoad(before, maps, out var home) && home.SaveString() == before,
+                tag + "outside-loads");
+
+            Walk(station, -10, -4);
+            Walk(station, -18, -4);
+            Walk(station, -42, -4);
+            check(station.InFjord && p.Journey.Token() == parked, tag + "harbour");
+            string saved = station.SaveHealthCheckpoint();
+            var container = saved.Split('|');
+            int at = Array.FindIndex(container, x => x.StartsWith(CharacterProgression.FjordSectionName + "=", StringComparison.Ordinal));
+            check(container[0] == "AC22" && at >= 4, tag + "section");
+            string Decode(string text) => Encoding.UTF8.GetString(Convert.FromBase64String(text));
+            string inner = Decode(container[2]);
+            check(inner.StartsWith(skill ? "AC21|" : "AC20|", StringComparison.Ordinal), tag + "layer");
+            var journey = (skill ? Decode(inner.Split('|')[1]) : inner).Split('|');
+            check(journey[0] == "AC20" && Decode(journey[2]) == parked, tag + "journey");
+            check(!CharacterProgression.TryLoad(inner, maps, out _), tag + "no-naked-base");
+            check(!CharacterProgression.TryLoad(saved, withoutFjord, out _), tag + "needs-bake");
+            var missing = container.Where((_, i) => i != at).ToArray();
+            missing[3] = (int.Parse(container[3]) - 1).ToString();
+            check(!CharacterProgression.TryLoad(Resign(missing), maps, out _), tag + "needs-section");
+            var wrong = (string[])container.Clone();
+            wrong[at] = CharacterProgression.FjordSectionName + "=" + B64(BorderlandMaps.RoadHash.ToString("X16"));
+            check(!CharacterProgression.TryLoad(Resign(wrong), maps, out _), tag + "wrong-bake");
+
+            // Recompute only the enclosing checksums. The AC20 checksum must be checked independently.
+            var damaged = (string[])container.Clone();
+            journey[4] = (journey[4][0] == '0' ? "1" : "0") + journey[4].Substring(1);
+            string broken = string.Join("|", journey);
+            if (skill)
+            {
+                var mastery = inner.Split('|');
+                mastery[1] = B64(broken);
+                broken = Resign(mastery);
+            }
+            damaged[2] = B64(broken);
+            check(!CharacterProgression.TryLoad(Resign(damaged), maps, out _), tag + "inner-checksum");
+
+            check(CharacterProgression.TryLoad(saved, maps, out var loaded) && loaded.SaveString() == saved &&
+                loaded.Journey.Token() == parked && loaded.StableHash == p.StableHash, tag + "byte-identical");
+            if (loaded == null) continue;
+            var resume = new ArenaSimulation(loaded.HealthCheckpointSeedOr(71), loaded, BigInteger.One, LootCatalog.Version1, maps);
+            check(resume.ResumeHealthCheckpoint() && resume.InFjord && resume.PlayerXmm == station.PlayerXmm &&
+                resume.PlayerZmm == station.PlayerZmm && resume.PlayerHealth == station.PlayerHealth, tag + "cold");
+        }
     }
 
     // PlayMode FjordhafenBisKlippenburg: the runtime fixture also carries the secured freight evidence (AC19) and, in a
