@@ -56,6 +56,66 @@ namespace AreArpg.PlayMode.Tests
             Assert.Fail("No matching time window");
         }
 
+        // This profile has reported the freight. The older lower-cliff fixture explicitly
+        // requires the opposite state. Walk the same waypoints in batches, stopping before
+        // the final join so that the live stick and runtime own the actual departure.
+        IEnumerator ApproachSlate877(Vector2Int[] path)
+        {
+            runtime.ScriptMove((0,0));
+            Assert.AreEqual(path[0].x, Land.Xmm);
+            Assert.AreEqual(path[0].y, Land.Zmm);
+            int steps = 0;
+            long radius = ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 20000 + 20;
+            for (int i=1; i<path.Length-1; i++)
+            {
+                long best = long.MaxValue;
+                int stale = 0;
+                for (int n=0; ; n++)
+                {
+                    long dx = path[i].x-Land.Xmm, dz = path[i].y-Land.Zmm;
+                    long d = dx*dx+dz*dz;
+                    if (d <= radius*radius) break;
+                    Assert.Less(n, 200, "Blocked on the way to the transfer site");
+                    if (d < best) { best = d; stale = 0; } else stale++;
+                    Assert.LessOrEqual(stale,30);
+                    var dir = new Vector2(dx,dz).normalized;
+                    float a = (stale%2==0 ? -1 : 1) * ((stale+1)/2) * 8f * Mathf.Deg2Rad;
+                    float x = dir.x*Mathf.Cos(a) - dir.y*Mathf.Sin(a);
+                    float z = dir.x*Mathf.Sin(a) + dir.y*Mathf.Cos(a);
+                    Land.AdvanceSkyTick();
+                    Land.Step(Mathf.RoundToInt(x*10000),Mathf.RoundToInt(z*10000),Game.Progression.MoveSpeedBp);
+                    if (++steps%40==0) yield return null;
+                    Assert.IsFalse(Game.GameOver || Busy || Read<bool>("_storageFault") || Game.Progression.PilotCliffVisit.HasValue);
+                }
+            }
+            Assert.IsTrue(Game.Progression.Freight.Reported);
+            Assert.AreEqual(SlateStage.Accepted, Game.Progression.SlateTrail);
+            Assert.Greater(steps, 1000);
+            runtime.ScriptMove(null);
+            yield return null;
+        }
+
+        void CheckVessels877()
+        {
+            var point = OpenWorldPilotCliffPath.Pose(ArenaSimulation.SlateVesselMm, 0);
+            var target = new Vector2(point.X, point.Z) * .001f;
+            int vessels = 0;
+            foreach (Transform host in Read<GameObject>("_slateSite").transform)
+            {
+                if (host.name != "Delivery vessel") continue;
+                var renderers = host.GetComponentsInChildren<Renderer>();
+                Assert.IsNotEmpty(renderers, "The jar needs a visible mesh");
+                var bounds = renderers[0].bounds;
+                foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+                var center = new Vector2(bounds.center.x, bounds.center.z);
+                Assert.LessOrEqual(Vector2.Distance(center,target), 1.45f,
+                    "The visible jar must be inside the inspection radius");
+                Assert.Less(Mathf.Abs(bounds.min.y - host.position.y), .04f, "Jar rests on the road");
+                vessels++;
+            }
+            Assert.AreEqual(2, vessels);
+        }
+
         void InspectSlate(SlateStage step)
         {
             Assert.AreEqual(step, Game.SlateAction);
@@ -95,7 +155,7 @@ namespace AreArpg.PlayMode.Tests
                     var v = row.Split('\t');
                     return new Vector2Int(int.Parse(v[0],CultureInfo.InvariantCulture),int.Parse(v[1],CultureInfo.InvariantCulture));
                 });
-                yield return WalkEastCliffWaypoints878(path);
+                yield return ApproachSlate877(path);
                 for (int i=0; i<80 && !Game.Progression.PilotCliffVisit.HasValue; i++)
                 {
                     var gate = path[path.Length-1];
@@ -110,6 +170,7 @@ namespace AreArpg.PlayMode.Tests
                     for (int i=0; i<30 && Game.SlateAction!=step; i++) yield return null;
                     Assert.IsNotNull(Read<GameObject>("_slateSite"));
                     SlateFrame(step.ToString(), Space.CliffApproach);
+                    if (step == SlateStage.Vessel) CheckVessels877();
                     InspectSlate(step);
                 }
                 runtime.ScriptMove((0,0));

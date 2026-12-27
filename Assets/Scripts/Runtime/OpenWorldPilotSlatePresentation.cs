@@ -113,6 +113,12 @@ namespace AreArpg.UnityClient
                     z = ArenaSimulation.SlateGuardZ;
             }
             else if (p.SlateTrail < SlateStage.Accepted) return false;
+            else if (pose.Location == OpenWorldPilotProjection.Space.HiddenFjordTechnical)
+            {
+                var visit = p.PilotHiddenFjordVisit.Value;
+                x = visit.AnchorXmm;
+                z = visit.AnchorZmm;
+            }
             else if (pose.Location == OpenWorldPilotProjection.Space.WildwoodExterior)
             {
                 x = OpenWorldPilotCliffPath.GateXmm + OpenWorldPilotProjection.WildwoodOffsetXmm;
