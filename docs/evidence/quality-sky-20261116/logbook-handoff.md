@@ -6496,6 +6496,15 @@ Ein älterer Spielstand kann einen anderen Dorf-Seed als ein neues Spiel haben. 
 - Unity 6000.6.8f1 mit Android-Ziel und privater Außenwelt. 562 Tests erkannt, fünf ausgewählt und bestanden, darunter der Rückweg in 56,715 Sekunden. XML SHA-256 `d5c912f18c0678e24822aaef934e99989f9c275fa6a601354862b970be5adbd0`. Nach dem Speichern des Ergebnisses trat beim Wechsel in den Bearbeitungsmodus eine Ausnahme in MightyCore auf.
 - Beim ersten Lauf änderte sich während einer parallelen Editor-Sitzung die Prüfsumme des normalen Profils. Beim getrennten Wiederholungslauf blieb sie konstant. Die frühere Abweichung bleibt ungeklärt. Die vollständige Außenstrecke und die Abnahme auf dem Lenovo stehen aus.
 
+## 27.12.2026 · Schwankende Entfernung bei gleicher Anzeige
+<a id="distanzanzeige-881-20261227"></a>
+
+Der Hinweis aus dem Review von #900 betrifft Meldungen, deren Text auf eine Nachkommastelle gerundet ist. Die Positionsprüfung verwendet weiterhin die ungerundete Entfernung. Erst für den Hinweis vergleicht der Wächter die formatierten Ziffern mit dem letzten Text. Auch bei stetiger Bewegung wird nur bei einer sichtbaren Änderung ein neuer Text erzeugt.
+
+- Im erweiterten Test aus ReleaseDiagnosticsTests wechseln 2,91 und 2,92 Meter. Beide Werte werden als `2.9` angezeigt. Er prüft zusätzlich Rundungsgrenzen und den Wechsel der Stellenzahl. Eine absichtliche Allokation belegt, dass der Zähler reagiert.
+- Unity 6000.6.8f1 auf Pallisade mit Android als Buildziel. Von 43.222 Eingaben unterschied sich nur NeuroWaechter.cs. Vorher bestanden drei von vier ausgewählten Fällen, danach alle vier. Im Wechseltest wurden 2.401 und dann eine Allokation einschließlich Kontrolle gemessen. XML SHA-256 `2900790d42fcd1b3082891c545c310b5c485d8903b21e6aff7c35bc62d595948` und `ac1e31afe32358efb24f1a75575ed4bf8057e08186bfa1962fceb1a585f3129b`.
+- Nach der Ergebnissicherung trat in beiden Läufen die bekannte Editor-Ausnahme in MightyCore auf. Die Profilprüfsummen blieben in diesem Vergleich stabil. Der frühere Wechsel während paralleler Sitzungen bleibt ungeklärt. Offen bleiben die tatsächliche Abweichung der Figur, die Bildzeiten auf dem Tablet und die Langzeitmessung aus #881.
+
 ## 27.12.2026 · Speicherzuweisungen im Neuro-Wächter
 <a id="watcher-881-20261227"></a>
 
