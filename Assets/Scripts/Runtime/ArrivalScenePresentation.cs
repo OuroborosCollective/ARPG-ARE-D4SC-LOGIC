@@ -12,7 +12,7 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private const float SceneMinimumLineSeconds = .6f;
-        private bool _sceneActive, _arrivalDone;
+        private bool _sceneActive, _arrivalDone, _arrivalAlternateView;
         private int _sceneIndex;
         private float _sceneLineShown;
         private GameObject _sceneRoot;
@@ -50,6 +50,8 @@ namespace AreArpg.UnityClient
             DiscardQueuedStoryInput();
             _accumulator = 0f; _game.SetMoveInput(0, 0);
             BuildSceneUi();
+            _arrivalAlternateView = false;
+            RefreshCameraOccluders();
             ShowSceneLine();
         }
 
@@ -118,8 +120,46 @@ namespace AreArpg.UnityClient
                 speaker.rotation = Quaternion.LookRotation(toHero);
                 var face = new Vector3(speaker.position.x, GroundHeight(speaker.position.x, speaker.position.z) + 1.55f, speaker.position.z);
                 Vector3 side = Vector3.Cross(Vector3.up, toHero) * .9f;
-                _cameraRig.SetCinematic(face, face + toHero * 3.1f + side + Vector3.up * .45f);
+                var preferred = face + toHero * 3.1f + side + Vector3.up * .45f;
+                Vector3 eye = ArrivalEye(face, preferred, toHero);
+                bool alternate = eye != preferred;
+                // A glide into or out of a side angle can pass straight through the
+                // obstruction we just avoided. Cut between these dialogue shots only.
+                if (alternate || _arrivalAlternateView) _cameraRig.ClearCinematic();
+                _cameraRig.SetCinematic(face, eye);
+                _arrivalAlternateView = alternate;
             }
+        }
+
+        // Story framing bypasses the chase rig's obstruction solver. Use its full
+        // scenery bounds with a face-width margin, looking from the speaker's side.
+        private bool ClearArrivalView(Vector3 face, Vector3 eye)
+        {
+            Vector3 offset = eye - face;
+            var ray = new Ray(face, offset.normalized);
+            float distance = offset.magnitude;
+            foreach (var original in _lensOccluderBoxes)
+            {
+                if (original.Contains(face)) continue; // Enclosing shells, as in the chase rig.
+                Bounds box = original;
+                box.Expand(.32f);
+                if (box.Contains(eye) || (box.IntersectRay(ray, out float hit) && hit < distance)) return false;
+            }
+            return true;
+        }
+
+        private Vector3 ArrivalEye(Vector3 face, Vector3 preferred, Vector3 toHero)
+        {
+            if (ClearArrivalView(face, preferred)) return preferred;
+            // Keep the speaker facing the hero. All alternatives stay in the front arc.
+            foreach (float distance in new[] { 2.7f, 1.8f })
+                foreach (float yaw in new[] { -45f, 45f, -55f, 55f, 0f })
+                {
+                    Vector3 direction = Quaternion.AngleAxis(yaw, Vector3.up) * toHero;
+                    Vector3 eye = face + direction * distance + Vector3.up * .45f;
+                    if (ClearArrivalView(face, eye)) return eye;
+                }
+            return preferred;
         }
 
         /// <summary>Letterbox bars and a subtitle panel on the HUD canvas; the gameplay HUD is hidden meanwhile.</summary>
