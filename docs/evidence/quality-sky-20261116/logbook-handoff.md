@@ -6505,6 +6505,15 @@ Der Hinweis aus dem Review von #900 betrifft Meldungen, deren Text auf eine Nach
 - Unity 6000.6.8f1 auf Pallisade mit Android als Buildziel. Von 43.222 Eingaben unterschied sich nur NeuroWaechter.cs. Vorher bestanden drei von vier ausgewählten Fällen, danach alle vier. Im Wechseltest wurden 2.401 und dann eine Allokation einschließlich Kontrolle gemessen. XML SHA-256 `2900790d42fcd1b3082891c545c310b5c485d8903b21e6aff7c35bc62d595948` und `ac1e31afe32358efb24f1a75575ed4bf8057e08186bfa1962fceb1a585f3129b`.
 - Nach der Ergebnissicherung trat in beiden Läufen die bekannte Editor-Ausnahme in MightyCore auf. Die Profilprüfsummen blieben in diesem Vergleich stabil. Der frühere Wechsel während paralleler Sitzungen bleibt ungeklärt. Offen bleiben die tatsächliche Abweichung der Figur, die Bildzeiten auf dem Tablet und die Langzeitmessung aus #881.
 
+## 27.12.2026 · Oberer Klippenweg und Brief
+<a id="klippenbrief-878-20261227"></a>
+
+Für #878 braucht der obere Klippenweg neben der Mondphase den gefundenen Brief. Die frühere Testvorlage aus dem Dorf erreichte auf `0e0f2dd2d5cdda086b2032db7ddf39b93a2658e3` bei beiden Richtungen die eigentliche Eingabeprüfung nicht. Sie bleibt für den gesperrten Zugang erhalten. Die zwei zugelassenen Wege übernehmen wie der Transporttest aus #877 eine angenommene Suche als Testvorgeschichte. Der Spielstand durchläuft den regulären Leser. Die Tests finden Spuren, Gefäß und Brief über die Interaktionen des Core und laufen mit seiner Uhr bis zum Mondfenster.
+
+- Die Vorbereitung benutzt Core-Eingaben. Erst am Klippenbogen führt ein durchgehend gehaltener Finger die Figur über die Grenze und vier weitere Bewegungsschritte. Der Test prüft auch den Kamerainhalt, die Wegstrecke je Tick, den geparkten Dorftick und die zurückgelesenen Positionen.
+- Auf Pallisade wurden 566 PlayMode-Fälle erkannt. Alle drei ausgewählten Fälle bestanden im Unity-Editor mit Android als Buildziel. Der Aufstieg gelang bei Mondtick 19.205, der Abstieg nach Torschluss bei 19.742. Ohne Brief blieb die Passage auch bei offenem Mondfenster gesperrt. XML-SHA256 `ab501c31540bee31759fc79fa89316519fa0421716f4ec614a506db66aff6e4f`.
+- Die Tests ändern keine Spielregeln. Der frühere Teil der Alchemistenquest, die vollständige Außenstrecke und die Lenovo-Abnahme werden getrennt geprüft. #878 bleibt offen.
+
 ## 27.12.2026 · Speicherzuweisungen im Neuro-Wächter
 <a id="watcher-881-20261227"></a>
 
