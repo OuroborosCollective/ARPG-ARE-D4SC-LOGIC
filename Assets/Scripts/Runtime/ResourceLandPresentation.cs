@@ -87,6 +87,7 @@ namespace AreArpg.UnityClient
 
 #if UNITY_EDITOR
         /// <summary>PlayMode fault probe (#303): thrown between the loaded Wildwood and the hero's first frame there.</summary>
+        private static Action _resourceBeforeBindFaultForTests;
         private static Action _resourceEntryFaultForTests;
 #endif
 
@@ -100,7 +101,7 @@ namespace AreArpg.UnityClient
 
         private bool QueueResourceLand()
         {
-            if (_resourceBusy || _resourceRequested || _mansionRequest.HasValue || _mansionCandleRequested ||
+            if (_resourceBusy || _resourceRequested || _pilotReturnRequested || _mansionRequest.HasValue || _mansionCandleRequested ||
                 _mansionTravelerRequested || _mansionGuestBookRequested || _storageFault) return false;
             if(OpenWorldPilotRuntimeEnabled&&_resourceLand==null&&_game.CanBeginPilotNorthReturn)return StartPilotNorth(true);
             if(PilotCliffActive)return _game.Progression.PilotCliffVisit.Value.DistanceMm==0&&FinishPilotCliff();
@@ -489,12 +490,20 @@ namespace AreArpg.UnityClient
             Exception fault = null;
             try
             {
+#if UNITY_EDITOR
+                _resourceBeforeBindFaultForTests?.Invoke();
+#endif
                 importedRoots = BindWildwoodRoots(layout);
                 bound = !(_game.Progression.ResourceLandRoute?.InMansion == true && _mansionEntrance == null) && (PilotBridgeActive ? OpenWorldPilotBridge.TryCompleteDeparture(_game, layout) : layout.TryBind(_game));
             }
             catch (Exception e) { fault = e; }
             if (fault == null && !bound)
             {
+                if (PilotBridgeActive)
+                {
+                    yield return AbandonWildwoodEntry(layout, null);
+                    yield break;
+                }
                 yield return SceneManager.UnloadSceneAsync(_resourceScene);
                 // A saved route that no expedition can bind would lock the game at every start (owner 2026-12-12): forget it.
                 try { if (ResourceLandExpedition.ForgetRoute(_game)) SaveCharacter(); }
@@ -552,6 +561,12 @@ namespace AreArpg.UnityClient
             return importedRoots;
         }
 
+        private Vector3 ResourceVillageGatePose()
+        {
+            float gateX = _game.PlayerXmm * .001f, gateZ = _game.PlayerZmm * .001f;
+            return new Vector3(gateX, 1.05f + GroundHeight(gateX, gateZ) + WalkSurfaceHeight(gateX, gateZ), gateZ);
+        }
+
         /// <summary>Hands the frame to the bound Wildwood: active scene, camera, views, first save and the hero's first pose.</summary>
         private void CommitWildwoodEntry(ResourceLandExpedition layout, GameObject[] importedRoots, bool resuming)
             => CommitWildwoodEntryCore(layout, importedRoots, resuming, false);
@@ -563,8 +578,7 @@ namespace AreArpg.UnityClient
             CollectResourcePaving(importedRoots);
             // The boards were moved with their roots by the offset above; raycasts must see the new poses.
             if (_mansionBoards.Length > 0) Physics.SyncTransforms();
-            float gateX = _game.PlayerXmm * .001f, gateZ = _game.PlayerZmm * .001f;
-            _resourceDeparturePosition = new Vector3(gateX, 1.05f + GroundHeight(gateX, gateZ) + WalkSurfaceHeight(gateX, gateZ), gateZ);
+            _resourceDeparturePosition = ResourceVillageGatePose();
             SceneManager.SetActiveScene(_resourceScene);
             // Ambient, fog and the moon key come from the world sky (Dauernacht), not from a fixed day look.
             // Sun, HUD and far plane of the village were remembered before the binding (EnterResourceLand).
@@ -612,7 +626,17 @@ namespace AreArpg.UnityClient
         /// </summary>
         private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout, Exception fault)
         {
-            if (!layout.AbandonToVillage()) ResourceLandExpedition.ForgetRoute(_game);
+            // Until TryCompleteDeparture binds the expedition the Core still owns
+            // the village. The most recent frame, however, shows the far end of the bridge.
+            bool releasedBridge = PilotBridgeActive && OpenWorldPilotBridge.TryAbortFailedDeparture(_game);
+            if (releasedBridge)
+            {
+                _pilotVillageArrivalRebaseTick = _game.CurrentTick;
+                _pilotBridgeAccumulator = _accumulator = 0f;
+                _pilotBridgeLoadAttempted = _pilotBridgeMoved = false;
+                _resourceDeparturePosition = ResourceVillageGatePose();
+            }
+            else if (!layout.AbandonToVillage()) ResourceLandExpedition.ForgetRoute(_game);
             if(OpenWorldPilotRuntimeEnabled){ReleasePilotCliffSurface();ReleasePilotBridgeSurface();}
             ReleaseWildwoodViews();
             _resourceLand = null;
@@ -625,17 +649,26 @@ namespace AreArpg.UnityClient
             if (_camera != null) _camera.farClipPlane = _resourceFarPlane;
             if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
+            if (releasedBridge)
+            {
+                // Both the camera and checkpoint must agree before the first unload yield.
+                if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
+                SaveCharacter();
+            }
             if (_resourceScene.IsValid() && _resourceScene.isLoaded)
             {
                 AsyncOperation unload = SceneManager.UnloadSceneAsync(_resourceScene);
                 if (unload != null) yield return unload;
             }
             // #337: the exception above is kept with its stack; the player can send it from OPTIONEN.
-            FailResourceLand(() => UiText.T("Das Ressourcenland konnte nicht betreten werden (") + fault.GetType().Name + UiText.T("). Du bist zurück in Aschengrenze. ") +
+            if (fault == null)
+                FailResourceLand(() => UiText.T("Der gespeicherte Weg passt nicht zum Wildwood-Eingang. Du bist zurück in Aschengrenze."));
+            else
+                FailResourceLand(() => UiText.T("Das Ressourcenland konnte nicht betreten werden (") + fault.GetType().Name + UiText.T("). Du bist zurück in Aschengrenze. ") +
                              UiText.T("Optionen › Fehlerbericht › Teilen schickt uns die Ursache."));
             try
             {
-                SaveCharacter();
+                if (!releasedBridge) SaveCharacter();
                 if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
                 RefreshWorldSky();
             }

@@ -131,6 +131,20 @@ namespace AreArpg.Core
             if(land.TryBind(game))return true;
             game.Progression.SetOpenWorldPilotTransit(s);return false;
         }
+        // A failed entry can only release the outbound end of a bridge whose
+        // original village still owns this exact tick. Never repair a changed anchor here.
+        public static bool TryAbortFailedDeparture(ArenaSimulation game)
+        {
+            if (game == null || !game.Progression.OpenWorldPilotTransit.HasValue) return false;
+            var transit = game.Progression.OpenWorldPilotTransit.Value;
+            if (transit.Returning || transit.DistanceMm != transit.LengthMm || !AnchorMatches(game, transit))
+                return false;
+            game.SetMoveInput(0, 0);
+            game.Progression.SetOpenWorldPilotTransit(null);
+            return true;
+        }
+
+
         public static bool TryFinishAtVillage(ArenaSimulation game)
         {
             if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue||!TryRestore(game))return false;

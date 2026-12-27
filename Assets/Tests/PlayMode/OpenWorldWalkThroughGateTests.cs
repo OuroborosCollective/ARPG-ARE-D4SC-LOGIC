@@ -45,7 +45,12 @@ namespace AreArpg.PlayMode.Tests
 
         void Open()
         {
-            Assert.IsTrue(SceneManager.SetActiveScene(village));
+            Assert.IsTrue(village.IsValid() && village.isLoaded, "Missing village on cold start");
+            Scene current = SceneManager.GetActiveScene();
+            TestContext.WriteLine($"Before opening the runtime active={current.handle} village={village.handle}");
+            if (current != village)
+                Assert.IsTrue(SceneManager.SetActiveScene(village));
+            Assert.AreEqual(village, SceneManager.GetActiveScene(), "The runtime must start in the village");
             var host = new GameObject("ARE walk-through entrance QA");
             host.SetActive(false);
             runtime = host.AddComponent<ArenaRuntime>();
@@ -206,6 +211,112 @@ namespace AreArpg.PlayMode.Tests
                 "Walk through the east gate");
             Assert.IsTrue(Bridge.HasValue, "An eligible eastbound walk passed the entire gate without entering the bridge.");
             Assert.IsFalse(Bridge.Value.Returning);
+        }
+
+        // Isolated fault injection in the editor only. The real additive
+        // scene has finished loading. Its terrain and the live checkpoint
+        // have not yet been bound. No device crash is inferred from this.
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Issue878EarlyWildwoodEntryFailureReturnsToTheGateAndSurvivesReopening()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            var anchor = Bridge.Value;
+            var state = typeof(ArenaRuntime).GetField("_resourceBeforeBindFaultForTests",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(state);
+            Assert.IsNull(state.GetValue(null));
+            int count = 0;
+            bool sceneLoaded = false;
+            bool atEnd = false;
+            bool stillVillage = false;
+            const string label = "QA fault before binding the loaded Wildwood";
+            System.Action interrupt = () =>
+            {
+                count++;
+                sceneLoaded = Forest.isLoaded;
+                atEnd = Bridge.HasValue && !Bridge.Value.Returning &&
+                    Bridge.Value.DistanceMm == anchor.LengthMm;
+                stillVillage = Game.ActiveResourceLand == null && !Game.Progression.ResourceLandRoute.HasValue;
+                throw new System.InvalidOperationException(label);
+            };
+            var errors = new System.Collections.Generic.List<string>();
+            var lens = Read<Camera>("_camera");
+            var hero = Read<Transform>("_hero");
+            void ObserveGate(string phase)
+            {
+                var point = lens.WorldToViewportPoint(hero.position);
+                float distance = Vector2.Distance(new Vector2(hero.position.x, hero.position.z),
+                    new Vector2(anchor.AnchorXmm * .001f, anchor.AnchorZmm * .001f));
+                TestContext.WriteLine(phase + " frame=" + Time.frameCount + " bridge=" + Bridge.HasValue +
+                    " distance=" + distance.ToString("F3") + " hero=" + hero.position.ToString("F3") +
+                    " eye=" + lens.transform.position.ToString("F3") + " viewport=" + point.ToString("F3"));
+                if (distance > .5f) errors.Add(phase + " hero is " + distance.ToString("F3") + " m from the gate");
+                if (!lens.isActiveAndEnabled || lens.cullingMask == 0 || point.z <= lens.nearClipPlane ||
+                    point.x <= 0f || point.x >= 1f || point.y <= 0f || point.y >= 1f)
+                    errors.Add(phase + " camera lost the hero");
+            }
+            try
+            {
+                state.SetValue(null, interrupt);
+                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
+                yield return Until(() => Busy, "Reach the real streaming boundary", 180);
+                runtime.ScriptMove((0, 0));
+                yield return Until(() => count != 0, "Enter the loaded scene", 180);
+                ObserveGate("release");
+                yield return Until(() => !Busy && !Forest.isLoaded, "Fault cleanup must end", 180);
+                ObserveGate("settled");
+                yield return null;
+                ObserveGate("next update");
+            }
+            finally
+            {
+                state.SetValue(null, null);
+                if (runtime != null) runtime.ScriptMove(null);
+            }
+            Assert.AreEqual(1, count);
+            Assert.IsTrue(sceneLoaded && atEnd && stillVillage, "The exception belongs before the handover");
+            Assert.AreEqual(village, SceneManager.GetActiveScene());
+            Assert.IsFalse(Read<bool>("_storageFault"));
+            Assert.IsTrue(Read<Canvas>("_hudCanvas").isActiveAndEnabled);
+            StringAssert.Contains("InvalidOperationException", Read<string>("_message"));
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var saved));
+            if (saved.OpenWorldPilotTransit.HasValue || saved.ResourceLandRoute.HasValue)
+                errors.Add("The checkpoint would retry the failed load on reopening");
+            if (Land != null || Bridge.HasValue || Game.ActiveResourceLand != null ||
+                Game.Progression.ResourceLandRoute.HasValue) errors.Add("The failed expedition still owns movement");
+            Assert.IsEmpty(errors, string.Join("\n", errors));
+            VillageOnly();
+            yield return Reopen();
+            for (int i = 0; i < 6; i++)
+            {
+                VillageOnly();
+                Assert.IsFalse(Read<bool>("_storageFault"));
+                yield return null;
+            }
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Issue878ReturnFromTheLiveLandingAcceptsOnlyOneRequestPerCrossing()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            yield return Until(() => Busy || Land != null, "East to Wildwood", 180);
+            runtime.ScriptMove((0, 0));
+            yield return Until(() => !Busy && Land != null, "Wildwood actual landing", 180);
+            Assert.IsTrue(Land.AtReturn);
+            Assert.IsFalse(Game.GameOver || Read<bool>("_storageFault"));
+            var gate = typeof(ArenaRuntime).GetMethod("QueueResourceLand", Hidden);
+            bool QueueNow() => (bool)gate.Invoke(runtime, null);
+            Assert.IsTrue(QueueNow());
+            string before = Game.Progression.SaveString();
+            Assert.IsFalse(QueueNow(), "A second return in the same frame must be refused");
+            Assert.AreEqual(before, Game.Progression.SaveString());
+            yield return ResourceLandPlayTests.CrossToVillage(runtime);
+            VillageOnly();
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var restored));
+            Assert.IsFalse(restored.OpenWorldPilotTransit.HasValue || restored.ResourceLandRoute.HasValue);
+            Assert.AreEqual(Game.Progression.SaveString(), restored.SaveString());
         }
 
         [UnityTest, Timeout(900000)]

@@ -145,6 +145,50 @@ internal static class ResourceLandVestibuleTests
 
     // #878. Exercise the exact integer position seen by the camera on each
     // real bridge tick. No authored Wildwood meshes or route override required.
+    private static void FailedBridgeLanding878(Action<bool, string> require)
+    {
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "bridge-abort-878-enter");
+        progress.Social.EnableForge();
+        var game = new ArenaSimulation(9863, progress);
+        require(game.CompleteArrivalScene(), "bridge-abort-878-arrival");
+        game.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+        game.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+        game.SetMoveInput(0, 0);
+        long x = game.PlayerXmm, z = game.PlayerZmm;
+        ulong tick = game.CurrentTick;
+        string gate = progress.SaveString();
+        require(!OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
+            progress.SaveString() == gate, "bridge-abort-878-refuse-idle");
+        require(OpenWorldPilotBridge.TryBeginDeparture(game), "bridge-abort-878-start");
+        game.SetMoveInput(10000, 0);
+        game.Step();
+        string midway = progress.SaveString();
+        require(progress.OpenWorldPilotTransit.Value.DistanceMm > 0 &&
+            !OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
+            progress.SaveString() == midway, "bridge-abort-878-refuse-midway");
+        for (int i = 0; i < 320; i++)
+        {
+            var position = progress.OpenWorldPilotTransit.Value;
+            if (position.DistanceMm == position.LengthMm) break;
+            game.SetMoveInput(10000, 0);
+            game.Step();
+        }
+        var end = progress.OpenWorldPilotTransit.Value;
+        require(end.DistanceMm == end.LengthMm && OpenWorldPilotBridge.AnchorMatches(game, end),
+            "bridge-abort-878-reached-end");
+        require(OpenWorldPilotBridge.TryAbortFailedDeparture(game) && !progress.OpenWorldPilotTransit.HasValue &&
+            !progress.ResourceLandRoute.HasValue && game.ActiveResourceLand == null, "bridge-abort-878-release");
+        require(ArenaSimulation.TickMs == 100 && tick == game.CurrentTick && x == game.PlayerXmm &&
+            z == game.PlayerZmm && progress.SaveString() == gate, "bridge-abort-878-original-anchor-and-save");
+        require(!OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
+            CharacterProgression.TryLoad(progress.SaveString(), out var saved) && saved.SaveString() == gate &&
+            !saved.OpenWorldPilotTransit.HasValue, "bridge-abort-878-no-retry-on-reopen");
+    }
+
+
     private static void BridgeStepContract878(Action<bool, string> require)
     {
         foreach (int lane in new[] { -3, 0, 3 })
@@ -204,6 +248,7 @@ internal static class ResourceLandVestibuleTests
         SectionContract(require);
         GatherSectionContract878(require);
         BridgeStepContract878(require);
+        FailedBridgeLanding878(require);
         GuestBookContract(require);
         MansionCurseTests.Run(require);
         SkullBearerSlotContract(require);
