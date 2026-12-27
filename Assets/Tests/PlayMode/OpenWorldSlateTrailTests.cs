@@ -225,14 +225,21 @@ namespace AreArpg.PlayMode.Tests
                 }
                 runtime.ScriptMove((0,0));
                 // Traverse the long middle section in batches of real Core movement ticks.
-                // Keep both seams and the complete city street on rendered frames.
+                // Let the camera follow each approach for the final 16 m at one input per frame.
                 for (int i=0; i<2600 && !Game.Progression.PilotCliffVisit.Value.AtWaitingPad; i++)
                 {
                     var v = Game.Progression.PilotCliffVisit.Value;
+                    if (v.LengthMm-v.DistanceMm <= 16000)
+                    {
+                        runtime.ScriptMove(v.Tangent);
+                        yield return null;
+                        continue;
+                    }
                     Game.SetMoveInput(v.Tangent.X,v.Tangent.Z);
                     Game.Step();
-                    if (i%120==0) yield return null;
+                    if ((i+1)%24==0) yield return null;
                 }
+                runtime.ScriptMove((0,0));
                 Assert.IsTrue(Game.Progression.PilotCliffVisit.Value.AtWaitingPad);
                 WaitForSlateWindow(false);
                 yield return null;
@@ -253,10 +260,17 @@ namespace AreArpg.PlayMode.Tests
                 for (int i=0; i<1500 && !Game.Progression.PilotUpperCliffVisit.Value.AtCityThreshold; i++)
                 {
                     var v = Game.Progression.PilotUpperCliffVisit.Value;
+                    if (v.LengthMm-v.DistanceMm <= 16000)
+                    {
+                        runtime.ScriptMove(v.Tangent);
+                        yield return null;
+                        continue;
+                    }
                     Game.SetMoveInput(v.Tangent.X,v.Tangent.Z);
                     Game.Step();
-                    if (i%100==0) yield return null;
+                    if ((i+1)%24==0) yield return null;
                 }
+                runtime.ScriptMove((0,0));
                 Assert.IsTrue(Game.Progression.PilotUpperCliffVisit.Value.AtCityThreshold);
                 WaitForSlateWindow(false);
                 runtime.ScriptMove((10000,0));

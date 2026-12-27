@@ -6,6 +6,8 @@
 
 - 2026-12-27 [#878] Am Rotwellen-Fjord prüfte der Lader nach der Rückkehr aus dem Wald zu früh den gesamten Spielstand. Er prüft dort zuerst den Reiseabschnitt. Drei Fehler auf f79a6154 reproduziert, danach 172 Hafen- und 37.759 Core-Prüfungen auf Pallisade bestanden.
 
+- 2026-12-27 [#878 · Immergrün] Während einer Wildwaldreise richteten sich Siedlungstag und Torsperre fälschlich nach der Reisezeit. Beide folgen jetzt der gespeicherten Dorfzeit. Fehler bei Mondtick 19.199 belegt, danach 37.776 Core-Prüfungen und der isolierte Unity-Rückweg bestanden.
+
 - 2026-12-27 [#873/#874] Pallisade konsolidiert. Vorgriffe, Türüberschneidung, falsche Rückwege und unsichere QA-Bereinigung reproduziert. Der Tracker führt zur offenen Abgabe oder zum Norddurchgang. Gegen d5219a84 bestanden 37.733 Core-, 4.088 Quest- und fünf Speicherschutzfälle. Sichtprüfung offen.
 
 - 2026-12-23 [Immergrün #313] Mauerlücken nach dem Neubau 117 → 11 → 0, Stadt D31CD581AB6B2F57. Fehlenden Ladeschritt der Burg wiederhergestellt. Core mit beiden privaten Karten auf a459bdffca98fc7362b3cce6ca63cb5c7dd232e0 mit 33.692 Prüfungen grün. Native Abnahme offen. [Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#immergruen-313-20261223).
