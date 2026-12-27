@@ -145,6 +145,65 @@ internal static class ResourceLandVestibuleTests
 
     // #878. Exercise the exact integer position seen by the camera on each
     // real bridge tick. No authored Wildwood meshes or route override required.
+    // Endpoints sampled on the two real hub walks. This part also runs without the private landscape.
+    private static void SpokeStepContract878(Action<bool, string> require)
+    {
+        Check(OpenWorldPilotSpoke.North, 262328, 597240, 0, -12520, 217646, 220126);
+        Check(OpenWorldPilotSpoke.South, 362387, 1930, -17480, -4000, 150759, 153237);
+
+        void Check(OpenWorldPilotSpoke spoke, int x, int z, int stationX, int stationZ, long outbound, long inbound)
+        {
+            var route = new OpenWorldPilotNorthTransit(x, z, 0, spoke);
+            long ax = route.StartXmm, az = route.StartZmm;
+            string label = "spoke-step-878-" + spoke;
+            require(route.AtNorthGate && route.LengthMm == outbound && ArenaSimulation.TickMs == 100, label + "-source");
+            CheckLeg(route.TargetXmm, route.TargetZmm, outbound, "-landing");
+            CheckLeg(OpenWorldPilotSpokeGeometry.WorldX(spoke, stationX, stationZ),
+                OpenWorldPilotSpokeGeometry.WorldZ(spoke, stationX, stationZ), inbound, "-return");
+
+            void CheckLeg(long bx, long bz, long length, string leg)
+            {
+                (long X, long Z) Point(long d) => OpenWorldPilotSpokeGeometry.Position(spoke, ax, az, bx, bz, d);
+                long Advance(long d, long step) => OpenWorldPilotSpokeGeometry.Advance(spoke, ax, az, bx, bz, d, step);
+                long Squared(long from, long to)
+                {
+                    var p = Point(from);
+                    var q = Point(to);
+                    long dx = q.X - p.X, dz = q.Z - p.Z;
+                    return dx * dx + dz * dz;
+                }
+
+                require(OpenWorldPilotSpokeGeometry.Length(spoke, ax, az, bx, bz) == length &&
+                    Point(0) == (ax, az) && Point(length) == (bx, bz), label + leg + "-exact");
+                foreach (int sign in new[] { 1, -1 })
+                foreach (bool mixed in new[] { false, true })
+                {
+                    int[] inputs = mixed ? new[] { 12, 309, 620, 123, 619, 201 } : new[] { 620 };
+                    long d = sign > 0 ? 0 : length, end = length - d;
+                    bool idle = true, bounded = true, maximal = true;
+                    for (int tick = 0; d != end && tick < 2000; tick++)
+                    {
+                        idle &= Advance(d, 0) == d;
+                        long budget = inputs[tick % inputs.Length];
+                        long requested = Math.Max(0, Math.Min(length, d + sign * budget));
+                        long next = Advance(d, sign * budget);
+                        if (sign * (next - d) <= 0 || sign * (requested - next) < 0 ||
+                            Squared(d, next) == 0 || Squared(d, next) > budget * budget)
+                        {
+                            bounded = false;
+                            break;
+                        }
+                        if (next != requested)
+                            maximal &= Squared(d, requested) > budget * budget && Squared(d, next + sign) > budget * budget;
+                        d = next;
+                    }
+                    string name = label + leg + (sign > 0 ? "-forward" : "-back") + (mixed ? "-mixed" : "-full");
+                    require(idle && bounded && maximal && d == end && Advance(end, sign * 620) == end, name);
+                }
+            }
+        }
+    }
+
     private static void FailedBridgeLanding878(Action<bool, string> require)
     {
         var progress = CharacterProgression.CreateEntryProfile();
@@ -249,6 +308,7 @@ internal static class ResourceLandVestibuleTests
         GatherSectionContract878(require);
         BridgeStepContract878(require);
         FailedBridgeLanding878(require);
+        SpokeStepContract878(require);
         GuestBookContract(require);
         MansionCurseTests.Run(require);
         SkullBearerSlotContract(require);

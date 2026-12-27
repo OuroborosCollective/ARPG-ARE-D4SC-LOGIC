@@ -26,6 +26,23 @@ namespace AreArpg.Core
             if(s==OpenWorldPilotSpoke.North)return SegmentLength(ax,az,bx,bz);
             return SegmentLength(ax,az,556000,-299880)+4120+SegmentLength(556000,-304000,bx,bz);
         }
+        // The integer segment length and projected coordinates round separately.
+        // Keep the original route and save parameter, but limit each world-space
+        // displacement to the distance actually requested on this tick.
+        internal static long Advance(OpenWorldPilotSpoke s,long ax,long az,long bx,long bz,long distance,long step)
+        {
+            long target=Math.Max(0,Math.Min(Length(s,ax,az,bx,bz),distance+step));
+            if(target==distance)return distance;
+            var from=Position(s,ax,az,bx,bz,distance);
+            for(;target!=distance;target-=Math.Sign(step))
+            {
+                var to=Position(s,ax,az,bx,bz,target);
+                long dx=to.X-from.X,dz=to.Z-from.Z;
+                if(dx*dx+dz*dz<=step*step)return target;
+            }
+            return distance;
+        }
+
         public static (long X,long Z) Position(OpenWorldPilotSpoke s,long ax,long az,long bx,long bz,long distance)
         {
             (long,long) Segment(long x,long z,long tx,long tz,long d)
