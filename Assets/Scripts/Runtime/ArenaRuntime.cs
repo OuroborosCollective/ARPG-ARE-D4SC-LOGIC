@@ -24,7 +24,10 @@ namespace AreArpg.UnityClient
         internal static LootCatalog InstalledEquipmentCatalog()
         {
             if (Resources.Load<TextAsset>("ARE/GearBanks/glut") == null) return LootCatalog.Version2;
-            return Resources.Load<TextAsset>("ARE/GearBanks/schwarz") != null ? LootCatalog.Version4 : LootCatalog.Version3;
+            if (Resources.Load<TextAsset>("ARE/GearBanks/schwarz") == null) return LootCatalog.Version3;
+            foreach (var weapon in WeaponCatalog.CryptWeapons)
+                if (!PassiveArtVisuals.Has(weapon.VisualKey)) return LootCatalog.Version4;
+            return LootCatalog.Version5;
         }
         private bool _regionalSaveSlot;
         // The PlayMode fixture sets this before Awake, including tests hosted in a player.

@@ -1325,9 +1325,14 @@ namespace AreArpg.Core
                     !Progression.Equipment.FieldPauldronOwned && !GroundLoot.Exists(l => l.HasFieldPauldron);
                 // The knight who carries the field pauldron always drops under revision 2: the piece rides on his drop.
                 int flags = second && pauldron ? LootCatalog.GuaranteedFlag : 0;
-                if (LootRevision == 4 && InDungeon && Progression.Dungeon.Depth == LootCatalog.FinalCryptDepth)
+                if (LootRevision >= 4 && InDungeon && Progression.Dungeon.Depth == LootCatalog.FinalCryptDepth)
                     flags |= LootCatalog.FinalCryptFlag;
-                LootItem item = catalog == null ? null : catalog.GenerateFlagged(lootSeed, lootDepth, CurrentTick, enemy.Id, enemy.Kind, Progression.LootOrdinal, flags);
+                bool proceduralCrypt = LootRevision == 5 && InDungeon && flags == 0 &&
+                    Progression.Dungeon.LayoutRevision >= CryptDungeonLayout.RoomNetworkRevision &&
+                    Progression.Dungeon.Depth <= 2;
+                LootItem item = proceduralCrypt
+                    ? catalog.GenerateCrypt(lootSeed, lootDepth, CurrentTick, enemy.Id, enemy.Kind, Progression.LootOrdinal)
+                    : catalog?.GenerateFlagged(lootSeed, lootDepth, CurrentTick, enemy.Id, enemy.Kind, Progression.LootOrdinal, flags);
                 if (CombatV2 && !LootCatalog.KeepCombatDrop(item)) item = null;
                 if (!second || item != null)
                 {

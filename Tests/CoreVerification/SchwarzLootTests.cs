@@ -7,6 +7,7 @@ internal static class SchwarzLootTests
 {
     public static void Run(Action<bool,string> check)
     {
+        BoneforgedLootTests.Run(check);
         var ids = new HashSet<string>();
         bool glutBowNameIsWeaponSpecific = false, glutSwordNameIsWeaponSpecific = false;
         int bossCount=0, regularCount=0, regularDrops=0;
