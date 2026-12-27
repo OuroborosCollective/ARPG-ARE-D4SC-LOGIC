@@ -129,7 +129,7 @@ namespace AreArpg.PlayMode.Tests
                 .GetSetMethod(true).Invoke(null, new object[] { _previous });
         }
 
-        private enum Signal { Healthy, Slow, Memory, Displaced }
+        private enum Signal { Healthy, Slow, Memory, Displaced, Drifting }
 
         private static void Observe(NeuroWaechter watcher, Signal signal, int frames)
         {
@@ -137,7 +137,9 @@ namespace AreArpg.PlayMode.Tests
             {
                 watcher.ObserveFrame(signal == Signal.Slow && i % 120 < 65 ? .08f : .05f,
                     signal == Signal.Memory ? 1544L << 20 : 1536L << 20);
-                watcher.ObservePresentation(0, 0, signal == Signal.Displaced ? 2.9f : 2.5f, 0);
+                float x = signal == Signal.Displaced ? 2.9f : 2.5f;
+                if (signal == Signal.Drifting) x = i % 2 == 0 ? 2.91f : 2.92f;
+                watcher.ObservePresentation(0, 0, x, 0);
             }
         }
 
@@ -185,7 +187,9 @@ namespace AreArpg.PlayMode.Tests
                 Debug.Log($"#881 {signal} {(events ? "events" : "bytes")} control={control} observed={observed}");
                 Assert.AreEqual(control, observed, signal.ToString());
                 Assert.AreEqual(signal == Signal.Healthy ? 0 : 2, watcher.EventCount);
-                var node = watcher.Node(signal == Signal.Displaced ? NeuroWaechter.Anzeige : NeuroWaechter.Bildbudget);
+                bool heroSignal = signal == Signal.Displaced || signal == Signal.Drifting;
+                var node = watcher.Node(heroSignal ? NeuroWaechter.Anzeige : NeuroWaechter.Bildbudget);
+                if (heroSignal) Assert.AreEqual("Held 2.9 m neben seiner Core-Position", node.Nachricht);
                 Assert.AreEqual(signal == Signal.Healthy ? NeuroZustand.Ok : NeuroZustand.Fehler, node.Zustand);
             }
             yield break;
@@ -219,6 +223,13 @@ namespace AreArpg.PlayMode.Tests
             var hero = watcher.Node(NeuroWaechter.Anzeige);
             Observe(watcher, Signal.Displaced, 24);
             Assert.AreEqual("Held 2.9 m neben seiner Core-Position", hero.Nachricht);
+            foreach (float x in new[] {2.94999f, 2.95f, 2.95001f, 3f, 9.99f, 100.05f, 2.91f})
+            {
+                watcher.ObservePresentation(0, 0, x, 0);
+                float travelled = (float)Math.Sqrt(x * x);
+                Assert.AreEqual("Held " + travelled.ToString("0.0", CultureInfo.InvariantCulture)
+                    + " m neben seiner Core-Position", hero.Nachricht);
+            }
             watcher.ObservePresentation(0, 0, 2.6f, 0);
             Assert.AreEqual("Held 2.6 m neben seiner Core-Position", hero.Nachricht);
             Observe(watcher, Signal.Healthy, 23);
