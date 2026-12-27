@@ -6477,6 +6477,15 @@ Echter RED reproduzierte drei Textboxen statt dauerhaftem HUD; neuer Canvas lies
 - Lokaler Core-Lauf mit 263 identischen Git-Eingaben und 37.432 bestandenen Prüfungen. Die CI prüft die abschließende Revision separat. #881 bleibt für die Einbindung in den Builder, die Laufzeitanzeige und die Geräteabnahme offen.
 - Auf `93cb8864` bestanden [Core und Vorprüfungen](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51939804156) und der [Testschutz](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51939804115). Zwei weitere Dateisystemtests scheiterten dort reproduzierbar. Ein verschobener Ausgabeordner muss zum Abbruch führen. Ein durchsuchbarer Elternordner benötigt unter Linux kein Leserecht. Die erneute Ortsprüfung und die Suchdeskriptoren bestanden anschließend jeweils 32/32 Identitäts- und 31/31 APK-Tests unter allen drei Python-Versionen. Die öffentliche CI prüft die abschließende Revision erneut.
 
+## 27.12.2026 · Lokale Pakete in der Build-Kennung
+<a id="lokale-pakete-881"></a>
+
+Das auf Pallisade aktive externe Editorpaket gehört zu den Quellen, die der Build liest. Die Eingangsprüfung brach dort ab. Die Prüfung akzeptiert einen lokalen Ordner jetzt nur über eine explizite Angabe wie `--bind-package com.example.editor /absolute/path`. Bei der Erfassung und jedem erneuten Abgleich sind dieselben Angaben nötig. In einem gebundenen Ordner führen Datei- und Ordnernamen mit einem Punkt am Anfang auf jeder Verzeichnisebene zum Abbruch.
+
+- Der Ordner muss als direkte Abhängigkeit exakt zu manifest.json, packages-lock.json und package.json passen. Die Dateien werden unter logischen Paketpfaden erfasst. Ohne Bindung bleibt das bisherige Format bestehen und externe Pakete führen weiterhin zum Abbruch. Die öffentliche Kennung enthält weder Ordnernamen noch eine Dateiliste. Verzeichnisse und Ausgaben der realen Prüfung bleiben privat.
+- Auf Basis `471bea91` scheiterten zunächst vier neue Tests. Nach der Änderung bestanden zweimal 46 von 46. Zwei private Projektsichten enthielten je 44.672 Eingaben inklusive 1.640 Paketdateien. Ein geänderter Test führte zu unterschiedlichen Kennungen. Das erneute Einlesen vor der Stempelausgabe bestätigte beide Werte.
+- Der erste PR-Stand `873a580fb6e0853be9751e99d8755ccf3c529ddd` auf Basis `ee58eceb` bestand je 118 Vorprüfungen unter Python 3.10, 3.11 und 3.12. Mit der ergänzten Hilfe und der Prüfung versteckter Einträge bestanden je 119 auf Prüfbaum `88a46fd0b503213692761da563fad298e1122d1c`. Die 37.850 lokalen Core-Prüfungen stammen vom identischen Core aus #900. Keine Änderung der Unity-Projektdateien, des Spielstands oder der Build-Workflows. Offen sind die Einbindung in alle Spieler-Builds und die Prüfung auf dem Gerät.
+
 ## 27.12.2026 · Speicherzuweisungen im Neuro-Wächter
 <a id="watcher-881-20261227"></a>
 
