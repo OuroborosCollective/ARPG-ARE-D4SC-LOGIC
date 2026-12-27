@@ -113,3 +113,4 @@ namespace AreArpg.Core
             (checked(x-WildwoodOffsetXmm),checked(y-WildwoodOffsetYmm),checked(z-WildwoodOffsetZmm));
     }
 }
+

@@ -9,7 +9,6 @@ namespace AreArpg.UnityClient
     {
         private int _filmPage = -1;
         private AshenFilmView _filmView;
-        private CanvasGroup _filmBackground;
 
         // Only facts established by the current save or location. Do not infer later story from a chapter number.
         private List<(string code, string title)> AvailableFilms()
@@ -103,7 +102,6 @@ namespace AreArpg.UnityClient
             cover.raycastTarget = true;
             _filmView = cover.gameObject.AddComponent<AshenFilmView>();
             _filmView.Open(code, _atmosphere == null ? 1f : _atmosphere.Muted ? 0f : _atmosphere.EffectsVolume);
-            _filmView.CaptureMenuInput(_filmBackground);
         }
     }
 }

@@ -44,6 +44,7 @@ namespace AreArpg.UnityClient
         public void OpenMenu(int tab)
         {
             ExitFilms();
+            _waybookPage = -1;
             _menuTab = Mathf.Clamp(tab, 0, MenuTitles.Length - 1);
             _hungerJournalOpen = false;
             if (_game != null) _game.SetMoveInput(0, 0);
@@ -54,6 +55,7 @@ namespace AreArpg.UnityClient
         public void CloseMenu()
         {
             ExitFilms();
+            _waybookPage = -1;
             _menuTab = -1; _menuCredits = false;
             if (_menuRoot != null) Destroy(_menuRoot.gameObject);
             _menuRoot = null;
@@ -70,7 +72,11 @@ namespace AreArpg.UnityClient
             }
             foreach(var key in MenuShortcuts)if(Input.GetKeyDown(key))return TryMenuShortcut(key);
             if (!MenuOpen) return false;
-            if (Input.GetKeyDown(KeyCode.Escape) && !LeaveFilmLayer()) CloseMenu();
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (_waybookPage >= 0) ShowWaybookPage(-1);
+                else if (!LeaveFilmLayer()) CloseMenu();
+            }
             if (_game != null) _game.SetMoveInput(0, 0);
             ReleasePresentationTouches();
             return true;
@@ -119,7 +125,6 @@ namespace AreArpg.UnityClient
             Rect win = new Rect(Mathf.Round(l.Width * 0.04f), 14f, Mathf.Round(l.Width * 0.92f), l.Height - 28f);
             var window = AshenUiTheme.Frame("Window", _menuRoot, win);
             Transform w = window.transform;
-            _filmBackground = window.gameObject.AddComponent<CanvasGroup>();
 
             float tabW = Mathf.Min(170f, (win.width - 120f) / MenuTitles.Length);
             int tabFont = tabW >= 125f ? 15 : 13; // the longest title (FÄHIGKEITEN) stays on one line on a 960-wide canvas
@@ -621,9 +626,12 @@ namespace AreArpg.UnityClient
         private void BuildQuestTab(RectTransform body, Vector2 size)
         {
             if (_filmPage >= 0) { BuildFilmPage(body, size); return; }
+            if (_waybookPage >= 0) { BuildWaybook(body, size); return; }
             var p = _game.Progression;
             float leftW = Mathf.Round(size.x * 0.55f);
             var active = AshenUiTheme.Frame("Active", body, new Rect(0f, 0f, leftW, size.y), UiText.T("Aktuelle Aufgabe"));
+            AshenUiTheme.MenuButton("Waybook", active.transform, new Rect(leftW - 130f, 3f, 122f, 40f),
+                UiText.English ? "FIELD GUIDE" : "WEGBUCH", () => ShowWaybookPage(0), fontSize: 14);
             var objective = AshenUiTheme.Label("Objective", active.transform, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft, FontStyle.Bold);
             objective.text = "<color=#F7A23A>◆</color> " + PresentedTrackerObjective();
             var where = AshenUiTheme.Label("Where", active.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
@@ -675,7 +683,7 @@ namespace AreArpg.UnityClient
         public static List<KeyValuePair<string, bool>> QuestMilestones(CharacterProgression p)
         {
             var list = new List<KeyValuePair<string, bool>>();
-            System.Action<string, bool> add = (n, d) => list.Add(new KeyValuePair<string, bool>(d ? n : (UiText.English ? "Undiscovered" : "Unentdeckt"), d));
+            System.Action<string, bool> add = (n, d) => list.Add(new KeyValuePair<string, bool>(n, d));
             add(UiText.T("Aus der Krypta entkommen"), p.EntryAct >= 2);
             add(UiText.T("Über Maras fehlende Rationen entschieden"), p.CampDecisionMade);
             add(UiText.T("Ilyans Geheimnis gehört"), p.HungerStage >= 1);
@@ -743,7 +751,7 @@ namespace AreArpg.UnityClient
             help.text = Application.isMobilePlatform
                 ? UiText.T("<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen")
                 : UiText.T("<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen");
-            FitMenuText("HelpViewport", new Rect(16f, 140f, colW - 32f, size.y - 296f), 0f, help);
+            FitMenuText("HelpViewport", new Rect(16f, 140f, colW - 32f, size.y - 244f), 0f, help);
         }
 
         /// <summary>Switches menus, buttons and hints between German and English; the HUD rebuilds on its next update.</summary>
@@ -756,14 +764,6 @@ namespace AreArpg.UnityClient
         /// <summary>Issue #337: share, copy or clear the kept errors. Buttons as tall as the other menu buttons.</summary>
         private void BuildFehlerberichtRow(Transform view, float colW, float height)
         {
-            string build = CurrentBuildIdentity();
-            string title = UiText.English ? "Copy build ID" : "Build-ID kopieren";
-            AshenUiTheme.MenuButton("BuildIDKopieren", view, new Rect(16f, height - 148f, colW - 32f, 44f),
-                title + "  ·  " + build, () =>
-                {
-                    GUIUtility.systemCopyBuffer = build;
-                    SetMessage(() => UiText.English ? "Build ID copied." : "Build-ID kopiert.");
-                }, fontSize: 13);
             var status = AshenUiTheme.Label("FehlerberichtStatus", view, 13, AshenUiTheme.Parchment, TextAnchor.MiddleLeft, FontStyle.Bold);
             AshenUiTheme.Place(status.rectTransform, new Rect(16f, height - 96f, colW - 32f, 28f));
             int count = Fehler.Count;

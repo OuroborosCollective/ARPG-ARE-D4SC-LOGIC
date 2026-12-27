@@ -94,6 +94,66 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        // Exercise the shipping presentation. The HCAP-only test enables a separate capture bank.
+        [UnityTest, Timeout(300000), Category("PrivateArt")]
+        public IEnumerator GreatswordHasFourDistinctFinishesOnTheHerosOwnRig()
+        {
+            RequirePrivateArt("EntryHero", "Hero");
+            Assert.IsFalse(HcapHeroProjection.Enabled);
+            var hero = HeroSkeleton();
+            var socket = hero.RightHand.Find("EntryWeaponSocket");
+            Assert.NotNull(socket);
+            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var gear = Game.Progression.Equipment;
+            typeof(WeaponEquipment).GetMethod("ClaimRegionalRelic", Flags)
+                .Invoke(gear, new object[] { Game.Progression, RegionalRelic.M_Wehrsaebel });
+            Assert.IsTrue(Game.TrySetRegionalRelicEquipped(RegionalRelic.M_Wehrsaebel, true));
+            Assert.AreEqual(WeaponFamily.Sword, gear.Weapon.Definition.Family);
+            Assert.IsTrue(gear.Weapon.Definition.TwoHanded);
+            foreach (var m in Game.Monsters) { m.Xmm = m.Zmm = 25000; m.AttackCooldownTicks = 99999; }
+            var camera = Camera.main;
+            var shown = camera != null ? camera.targetTexture : null;
+            var view = new RenderTexture(192, 108, 16);
+            float clock = Time.captureDeltaTime;
+            try
+            {
+                if (camera != null) camera.targetTexture = view;
+                Time.captureDeltaTime = 1f / 30;
+                for (int i = 0; i < 12; i++) yield return null;
+                Assert.NotNull(Find("Equipped_" + gear.Weapon.Definition.Id));
+                var ends = new List<Vector3>();
+                var first = Game.ActionSequence + 1;
+                queue.Enqueue(0);
+                for (int frame = 0; frame < 210 && ends.Count < 4; frame++)
+                {
+                    yield return null;
+                    hero.Ground("greatsword");
+                    if (Game.ActionKind != CombatActionKind.Strike || Game.ActionTick != Game.CurrentActionTiming.Total - 1 ||
+                        Game.ActionSequence < first + (ulong)ends.Count) continue;
+                    Assert.AreEqual(first + (ulong)ends.Count, Game.ActionSequence);
+                    Assert.AreEqual(ends.Count, Issue299ChainValue("_stage"));
+                    ends.Add(hero.Rig.transform.InverseTransformDirection(socket.up));
+                    if (ends.Count < 4) queue.Enqueue(0);
+                }
+                Assert.AreEqual(4, ends.Count, "All four strikes reached the actual hero");
+                Assert.IsFalse(HcapHeroProjection.Enabled);
+                Assert.IsEmpty(queue);
+                Debug.Log("Greatsword own rig finishes=" + string.Join(", ", ends));
+                for (int i = 0; i < ends.Count; i++)
+                    for (int j = 0; j < i; j++)
+                        Assert.Greater(Vector3.Angle(ends[i], ends[j]), 12f, "Distinct blade finishes " + j + " and " + i);
+                Assert.Less(hero.LowestFootBelowGround, .12f, hero.Worst);
+                Assert.Greater(hero.LowestHipsAboveGround, .35f, hero.WorstHips);
+            }
+            finally
+            {
+                Time.captureDeltaTime = clock;
+                if (camera != null) camera.targetTexture = shown;
+                view.Release();
+                UnityEngine.Object.Destroy(view);
+            }
+        }
+
         private static void CaptureChainFrame(string directory, Transform hero, ref int frame)
         {
             if (string.IsNullOrEmpty(directory)) return;

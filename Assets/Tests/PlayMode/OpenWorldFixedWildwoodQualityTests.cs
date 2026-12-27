@@ -21,7 +21,6 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed class OpenWorldFixedWildwoodQualityTests
     {
-        readonly PilotQaSaveSlot qaSlot=new PilotQaSaveSlot();
         const BindingFlags Hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         const string Zone="Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
 #if ASHEN_OPEN_WORLD_PALLISADE
@@ -39,7 +38,7 @@ namespace AreArpg.PlayMode.Tests
         ArenaRuntime runtime; Scene previous,village; GameObject[] old; bool[] active;
         RenderTexture target; System.Diagnostics.Process process; int savedQuality=-1;
         ProfilerRecorder triangles,draws;
-        long peakRss,peakAllocated,peakReserved; int frames,zeroMask;
+        long peakRss,peakAllocated,peakReserved; int frames,zeroMask; 
         string Number(double n)=>n.ToString("F4",CultureInfo.InvariantCulture);
         void Memory()
         {
@@ -141,7 +140,7 @@ namespace AreArpg.PlayMode.Tests
             if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);
             if(village.IsValid()&&village.isLoaded&&SceneManager.sceneCount>1)yield return SceneManager.UnloadSceneAsync(village);
             if(old!=null)for(int i=0;i<old.Length;i++)if(old[i]!=null)old[i].SetActive(active[i]);
-            qaSlot.Release();
+            foreach(var key in new[]{Slot,Slot+"_backup",Slot+"_regional_v1",Slot+"_regional_v1_backup"})PlayerPrefs.DeleteKey(key);PlayerPrefs.Save();
         }
         [UnityTest,Timeout(1500000)]
         public IEnumerator FixedWildwoodTwoHeadingsTwoQualities()
@@ -150,7 +149,7 @@ namespace AreArpg.PlayMode.Tests
             var source=AssetDatabase.LoadAssetAtPath<TextAsset>(Fixture+"actual-unlocked-village.txt");Assert.IsNotNull(source);
             previous=SceneManager.GetActiveScene();old=previous.GetRootGameObjects().Where(r=>r.GetComponent<ArenaRuntime>()!=null||r.GetComponentsInChildren<Camera>(true).Length!=0||r.GetComponentsInChildren<Light>(true).Length!=0||r.GetComponentsInChildren<Renderer>(true).Length!=0).ToArray();
             active=old.Select(r=>r.activeSelf).ToArray();foreach(var r in old)r.SetActive(false);
-            qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text);PlayerPrefs.Save();
+            Assert.IsFalse(PlayerPrefs.HasKey(Slot));PlayerPrefs.SetString(Slot,source.text);PlayerPrefs.Save();
             village=SceneManager.CreateScene("AshenEntry");SceneManager.SetActiveScene(village);
             var host=new GameObject("ARE matched roundtrip runtime");host.SetActive(false);runtime=host.AddComponent<ArenaRuntime>();typeof(ArenaRuntime).GetField("EditorTestSaveKey",Hidden).SetValue(runtime,Slot);host.SetActive(true);yield return null;
             Assert.IsTrue(Game(runtime).IsVillage&&Game(runtime).Progression.Freight.Reported);

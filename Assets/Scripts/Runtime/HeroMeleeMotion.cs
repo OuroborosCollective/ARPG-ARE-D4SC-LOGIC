@@ -65,6 +65,17 @@ namespace AreArpg.UnityClient
             Sword(.08f,.12f,.45f,5,29,-8,19)
         };
 
+        // Greatsword: a sweeping cut, rising return, overhead cut and a sweep back to the right.
+        // On the native rig the end of one stroke is the starting guard for the next one.
+        private static readonly Pose[] GreatswordEdges = {
+            Sword(.32f,.33f,.24f,65,-32,34,-5), Sword(-.16f,.12f,.32f,-61,24,-33,10),
+            Sword(.12f,.59f,.27f,14,-73,12,-9), Sword(-.06f,.04f,.39f,-12,39,-18,14)
+        };
+        private static readonly Pose[] GreatswordPass = {
+            Sword(.04f,.28f,.47f,1,2,-5,9), Sword(.00f,.24f,.46f,4,-21,0,6),
+            Sword(.06f,.25f,.47f,0,12,-3,14), Sword(.02f,.21f,.46f,5,-12,4,8)
+        };
+
         // A lower, staggered stance stays readable between blows without raising a block or moving the Core actor.
         private static readonly Pose ReadySword = Sword(.32f,.21f,.31f,34,-32,-14,10);
         private static readonly Pose ReadyShield = Shield(.36f,.15f,.23f,32,-21,12,9,new Vector3(-.25f,.19f,.32f));
@@ -121,14 +132,20 @@ namespace AreArpg.UnityClient
         {
             if (_form == MeleeForm.SwordShield) { edges = ShieldEdges; pass = ShieldPass; }
             else if (_form == MeleeForm.GreatAxe) { edges = AxeEdges; pass = AxePass; }
+            else if (_form == MeleeForm.Greatsword) { edges = GreatswordEdges; pass = GreatswordPass; }
             else { edges = SwordEdges; pass = SwordPass; }
         }
 
         internal void Project(ArenaSimulation w, float fraction, bool moving, bool paused)
         {
             var form = StandingMeleeChain.Form(w.Progression.Equipment);
-            // Imported greatsword clips own both hands throughout their four-stroke chain.
-            if (!w.CombatV2 || w.GameOver || form == MeleeForm.None || form == MeleeForm.Greatsword) { _weight = _readyBlend = 0; _swing = _actionPose = false; return; }
+            // The optional capture bank supplies both hands itself. In normal play the hero's
+            // controller has a single strike clip, so the accepted stage drives both hands here.
+            if (!w.CombatV2 || w.GameOver || form == MeleeForm.None ||
+                (form == MeleeForm.Greatsword && HcapHeroProjection.Enabled))
+            {
+                _weight = _readyBlend = 0; _swing = _actionPose = false; return;
+            }
             if (paused) return;
             bool changedForm = form != _form;
             if (changedForm) _readyBlend = _swingFromReady = 0f;
@@ -178,6 +195,7 @@ namespace AreArpg.UnityClient
             else if (idle)
             {
                 var rest = form == MeleeForm.SwordShield ? new Pose(Rest.Right,new Vector3(-.30f,.02f,.13f),24,59,0,0) :
+                    form == MeleeForm.Greatsword ? Sword(.12f,.13f,.31f,24,-38,5,0) :
                     form == MeleeForm.GreatAxe ? Sword(.22f,.04f,.15f,-26,-47,5,0) : Rest;
                 var desired = Pose.Blend(rest, form == MeleeForm.SwordShield ? ReadyShield : ReadySword, _readyBlend);
                 _pose = Pose.Blend(_pose,desired,1f-Mathf.Exp(-10f*Time.deltaTime));
@@ -193,7 +211,9 @@ namespace AreArpg.UnityClient
             Quaternion facing = frame.rotation;
             Quaternion blade = facing * Quaternion.Euler(_pose.BladePitch,_pose.BladeYaw,0);
             Vector3 right = origin + facing * (_scale * _pose.Right);
-            Vector3 left = _form == MeleeForm.GreatAxe ? right + blade * Vector3.forward * (.20f*_scale) :
+            // The greatsword pommel is behind the right hand along the blade axis.
+            Vector3 left = _form == MeleeForm.Greatsword ? right - blade * Vector3.forward * (.13f*_scale) :
+                _form == MeleeForm.GreatAxe ? right + blade * Vector3.forward * (.20f*_scale) :
                 origin + facing * (_scale * _pose.Left);
             foreach (var foot in Feet)
             {

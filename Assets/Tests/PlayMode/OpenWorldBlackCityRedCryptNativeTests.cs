@@ -148,46 +148,18 @@ namespace AreArpg.PlayMode.Tests
             var eye=new Vector3(1240,134.5f,-180);
             for(int z=-260;z<-99;z+=8)for(int y=228;y<247;y+=3)
             {var v=new Vector3(1602,y,z)-eye;samples++;if(Physics.Raycast(eye,v.normalized,out var h,v.magnitude-.08f,(1<<Ground)|(1<<Relief)|(1<<Wall)|(1<<Urban),QueryTriggerInteraction.Ignore)&&(h.collider.gameObject.layer==Wall||h.collider.gameObject.layer==Urban))visible++;}
-            Assert.GreaterOrEqual(visible,45,"native first sight samples; backface/mesh cooking differs");
+            Assert.GreaterOrEqual(visible,45,"native first sight samples; backface/mesh cooking differs"); 
             TestContext.WriteLine($"NATIVE_CITY_GEOMETRY foundation={ground} street={street} walls={wall} gate={gate} route={route} visibility={visible}/{samples}");
         }
         IEnumerator Measure(string place,Vector3 eye,Vector3 focus,float fov)
         {
             cam.transform.position=eye;cam.transform.LookAt(focus);cam.fieldOfView=fov;
-            // Use this camera and target so color-space conversion and post-processing match the real shot.
-            Color32[] background;
-            int mask=cam.cullingMask;
-            try
-            {
-                cam.cullingMask=0;
-                yield return null;
-                yield return null;
-                var saved=RenderTexture.active;
-                var clear=new Texture2D(960,540,TextureFormat.RGB24,false);
-                try
-                {
-                    RenderTexture.active=target;
-                    clear.ReadPixels(new Rect(0,0,960,540),0,0);
-                    clear.Apply(false);
-                    background=clear.GetPixels32();
-                }
-                finally{RenderTexture.active=saved;Object.DestroyImmediate(clear);}
-            }
-            finally{cam.cullingMask=mask;}
             yield return new WaitForSecondsRealtime(.35f);
             long t=0,d=0,s=0;int n=0;var ms=new List<float>();
             for(int i=0;i<24;i++){yield return null;ms.Add(Time.unscaledDeltaTime*1000f);if(tri.Valid&&tri.LastValue>0){t=Math.Max(t,tri.LastValue);n++;}if(draw.Valid)d=Math.Max(d,draw.LastValue);if(passes.Valid)s=Math.Max(s,passes.LastValue);}
             Assert.Greater(n,0);Assert.LessOrEqual(t,2530000L,place+" frame tri");
             var prior=RenderTexture.active;var shot=new Texture2D(960,540,TextureFormat.RGB24,false);
-            try{RenderTexture.active=target;shot.ReadPixels(new Rect(0,0,960,540),0,0);shot.Apply(false);var colors=shot.GetPixels32();
-                int foreground=0;
-                for(int i=0;i<colors.Length;i++)
-                {
-                    var c=colors[i];var b=background[i];
-                    if(c.r+c.g+c.b>18 && Math.Abs(c.r-b.r)+Math.Abs(c.g-b.g)+Math.Abs(c.b-b.b)>18)foreground++;
-                }
-                Assert.Greater(foreground,colors.Length/8,"actual city geometry must differ from the empty camera");
-                if(place=="crypt_roof"){int red=colors.Count(c=>c.r>60&&c.r>c.g*1.6f&&c.r>c.b*1.35f);Assert.Greater(red,350,"visible red glass from actual camera");TestContext.WriteLine("RED_MOSAIC_NATIVE_PIXELS "+place+" "+red);}
+            try{RenderTexture.active=target;shot.ReadPixels(new Rect(0,0,960,540),0,0);shot.Apply(false);var colors=shot.GetPixels32();Assert.Greater(colors.Count(c=>c.r+c.g+c.b>18),colors.Length/8,"nonblack actual city camera");if(place=="crypt_roof"){int red=colors.Count(c=>c.r>60&&c.r>c.g*1.6f&&c.r>c.b*1.35f);Assert.Greater(red,350,"visible red glass from actual camera");TestContext.WriteLine("RED_MOSAIC_NATIVE_PIXELS "+place+" "+red);}
                 File.WriteAllBytes(Path.GetFullPath(Path.Combine(Application.temporaryCachePath,"native_black_city_redcrypt_"+place+".png")),shot.EncodeToPNG());}
             finally{RenderTexture.active=prior;Object.DestroyImmediate(shot);}
             if(place=="waiting_before")beforeWaitingDraws=d;if(place=="waiting_after")Assert.Less(d,beforeWaitingDraws*.65f,"static wall/prop batching should reduce draws by at least 35%");

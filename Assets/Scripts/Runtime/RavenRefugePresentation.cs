@@ -8,6 +8,7 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private Transform _ravenGuide, _ravenArm, _ravenPlate, _ravenPlateLid;
+        private Animator _ravenAnimator;
         private RavenFilmView _ravenFilm;
         private bool _ravenFilmReceiptPending;
         public bool RavenFilmOpen => _ravenFilm != null;
@@ -23,6 +24,7 @@ namespace AreArpg.UnityClient
         private void ResetRavenProjection()
         {
             _ravenGuide = _ravenArm = _ravenPlate = _ravenPlateLid = null;
+            _ravenAnimator=null;
             Array.Clear(_ravenSigns,0,_ravenSigns.Length);_ravenProjected=-1;
         }
 
@@ -41,6 +43,7 @@ namespace AreArpg.UnityClient
             var asset=Resources.Load<GameObject>("ARE/Raben/Rabentod_Placeholder");
             if(PassiveArtVisuals.TryBindPrefab(host,asset))
             {
+                _ravenAnimator=host.GetComponentInChildren<Animator>(true);
                 foreach(Transform t in host.GetComponentsInChildren<Transform>(true))
                     if(t.name=="Rabentod_GesteArm"){_ravenArm=t;_ravenArmRest=t.localRotation;break;}
             }
@@ -103,6 +106,7 @@ namespace AreArpg.UnityClient
             int state=(p.HasRavenLead(RavenLead.Guide)?1:0)|(p.HasRavenLead(RavenLead.Life)?2:0)|
                 (p.HasRavenLead(RavenLead.Death)?4:0)|(p.HasRavenLead(RavenLead.Dream)?8:0)|(p.RavenRefugeOpen?16:0);
             if(_ravenProjected==state)return;
+            int previous=_ravenProjected;
             _ravenProjected=state;
             if(_ravenGuide==null)
             {
@@ -114,6 +118,8 @@ namespace AreArpg.UnityClient
             Vector3 direction=guide?new Vector3(RavenRefuge.DoorX-RavenRefuge.GuideX,0,RavenRefuge.DoorZ-RavenRefuge.GuideZ):Vector3.back;
             _ravenGuide.rotation=Quaternion.LookRotation(direction);
             if(_ravenArm!=null)_ravenArm.localRotation=_ravenArmRest*Quaternion.Euler(guide?0f:35f,0,0);
+            if(guide&&previous>=0&&(previous&1)==0&&_ravenAnimator!=null&&_ravenAnimator.HasState(0,Animator.StringToHash("Base Layer.Point")))
+                _ravenAnimator.Play("Point",0,0f);
             if(!guide)return;
             for(int i=0;i<3;i++)
             {
@@ -182,6 +188,7 @@ namespace AreArpg.UnityClient
             if(lead==RavenLead.Guide)
             {
                 if(RavenFilmOpen || !_game.TryLocateRavenLead(lead,out _,out _))return;
+                if(_ravenGuide!=null)_atmosphere?.Effect("raven_dialogue",_ravenGuide.position+Vector3.up*1.35f,.7f);
                 BeginRavenFilm();
                 return;
             }

@@ -256,13 +256,25 @@ internal static class WalkthroughTests
                     again.RejoinCompanionAfterRestart();
                     walk.World = w = again; walk.GroundChanged(); walk.Note("defeat-restart", true);
                 }
+                void TraceForest(string phase)
+                {
+                    if (!w.InForest) return;
+                    Console.WriteLine($"WALK-FOREST step={walk.Step} phase={phase} tick={w.CurrentTick} hp={w.PlayerHealth}/{w.MaxPlayerHealth} " +
+                                      $"incoming={w.IncomingAttacks} enemies={w.Monsters.Count(m => !m.IsDead)} defeated={w.GameOver}");
+                }
+
+                TraceForest("before-explore");
                 for (int round = 0; round < 4 && Explore(walk); round++) { }
+                TraceForest("before-fight");
                 Fight(walk);
+                TraceForest("after-fight");
                 for (int round = 0; round < 3 && Explore(walk); round++) { }
+                TraceForest("after-explore");
                 // Sneaking is switched on and off once where the game allows it.
                 if (walk.Note("story-ToggleSneak", w.ActOnHunger(HungerAction.ToggleSneak).Accepted)) walk.Note("story-ToggleSneak", w.ActOnHunger(HungerAction.ToggleSneak).Accepted);
                 // He rests; the creatures stand again and fall a second time.
                 if (w.TryGetCheckpointLanternAnchor(out long lx, out long lz) && w.CheckpointLanternLit && walk.Go(lx, lz, 4000) && walk.Note("lantern-rest", w.UseCheckpointLantern().Accepted)) Fight(walk);
+                TraceForest("after-lantern");
             }
             catch (Exception e) { walk.Report.Fail("no-exception", "walkthrough", 123, walk.Step, w, e.GetType().Name + ": " + e.Message + " @ " + (e.StackTrace ?? "").Split('\n')[0].Trim()); }
             string task = w.InDungeon ? w.DungeonObjective : w.InJourney ? w.JourneyObjective : w.HungerObjective;

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using AreArpg.Core;
 using UnityEngine;
-using Input = AreArpg.UnityClient.PlayerDevice;
 using UnityEngine.Rendering;
 
 namespace AreArpg.UnityClient
@@ -100,56 +99,20 @@ namespace AreArpg.UnityClient
         private bool StartPilotBridgeDeparture()
         {
             if(!EnsurePilotBridgeSurface()||!OpenWorldPilotBridge.TryBeginDeparture(_game)){ReleasePilotBridgeSurface();return false;}
-            _movementTouch.TransferTo(_resourceTouch);
-            _regionFade = 0f;
             _pilotBridgeLoadAttempted=false;_pilotBridgeMoved=false;_pilotBridgeAccumulator=0;
             _pilotBridgeLastX=_game.PlayerXmm;_pilotBridgeLastZ=_game.PlayerZmm;
             SaveCharacter();return true;
         }
 
-        // Route only the controls available on the travel HUD. Combat and interactions stay local.
-        private void RoutePilotTravelTap(ArenaHudLayout layout, Vector2 position)
-        {
-            if (!layout.IsWithinSafeArea(position)) return;
-            var control = layout.HitTest(layout.ToGuiTouch(position), false, false, false, false);
-            if ((control >= ArenaHudControl.MenuCharacter && control <= ArenaHudControl.MenuSettings) ||
-                (control >= ArenaHudControl.CameraCloser && control <= ArenaHudControl.CameraReset))
-                RouteHudControl(control);
-        }
-
-        private bool PollPilotTravelMenu(ArenaHudLayout layout, ref float accumulator)
-        {
-            if (!PollMenuInput())
-            {
-                for (int i = 0; i < Input.touchCount && !MenuOpen; i++)
-                {
-                    var touch = Input.GetTouch(i);
-                    if (touch.phase == TouchPhase.Began) RoutePilotTravelTap(layout, touch.position);
-                }
-                if (!MenuOpen && !Application.isMobilePlatform && Input.touchCount == 0 && Input.GetMouseButtonDown(0))
-                    RoutePilotTravelTap(layout, Input.mousePosition);
-                if (!MenuOpen) return false;
-            }
-            _resourceTouch.Reset();
-            _orbitMouseHeld = false;
-            _game.SetMoveInput(0, 0);
-            accumulator = 0;
-            if (_hero != null) AnimateActor(_hero, 0, 0);
-            UpdateHud();
-            UpdateMenu();
-            return true;
-        }
-
         private bool PollPilotBridge()
         {
-            var layout=CurrentHudLayout();
-            if(PollPilotTravelMenu(layout,ref _pilotBridgeAccumulator))return true;
             if(!ShowPilotBridgeHero()){FailResourceLand(()=>UiText.T("Der Open-World-Weg kann derzeit nicht dargestellt werden."));_storageFault=true;UpdateHud();return true;}
             long x=0,z=0;
             if(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow))x-=10000;
             if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow))x+=10000;
             if(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow))z+=10000;
             if(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow))z-=10000;
+            var layout=CurrentHudLayout();
             if(!Application.isMobilePlatform){HandleResourceLandZoom(layout,Input.mousePosition,Input.mouseScrollDelta.y);HandleResourceLandOrbit(layout,Input.mousePosition,Input.GetMouseButtonDown(1),Input.GetMouseButton(1));}
             else _orbitMouseHeld=false;
             if(_cameraRig!=null)_cameraRig.BeginTouchFrame();
@@ -157,7 +120,7 @@ namespace AreArpg.UnityClient
             for(int i=0;i<Input.touchCount;i++)
             {
                 var touch=Input.GetTouch(i);bool safe=layout.IsWithinSafeArea(touch.position);Vector2 point=layout.ToGuiTouch(touch.position);
-                if(_cameraRig!=null)_cameraRig.ObserveTouch(touch.fingerId,touch.phase,point,safe&&!layout.MoveRect.Contains(point)&&!layout.BlocksCameraGesture(point,false,false,false,false));
+                if(_cameraRig!=null)_cameraRig.ObserveTouch(touch.fingerId,touch.phase,point,safe&&!layout.MoveRect.Contains(point));
                 var control=safe&&layout.MoveRect.Contains(point)?ArenaHudControl.Move:ArenaHudControl.None;
                 if(!_resourceTouch.TryMove(touch.fingerId,touch.phase,point,layout,control,out Vector2 direction))continue;
                 present=true;x=(long)(direction.x*10000f);z=(long)(direction.y*10000f);
@@ -183,7 +146,7 @@ namespace AreArpg.UnityClient
             }
             if(state.DistanceMm==0&&(state.Returning||x< -200||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
             {
-                SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.TransferTo(_movementTouch);_pilotBridgeAccumulator=0;_accumulator=0;
+                SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.Reset();_pilotBridgeAccumulator=0;_accumulator=0;
                 // The parked Core checkpoint retains its genuine prior tick for replay.
                 // Do not interpolate the returning hero backwards to that pre-departure pose.
                 _pilotVillageArrivalRebaseTick=_game.CurrentTick;
@@ -202,3 +165,4 @@ namespace AreArpg.UnityClient
         }
     }
 }
+

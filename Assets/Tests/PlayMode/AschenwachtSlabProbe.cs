@@ -58,5 +58,38 @@ namespace AreArpg.PlayMode.Tests
             }
             Assert.Pass(string.Join(" || ", lines));
         }
+
+        /// <summary>Diagnostic for issue #308 (explicit): the Brennerhof arrival, its large scenery, and the view with and without the ash plain.</summary>
+        [UnityTest, Explicit, Timeout(900000)]
+        public IEnumerator KilnYardVoidProbe()
+        {
+            _runtime.enabled = false;
+            ArrangeCryptKill(); CollectCryptLoot(); MoveStory(0, 24000);
+            typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
+            Assert.IsTrue(WalkCourt(39375, KilnYard.SideGateZmm, 650, 400), "the side gate is reachable on foot");
+            typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
+            Assert.IsTrue(Game.InKilnYard);
+            _runtime.enabled = true;
+            for (int f = 0; f < 8; f++) yield return null;
+            _runtime.enabled = false;
+            var lines = new System.Collections.Generic.List<string> { "hero " + Game.PlayerXmm + "," + Game.PlayerZmm + " site " + WorldHorizonSite.For(Game) };
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                var b = r.bounds; if (Mathf.Max(b.size.x, b.size.y, b.size.z) < 15f) continue;
+                lines.Add(r.name + " [" + string.Join("/", r.GetComponentsInParent<Transform>().Select(t => t.name).Reverse().Take(4)) + "] centre " + b.center.ToString("F0") + " size " + b.size.ToString("F0"));
+            }
+            Debug.Log("KILN PROBE\n" + string.Join("\n", lines));
+            string review = System.Environment.GetEnvironmentVariable("ASHEN_REVIEW_OUTPUT");
+            if (!string.IsNullOrEmpty(review))
+            {
+                yield return StoreGameView(review, "kiln-ankunft");
+                var plain = GameObject.Find("Aschenwacht_Ascheebene");
+                if (plain) plain.GetComponent<Renderer>().enabled = false;
+                yield return StoreGameView(review, "kiln-ohne-ascheebene");
+                if (plain) plain.GetComponent<Renderer>().enabled = true;
+            }
+            Assert.Pass(string.Join(" || ", lines));
+        }
     }
 }

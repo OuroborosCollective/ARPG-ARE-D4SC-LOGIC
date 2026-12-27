@@ -65,6 +65,8 @@ namespace AreArpg.UnityClient
             _hero = hero;
             _library = Resources.Load<AtmosphereLibrary>("AshenAtmosphere");
             if (_library != null) foreach (var entry in _library.Clips) if (entry.Clip != null) _clips[entry.Key] = entry.Clip;
+            var ravenDialogue=Resources.Load<AudioClip>("ARE/Raben/RavenDialogueCue");
+            if(ravenDialogue!=null)_clips["raven_dialogue"]=ravenDialogue;
             _musicA = Source("Music A", true, 0); _musicB = Source("Music B", true, 0);
             _ambience = Source("Region ambience", true, 0); _water = Source("Mill water", true, 1);
             _water.transform.position = new Vector3(7, 1, 7);
