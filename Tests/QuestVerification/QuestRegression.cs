@@ -412,6 +412,50 @@ internal static class QuestRegression
         var done=Read(w,"both finished");
         Check(!done.Contains("Ilyan")&&!done.Contains("Mara")&&!done.Contains("Nordwechsel"),"finished tasks cleared / "+done);
     }
+    static void SlateReturn()
+    {
+        var station = AschenzollTests.Station();
+        var p = station.Progression;
+        p.Freight.Clues = 7;
+        p.Freight.Choice = FreightChoice.Secured;
+        p.Freight.OriginalCollected = p.Freight.Reported = true;
+        p.RememberAlchemistCurfewHint();
+        p.RememberMetMasterAlchemist();
+        p.RememberAcceptedAlchemistEscape();
+        p.RememberAlchemistFjordAdmission();
+        p.RememberAlchemistFjordCrossing();
+        for (var stage = PilotFjordGuestStage.Requested; stage <= PilotFjordGuestStage.CrescentKnown; stage++)
+            Must(p.AdvancePilotFjordGuestStage(stage), "guest " + stage);
+        p.SetPilotNorthVisit(new OpenWorldPilotNorthVisit(default, -1));
+        Must(p.RecordSlateStep(SlateStage.Lesson), "lesson");
+        string offer = Read(station, "no investigation before acceptance");
+        Check(!offer.Contains("Umschlagplatz"), "no future transport target");
+        Must(p.RecordSlateStep(SlateStage.Accepted), "accept investigation");
+        string active = Read(station, "accepted return via north", (0,-15000));
+        Check(active.Contains("Ressourcenland") && !active.Contains("Schieferstadt"), "only the next return route");
+        p.SetPilotNorthVisit(null);
+        Check(Read(station, "no spoke station", (0,-18000)).Contains("Wald"), "station forest exit");
+        p.TravelHunger(8,false);
+        var forest = new ArenaSimulation(71,p,1,LootCatalog.Version1);
+        Check(Read(forest, "return via forest", (0,-48000)).Contains("Mühle"), "forest leads to mill");
+        foreach (var act in new[] { 4, 3 })
+        {
+            p.TravelHunger(act,false);
+            var road = new ArenaSimulation(71,p,1,LootCatalog.Version1);
+            Check(Read(road, "return via act " + act, (0,ArenaSimulation.ReturnPassageZmm)).Contains("Dorf"),
+                "return route goes south " + act);
+        }
+        p.TravelHunger(2,false);
+        var village = new ArenaSimulation(71,p,1,LootCatalog.Version1);
+        string trail = Read(village, "accepted eastern investigation",
+            (ResourceLandExpedition.EntranceXmm, ResourceLandExpedition.EntranceZmm));
+        Check(trail.Contains("Ressourcenland") && !trail.Contains("Halbmond"), "start through actual village gate");
+        foreach (var step in new[] { SlateStage.Tracks, SlateStage.Vessel, SlateStage.Letter, SlateStage.Revealed,
+                                     SlateStage.Guard, SlateStage.Reception })
+            Must(p.RecordSlateStep(step), "progress " + step);
+        Read(village, "no marker after reception");
+    }
+
     static void Run(string id,Action a){try{a();}catch(Exception e){Check(false,"SETUP "+id+" "+e);}}
     static int Main()
     {
@@ -422,6 +466,7 @@ internal static class QuestRegression
         foreach(ulong seed in new ulong[]{123,321,710})Run("crypt "+seed,()=>Dungeon(seed));
         Run("repeat dungeon",RepeatDungeon);
         Run("transport",FollowUp);
+        Run("slate return",SlateReturn);
         foreach(var d in new[]{H.Protect,H.Reveal,H.Replace}) Run("accept",()=>NewQuest(d));
         foreach(bool first in new[]{true,false})foreach(bool pelt in new[]{true,false}) Run("two tasks",()=>Both(first,pelt));
         foreach(var order in Orders)foreach(bool force in new[]{false,true})

@@ -7,7 +7,7 @@ namespace AreArpg.Core
     public static class OpenWorldPilotGates
     {
         public enum Gate : byte { None, Village, AschenzollNorth, RotwellenFjordSouth, BlackCityEast }
-        public enum Status : byte { NotAtGate, Busy, ExistingBridgeReady, OriginalStoryLocked, OriginalMapUnavailable, ExistingHandoffRequired, ReservedNoCoreGate, BlackCityLunarGateClosed, CliffApproachReady, CliffApproachNeedsCloser }
+        public enum Status : byte { NotAtGate, Busy, ExistingBridgeReady, OriginalStoryLocked, OriginalMapUnavailable, ExistingHandoffRequired, ReservedNoCoreGate, BlackCityLunarGateClosed, CliffApproachReady, CliffApproachNeedsCloser, BlackCityEntryReady }
 
         private const long ReachMm=2600;
         private static bool Near(long x,long z,long tx,long tz)

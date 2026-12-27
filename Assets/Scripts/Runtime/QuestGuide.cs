@@ -82,6 +82,7 @@ namespace AreArpg.UnityClient
                     return Exit(false,"Nimm den Rückweg im Süden.","Take the southern way back.");
                 return default;
             }
+            bool investigating = p.SlateTrail >= SlateStage.Accepted && p.SlateTrail < SlateStage.Reception;
             if (act==2)
             {
                 // The local hand-in follows the actual conversation. When both can be
@@ -102,10 +103,22 @@ namespace AreArpg.UnityClient
                     return Site(H.ReportRoyalBrand,"Berichte Ilyan vom Brandmal.","Tell Ilyan about the brand.");
                 if (c.Active && c.TraceFound && !c.Reported)
                     return Site(H.ReportCrypt,"Berichte Ilyan von der Spur in der Krypta.","Tell Ilyan about the trace in the crypt.");
+                if (investigating && game.ActiveResourceLand == null && !p.OpenWorldPilotTransit.HasValue)
+                    return Point("Betritt das Ressourcenland am Ostweg.", "Enter the resource lands along the eastern path.",
+                        ResourceLandExpedition.EntranceXmm, ResourceLandExpedition.EntranceZmm);
                 if ((r.Reported && !w.Active) || f.Reported) return Idle();
             }
             if (act==10 && game.InAschenzoll)
             {
+                if (investigating && p.PilotNorthVisit.HasValue && !p.PilotHiddenFjordVisit.HasValue)
+                {
+                    var route = p.PilotNorthVisit.Value;
+                    if (route.Returning) return new QuestGuide(L("Kehre ins Ressourcenland zurück.", "Return to the resource lands."));
+                    return Point("Kehre ins Ressourcenland zurück.", "Return to the resource lands.",
+                        OpenWorldPilotSpokeGeometry.LocalArrivalX(route.Spoke), OpenWorldPilotSpokeGeometry.LocalArrivalZ(route.Spoke));
+                }
+                if (investigating && !p.PilotNorthVisit.HasValue)
+                    return Point("Kehre durch den Wald ins Dorf zurück.", "Return to the village through the forest.",0,-18000);
                 if (f.Reported && !((w.Choice==CubChoice.Spared && !w.ProtectionOrganized) || w.Pelts==3)) return Idle();
                 if (f.EvidenceReady)
                 {
@@ -132,7 +145,7 @@ namespace AreArpg.UnityClient
             }
             if (w.Active && (act<=4 || act==8 || act==9))
             {
-                bool home=f.EvidenceReady && !f.Reported || w.Choice==CubChoice.Spared && !w.ProtectionOrganized || w.Pelts==3;
+                bool home=investigating || f.EvidenceReady && !f.Reported || w.Choice==CubChoice.Spared && !w.ProtectionOrganized || w.Pelts==3;
                 if (act==9)
                 {
                     if (!w.CubsInspected) return Site(H.InspectCubs,"Untersuche das Nest.","Inspect the nest.");

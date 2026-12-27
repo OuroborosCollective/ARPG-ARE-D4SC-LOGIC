@@ -25,15 +25,38 @@ namespace AreArpg.UnityClient
         }
         private void ReleasePilotUpperCitySurface()
         {
+            FinishSlateView();
             _pilotUpperCitySurface?.Dispose();_pilotUpperCitySurface=null;
             if(_pilotCliffSurface!=null){_pilotCliffSurface.SetUpperCliffVisualReplaced(false);_cameraRig?.SetScenicTerrain(_pilotCliffSurface.ClearCameraEye);_cameraRig?.SetOccluders(null);}
         }
+        private float _slateViewUntil;
+
+        private void FinishSlateView()
+        {
+            if (_slateViewUntil == 0f) return;
+            _slateViewUntil = 0f;
+            _cameraRig?.ClearCinematic();
+            _cameraRig?.SnapToTarget();
+        }
+
         private bool StartPilotUpperCliff()
         {
             if(!CanStartPilotUpperCliff||!EnsurePilotUpperCitySurface())return false;
+            bool reveal = _game.Progression.SlateTrail == SlateStage.Letter;
             if(!_game.TryBeginPilotUpperCliffVisit()){ReleasePilotUpperCitySurface();return false;}
             _pilotCliffAccumulator=0;_pilotCliffMoved=false;_pilotCliffSnap=true;
             if(!ShowPilotCliffHero()){_game.TryEndPilotUpperCliffVisit();ReleasePilotUpperCitySurface();return false;}
+            if (reveal)
+            {
+                _slateNotice = () => SlateFinding(SlateStage.Revealed);
+                // Frame the actual gate from the ledge. No input lock, time change
+                // or saved camera state. The first movement restores player framing.
+                var ledge = OpenWorldPilotUpperCliffPath.Pose(0,0);
+                var gate = OpenWorldPilotUpperCliffPath.Pose(OpenWorldPilotUpperCliffPath.LengthMm,0);
+                _cameraRig?.SetCinematic(new Vector3(gate.X,gate.Y+2000,gate.Z)*.001f,
+                    new Vector3(ledge.X,ledge.Y+1750,ledge.Z)*.001f);
+                _slateViewUntil = Time.unscaledTime + 2.5f;
+            }
             SaveCharacter();return !_storageFault;
         }
         private bool FinishPilotUpperCliff()
@@ -86,6 +109,8 @@ namespace AreArpg.UnityClient
         }
         private void ReleasePilotCliffSurface()
         {
+            ReleaseSlateSite();
+            _slateNotice = null;
             ReleasePilotUpperCitySurface();
             _cameraRig?.SetScenicTerrain(null);
             _pilotCliffSurface?.Dispose();_pilotCliffSurface=null;
@@ -112,6 +137,7 @@ namespace AreArpg.UnityClient
                 if(!EnsurePilotUpperCitySurface()||!_pilotUpperCitySurface.TryGround(x,z,out y))return false;
             }
             else if(p.Location!=OpenWorldPilotProjection.Space.CliffApproach||!_pilotCliffSurface.TryGround(x,z,out y))return false;
+            PresentSlateSite(p);
             if(_hero!=null)_hero.position=new Vector3(x,y+1.05f,z);
             if(_pilotCliffSnap)
             {
@@ -152,6 +178,9 @@ namespace AreArpg.UnityClient
             }
             if(_resourceTouch.IsCaptured&&!captured)_resourceTouch.Reset();_cameraRig?.EndTouchFrame();
             if(_scriptedMove.HasValue){x=_scriptedMove.Value.x;z=_scriptedMove.Value.z;}else CameraRelativeMove(ref x,ref z);
+            if (_slateViewUntil > 0f && (Time.unscaledTime >= _slateViewUntil ||
+                x != 0 || z != 0 || _game.Progression.PilotUpperCliffVisit?.DistanceMm > 0))
+                FinishSlateView();
             if(SimulationPaused){x=z=0;_pilotCliffAccumulator=0;}else
             {
                 if(CanStartPilotUpperCliff&&x>2000&&StartPilotUpperCliff())return true;
@@ -164,7 +193,7 @@ namespace AreArpg.UnityClient
                 var after=_game.Progression.PilotCliffVisit.Value;var upperAfter=_game.Progression.PilotUpperCliffVisit;var cityAfter=_game.Progression.PilotBlackCityTechnicalVisit;
                 _pilotCliffMoved|=before.DistanceMm!=after.DistanceMm||before.OffsetMm!=after.OffsetMm||
                     upperBefore?.DistanceMm!=upperAfter?.DistanceMm||upperBefore?.OffsetMm!=upperAfter?.OffsetMm||cityBefore?.Xmm!=cityAfter?.Xmm||cityBefore?.Zmm!=cityAfter?.Zmm;
-                if((!before.AtWaitingPad&&after.AtWaitingPad)||(upperAfter?.AtCityThreshold==true&&upperBefore?.AtCityThreshold!=true)||(cityBefore.HasValue&&cityAfter.HasValue&&(cityBefore.Value.Xmm<OpenWorldPilotBlackCityTechnicalLayout.GateX)!=(cityAfter.Value.Xmm<OpenWorldPilotBlackCityTechnicalLayout.GateX))){SaveCharacter();_pilotCliffMoved=false;}
+                if(cityBefore.HasValue!=cityAfter.HasValue||(!before.AtWaitingPad&&after.AtWaitingPad)||(upperAfter?.AtCityThreshold==true&&upperBefore?.AtCityThreshold!=true)||(cityBefore.HasValue&&cityAfter.HasValue&&(cityBefore.Value.Xmm<OpenWorldPilotBlackCityTechnicalLayout.GateX)!=(cityAfter.Value.Xmm<OpenWorldPilotBlackCityTechnicalLayout.GateX))){SaveCharacter();_pilotCliffMoved=false;}
                 if(_storageFault)break;
             }
             if(_pilotCliffMoved&&x==0&&z==0){_pilotCliffMoved=false;SaveCharacter();}
@@ -183,20 +212,26 @@ namespace AreArpg.UnityClient
         }
         private string PilotCliffRouteText()
         {
-            var v=_game.Progression.PilotCliffVisit.Value;
-            if(_game.Progression.PilotUpperCliffVisit.HasValue)
+            var p = _game.Progression;
+            var lower = p.PilotCliffVisit.Value;
+            bool en = UiText.English;
+            bool city = p.PilotBlackCityTechnicalVisit.HasValue;
+            if (city && p.PilotBlackCityTechnicalVisit.Value.Xmm >= OpenWorldPilotBlackCityTechnicalLayout.GateX)
+                return SlateObjective() ?? (en ? "Black slate city · Return anytime" : "Schieferstadt · Rückweg jederzeit frei");
+            bool threshold = p.PilotUpperCliffVisit?.AtCityThreshold == true;
+            if (threshold || (lower.AtWaitingPad && !PilotUpperCliffActive))
             {
-                var u=_game.Progression.PilotUpperCliffVisit.Value;
-                if(_game.Progression.PilotBlackCityTechnicalVisit.HasValue)return UiText.English?"Schieferstadt · technical inspection\nStory admission not connected":"Schieferstadt · technische Begehung\nQuest-Zugang noch nicht angebunden";
-                if(u.AtCityThreshold)return UiText.English?
-                    (_game.PilotCliffCityTimeReady?"City gate · lunar condition met\nStory admission not connected":"City gate · wait for night and half moon\nReturn anytime"):
-                    (_game.PilotCliffCityTimeReady?"Stadttor · Mondbedingung erfüllt\nQuest-Zugang noch nicht angebunden":"Stadttor · Nacht und Halbmond abwarten\nRückweg jederzeit frei");
-                return (UiText.English?"Upper cliff · ":"Oberer Klippenweg · ")+(u.DistanceMm/1000)+"/"+(u.LengthMm/1000)+" m\n"+(UiText.English?"Return anytime":"Rückweg jederzeit frei");
+                if (_game.PilotCliffCityStatus == OpenWorldPilotGates.Status.OriginalStoryLocked)
+                    return SlateObjective() ?? (en ? "Dense fog · Return along the path" : "Dichter Nebel · Kehre auf dem Weg zurück");
+                if (!_game.PilotCliffCityTimeReady)
+                    return en ? "Wait for night and a half moon. Return anytime." : "Warte auf Nacht und Halbmond. Der Rückweg ist frei.";
+                return threshold ? (en ? "Go through the gate." : "Tritt durch das Tor.") :
+                    (en ? "The mist lifts. Follow the path." : "Der Nebel lichtet sich. Folge dem Weg.");
             }
-            if(v.AtWaitingPad)return UiText.English?
-                (_game.PilotCliffCityTimeReady?"Waiting ledge · lunar condition met\nContinue toward the city gate":"Waiting ledge · wait for night and half moon\nReturn anytime"):
-                (_game.PilotCliffCityTimeReady?"Warteplatz · Mondbedingung erfüllt\nWeiter zum Stadttor":"Warteplatz · Nacht und Halbmond abwarten\nRückweg jederzeit frei");
-            return (UiText.English?"Cliff path · ":"Klippenweg · ")+(v.DistanceMm/1000)+"/"+(v.LengthMm/1000)+" m\n"+(UiText.English?"Return anytime":"Rückweg jederzeit frei");
+            long remaining = PilotUpperCliffActive ?
+                p.PilotUpperCliffVisit.Value.LengthMm - p.PilotUpperCliffVisit.Value.DistanceMm :
+                lower.LengthMm - lower.DistanceMm;
+            return SlateObjective() ?? ((en ? "Cliff path · " : "Klippenweg · ") + remaining / 1000 + " m");
         }
     }
 }

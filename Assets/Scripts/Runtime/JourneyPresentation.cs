@@ -30,6 +30,11 @@ namespace AreArpg.UnityClient
                     fjord != null ? ForgedWorldMap.FromBytes(fjord.bytes) : null) : null;
             return WithImmergruen(new JourneyMapCatalog(borderland, maps.ToArray()));
         }
+        // Historical saves are parsed against the original maps. Apply the route
+        // restrictions when starting or restarting a playable simulation.
+        private JourneyMapCatalog PlayJourneyMaps =>
+            OpenWorldPilotRuntimeEnabled ? _journeyMaps?.WithCentralHub() : _journeyMaps;
+
         private HungerAction[] JourneyActions()
         {
             if(_game.InImmergruen)return _game.CurfewActions();

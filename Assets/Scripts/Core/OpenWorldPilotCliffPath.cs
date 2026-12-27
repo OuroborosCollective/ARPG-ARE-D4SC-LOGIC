@@ -2290,7 +2290,7 @@ namespace AreArpg.Core
             if(!CliffAnchor()||Progression.PilotUpperCliffVisit.HasValue||Progression.PilotCliffVisit.Value.DistanceMm!=0||Progression.PilotCliffVisit.Value.OffsetMm!=0)return false;
             ActiveResourceLand.RecordSkyAtCheckpoint();Progression.SetPilotCliffVisit(null);return true;
         }
-        // Separate recurrent inward permission from the first reveal and absent city destination.
+        // The first reveal and the actual gate each check the current time.
         public OpenWorldPilotGates.Status PilotCliffCityStatus
         {
             get
@@ -2299,10 +2299,11 @@ namespace AreArpg.Core
                 if(!Progression.PilotCliffVisit.HasValue||!Progression.PilotCliffVisit.Value.AtWaitingPad)
                     return OpenWorldPilotGates.Status.NotAtGate;
                 if(!CliffAnchor())return OpenWorldPilotGates.Status.Busy;
+                if(Progression.SlateTrail<SlateStage.Letter)return OpenWorldPilotGates.Status.OriginalStoryLocked;
                 return OpenWorldPilotGates.BlackCityTimeAllowsTravel(WorldSkyClock.CurrentLunarTicks(this),false)?
-                    OpenWorldPilotGates.Status.ReservedNoCoreGate:OpenWorldPilotGates.Status.BlackCityLunarGateClosed;
+                    OpenWorldPilotGates.Status.BlackCityEntryReady:OpenWorldPilotGates.Status.BlackCityLunarGateClosed;
             }
         }
-        public bool PilotCliffCityTimeReady=>PilotCliffCityStatus==OpenWorldPilotGates.Status.ReservedNoCoreGate;
+        public bool PilotCliffCityTimeReady=>PilotCliffCityStatus==OpenWorldPilotGates.Status.BlackCityEntryReady;
     }
 }

@@ -67,17 +67,18 @@ namespace AreArpg.Core
     }
     public sealed partial class ArenaSimulation
     {
-        // A voluntary open-world revisit owns only the spoke actually walked. The
-        // original first story journey (no visit marker) keeps its original local link.
-        // Old experimental checkpoints on the opposite side may walk back to their
-        // recorded spoke; after rejoining it the new restriction applies.
-        private bool PilotHubSpokeAllows(long x)
-        {
-            if(!InWoodlandRegion||Progression.EntryAct!=10||!Progression.PilotNorthVisit.HasValue)return true;
-            bool south=Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
-            bool currentSouth=PlayerXmm<BorderlandMaps.FjordEdgeXmm;
-            return currentSouth!=south||(x<BorderlandMaps.FjordEdgeXmm)==south;
-        }
+        // A first story visit still reaches the local freight desk and returns through
+        // the woods. Only the route walked through Wildwood grants the onward passage.
+        // Old saves beyond the shore can return to the station once, without a teleport.
+        public OpenWorldPilotSpoke? FjordBarrierSide => Progression.PilotNorthVisit?.Spoke ??
+            (_journeyMaps?.CentralHub == true ? OpenWorldPilotSpoke.North : (OpenWorldPilotSpoke?)null);
+
+        public bool FjordBarrierActive => FjordActive && FjordBarrierSide.HasValue &&
+            InFjord == (FjordBarrierSide == OpenWorldPilotSpoke.South);
+
+        private bool PilotHubSpokeAllows(long x) =>
+            !FjordBarrierActive || (x < BorderlandMaps.FjordEdgeXmm) == InFjord;
+
         private bool AtPilotStationReturn
         {
             get{
@@ -121,7 +122,9 @@ namespace AreArpg.Core
             var s=Progression.PilotNorthVisit.Value;
             if(!s.Returning||s.DistanceMm!=0||PlayerXmm!=s.StationXmm||PlayerZmm!=s.StationZmm||!TryCopyProgressionForTravel(out var p))return null;
             p.TravelHunger(2,true);p.SetPilotNorthVisit(null);p.SetPilotParkedJourney(p.Journey.Active&&p.Journey.Location==0);p.ResourceLandRoute=s.Source;
-            var next=new ArenaSimulation(_runSeed,p,CryptDepth,_lootCatalog,_journeyMaps);
+            // The station session can have a different seed on old saves. Rebind
+            // the actual parked village and retain the normal anchor validation.
+            var next = new ArenaSimulation(s.Source.VillageSeed, p, CryptDepth, _lootCatalog, _journeyMaps);
             if(!destination.TryBind(next))return null;
             next.PlayerHealth=Math.Min(PlayerHealth,next.MaxPlayerHealth);next.Resource=Resource;
             for(int i=0;i<4;i++)next.Cooldowns[i]=Cooldowns[i];

@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 namespace AreArpg.Core
 {
     // Baked from actual pilot city meshes. Grid cells include the player's body clearance.
-    // Technical trial only, no story admission or unlock.
+    // The grid grants no story admission or unlock.
     public static class OpenWorldPilotBlackCityTechnicalLayout
     {
         public const string GeometrySha="bbb2e5babd16f68e73588d57d90b696c8358ddfbc09ebd7a870c1df0ed10f5d0";
@@ -255,7 +255,7 @@ namespace AreArpg.Core
     }
     public sealed partial class ArenaSimulation
     {
-        // Explicit internal entry for native technical inspection; never a normal quest admission.
+        // The historical visit token still describes geometry only. Admission is checked at the gate plane.
         internal bool TryBeginPilotBlackCityTechnicalVisit()
         {
             if(!CliffAnchor()||Progression.PilotUpperCliffVisit?.AtCityThreshold!=true||
@@ -273,9 +273,22 @@ namespace AreArpg.Core
             if(!CliffAnchor()||Progression.PilotUpperCliffVisit?.AtCityThreshold!=true||!Progression.PilotBlackCityTechnicalVisit.HasValue)return;
             var v=Progression.PilotBlackCityTechnicalVisit.Value;
             ActiveResourceLand.AdvanceSkyTick();ActiveResourceLand.RecordSkyAtCheckpoint();
-            bool inward=OpenWorldPilotGates.BlackCityTimeAllowsTravel(WorldSkyClock.CurrentLunarTicks(this),false);
+            if (v.AtSeam && xbp < 0)
+            {
+                TryEndPilotBlackCityTechnicalVisit();
+                return;
+            }
+            bool inward = SlateEntryOpen;
             long speed=PlayerSpeedMmPerTick*FixedMath.Clamp(Progression.MoveSpeedBp,0,10000)/10000;
             long dx=speed*xbp/10000,dz=speed*zbp/10000;
+            // A held stick can reach the western lip several metres off centre.
+            // Spend the next westward steps walking back down the gate lane, not
+            // snapping to the cliff or requiring a perfectly horizontal thumb.
+            if (v.Xmm == OpenWorldPilotBlackCityTechnicalLayout.MinX && -dx > Math.Abs(dz))
+            {
+                dz = FixedMath.Clamp(OpenWorldPilotBlackCityTechnicalLayout.EntryZ - v.Zmm, dx, -dx);
+                dx = 0;
+            }
             long x=v.Xmm,z=v.Zmm,px=0,pz=0;
             int n=(int)Math.Max(1,(Math.Max(Math.Abs(dx),Math.Abs(dz))+199)/200);
             for(int i=1;i<=n;i++)
@@ -285,6 +298,10 @@ namespace AreArpg.Core
                 // The same plane is checked on EVERY inward crossing; no restriction outward.
                 if(x<OpenWorldPilotBlackCityTechnicalLayout.GateX&&qx>=OpenWorldPilotBlackCityTechnicalLayout.GateX&&!inward)
                     qx=OpenWorldPilotBlackCityTechnicalLayout.GateX-1;
+                // Stop at the guard until the player explains the delivery. Old technical
+                // checkpoints on the far side still have a free westbound route out.
+                if (Progression.SlateTrail < SlateStage.Guard && qx > SlateGuardX && qx > x)
+                    qx = Math.Max(x, SlateGuardX);
                 // Sequential axis traversal, each substep <= 200 mm, blocks diagonal corner cutting.
                 if(OpenWorldPilotBlackCityTechnicalLayout.CanStand(qx,z))x=qx;
                 if(OpenWorldPilotBlackCityTechnicalLayout.CanStand(x,qz))z=qz;

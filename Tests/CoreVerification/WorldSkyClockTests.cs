@@ -36,5 +36,26 @@ internal static class WorldSkyClockTests
         legacy.Step();
         require(WorldSkyClock.CurrentPhaseTicks(legacy) == 1UL && WorldSkyClock.CurrentLunarTicks(legacy) == 1UL,
                 "world-sky-legacy-projection-without-mutating-save");
+        // The expedition clock is parked in the source while the player is at a settlement.
+        // Its elapsed time must still count toward the lunar window on both sides.
+        foreach (var spoke in new[] { OpenWorldPilotSpoke.North, OpenWorldPilotSpoke.South })
+        {
+            var station = AschenzollTests.Station();
+            station.Progression.Social.EnableForge();
+            ulong start = WorldSkyClock.CurrentLunarTicks(station);
+            ulong delta = (19200UL + WorldSkyClock.TicksPerLunarCycle - start) % WorldSkyClock.TicksPerLunarCycle;
+            var route = new ResourceLandRouteState(false,
+                spoke == OpenWorldPilotSpoke.North ? 264000 : 362453,
+                spoke == OpenWorldPilotSpoke.North ? 599000 : 1574, 71, 0, 20000, 0, delta);
+            var visit = new OpenWorldPilotNorthVisit(route, -1,
+                (int)OpenWorldPilotSpokeGeometry.LocalArrivalX(spoke),
+                (int)OpenWorldPilotSpokeGeometry.LocalArrivalZ(spoke), spoke);
+            station.Progression.SetPilotNorthVisit(visit);
+            require(WorldSkyClock.CurrentLunarTicks(station) == 19200UL &&
+                    OpenWorldPilotGates.BlackCityTimeAllowsTravel(WorldSkyClock.CurrentLunarTicks(station), false),
+                    "hub-moon-stays-at-threshold-" + spoke);
+            station.Progression.SetPilotNorthVisit(visit.WithDistance(visit.LengthMm));
+            require(WorldSkyClock.CurrentLunarTicks(station) == 19200UL, "hub-moon-start-return-" + spoke);
+        }
     }
 }
