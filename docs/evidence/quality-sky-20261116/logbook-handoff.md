@@ -6477,6 +6477,15 @@ Echter RED reproduzierte drei Textboxen statt dauerhaftem HUD; neuer Canvas lies
 - Lokaler Core-Lauf mit 263 identischen Git-Eingaben und 37.432 bestandenen Prüfungen. Die CI prüft die abschließende Revision separat. #881 bleibt für die Einbindung in den Builder, die Laufzeitanzeige und die Geräteabnahme offen.
 - Auf `93cb8864` bestanden [Core und Vorprüfungen](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51939804156) und der [Testschutz](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/51939804115). Zwei weitere Dateisystemtests scheiterten dort reproduzierbar. Ein verschobener Ausgabeordner muss zum Abbruch führen. Ein durchsuchbarer Elternordner benötigt unter Linux kein Leserecht. Die erneute Ortsprüfung und die Suchdeskriptoren bestanden anschließend jeweils 32/32 Identitäts- und 31/31 APK-Tests unter allen drei Python-Versionen. Die öffentliche CI prüft die abschließende Revision erneut.
 
+## 27.12.2026 · Speicherzuweisungen im Neuro-Wächter
+<a id="watcher-881-20261227"></a>
+
+In #881 und #878 betreffen die Meldungen zu langsamen Bildern und zur Heldenposition die häufig aufgerufene Diagnose. Der Wächter baute beide Texte auch für unauffällige Werte. Er erzeugt sie jetzt im Fehlerpfad und behält pro Meldungsart den letzten Wert. Wechselnde Messwerte können weiter Speicher anfordern. Die Entscheidung über Warnung, Fehler und Entwarnung sowie der 100-ms-Takt bleiben unverändert.
+
+- Auf Basis `471bea91f0ee28a761646f51a40fecefac5d84ab` liefen die gleichen vier Fälle im Editor 6000.6.8f1 mit Android-Ziel. Im Baum `0b70a730813bcb4d01ea17d36f01b0501c1f73cd` scheiterte die Messung mit 8.401 GC.Alloc-Ereignissen bei einem Kontrollereignis. Im Baum `1f0e8d8be10cc0159609f8535c91c600a3435318` blieb bei allen vier stabilen Folgen nur der Kontrollwert. Je 1.200 Paare nach dem Aufwärmen. Der einzige geänderte Eingang war NeuroWaechter.cs.
+- PlayMode 3/4 → 4/4. XML SHA-256 `62595a4710b7e99064d29b4c942de10baead50f2c12a7154650b90c661385391` und `72aaf7bfb1b31d2a3fe3c8df0f78f153a92738cf6d67c741f3be9a729f9befc8`. Geprüft sind auch die letzte Fehlermeldung, die Erholung, der leere Fehlerbericht und das Leistungsprotokoll. Die 37.776 Core-Prüfungen auf Pallisade bestanden. Die vier C#-Methoden der Laufzeit wurden mit Serena abgeglichen.
+- Die Messung erfasst den Diagnosecode. Gerätebildrate, vollständiger Außenweg und Auslieferung bleiben offen.
+
 ## Paketprüfung für #881 vom 26.12.2026
 <a id="player-receipts-881-20261226"></a>
 

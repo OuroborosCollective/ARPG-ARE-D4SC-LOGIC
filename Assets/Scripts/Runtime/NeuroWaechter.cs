@@ -57,6 +57,13 @@ namespace AreArpg.UnityClient
         private readonly string _file;
         private int _frameCount, _frameIndex, _slowFrames;
 
+        // A healthy observation needs no text. Remember only the most recent
+        // value per diagnostic so a sustained warning does not format every frame.
+        private long _lastMemoryMiB;
+        private int _lastSlowCount;
+        private float _lastDistance;
+        private string _memoryMessage, _slowMessage, _distanceMessage;
+
         public IReadOnlyList<NeuroEreignis> Events => _events;
         public int EventCount { get; private set; }
 
@@ -110,8 +117,26 @@ namespace AreArpg.UnityClient
             if (_frameCount < FrameWindow) _frameCount++;
             bool memory = allocatedBytes > MemoryLimitBytes;
             bool slow = _frameCount == FrameWindow && _slowFrames * 10 > FrameWindow;
-            Evidence(Bildbudget, !memory && !slow, memory ? "Speicher über " + (MemoryLimitBytes >> 20) + " MB: " + (allocatedBytes >> 20) + " MB"
-                : "Langsame Bilder: " + _slowFrames + " von " + FrameWindow + " über " + (int)(SlowFrameSeconds * 1000) + " ms");
+            if (memory)
+            {
+                long used = allocatedBytes >> 20;
+                if (_memoryMessage == null || _lastMemoryMiB != used)
+                {
+                    _memoryMessage = "Speicher über " + (MemoryLimitBytes >> 20) + " MB: " + used + " MB";
+                    _lastMemoryMiB = used;
+                }
+                Evidence(Bildbudget, false, _memoryMessage);
+            }
+            else if (slow)
+            {
+                if (_slowMessage == null || _lastSlowCount != _slowFrames)
+                {
+                    _slowMessage = "Langsame Bilder: " + _slowFrames + " von " + FrameWindow + " über " + (int)(SlowFrameSeconds * 1000) + " ms";
+                    _lastSlowCount = _slowFrames;
+                }
+                Evidence(Bildbudget, false, _slowMessage);
+            }
+            else Evidence(Bildbudget, true, null);
         }
 
         /// <summary>The hero on screen against the Core's position (metres).</summary>
@@ -119,7 +144,17 @@ namespace AreArpg.UnityClient
         {
             float dx = heroX - coreX, dz = heroZ - coreZ;
             float distance = (float)Math.Sqrt(dx * dx + dz * dz);
-            Evidence(Anzeige, distance <= PresentationToleranceMetres, "Held " + distance.ToString("0.0", CultureInfo.InvariantCulture) + " m neben seiner Core-Position");
+            if (distance <= PresentationToleranceMetres)
+            {
+                Evidence(Anzeige, true, null);
+                return;
+            }
+            if (_distanceMessage == null || !_lastDistance.Equals(distance))
+            {
+                _distanceMessage = "Held " + distance.ToString("0.0", CultureInfo.InvariantCulture) + " m neben seiner Core-Position";
+                _lastDistance = distance;
+            }
+            Evidence(Anzeige, false, _distanceMessage);
         }
 
         private void Change(NeuroKnoten node, NeuroZustand next, string message)

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using AreArpg.UnityClient;
 using NUnit.Framework;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -111,6 +112,121 @@ namespace AreArpg.PlayMode.Tests
                 UnityEngine.Object.Destroy(host);
                 if (file != null && File.Exists(file)) File.Delete(file);
             }
+        }
+    }
+
+    public sealed class NeuroWatcherRuntimeTests
+    {
+        private NeuroWaechter _previous;
+
+        [SetUp]
+        public void RememberWatcher() => _previous = NeuroWaechter.Active;
+
+        [TearDown]
+        public void RestoreWatcher()
+        {
+            typeof(NeuroWaechter).GetProperty(nameof(NeuroWaechter.Active))
+                .GetSetMethod(true).Invoke(null, new object[] { _previous });
+        }
+
+        private enum Signal { Healthy, Slow, Memory, Displaced }
+
+        private static void Observe(NeuroWaechter watcher, Signal signal, int frames)
+        {
+            for (int i = 0; i < frames; ++i)
+            {
+                watcher.ObserveFrame(signal == Signal.Slow && i % 120 < 65 ? .08f : .05f,
+                    signal == Signal.Memory ? 1544L << 20 : 1536L << 20);
+                watcher.ObservePresentation(0, 0, signal == Signal.Displaced ? 2.9f : 2.5f, 0);
+            }
+        }
+
+        // Include the same allocation in both runs. A silent meter must fail the test.
+        private static long Measure(NeuroWaechter watcher, Signal signal, int frames, bool events)
+        {
+            if (!events)
+            {
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                Observe(watcher, signal, frames);
+                var control = new byte[4096];
+                long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+                GC.KeepAlive(control);
+                Assert.GreaterOrEqual(bytes, 4096L);
+                return bytes;
+            }
+
+            // Some Mono configurations expose the byte API but always return zero.
+            using (var recorder = new ProfilerRecorder(ProfilerCategory.Internal, "GC.Alloc", 1,
+                ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.CollectOnlyOnCurrentThread))
+            {
+                Assert.IsTrue(recorder.Valid, "GC.Alloc unavailable");
+                recorder.Start();
+                Observe(watcher, signal, frames);
+                var control = new byte[4096];
+                recorder.Stop();
+                GC.KeepAlive(control);
+                Assert.Greater(recorder.Count, 0);
+                long count = recorder.GetSample(0).Count;
+                Assert.Greater(count, 0L);
+                return count;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Issue881StableWatcherSamplesDoNotAllocate()
+        {
+            bool events = GC.GetAllocatedBytesForCurrentThread() == 0;
+            foreach (Signal signal in Enum.GetValues(typeof(Signal)))
+            {
+                var watcher = new NeuroWaechter(null);
+                Observe(watcher, signal, 240);
+                long control = Measure(watcher, signal, 0, events);
+                long observed = Measure(watcher, signal, 1200, events);
+                Debug.Log($"#881 {signal} {(events ? "events" : "bytes")} control={control} observed={observed}");
+                Assert.AreEqual(control, observed, signal.ToString());
+                Assert.AreEqual(signal == Signal.Healthy ? 0 : 2, watcher.EventCount);
+                var node = watcher.Node(signal == Signal.Displaced ? NeuroWaechter.Anzeige : NeuroWaechter.Bildbudget);
+                Assert.AreEqual(signal == Signal.Healthy ? NeuroZustand.Ok : NeuroZustand.Fehler, node.Zustand);
+            }
+            yield break;
+        }
+
+        [UnityTest]
+        public IEnumerator Issue881WatcherRetainsThresholdsAndLastBadObservation()
+        {
+            var watcher = new NeuroWaechter(null);
+            var budget = watcher.Node(NeuroWaechter.Bildbudget);
+            Observe(watcher, Signal.Slow, 240);
+            Assert.AreEqual(2, watcher.EventCount);
+            Assert.AreEqual(NeuroZustand.Warnung, watcher.Events[0].Zustand);
+            Assert.AreEqual(NeuroZustand.Fehler, watcher.Events[1].Zustand);
+            Assert.AreEqual("Langsame Bilder: 65 von 120 über 50 ms", budget.Nachricht);
+            Observe(watcher, Signal.Healthy, 52);
+            Assert.AreEqual(24, budget.Evidenz);
+            Assert.AreEqual("Langsame Bilder: 13 von 120 über 50 ms", budget.Nachricht);
+            Observe(watcher, Signal.Healthy, 23);
+            Assert.AreEqual(1, budget.Evidenz);
+            Assert.AreEqual(NeuroZustand.Fehler, budget.Zustand);
+            Observe(watcher, Signal.Healthy, 1);
+            Assert.AreEqual(NeuroZustand.Ok, budget.Zustand);
+            Assert.AreEqual("Langsame Bilder: 13 von 120 über 50 ms", budget.Nachricht);
+            Assert.AreEqual("wieder in Ordnung", watcher.Events[2].Nachricht);
+
+            Observe(watcher, Signal.Memory, 24);
+            Assert.AreEqual("Speicher über 1536 MB: 1544 MB", budget.Nachricht);
+            watcher.ObserveFrame(.05f, 1545L << 20);
+            Assert.AreEqual("Speicher über 1536 MB: 1545 MB", budget.Nachricht);
+            var hero = watcher.Node(NeuroWaechter.Anzeige);
+            Observe(watcher, Signal.Displaced, 24);
+            Assert.AreEqual("Held 2.9 m neben seiner Core-Position", hero.Nachricht);
+            watcher.ObservePresentation(0, 0, 2.6f, 0);
+            Assert.AreEqual("Held 2.6 m neben seiner Core-Position", hero.Nachricht);
+            Observe(watcher, Signal.Healthy, 23);
+            Assert.AreEqual(NeuroZustand.Fehler, hero.Zustand);
+            Observe(watcher, Signal.Healthy, 1);
+            Assert.AreEqual(NeuroZustand.Ok, hero.Zustand);
+            Assert.AreEqual(0, hero.Evidenz);
+            yield break;
         }
     }
 }
