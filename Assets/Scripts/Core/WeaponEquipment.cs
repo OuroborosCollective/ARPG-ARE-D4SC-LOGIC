@@ -49,7 +49,8 @@ namespace AreArpg.Core
         internal WeaponItem(LootItem receipt)
         {
             var rng=new DeterministicRng(receipt.StableHash ^ 0xE0111UL);
-            Definition = receipt.CatalogRevision == 4 ? WeaponCatalog.RollFinalCrypt(receipt, rng) : receipt.CatalogRevision == 3 ? WeaponCatalog.RollGlutCatalog(rng) : WeaponCatalog.Get((int)(rng.Next64()%(ulong)WeaponCatalog.Count));
+            Definition = receipt.CatalogRevision == 5 ? WeaponCatalog.RollBoneforged(rng) :
+                receipt.CatalogRevision == 4 ? WeaponCatalog.RollFinalCrypt(receipt, rng) : receipt.CatalogRevision == 3 ? WeaponCatalog.RollGlutCatalog(rng) : WeaponCatalog.Get((int)(rng.Next64()%(ulong)WeaponCatalog.Count));
             Ordinal=receipt.KillOrdinal;Rarity=receipt.Rarity;
             Affix=(WeaponAffix)(rng.Next64()%4);Value=Roll(rng,Affix);
             SecondAffix=(WeaponAffix)(((int)Affix+1+(int)(rng.Next64()%3))%4);SecondValue=Rarity>=ItemRarity.Rare?Roll(rng,SecondAffix):0;

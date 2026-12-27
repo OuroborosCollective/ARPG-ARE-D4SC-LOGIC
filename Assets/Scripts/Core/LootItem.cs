@@ -12,6 +12,7 @@ namespace AreArpg.Core
         public int CatalogRevision { get; }
         /// <summary>Revision 2 only: what the kill path knew beyond the enemy's kind (guaranteed drop, boss).</summary>
         internal int Flags { get; }
+        internal ulong? ThinningHash { get; }
         // Read the original depth from the validated receipt. Equipping or revisiting a floor never rerolls it.
         internal int EquipmentTier => CatalogRevision == 1 || EnemyKind == 3 || (Flags & LootCatalog.FinalCryptFlag) != 0
             ? 4 : LootCatalog.Tier(BigInteger.Parse(_context.Split(',')[2], CultureInfo.InvariantCulture));
@@ -25,8 +26,8 @@ namespace AreArpg.Core
         internal int SourceEnemyId => int.Parse(_context.Split(',')[4], CultureInfo.InvariantCulture);
         /// <summary>The kind of enemy whose kill made this receipt (0 ghoul, 1 knight, 2 boss, 3 ember warden).</summary>
         public int EnemyKind { get { return int.Parse(_context.Split(',')[5], CultureInfo.InvariantCulture); } }
-        internal LootItem(string context, string definitionId, ItemRarity rarity, int value, BigInteger killOrdinal, int revision = 1, int flags = 0)
-        { _context = context; DefinitionId = definitionId; Rarity = rarity; AffixValue = value; KillOrdinal = killOrdinal; CatalogRevision = revision; Flags = flags; }
+        internal LootItem(string context, string definitionId, ItemRarity rarity, int value, BigInteger killOrdinal, int revision = 1, int flags = 0, ulong? thinningHash = null)
+        { _context = context; DefinitionId = definitionId; Rarity = rarity; AffixValue = value; KillOrdinal = killOrdinal; CatalogRevision = revision; Flags = flags; ThinningHash = thinningHash; }
         // Only used when restoring an explicit equipment award. An old iron shard never grants it on load.
         internal bool IsFieldPauldronSource(CharacterProgression character)
         {
@@ -68,7 +69,7 @@ namespace AreArpg.Core
             item = null;
             if (string.IsNullOrEmpty(token)) return false;
             string[] p = token.Split(',');
-            bool second = p.Length == 12 && (p[0] == "2" || p[0] == "3" || p[0] == "4");
+            bool second = p.Length == 12 && (p[0] == "2" || p[0] == "3" || p[0] == "4" || p[0] == "5");
             if ((!second && (p.Length != 11 || p[0] != "1")) ||
                 !ulong.TryParse(p[1], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var seed) ||
                 !BigInteger.TryParse(p[2], NumberStyles.None, CultureInfo.InvariantCulture, out var depth) || depth < 1 ||
@@ -78,8 +79,10 @@ namespace AreArpg.Core
                 !BigInteger.TryParse(p[6], NumberStyles.None, CultureInfo.InvariantCulture, out var ordinal) || ordinal < 1) return false;
             int flags = 0;
             if (second && (!int.TryParse(p[11], NumberStyles.None, CultureInfo.InvariantCulture, out flags) ||
-                !(p[0] == "4" ? LootCatalog.ValidFinalCryptKill(seed, depth, enemyId, kind, flags) : LootCatalog.WeaponFlagsFit(flags, kind, enemyId, depth)))) return false;
-            var generated = second ? (p[0] == "4" ? LootCatalog.Version4 : p[0] == "3" ? LootCatalog.Version3 : LootCatalog.Version2).GenerateFlagged(seed, depth, tick, enemyId, kind, ordinal, flags)
+                !(p[0] == "5" ? flags == 0 && LootCatalog.ValidBoneforgedKill(seed, depth, enemyId, kind) :
+                  p[0] == "4" ? LootCatalog.ValidFinalCryptKill(seed, depth, enemyId, kind, flags) : LootCatalog.WeaponFlagsFit(flags, kind, enemyId, depth)))) return false;
+            var generated = p[0] == "5" ? LootCatalog.Version5.GenerateCrypt(seed, depth, tick, enemyId, kind, ordinal) :
+                second ? (p[0] == "4" ? LootCatalog.Version4 : p[0] == "3" ? LootCatalog.Version3 : LootCatalog.Version2).GenerateFlagged(seed, depth, tick, enemyId, kind, ordinal, flags)
                 : LootCatalog.Version1.Generate(seed, depth, tick, enemyId, kind, ordinal);
             // Replay the exact shipped definition: rejects unknown IDs, values, rarity and noncanonical numbers.
             if (generated == null || generated.Token() != token) return false;
