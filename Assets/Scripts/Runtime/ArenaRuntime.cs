@@ -181,8 +181,8 @@ namespace AreArpg.UnityClient
             if (_game.Progression.EntryAct == 1)
                 SetCanonicalMessage(CourtLore.Prologue);
             if (_game.Progression.EntryAct == 2)
-                SetMessage(() => UiText.T("AKT II: Folge dem Dorfweg. Ilyan hungert; Mara und Dorn erwarten dich."));
-            if (_game.Progression.HungerStage > 0) SetMessage(() => _game.RiftFloor > 0 ? PresentedHungerObjective() : _game.HungerObjective);
+                SetMessage(() => PresentedTrackerObjective());
+            if (_game.Progression.HungerStage > 0) SetMessage(() => PresentedTrackerObjective());
             if (combatMoved)
             {
                 SetMessage(() => UiText.T("Neues Kampfgefühl: SCHUTZ halten blockt, AUSWEICHEN rollt dich weg, TRANK heilt nach kurzem Ansetzen. Freies Heilen gibt es nicht mehr; ") +
@@ -1522,7 +1522,7 @@ namespace AreArpg.UnityClient
             }
             if (_game.AtNordwechsel && !_game.NordwechselOpen)
             {
-                SetCanonicalMessage(_game.HungerObjective);
+                SetMessage(() => PresentedTrackerObjective());
                 return;
             }
             ArenaSimulation next = _game.TryTraversePassage();
@@ -1532,8 +1532,7 @@ namespace AreArpg.UnityClient
             CommitPassage(next, () => UiText.Dialogue(next.InRavenRefuge ? "Du betrittst die verborgene Zuflucht der Schwarzen Raben." : previous.InRavenRefuge ? "Du kehrst zum Glockenhof zurück." : previous.InImmergruen && previous.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && previous.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
                 next.InCourt ? (previous.IsVillage ? "Du kehrst in den Glockenhof von Aschenwacht zurück." : CourtLore.Arrival) :
                 next.RiftFloor > 0 ? PresentedRiftObjective(next) :
-                next.Progression.HungerStage > 0 ? next.HungerObjective : next.Progression.EntryAct == 2 ?
-                "AKT II: Folge dem Dorfweg zu Ilyan, Mara und Dorn. Zwei Rationen fehlen." :
+                next.Progression.HungerStage > 0 || next.Progression.EntryAct == 2 ? ObjectiveText(next) :
                 string.Format(UiText.T("Du betrittst {0}. Der Weg fuehrt tiefer."), UiText.English ? LocalizedChapterName(next) : next.ChapterName)));
         }
 

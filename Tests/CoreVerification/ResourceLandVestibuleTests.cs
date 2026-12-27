@@ -425,6 +425,7 @@ internal static class ResourceLandVestibuleTests
             LeaveOnlyFromThePorch(require);
         }
         else Console.WriteLine("RESOURCE_LAND_LAYOUT absent (owner-provisioned, gitignored); authored mansion route (candle, traveler, guest book) skipped");
+        DoorClearanceBoundary(require);
         PassageWalk(require);
         GuestBookApproach(require);
         WildwoodWingWalls(require);
@@ -1156,7 +1157,55 @@ internal static class ResourceLandVestibuleTests
         for (int i = 0; i < 20 && land.UnderMansionRoof; i++) land.Step(-hall[1][0], -hall[1][1], 10000);
         require(!land.UnderMansionRoof && land.AtMansionApproach && land.CanSetMansion && land.TrySetMansion(false) && !land.InMansion &&
             ResourceLandExpedition.ValidPosition(land.Xmm, land.Zmm, false), "mansion-leave-allowed-on-the-porch");
+        RestoredDoorClearance(require, progress, land, hall[1]);
     }
+
+    // Real early exit after the first step back through the door. The centre
+    // is outside, yet the 450 mm player radius still overlaps the V6 leaf.
+    private static void RestoredDoorClearance(Action<bool, string> require,
+        CharacterProgression progress, ResourceLandExpedition original, int[] hallLeg)
+    {
+        string save = progress.SaveString();
+        require(CharacterProgression.TryLoad(save, out var loaded) && loaded.SaveString() == save,
+            "mansion-door-early-exit-preserves-save");
+        var land = new ResourceLandExpedition(File.ReadAllBytes(WildwoodLayoutPath));
+        require(land.TryBind(new ArenaSimulation(9863, loaded)) && !land.InMansion && !land.UnderMansionRoof &&
+            land.Xmm == original.Xmm && land.Zmm == original.Zmm && land.Ymm == original.Ymm &&
+            land.CanSetMansion, "mansion-door-early-exit-restores-position-and-action");
+        const long ox = OpenWorldPilotProjection.WildwoodOffsetXmm, oz = OpenWorldPilotProjection.WildwoodOffsetZmm;
+        long x = land.Xmm + ox, z = land.Zmm + oz;
+        require(x == 674087 && z == 261586, "mansion-door-pin-legal-early-exit");
+        require(!MansionDoorProjection874.ShowClosed(land.InMansion, x, z, x, z),
+            "mansion-door-must-not-close-through-restored-player");
+        land.Step(-hallLeg[0], -hallLeg[1], 10000);
+        long px = land.Xmm + ox, pz = land.Zmm + oz;
+        require(px == 673962 && pz == 260979 && !land.InMansion,
+            "mansion-door-step-back-without-switching-routes");
+        require(!MansionDoorProjection874.ShowClosed(land.InMansion, px, pz, x, z),
+            "mansion-door-waits-for-interpolated-player");
+        require(MansionDoorProjection874.ShowClosed(land.InMansion, px, pz, px, pz),
+            "mansion-door-closes-once-player-clears-it");
+        require(land.TrySetMansion(true) && !land.UnderMansionRoof &&
+            !MansionDoorProjection874.ShowClosed(land.InMansion, px, pz, px, pz),
+            "mansion-door-reopens-before-roof-change");
+        require(progress.SaveString() == save, "mansion-door-probe-does-not-touch-original-save");
+    }
+
+    // Available in CI even when the owner-provisioned Wildwood layout is absent.
+    private static void DoorClearanceBoundary(Action<bool, string> require)
+    {
+        const long x = 674087, z = 261586;
+        const long edge = MansionDoorProjection874.MinZ - ArenaSimulation.PlayerRadiusMm;
+        require(ResourceLandExpedition.ValidPosition(x - OpenWorldPilotProjection.WildwoodOffsetXmm,
+            z - OpenWorldPilotProjection.WildwoodOffsetZmm, false), "mansion-door-outside-position-is-legal");
+        require(!MansionDoorProjection874.ShowClosed(false, x, z, x, z), "mansion-door-radius-overlaps-leaf-after-exit");
+        require(!MansionDoorProjection874.ShowClosed(false, x, edge, x, edge), "mansion-door-touching-is-not-clear");
+        require(MansionDoorProjection874.ShowClosed(false, x, edge - 1, x, edge - 1), "mansion-door-closes-past-touching");
+        require(!MansionDoorProjection874.ShowClosed(true, x, edge - 1, x, edge - 1), "mansion-door-open-on-entry");
+        require(!MansionDoorProjection874.ShowClosed(false, x, z, x, edge - 1), "mansion-door-waits-for-current-pose");
+        require(!MansionDoorProjection874.ShowClosed(false, x, edge - 1, x, z), "mansion-door-waits-for-visible-pose");
+    }
+
 
     private static bool Legs(ResourceLandExpedition land, int[][] legs, long endX, long endZ)
     {

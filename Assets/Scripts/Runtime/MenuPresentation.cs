@@ -675,7 +675,7 @@ namespace AreArpg.UnityClient
         public static List<KeyValuePair<string, bool>> QuestMilestones(CharacterProgression p)
         {
             var list = new List<KeyValuePair<string, bool>>();
-            System.Action<string, bool> add = (n, d) => list.Add(new KeyValuePair<string, bool>(n, d));
+            System.Action<string, bool> add = (n, d) => list.Add(new KeyValuePair<string, bool>(d ? n : (UiText.English ? "Undiscovered" : "Unentdeckt"), d));
             add(UiText.T("Aus der Krypta entkommen"), p.EntryAct >= 2);
             add(UiText.T("Über Maras fehlende Rationen entschieden"), p.CampDecisionMade);
             add(UiText.T("Ilyans Geheimnis gehört"), p.HungerStage >= 1);

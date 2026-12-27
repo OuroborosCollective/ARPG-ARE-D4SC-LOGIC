@@ -14,7 +14,7 @@ namespace AreArpg.Core
         {
             if(action==HungerAction.BeginDungeonRun)
             {
-                var r=new SocialResult {Text="Gehe zum geoeffneten Siegel im alten Speicher."};
+                var r=new SocialResult {Text="Hier gibt es dafuer noch keinen neuen Hinweis."};
                 if(GameOver || Progression.EntryAct!=5 || Progression.Dungeon.Active || Progression.Investigation.Approach==SealApproach.Undecided ||
                     DistanceSquared(PlayerXmm,PlayerZmm,0,18000)>FixedMath.Square(NpcInteractionRadiusMm)) return r;
                 Progression.Dungeon.Begin(_rng.Next64()); Progression.Rattler.RestartDungeonRun(); SaveInvestigationPlayer();
@@ -29,7 +29,7 @@ namespace AreArpg.Core
             if(action==HungerAction.InspectEmberPedestal)
             {
                 // Bonus floor (#188): the pedestal with its eight-edged socket and the confirmed last line of its rhyme.
-                var read=new SocialResult { Text="Gehe nahe an den Sockel im Nordsaal." };
+                var read=new SocialResult { Text="Hier gibt es dafuer noch keinen neuen Hinweis." };
                 if(!InBonusFloor || GameOver) return read;
                 var floor=Progression.Dungeon.Current;
                 if(!floor.Layout.HasPedestal || DistanceSquared(PlayerXmm,PlayerZmm,CryptDungeonLayout.PedestalXmm,CryptDungeonLayout.PedestalZmm)>FixedMath.Square(NpcInteractionRadiusMm)) return read;

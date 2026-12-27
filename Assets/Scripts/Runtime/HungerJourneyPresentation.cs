@@ -204,11 +204,14 @@ namespace AreArpg.UnityClient
             }
             string title = _game.InNordwechselRift ? UiText.T("GLUTKLAMM · TIEFE ") + _game.CryptDepth :
                 _game.InJourney ? UiText.T(_game.ChapterName) : _game.InDungeon ? UiText.T("KRYPTA - RUN ") + _game.Progression.Dungeon.Run + UiText.T(" / EBENE ") + _game.Progression.Dungeon.Depth :
-                _game.InAschenzoll ? UiText.T("ASCHENZOLL — DIE TRANSPORTSPUR") : (AuthoredHunger!=null?UiText.T(AuthoredHunger.title):UiText.T("HUNGER HINTER DEN MAUERN"));
+                _game.InAschenzoll && !_game.Progression.Freight.Reported ? UiText.T("ASCHENZOLL — DIE TRANSPORTSPUR") :
+                !_game.InCourt && !_game.InKilnYard && !_game.InRavenRefuge && AuthoredHungerBinding.Status(_game.Progression) == "active"
+                    ? (AuthoredHunger!=null?UiText.T(AuthoredHunger.title):UiText.T("HUNGER HINTER DEN MAUERN"))
+                    : UiText.T("Aktuelle Aufgabe");
             GUI.Box(panel, title);
             if (Application.isMobilePlatform) GUI.Box(ChronicleTabRect(layout), UiText.T("CHRONIK"));
             else if (GUI.Button(ChronicleTabRect(layout), UiText.T("CHRONIK"))) _chroniclePageOpen = true;
-            GUI.Label(new Rect(panel.x + 15, panel.y + 30, 530, 70), PresentedHungerObjective(), _smallStyle);
+            GUI.Label(new Rect(panel.x + 15, panel.y + 30, 530, 70), PresentedTrackerObjective(), _smallStyle);
             GUI.Label(new Rect(panel.x + 15, panel.y + 105, 530, 30), UiText.T("Proviant: ") + _game.Progression.Social.Provisions +
                 UiText.T("  |  Entscheidung: ") + UiText.T(HungerChoiceLabel(_game.Progression.SupplyChoice)), _smallStyle);
             GUI.Label(new Rect(panel.x + 15, panel.y + 140, 530, 75), MessageForDisplay, _smallStyle);

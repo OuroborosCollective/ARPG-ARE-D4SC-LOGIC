@@ -184,8 +184,17 @@ namespace AreArpg.UnityClient
             }
         }
         public string AuthoredHungerHash { get { var p=AuthoredHunger; return p!=null?p.sourceHash:""; } }
-        private string PresentedTrackerObjective() => UiText.T(_game.InNordwechselRift ? PresentedHungerObjective() :
-            PresentedSerachObjective() ?? ObjectiveText(_game));
+        private string PresentedTrackerObjective()
+        {
+            if (_game.InNordwechselRift) return PresentedHungerObjective();
+            if (_game.InCourt && !_game.GameOver &&
+                _game.Progression.SerachQuestObjective != 2)
+            {
+                string published = PresentedSerachObjective();
+                if (!string.IsNullOrEmpty(published)) return UiText.T(published);
+            }
+            return ObjectiveText(_game);
+        }
 
         private string PresentedRiftObjective(ArenaSimulation game)
         {

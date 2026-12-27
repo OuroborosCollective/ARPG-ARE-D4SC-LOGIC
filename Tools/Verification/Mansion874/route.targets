@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Branches874.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)DoorSamples874.cs" />
+  </ItemGroup>
+</Project>
