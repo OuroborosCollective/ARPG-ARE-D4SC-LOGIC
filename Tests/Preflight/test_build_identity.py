@@ -320,6 +320,119 @@ sys.exit(result)
         self.assertTrue(any(row["origin"] == "tracked" and row["path"] == "Assets/new.cs"
                             for row in payload["files"]))
 
+    def assert_package_refusal(self, result, target, reason):
+        self.assertEqual(1, result.returncode, result.stderr)
+        self.assertTrue(result.stderr.startswith("Build input identity refused: "), result.stderr)
+        self.assert_rejected(result, target, reason)
+
+    def bind_folder(self):
+        name = "com.fixture.editor"
+        folder = self.root / "editor package"
+        folder.mkdir()
+        (folder / "package.json").write_text(json.dumps({
+            "name": name, "version": "1.0.0", "dependencies": {"com.unity.ugui": "2.0.0"}}))
+        (folder / "Editor.cs").write_bytes(b"// first\n")
+        uri = "file:" + str(folder)
+        self.write("Packages/manifest.json", json.dumps({"dependencies": {name: uri}}).encode())
+        self.write("Packages/packages-lock.json", json.dumps({"dependencies": {name: {
+            "version": uri, "source": "local", "depth": 0,
+            "dependencies": {"com.unity.ugui": "2.0.0"}}}}).encode())
+        return folder, ("--bind-package", name, str(folder))
+
+    def test_explicit_folder_uses_actual_bytes_and_keeps_paths_private(self):
+        folder, binding = self.bind_folder()
+        refused = self.root / "refused.json"
+        self.assert_package_refusal(self.invoke(refused), refused, "local package")
+        original, info, data = self.capture("first.json", *binding)
+        self.assertEqual(self.sha, data["source_commit_sha"])
+        self.assertNotIn(str(folder), original.read_text())
+        rows = {r["path"]: r for r in data["files"] if r["origin"] == "local-package"}
+        key = "Packages/com.fixture.editor/"
+        self.assertEqual({key + "Editor.cs", key + "package.json"}, set(rows))
+        self.assertEqual(hashlib.sha256(b"// first\n").hexdigest(), rows[key + "Editor.cs"]["sha256"])
+        stamp = self.invoke(original, *binding, command="stamp")
+        self.assertEqual(0, stamp.returncode, stamp.stderr)
+        self.assertEqual(info["build_id"], json.loads(stamp.stdout)["build_id"])
+        self.assertNotIn("com.fixture.editor", stamp.stdout)
+        self.assertNotIn(str(self.root), stamp.stdout)
+        (folder / "Editor.cs").write_bytes(b"// other\n")
+        for action in ("verify", "stamp"):
+            changed = self.invoke(original, *binding, command=action)
+            self.assertNotEqual(0, changed.returncode)
+            self.assertEqual("", changed.stdout)
+        _, other, _ = self.capture("second.json", *binding)
+        self.assertNotEqual(info["build_id"], other["build_id"])
+
+    def test_package_binding_requires_matching_request_manifest_lock_and_description(self):
+        folder, binding = self.bind_folder()
+        manifest = self.project / "Packages/manifest.json"
+        lock = self.project / "Packages/packages-lock.json"
+        desc = folder / "package.json"
+        for path, body in (
+                (manifest, '{"dependencies":{}}'),
+                (manifest, '{"dependencies":{"com.fixture.editor":"file:../other"}}'),
+                (lock, '{"dependencies":{}}'),
+                (lock, lock.read_text().replace('"local"', '"embedded"')),
+                (lock, lock.read_text().replace('"depth": 0', '"depth": 1')),
+                (lock, lock.read_text().replace("editor package", "other")),
+                (desc, '{"name":"com.wrong"}'),
+                (desc, '{"name":"com.fixture.editor","name":"com.fixture.editor"}'),
+                (desc, desc.read_text().replace("2.0.0", "file:../not-bound"))):
+            with self.subTest(path=path, body=body):
+                prior = path.read_bytes()
+                try:
+                    path.write_text(body)
+                    target = self.root / "mismatch.json"
+                    self.assert_package_refusal(self.invoke(target, *binding), target, "package")
+                finally:
+                    path.write_bytes(prior)
+
+    def test_package_binding_denies_aliases_overlap_and_writes_into_the_input(self):
+        folder, binding = self.bind_folder()
+        alias = self.root / "link"
+        alias.symlink_to(folder, target_is_directory=True)
+        for args in (binding + binding, binding[:-1] + (str(alias),),
+                     binding[:-1] + (str(self.project),), binding[:-1] + (str(self.root),),
+                     binding[:-1] + ("../package",), binding + ("--bind-package", "com.other", str(folder))):
+            with self.subTest(args=args):
+                out = self.root / "bad-path.json"
+                self.assert_package_refusal(self.invoke(out, *args), out, "package")
+        target = folder / "unexpected.json"
+        self.assert_package_refusal(self.invoke(target, *binding), target, "package")
+        (self.project / "Packages/Com.Fixture.Editor").mkdir()
+        out = self.root / "overlap.json"
+        self.assert_package_refusal(self.invoke(out, *binding), out, "package")
+
+    def test_external_package_refuses_hidden_entries_at_any_depth(self):
+        folder, binding = self.bind_folder()
+        for name in (".gitignore", "Subdir/.index", "Subdir/Editor/.config/settings"):
+            with self.subTest(name=name):
+                f = folder / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_bytes(b"hidden")
+                out = self.root / "hidden.json"
+                try:
+                    self.assert_package_refusal(self.invoke(out, *binding), out, "hidden local package input")
+                finally:
+                    f.unlink()
+
+    def test_external_package_gets_the_same_input_checks(self):
+        folder, binding = self.bind_folder()
+        for name, why in (("credentials.jks", "secret"), ("editor.cs", "case-colliding"),
+                          ("Resources/ARE/BuildStamp.txt", "stamp"), ("link", "symbolic link")):
+            with self.subTest(name=name):
+                f = folder / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                if name == "link":
+                    f.symlink_to(folder / "package.json")
+                else:
+                    f.write_bytes(b"conflict")
+                try:
+                    out = self.root / "bad-file.json"
+                    self.assert_package_refusal(self.invoke(out, *binding), out, why)
+                finally:
+                    f.unlink()
+
     def test_package_lock_cannot_hide_local_dependency(self):
         self.write("Packages/packages-lock.json",
                    b'{"dependencies":{"example":{"source":"local","version":"file:outside"}}}')
