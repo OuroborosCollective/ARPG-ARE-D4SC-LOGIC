@@ -91,6 +91,19 @@ namespace AreArpg.Core
             new WeaponDefinition("schwarz.30", "Schwarzschleiers Thronpforte", "schwarz.30", WeaponFamily.Shield, 800, 3, 3100, false, visualFolder: "Schwarz/"),
         };
 
+        // Receipt revision 5 freezes this order. The new models reuse standard one-handed profiles.
+        private static readonly WeaponDefinition[] Boneforged = {
+            new WeaponDefinition("bone.01", "Wirbeldorn", "Wirbeldorn", WeaponFamily.Sword, 112, 3, 3100, visualFolder: "Boneforged/"),
+            new WeaponDefinition("bone.02", "Rippenhauer", "Rippenhauer", WeaponFamily.Sword, 118, 3, 3100, visualFolder: "Boneforged/"),
+            new WeaponDefinition("bone.03", "Nachtsichel", "Nachtsichel", WeaponFamily.Dagger, 86, 2, 2300, visualFolder: "Boneforged/"),
+            new WeaponDefinition("bone.04", "Trauerzahn", "Trauerzahn", WeaponFamily.Dagger, 92, 2, 2300, visualFolder: "Boneforged/"),
+            new WeaponDefinition("bone.05", "Gruftbeil", "Gruftbeil", WeaponFamily.Axe, 148, 4, 3000, visualFolder: "Boneforged/"),
+            new WeaponDefinition("bone.06", "Totenfall", "Totenfall", WeaponFamily.Axe, 154, 4, 3000, visualFolder: "Boneforged/"),
+        };
+        public static System.Collections.Generic.IReadOnlyList<WeaponDefinition> CryptWeapons { get; } = Array.AsReadOnly(Boneforged);
+        internal static WeaponDefinition RollBoneforged(DeterministicRng rng) =>
+            Boneforged[(int)LootCatalog.Roll(rng, (uint)Boneforged.Length)];
+
         internal static WeaponDefinition RollFinalCrypt(LootItem receipt, DeterministicRng equipmentRng)
         {
             var sourceRng = new DeterministicRng(receipt.StableHash ^ 0x5357494CUL);

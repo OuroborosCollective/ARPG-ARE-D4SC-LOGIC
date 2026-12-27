@@ -99,6 +99,35 @@ namespace AreArpg.Core
         public static LootCatalog Version2 { get; } = new LootCatalog(2);
         public static LootCatalog Version3 { get; } = new LootCatalog(3);
         public static LootCatalog Version4 { get; } = new LootCatalog(4);
+        public static LootCatalog Version5 { get; } = new LootCatalog(5);
+
+        // Only a new procedural floor I/II kill can select this bank. The old roll still
+        // controls whether anything drops, its rarity, the upgrade value and combat thinning.
+        internal LootItem GenerateCrypt(ulong seed, BigInteger depth, ulong tick, int enemyId, int kind, BigInteger ordinal)
+        {
+            if (Revision != 5 || !ValidBoneforgedKill(seed, depth, enemyId, kind))
+                throw new ArgumentException("Invalid procedural crypt origin");
+            var prior = Version3.Generate(seed, depth, tick, enemyId, kind, ordinal);
+            if (prior == null || Roll(new DeterministicRng(prior.StableHash ^ 0x424F4E45UL), 4) != 0)
+                return prior;
+            string context = LootItem.Context(5, seed, depth, tick, enemyId, kind, ordinal);
+            return new LootItem(context, prior.DefinitionId, prior.Rarity, prior.AffixValue, ordinal, 5,
+                thinningHash: prior.StableHash);
+        }
+
+        internal static bool ValidBoneforgedKill(ulong seed, BigInteger depth, int enemyId, int kind)
+        {
+            if (depth < 1 || depth > 2) return false;
+            // Layout 4 contains the room-network spawns of 2/3 and the named reaver.
+            var layout = CryptDungeonLayout.Create(seed, (int)depth, CryptDungeonLayout.ReaverRevision);
+            for (int i = 0; i < layout.MonsterCount; i++)
+            {
+                var spawn = layout.Monster(i);
+                if (spawn.Id == enemyId && spawn.Kind == kind) return true;
+            }
+            return false;
+        }
+
         internal const int FinalCryptFlag = 4;
         internal const int FinalCryptDepth = 3;
 
@@ -147,7 +176,9 @@ namespace AreArpg.Core
                 entries[kind * 2 + 1] = new LootDropDefinition(prefix + ".rare", kind, id, ItemRarity.Rare, 25, points);
             }
             _table = new LootDropTable(entries);
-            StableHash = revision == 1 ? HashText("loot.v1;affix.weapon.upgrade.v1;" + _table.Token()) : revision == 4 ? HashText("loot.v4;terminal-crypt;royal.v1;pool=21;regular=1/8;boss=1/3;" + RulesToken()) : HashText(revision == 2 ? RulesToken() : RulesToken() + ";weapon.glut.v1;pool=36+21;normal-affix=quarter");
+            StableHash = revision == 5 ? HashText("loot.v5;procedural-crypt=1,2;boneforged.v1;pool=6;share=1/4;" +
+                Version4.StableHash.ToString("X16", CultureInfo.InvariantCulture)) :
+                revision == 1 ? HashText("loot.v1;affix.weapon.upgrade.v1;" + _table.Token()) : revision == 4 ? HashText("loot.v4;terminal-crypt;royal.v1;pool=21;regular=1/8;boss=1/3;" + RulesToken()) : HashText(revision == 2 ? RulesToken() : RulesToken() + ";weapon.glut.v1;pool=36+21;normal-affix=quarter");
         }
 
         /// <summary>Every number of revision 2 in one stable text: changing a number changes the catalog hash.</summary>
@@ -217,7 +248,7 @@ namespace AreArpg.Core
         {
             if (item == null || item.CatalogRevision < 2 || item.Flags != 0 || item.EnemyKind >= 2 ||
                 item.Rarity != ItemRarity.Normal) return true;
-            return (new DeterministicRng(item.StableHash ^ 0x44524F5032UL).Next64() & 1UL) == 0;
+            return (new DeterministicRng((item.ThinningHash ?? item.StableHash) ^ 0x44524F5032UL).Next64() & 1UL) == 0;
         }
 
         /// <summary>Unbiased bounded selection from an explicit stream. Does not touch the combat PRNG.</summary>
@@ -249,6 +280,7 @@ namespace AreArpg.Core
                 var selected = _table.Select(kind, Roll(legacyRng, _table.TotalWeight(kind)));
                 return new LootItem(legacy, selected.ItemId, selected.Rarity, selected.WeaponPoints, killOrdinal);
             }
+            if (Revision == 5) return Version4.GenerateFlagged(seed, depth, tick, enemyId, kind, killOrdinal, flags);
             if (Revision == 4)
             {
                 if ((flags & FinalCryptFlag) == 0) return Version3.GenerateFlagged(seed, depth, tick, enemyId, kind, killOrdinal, flags);
@@ -283,7 +315,7 @@ namespace AreArpg.Core
         internal SupplyBag Supply(ulong seed, BigInteger depth, ulong tick, int enemyId, int kind, BigInteger killOrdinal, int flags = 0)
         {
             if (Revision < 2) return null;
-            if (Revision == 4) return Version2.Supply(seed, depth, tick, enemyId, kind, killOrdinal, flags & ~FinalCryptFlag);
+            if (Revision >= 4) return Version2.Supply(seed, depth, tick, enemyId, kind, killOrdinal, flags & ~FinalCryptFlag);
             RequireKill(depth, enemyId, kind, killOrdinal, flags);
             if (Revision == 3) return Version2.Supply(seed, depth, tick, enemyId, kind, killOrdinal, flags);
             string context = LootItem.Context(Revision, seed, depth, tick, enemyId, kind, killOrdinal);

@@ -24,6 +24,18 @@ namespace AreArpg.PlayMode.Tests
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
         private ArenaSimulation Game { get { return (ArenaSimulation)typeof(ArenaRuntime).GetField("_game", Flags).GetValue(_runtime); } }
 
+        // Always bind the key this fixture actually snapshots and restores, even in a private pilot player.
+        private ArenaRuntime StartEntryInFixtureSlot(string name)
+        {
+            var host = new GameObject(name);
+            host.SetActive(false);
+            var runtime = host.AddComponent<ArenaRuntime>();
+            typeof(ArenaRuntime).GetField("EditorTestSaveKey", Flags).SetValue(runtime, _keys[0]);
+            host.SetActive(true);
+            Assert.AreEqual(_keys[0], typeof(ArenaRuntime).GetProperty("LegacyCharacterKey", Flags).GetValue(runtime));
+            return runtime;
+        }
+
         /// <summary>Use a separate entry save slot and restore all its original values after the test.</summary>
         [UnitySetUp]
         public IEnumerator Setup()
@@ -45,7 +57,7 @@ namespace AreArpg.PlayMode.Tests
             }
             _scene = SceneManager.CreateScene("AshenEntry");
             SceneManager.SetActiveScene(_scene);
-            _runtime = new GameObject("Entry_Runtime_Check").AddComponent<ArenaRuntime>();
+            _runtime = StartEntryInFixtureSlot("Entry_Runtime_Check");
             yield return null;
         }
 
@@ -91,7 +103,7 @@ namespace AreArpg.PlayMode.Tests
             yield return SceneManager.UnloadSceneAsync(_scene);
             _scene = SceneManager.CreateScene("AshenEntry");
             Assert.IsTrue(SceneManager.SetActiveScene(_scene));
-            _runtime = new GameObject("ColdCombatReload").AddComponent<ArenaRuntime>();
+            _runtime = StartEntryInFixtureSlot("ColdCombatReload");
             _runtime.enabled = false;
             Assert.AreEqual(hp, Game.PlayerHealth);
             Assert.IsTrue(Game.Monsters[0].IsDead && Game.Monsters[0].LootGranted);
@@ -604,7 +616,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(4, final.HungerStage);
             foreach (var root in _scene.GetRootGameObjects()) Object.Destroy(root);
             yield return null;
-            _runtime = new GameObject("Reload_Hunger_Runtime").AddComponent<ArenaRuntime>();
+            _runtime = StartEntryInFixtureSlot("Reload_Hunger_Runtime");
             _runtime.enabled = false;
             Assert.AreEqual(4, Game.Progression.EntryAct);
             Assert.AreEqual(4, Game.Progression.HungerStage);
@@ -791,7 +803,7 @@ namespace AreArpg.PlayMode.Tests
             long x = Game.PlayerXmm, z = Game.PlayerZmm;
             foreach (var root in _scene.GetRootGameObjects()) Object.Destroy(root);
             yield return null;
-            _runtime = new GameObject("Reload_Crypt_Runtime").AddComponent<ArenaRuntime>(); _runtime.enabled = false;
+            _runtime = StartEntryInFixtureSlot("Reload_Crypt_Runtime"); _runtime.enabled = false;
             Assert.AreEqual(6, Game.Progression.EntryAct);
             Assert.AreEqual(hp - 320, Game.PlayerHealth);
             Assert.AreEqual(x, Game.PlayerXmm); Assert.AreEqual(z, Game.PlayerZmm);
@@ -967,7 +979,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Find("NPC speech").GetComponent<AudioSource>().isPlaying);
             foreach (var root in _scene.GetRootGameObjects()) Object.Destroy(root);
             yield return null;
-            _runtime = new GameObject("Reload_Hunter_Runtime").AddComponent<ArenaRuntime>(); yield return null; _runtime.enabled = false;
+            _runtime = StartEntryInFixtureSlot("Reload_Hunter_Runtime"); yield return null; _runtime.enabled = false;
             Assert.IsTrue(Game.Progression.Road.Rescued && Game.Progression.Road.FavorClaimed);
             Assert.IsFalse(Game.InteractHunter(false).Accepted);
             yield return VerifyHunterMillPassage();
