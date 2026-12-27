@@ -61,6 +61,49 @@ namespace AreArpg.PlayMode.Tests
         private static bool Queue(ArenaRuntime drive) => (bool)typeof(ArenaRuntime).GetMethod("QueueResourceLand", Hidden).Invoke(drive, null);
 
 #if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+        // The explicit sign action still starts the crossing, but the live
+        // open-world connector advances only with movement. Don't advance
+        // the Core directly or start the scene coroutine from a test.
+        internal static IEnumerator CrossToWildwood(ArenaRuntime drive)
+        {
+            var game = drive.Simulation;
+            var bridge = game.Progression.OpenWorldPilotTransit;
+            Assert.IsTrue(bridge.HasValue && !bridge.Value.Returning, "Missing outbound bridge");
+            Assert.AreEqual(100, ArenaSimulation.TickMs);
+            var anchor = bridge.Value;
+            Assert.IsTrue(OpenWorldPilotBridge.AnchorMatches(game, anchor));
+            Assert.AreEqual(0L, anchor.DistanceMm);
+            Assert.IsFalse(Queue(drive), "A second request must not restart this bridge");
+            Assert.IsFalse((bool)Read(drive, "_resourceBusy"), "Streaming starts at the other end");
+            var camera = (Camera)Read(drive, "_camera");
+            long last = 0;
+            int moving = 0;
+            drive.ScriptMove((10000, 0));
+            try
+            {
+                for (int i = 0; i < 2400 && !(bool)Read(drive, "_resourceBusy"); i++)
+                {
+                    Assert.IsFalse((bool)Read(drive, "_storageFault"));
+                    Assert.IsTrue(camera.isActiveAndEnabled && camera.cullingMask != 0, "Bridge camera");
+                    bridge = game.Progression.OpenWorldPilotTransit;
+                    Assert.IsTrue(bridge.HasValue && !bridge.Value.Returning);
+                    Assert.IsTrue(OpenWorldPilotBridge.AnchorMatches(game, bridge.Value));
+                    Assert.AreEqual(anchor.ParkedTick, game.CurrentTick);
+                    Assert.GreaterOrEqual(bridge.Value.DistanceMm, last);
+                    if (bridge.Value.DistanceMm > last) moving++;
+                    last = bridge.Value.DistanceMm;
+                    yield return null;
+                }
+            }
+            finally { if (drive != null) drive.ScriptMove(null); }
+            bridge = game.Progression.OpenWorldPilotTransit;
+            Assert.IsTrue(bridge.HasValue && !bridge.Value.Returning);
+            Assert.AreEqual(anchor.LengthMm, bridge.Value.DistanceMm);
+            Assert.Greater(moving, 1, "The walk must cross the actual bridge");
+            Assert.IsTrue((bool)Read(drive, "_resourceBusy"));
+            TestContext.WriteLine("Reached Wildwood streaming boundary after " + moving + " moving frames");
+        }
+
         internal static IEnumerator CrossToVillage(ArenaRuntime drive)
         {
             var game = drive.Simulation;
@@ -105,6 +148,29 @@ namespace AreArpg.PlayMode.Tests
             return string.Join("|", new[] { fields[2] }.Concat(fields.Skip(4).Take(fields.Length - 5)
                 .Where(field => !field.StartsWith("resource-land.v1=", System.StringComparison.Ordinal))));
         }
+
+#if ASHEN_OPEN_WORLD_PALLISADE
+        // At rest the selected slot is frozen. Only the live sky and the independently
+        // predicted quiet patrol keep running. Check both complete records at their own ticks.
+        private static string PilotPavingRoute(ArenaRuntime runtime, PilotMansionCheckpoint oracle,
+            ResourceLandExpedition land, string stage, ulong recorded)
+        {
+            var progress = runtime.Simulation.Progression;
+            Assert.IsFalse((bool)Read(runtime, "_storageFault"));
+            Assert.IsTrue(progress.ResourceLandRoute.HasValue && !land.InMansion);
+            Assert.AreEqual(recorded, progress.ResourceLandRoute.Value.SkyTicks, stage);
+            Assert.GreaterOrEqual(land.SkyTicks, recorded, stage);
+            string onDisk = PlayerPrefs.GetString(TestSlot, "");
+            string current = progress.SaveString();
+            oracle.At(stage + " primary", onDisk, recorded, recorded, false, land.Xmm, land.Zmm);
+            oracle.At(stage + " live", current, land.SkyTicks, recorded, false, land.Xmm, land.Zmm);
+            if (land.SkyTicks == recorded)
+                Assert.AreEqual(current, onDisk, stage + " accepted tick");
+            Assert.IsTrue(CharacterProgression.TryLoad(onDisk, out var saved));
+            Assert.IsTrue(saved.TryGetSection("resource-land.v1", out var token));
+            return token;
+        }
+#endif
 
         private static string SavedRoute(ArenaRuntime runtime, string parked)
         {
@@ -254,6 +320,9 @@ namespace AreArpg.PlayMode.Tests
                 typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(game, ResourceLandExpedition.EntranceZmm);
                 for (int i = 0; i < 10; i++) yield return null;
                 Assert.IsTrue(Queue(first));
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToWildwood(first);
+#endif
                 for (int i = 0; i < 1500 && (Read(first, "_resourceLand") == null || (bool)Read(first, "_resourceBusy")); i++) yield return null;
                 Assert.IsInstanceOf<ResourceLandExpedition>(Read(first, "_resourceLand"), "The first run enters Wildwood.");
                 for (int i = 0; i < 10; i++) yield return null;
@@ -359,6 +428,9 @@ namespace AreArpg.PlayMode.Tests
                 typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(game, ResourceLandExpedition.EntranceXmm);
                 typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(game, ResourceLandExpedition.EntranceZmm);
                 Assert.IsTrue(Queue(runtime));
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToWildwood(runtime);
+#endif
                 typeof(ArenaRuntime).GetMethod("PollResourceLand", Hidden).Invoke(runtime, null);
                 Assert.IsTrue((bool)Read(runtime, "_resourceBusy"));
                 Assert.IsFalse(interruptedLoadObserved, "Destroy the owner before Unity completes the real additive load.");
@@ -416,6 +488,9 @@ namespace AreArpg.PlayMode.Tests
                 typeof(ArenaSimulation).GetProperty("PlayerXmm").SetValue(game,ResourceLandExpedition.EntranceXmm);
                 typeof(ArenaSimulation).GetProperty("PlayerZmm").SetValue(game,ResourceLandExpedition.EntranceZmm);
                 Assert.IsTrue(Queue(runtime));
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToWildwood(runtime);
+#endif
                 for(int i=0;i<1500&&(Read(runtime,"_resourceLand")==null||(bool)Read(runtime,"_resourceBusy"));i++)yield return null;
                 Assert.IsInstanceOf<ResourceLandExpedition>(Read(runtime,"_resourceLand"));
                 var canvas=(Canvas)Read(runtime,"_resourceHudCanvas");
@@ -498,6 +573,9 @@ namespace AreArpg.PlayMode.Tests
                 fault.SetValue(null, (System.Action)(() => throw new System.InvalidOperationException("QA fault after the Wildwood load")));
                 LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("QA fault after the Wildwood load"));
                 Assert.IsTrue(Queue(runtime), "The player's own action at the sign starts the entry.");
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToWildwood(runtime);
+#endif
                 // The request is picked up on a later frame: wait until the entry has begun, then until it has ended.
                 bool started = false;
                 for (int i = 0; i < 1500; i++)
@@ -529,6 +607,9 @@ namespace AreArpg.PlayMode.Tests
                 // The way stays open: without the fault the same action enters Wildwood.
                 fault.SetValue(null, null);
                 Assert.IsTrue(Queue(runtime));
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToWildwood(runtime);
+#endif
                 for (int i = 0; i < 900 && (Read(runtime, "_resourceLand") == null || (bool)Read(runtime, "_resourceBusy")); i++)
                     yield return null;
                 Assert.IsInstanceOf<ResourceLandExpedition>(Read(runtime, "_resourceLand"));
@@ -599,17 +680,40 @@ namespace AreArpg.PlayMode.Tests
                 var post = camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
                 bool originalPost = post != null && post.renderPostProcessing;
                 Assert.AreNotEqual(0, originalMask);
+#if ASHEN_OPEN_WORLD_PALLISADE
+                string parked = game.SaveHealthCheckpoint();
+#else
                 string parked = game.Progression.SaveString();
+#endif
                 Assert.IsFalse(game.Progression.TryGetSection("resource-land.v1", out _));
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 int loadingFrames = 0, expensiveFrames = 0;
                 long lastFrameMs = 0, longestFrameMs = 0;
                 Assert.IsTrue(Queue(runtime), "The same location-gated action the player uses opens Wildwood.");
+#if ASHEN_OPEN_WORLD_PALLISADE
+                var oracle = new PilotMansionCheckpoint(parked, game.Progression.OpenWorldPilotTransit.Value, null);
+                var bridgeHud = (Canvas)Read(runtime, "_hudCanvas");
+                var fade = (UnityEngine.UI.Image)Read(runtime, "_hudFade");
+#endif
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToWildwood(runtime);
+#endif
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                clock.Restart(); // Only the scene load contributes to the stream timer.
+#endif
                 for (int i = 0; i < 600 && (Read(runtime, "_resourceLand") == null || (bool)Read(runtime, "_resourceBusy")); i++)
                 {
                     if ((bool)Read(runtime, "_resourceBusy"))
                     {
                         loadingFrames++;
+#if ASHEN_OPEN_WORLD_PALLISADE
+                        Assert.IsTrue(camera.isActiveAndEnabled && camera.cullingMask == originalMask && originalMask != 0,
+                            "The bridge camera must still draw the world while streaming");
+                        Assert.IsTrue(bridgeHud.isActiveAndEnabled && (!fade.isActiveAndEnabled || fade.color.a <= .001f),
+                            "The bridge HUD must remain visible with no blackout");
+                        Assert.IsTrue(game.Progression.OpenWorldPilotTransit.HasValue);
+                        Assert.AreEqual(originalClear, camera.clearFlags);
+#endif
                         if (camera.cullingMask != 0 || camera.clearFlags != CameraClearFlags.SolidColor ||
                             RenderSettings.fog || (post != null && post.renderPostProcessing))
                             expensiveFrames++;
@@ -644,11 +748,21 @@ namespace AreArpg.PlayMode.Tests
                     "The pilgrim paving lies on the loaded Wildwood exactly when its private art is provisioned.");
                 var excursion = (ResourceLandExpedition)Read(runtime, "_resourceLand");
                 var hero = (Transform)Read(runtime, "_hero");
+                // The ray and the terrain baseline must use the same frame as the loaded mesh.
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                var origin = new Vector3(OpenWorldPilotProjection.WildwoodOffsetXmm * .001f,
+                    OpenWorldPilotProjection.WildwoodOffsetYmm * .001f, OpenWorldPilotProjection.WildwoodOffsetZmm * .001f);
+#else
+                var origin = new Vector3(2048f, 0f, 2048f);
+#endif
+                Assert.AreEqual(origin.x + excursion.Xmm * .001f, hero.position.x, .001f, "Projected wildwood entry X");
+                Assert.AreEqual(origin.z + excursion.Zmm * .001f, hero.position.z, .001f, "Projected wildwood entry Z");
                 if(pilgrimPaving!=null)
                 {
                     var visiblePaving=pilgrimPaving.GetComponent<MeshFilter>();
-                    float top=MeasuredPavingTop(visiblePaving,hero.position,excursion.Ymm*.001f);
-                    Assert.Greater(top,excursion.Ymm*.001f+.02f,"At the actual spawn, the visible road is higher than the Core ground");
+                    float top=MeasuredPavingTop(visiblePaving,hero.position,origin.y + excursion.Ymm*.001f);
+                    TestContext.WriteLine($"Paving at {hero.position} top={top:F4} terrain={origin.y + excursion.Ymm*.001f:F4}");
+                    Assert.Greater(top,origin.y + excursion.Ymm*.001f+.02f,"At the actual spawn, the visible road is higher than the Core ground");
                     Assert.AreEqual(top+1.05f,hero.position.y,.003f,"The visible hero stands on the paving, not sunk into it");
                 }
                 // Actual expedition UI, not the parked village's health/skills.
@@ -685,7 +799,12 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue((bool)panelAt.Invoke(null, new object[] { shown, shown.MoveRect.center, true }));
                 Assert.IsFalse((bool)panelAt.Invoke(null, new object[] { shown, shown.MoveRect.center, false }), "The move pad exists for fingers only.");
                 Vector3 before = hero.position;
+#if ASHEN_OPEN_WORLD_PALLISADE
+                Assert.IsTrue(excursion.AtBridgeAnchor);
+                string atSpawn = PilotPavingRoute(runtime, oracle, excursion, "spawn", 0);
+#else
                 string atSpawn = SavedRoute(runtime, parked);
+#endif
                 Assert.That(atSpawn, Does.EndWith("|wildwood|4723|299880"));
                 string checkpointBeforeWalking = PlayerPrefs.GetString(TestSlot);
                 Assert.That(RenderSettings.skybox, Is.Not.Null, "The Wildwood lies under the night sky");
@@ -705,30 +824,63 @@ namespace AreArpg.PlayMode.Tests
                 {
                     accumulator.SetValue(runtime, .05f);
                     typeof(ArenaRuntime).GetMethod("ShowResourceLandHero", Hidden).Invoke(runtime, null);
-                    Assert.AreEqual(2048f + (previousX + excursion.Xmm) * .0005f, hero.position.x, .001f);
+                    Assert.AreEqual(origin.x + (previousX + excursion.Xmm) * .0005f, hero.position.x, .001f);
                 }
                 finally { accumulator.SetValue(runtime, remainder); }
                 scripted.SetValue(runtime, null);
                 // The route is written when the hero rests, not on every step; the picture settles with it.
                 for (int i = 0; i < 120 && (bool)Read(runtime, "_resourceUnsaved"); i++) yield return null;
                 Assert.IsFalse((bool)Read(runtime, "_resourceUnsaved"), "A resting hero's route is written to storage.");
+#if ASHEN_OPEN_WORLD_PALLISADE
+                ulong writtenTick = excursion.SkyTicks;
+                string atRest = PilotPavingRoute(runtime, oracle, excursion, "first quiet frame", writtenTick);
+                string acceptedPrimary = PlayerPrefs.GetString(TestSlot);
+                string acceptedBackup = PlayerPrefs.GetString(SlotKeys[1], "");
+                Assert.AreEqual(checkpointBeforeWalking, acceptedBackup, "One rotation on coming to rest");
+#endif
                 yield return new WaitForSeconds(.25f);
                 Assert.Greater(excursion.SkyTicks, 0UL, "The same 100-ms steps move the moon while the village stays parked");
                 Assert.Greater(Vector3.Distance(firstMoon, RenderSettings.skybox.GetVector("_MoonDirection")), .0001f,
                     "The moon visibly keeps its course in the Wildwood");
                 Assert.Greater(excursion.Xmm, 5400);
                 Assert.Greater(hero.position.x, before.x + .6f);
-                Assert.AreEqual(1.05f+MeasuredPavingTop(pilgrimPaving!=null?pilgrimPaving.GetComponent<MeshFilter>():null,hero.position,excursion.Ymm*.001f),hero.position.y,.003f);
+                Assert.AreEqual(1.05f+MeasuredPavingTop(pilgrimPaving!=null?pilgrimPaving.GetComponent<MeshFilter>():null,hero.position,origin.y + excursion.Ymm*.001f),hero.position.y,.003f);
                 Assert.AreEqual(tick, game.CurrentTick, "Exploration leaves the ordinary story checkpoint parked.");
+#if ASHEN_OPEN_WORLD_PALLISADE
+                Assert.Greater(excursion.SkyTicks, writtenTick);
+                string moved = PilotPavingRoute(runtime, oracle, excursion, "after rest", writtenTick);
+                Assert.AreEqual(atRest, moved);
+                Assert.AreEqual(acceptedPrimary, PlayerPrefs.GetString(TestSlot));
+                Assert.AreEqual(acceptedBackup, PlayerPrefs.GetString(SlotKeys[1], ""));
+#else
                 string moved = SavedRoute(runtime, parked);
+#endif
                 Assert.AreNotEqual(atSpawn, moved);
                 Assert.That(moved, Does.EndWith("|wildwood|" + excursion.Xmm + "|" + excursion.Zmm));
                 string backupAfterMove = PlayerPrefs.GetString(SlotKeys[1], "");
                 yield return new WaitForSeconds(.25f);
+#if ASHEN_OPEN_WORLD_PALLISADE
+                Assert.AreEqual(moved, PilotPavingRoute(runtime, oracle, excursion, "idle", writtenTick));
+                Assert.AreEqual(acceptedPrimary, PlayerPrefs.GetString(TestSlot));
+#else
                 Assert.AreEqual(moved, SavedRoute(runtime, parked));
+#endif
                 Assert.AreEqual(backupAfterMove, PlayerPrefs.GetString(SlotKeys[1], ""), "Idle ticks must not rotate the backup.");
                 Assert.IsTrue(excursion.AtReturn);
+#if ASHEN_OPEN_WORLD_PALLISADE
+                // The walk is due east. Returning consumes one patrol tick per real
+                // step back to the bridge, including the final (possibly short) step.
+                Assert.AreEqual(excursion.ReturnZmm, excursion.Zmm);
+                long dx = excursion.Xmm - excursion.ReturnXmm;
+                long stride = ArenaSimulation.PlayerSpeedMmPerTick * game.Progression.MoveSpeedBp / 10000L;
+                Assert.Greater(dx, 0L);
+                Assert.Greater(stride, 0L);
+                ulong expectedPatrol = excursion.SkyTicks + (ulong)((dx + stride - 1) / stride);
+#endif
                 Assert.IsTrue(Queue(runtime));
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToVillage(runtime);
+#endif
                 for (int i = 0; i < 600 && ((bool)Read(runtime, "_resourceBusy") || SceneManager.GetSceneByPath(Zone).isLoaded); i++)
                     yield return null;
                 Assert.IsFalse(SceneManager.GetSceneByPath(Zone).isLoaded);
@@ -738,14 +890,27 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(originalFog, RenderSettings.fog);
                 Assert.AreEqual(originalPost, post != null && post.renderPostProcessing);
                 Assert.AreSame(game, Read(runtime, "_game"));
+#if ASHEN_OPEN_WORLD_PALLISADE
+                string home = PlayerPrefs.GetString(TestSlot, "");
+                oracle.Home(home, expectedPatrol);
+                Assert.AreEqual(home, game.SaveHealthCheckpoint(), "Returned checkpoint must match the reserialized village");
+#else
                 Assert.AreEqual(parked, PlayerPrefs.GetString(TestSlot, ""), "A canonical return restores the entire parked save.");
+#endif
                 Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(TestSlot), out var returned));
                 Assert.IsFalse(returned.TryGetSection("resource-land.v1", out _));
                 Assert.AreEqual(ResourceLandExpedition.EntranceXmm, game.PlayerXmm);
                 Assert.Greater(loadingFrames, 0, "The player can see the transition.");
+#if ASHEN_OPEN_WORLD_PALLISADE
+                Assert.AreEqual(loadingFrames, expensiveFrames, "Every bridge streaming frame must retain the outgoing view");
+#else
                 Assert.Zero(expensiveFrames, "The village must stop rendering while the entrance streams.");
+#endif
 
                 Assert.IsTrue(Queue(runtime), "Begin another real additive load to simulate an interrupted test.");
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                yield return CrossToWildwood(runtime);
+#endif
                 typeof(ArenaRuntime).GetMethod("PollResourceLand", Hidden).Invoke(runtime, null);
                 Assert.IsTrue((bool)Read(runtime, "_resourceBusy"));
                 IEnumerator cleanup = UnloadWhatTheRunLeftBehind();

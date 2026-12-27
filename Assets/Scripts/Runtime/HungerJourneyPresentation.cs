@@ -343,6 +343,37 @@ namespace AreArpg.UnityClient
             }
         }
 
+        private void PlaceStreetGround(bool mill, Vector3 centre)
+        {
+            ChapterShape(PrimitiveType.Cube, mill ? "OldMill_Ground" : "AshRoad_Ground", centre + new Vector3(0, -.4f, 0),
+                new Vector3(57, .6f, 57), new Color(.42f, .42f, .43f)); // ash snow, also without the private ground art
+        }
+
+        private void PlaceStreetVerge(bool mill, Vector3 centre)
+        {
+            var roadside = RefugeScenery.Create(mill);
+            roadside.position = centre;
+            _chapterScenery.Add(roadside);
+            _refugeFlora = roadside.GetComponent<RefugeScenery>();
+        }
+
+        private void PlaceStreetMarker(Vector3 centre)
+        {
+            // Issue #305: the way marker stands beside the paving, not on the road. The bandage is knotted round its post
+            // and hangs from there towards the road, to the place where the Core lets the hero examine it.
+            float markerX = ArenaSimulation.AshRoadTrailMarkerXmm * .001f, post = ArenaSimulation.AshRoadTrailMarkerHalfWidthMm * .002f;
+            float bandageX = ArenaSimulation.AshRoadBandageXmm * .001f;
+            float bandageZ = ArenaSimulation.AshRoadBandageZmm * .001f;
+            float cloth = (markerX - post * .5f - bandageX) * 2f; // from the post's road side to as far beyond the Core's place
+            var linen = new Color(.8f, .75f, .64f);
+            ChapterShape(PrimitiveType.Cube, "AshRoad_Trail_Marker", centre + new Vector3(markerX, .8f, bandageZ),
+                new Vector3(post, 1.6f, post), new Color(.4f, .3f, .2f));
+            ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage_Knot", centre + new Vector3(markerX, AshRoadBandageHeight, bandageZ),
+                new Vector3(post + .06f, .1f, post + .06f), linen);
+            ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage", centre + new Vector3(bandageX, AshRoadBandageHeight, bandageZ),
+                new Vector3(cloth, .2f, .03f), linen);
+        }
+
         /// <summary>Project two real returnable regions using existing passive materials and one Core mill footprint.</summary>
         private void BuildHungerScenery()
         {
@@ -350,12 +381,14 @@ namespace AreArpg.UnityClient
             RenderSettings.ambientLight = new Color(.38f, .39f, .4f);
             RenderSettings.fogColor = new Color(.24f, .26f, .27f);
             RenderSettings.fogDensity = .009f;
-            ChapterShape(PrimitiveType.Cube, mill ? "OldMill_Ground" : "AshRoad_Ground", new Vector3(0, -.4f, 0),
-                new Vector3(57, .6f, 57), new Color(.42f, .42f, .43f)); // ash snow, also without the private ground art
+            PlaceStreetGround(mill, Vector3.zero);
             var slate = Resources.Load<Material>("ARE/Borderland/RoughSlate");
-            for (int z = -24; z <= 24; z += 4)
-                ProjectRoadStone(ChapterShape(PrimitiveType.Cube, "AshRoad_Paving", new Vector3(0, -.08f, z),
-                    new Vector3(ArenaSimulation.AshRoadPavingHalfWidthMm * .002f, .12f, 4), new Color(.4f, .38f, .34f), "AshStoneFloor"), slate);
+            if (OpenWorldPilotRuntimeEnabled && _entryProfile && mill)
+                BuildRoadTiles(RoadOffset - 34f, RoadOffset + 26f, -RoadOffset, 0f, slate);
+            else if (OpenWorldPilotRuntimeEnabled && _entryProfile && _game.Progression.EntryAct == 3)
+                BuildRoadTiles(PlaceVillageBorder(), 34f, 0f, 0f, slate);
+            else
+                BuildRoadTiles(-26f, 26f, 0f, 0f, slate);
             for (int side = -1; side <= 1; side += 2)
                 for (int z = -24; z <= 24; z += 8)
                     ProjectRoadStone(ChapterShape(PrimitiveType.Cube, "AshRoad_Boundary", new Vector3(side * 28.5f, 1.2f, z),
@@ -365,24 +398,10 @@ namespace AreArpg.UnityClient
                 new Vector3(3.6f, .02f, 3.6f), mill ? new Color(.25f, .68f, .72f) : new Color(.82f, .56f, .28f));
             _returnPassage = ChapterShape(PrimitiveType.Cylinder, "ARE_Return_Passage", new Vector3(0, .03f, -24),
                 new Vector3(3.6f, .02f, 3.6f), new Color(.58f, .62f, .69f));
-            var roadside = RefugeScenery.Create(mill);
-            _chapterScenery.Add(roadside);
-            _refugeFlora = roadside.GetComponent<RefugeScenery>();
+            PlaceStreetVerge(mill, Vector3.zero);
             if (!mill)
             {
-                // Issue #305: the way marker stands beside the paving, not on the road. The bandage is knotted round its post
-                // and hangs from there towards the road, to the place where the Core lets the hero examine it.
-                float markerX = ArenaSimulation.AshRoadTrailMarkerXmm * .001f, post = ArenaSimulation.AshRoadTrailMarkerHalfWidthMm * .002f;
-                float bandageX = ArenaSimulation.AshRoadBandageXmm * .001f;
-                float bandageZ = ArenaSimulation.AshRoadBandageZmm * .001f;
-                float cloth = (markerX - post * .5f - bandageX) * 2f; // from the post's road side to as far beyond the Core's place
-                var linen = new Color(.8f, .75f, .64f);
-                ChapterShape(PrimitiveType.Cube, "AshRoad_Trail_Marker", new Vector3(markerX, .8f, bandageZ),
-                    new Vector3(post, 1.6f, post), new Color(.4f, .3f, .2f));
-                ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage_Knot", new Vector3(markerX, AshRoadBandageHeight, bandageZ),
-                    new Vector3(post + .06f, .1f, post + .06f), linen);
-                ChapterShape(PrimitiveType.Cube, "AshRoad_Bandage", new Vector3(bandageX, AshRoadBandageHeight, bandageZ),
-                    new Vector3(cloth, .2f, .03f), linen);
+                PlaceStreetMarker(Vector3.zero);
                 return;
             }
             ChapterShape(PrimitiveType.Cube, "OldMill_House", new Vector3(10.5f, 3f, 5),

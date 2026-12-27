@@ -56,6 +56,10 @@ namespace AreArpg.Core
             return simulation.ActiveResourceLand == null ? 0UL : simulation.ActiveResourceLand.SkyTicks;
         }
 
+        // A remote curfew must use the same calendar as the saved city guard decision.
+        // An active expedition advances the outdoor sky only.
+        internal static ulong SettlementTicks(ArenaSimulation simulation) => SourceTicks(simulation);
+
         private static ulong SourceTicks(ArenaSimulation simulation)
         {
             if (simulation == null) throw new ArgumentNullException(nameof(simulation));

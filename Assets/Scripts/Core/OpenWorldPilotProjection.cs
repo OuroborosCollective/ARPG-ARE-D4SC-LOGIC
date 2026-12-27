@@ -10,7 +10,7 @@ namespace AreArpg.Core
         public const int WildwoodOffsetYmm = -43431; // native layout placement, rounded to integer millimetres
         public const int WildwoodOffsetZmm = -299880;
 
-        public enum Space : byte { Unsupported, Village, BridgeTransit, WildwoodExterior, MansionInteriorInstance, AwaitingCoreRestore, NorthTransit, AschenzollStation, RotwellenHarbour, RoadTransit, Reisewald, CityTransit, ImmergruenTown, CliffApproach, UpperCliffApproach, BlackCityTechnical, HiddenFjordTechnical, AlchemistHut }
+        public enum Space : byte { Unsupported, Village, BridgeTransit, WildwoodExterior, MansionInteriorInstance, AwaitingCoreRestore, NorthTransit, AschenzollStation, RotwellenHarbour, RoadTransit, Reisewald, CityTransit, ImmergruenTown, CliffApproach, UpperCliffApproach, BlackCityTechnical, HiddenFjordTechnical, AlchemistHut, BellCourt, AshRoad, OldMill }
 
         public readonly struct Pose
         {
@@ -25,6 +25,15 @@ namespace AreArpg.Core
         public static Pose Capture(ArenaSimulation game)
         {
             if(game==null)throw new ArgumentNullException(nameof(game));
+            if (game.Progression.PilgrimWalk.HasValue)
+            {
+                var walk = game.Progression.PilgrimWalk.Value;
+                if (!game.PilgrimAnchor(walk)) return new Pose(Space.AwaitingCoreRestore, 0, 0, 0, 0, 0, 0, false);
+                long wx = walk.WorldXmm, wy = walk.WorldYmm, wz = walk.WorldZmm;
+                return walk.FromCourt ?
+                    new Pose(Space.BellCourt, CourtOriginZmm - wz, wy - CourtOffsetYmm, wx - CourtOriginXmm, wx, wy, wz, true) :
+                    new Pose(Space.Village, wx, wy, wz, wx, wy, wz, true);
+            }
             if(game.Progression.PilotHiddenFjordVisit.HasValue)
             {
                 var v=game.Progression.PilotHiddenFjordVisit.Value;
@@ -103,10 +112,42 @@ namespace AreArpg.Core
                 long y=game.JourneyGeometry.HeightMm(game.PlayerXmm,game.PlayerZmm);
                 return new Pose(Space.Reisewald,game.PlayerXmm,y,game.PlayerZmm,482400+game.PlayerXmm,14804+y,850000+game.PlayerZmm,true);
             }
-            if(game.IsVillage && game.InsidePlace==VillagePlace.None)
-                // Village projection uses actual local horizontal coordinates; vertical contact is supplied by its presenter.
-                return new Pose(Space.Village,game.PlayerXmm,0,game.PlayerZmm,game.PlayerXmm,0,game.PlayerZmm,true);
+            if (game.ChapterId == 1 && !game.InNordwechselRift && !game.InDungeon &&
+                !game.InJourney && !game.InWoodlandRegion && !game.InRavenRefuge && !game.InKilnYard)
+            {
+                if (game.InCourt) return CourtPose(game);
+                if (game.IsVillage && game.Progression.EntryAct == 2 && game.InsidePlace == VillagePlace.None)
+                    return StreetPose(game, Space.Village, 0);
+                if (game.Progression.EntryAct == 3) return StreetPose(game, Space.AshRoad, StreetSpacingMm);
+                if (game.Progression.EntryAct == 4) return StreetPose(game, Space.OldMill, StreetSpacingMm * 2);
+            }
+            if (game.IsVillage && game.InsidePlace == VillagePlace.None)
+                return new Pose(Space.Village, game.PlayerXmm, 0, game.PlayerZmm, game.PlayerXmm, 0, game.PlayerZmm, true);
             return new Pose(Space.Unsupported,0,0,0,0,0,0,false);
+        }
+
+        // A single, fixed quarter turn relates the bell court to the village.
+        public const long CourtOriginXmm = OpenWorldPilotPilgrimWalk.CourtOriginXmm;
+        public const long CourtOriginZmm = OpenWorldPilotPilgrimWalk.CourtOriginZmm;
+        public const long StreetSpacingMm = ArenaSimulation.NorthGateRoadOffsetMm;
+        public const long FirstVillageZmm = -23000, ReturnVillageZmm = -22000;
+        public const long CourtReturnXmm = ArenaSimulation.CourtRevisitXmm, CourtReturnZmm = ArenaSimulation.CourtRevisitZmm;
+        public const long RoadGroundMm = 150;
+        public static long CourtOffsetYmm => 178 - CourtLayout.HeightMm(CourtReturnXmm, CourtReturnZmm);
+        public const long CourtGateMm = ArenaSimulation.ReturnPassageZmm + ArenaSimulation.VillageCourtGateRadiusMm;
+
+        // The three outdoor areas share a rigid street. The Core carries
+        // both ends of a stride between local frames, including off-axis walks.
+        private static Pose StreetPose(ArenaSimulation game, Space space, long origin)
+        {
+            long x = game.PlayerXmm, z = game.PlayerZmm;
+            return new Pose(space, x, 0, z, x, space == Space.Village ? 0 : RoadGroundMm, origin + z, true);
+        }
+
+        private static Pose CourtPose(ArenaSimulation game)
+        {
+            long x = game.PlayerXmm, z = game.PlayerZmm, y = CourtLayout.HeightMm(x, z);
+            return new Pose(Space.BellCourt, x, y, z, CourtOriginXmm + z, CourtOffsetYmm + y, CourtOriginZmm - x, true);
         }
 
         public static (long Xmm,long Ymm,long Zmm) WildwoodLocalFromWorld(long x,long y,long z) =>

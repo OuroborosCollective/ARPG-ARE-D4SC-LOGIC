@@ -1106,7 +1106,46 @@ namespace AreArpg.PlayMode.Tests
             if (!Game.InCourt) return;
             Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500), "the bell tower's door is reachable on foot: " + Game.PlayerXmm + "," + Game.PlayerZmm);
             Assert.IsTrue(Game.AtWorldPassage, "the passage waits at the bell tower's door: " + Game.PlayerXmm + "," + Game.PlayerZmm);
+            FollowPilgrimPassage(true);
+        }
+
+        // Story fixtures are synchronous. Exercise the real input poll, gate,
+        // walk and checkpoint transaction on the runtime's normal Core ticks.
+        // Frame-by-frame touch and rendering are covered by the player runs.
+        private void FollowPilgrimPassage(bool fromCourt)
+        {
+#if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
+            var start = Game;
+            Assert.IsTrue(fromCourt ? start.InCourt && start.AtWorldPassage : start.AtVillageCourtGate);
+            // Walk out of the south trigger first. MoveStory and WalkPlayerTo
+            // can stop on either side of its centre, including the last free cell.
+            if (!fromCourt) MoveStory(0, ArenaSimulation.ReturnPassageZmm + 2000);
+            Assert.AreEqual(100, ArenaSimulation.TickMs);
+            var prior = ((long x, long z)?)WorldRuntimeField("_scriptedMove");
+            long last = -1;
+            try
+            {
+                _runtime.ScriptMove(fromCourt ? (-10000L, 0L) : (0L, -10000L));
+                for (int input = 0; input < 100 && ReferenceEquals(Game, start); input++)
+                {
+                    TickOnce();
+                    Assert.IsFalse(Game.GameOver || (bool)WorldRuntimeField("_storageFault"));
+                    if (Game.Progression.PilgrimWalk is OpenWorldPilotPilgrimWalk walk)
+                    {
+                        Assert.AreEqual(fromCourt, walk.FromCourt);
+                        Assert.Greater(walk.DistanceMm, last, "held input must advance along the path");
+                        last = walk.DistanceMm;
+                    }
+                }
+            }
+            finally { _runtime.ScriptMove(prior); }
+            Assert.Greater(last, 0L, "the story must cross the actual path");
+            Assert.AreNotSame(start, Game, "the far side must install the new checkpoint");
+            Assert.IsFalse(Game.Progression.PilgrimWalk.HasValue);
+            Assert.IsTrue(fromCourt ? Game.IsVillage : Game.InCourt);
+#else
             typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
+#endif
         }
 
         /// <summary>

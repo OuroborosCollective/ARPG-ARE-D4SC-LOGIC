@@ -47,7 +47,7 @@ namespace AreArpg.PlayMode.Tests
                 // Leave the arrival radius before walking back to the southern exit.
                 MoveStory(0, -18000);
                 MoveStory(0, -24000);
-                CallWorldInteraction("AdvanceCrypt");
+                FollowPilgrimPassage(false);
                 Assert.IsTrue(Game.InCourt, "The village passage must permit a return to Serach's court.");
                 Assert.IsTrue(Game.Progression.SerachFirstMeeting);
                 Assert.AreEqual(kills, Game.Progression.LifetimeKills);
@@ -73,7 +73,7 @@ namespace AreArpg.PlayMode.Tests
                 CallWorldInteraction("Restart");
                 Assert.IsTrue(Game.InCourt && !Game.GameOver && Game.Progression.SerachFirstMeeting);
                 Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500));
-                CallWorldInteraction("AdvanceCrypt");
+                FollowPilgrimPassage(true);
                 Assert.IsTrue(Game.IsVillage);
                 Assert.IsFalse(Game.AtVillageCourtGate, "Returning to the village must not immediately send the player back.");
                 Assert.AreEqual(kills, Game.Progression.LifetimeKills);

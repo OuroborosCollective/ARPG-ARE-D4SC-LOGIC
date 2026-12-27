@@ -27,7 +27,15 @@ at('CryptInvestigationPresentation','HiddenCrypt_FreshBandage',0,15000)
 def has(file,*strings):
  src=re.sub(r'\s+','',read(file))
  for t in strings:check(t in src,file+' '+t)
-has('HungerJourneyPresentation','bandageX=ArenaSimulation.AshRoadBandageXmm*.001f','bandageZ=ArenaSimulation.AshRoadBandageZmm*.001f','"AshRoad_Bandage",newVector3(bandageX,AshRoadBandageHeight,bandageZ)')
+has('HungerJourneyPresentation','bandageX=ArenaSimulation.AshRoadBandageXmm*.001f','bandageZ=ArenaSimulation.AshRoadBandageZmm*.001f','"AshRoad_Bandage",centre+newVector3(bandageX,AshRoadBandageHeight,bandageZ)')
+has('HungerJourneyPresentation','privatevoidPlaceStreetMarker(Vector3centre)',
+    'PlaceStreetMarker(Vector3.zero);',
+    '"AshRoad_Bandage_Knot",centre+newVector3(markerX,AshRoadBandageHeight,bandageZ)',
+    '"AshRoad_Trail_Marker",centre+newVector3(markerX,.8f,bandageZ)')
+has('OpenWorldExteriorPaths','varcentre=newVector3(0,RoadRise,RoadOffset);',
+    'PlaceStreetMarker(centre);','RoadRise=Exterior.RoadGroundMm*.001f;',
+    'RoadOffset=Exterior.StreetSpacingMm*.001f;')
+has('WorldInteractionPresentation','AshRoadBandageHeight=1.1f;')
 has('AschenzollPresentation','_freightCart.position=newVector3(FreightState.CargoX/1000f,0,f.CargoZ/1000f)')
 has('CryptInvestigationPresentation','ClueMark("OldStore_BandageMark",-6.5f,0)','ClueMark("OldStore_TraceMark",6.5f,-3)','ClueMark("OldStore_SealMark",0,18)')
 has('CryptDungeonPresentation','keyAt=newVector3(map.KeyXmm/1000f,0,map.KeyZmm/1000f)','"Dungeon_Room_Key",keyAt+Vector3.up*.9f')

@@ -49,8 +49,80 @@ namespace AreArpg.Core
         }
         private static bool Position(long x,long z)=>x>=-30000&&x<=30000&&z>=-30000&&z<=30000;
     }
+
+    public sealed partial class CharacterProgression
+    {
+        // AC22 readers preserve optional sections. The v1 Forge token remains byte-for-byte
+        // readable on older clients, even if they later advance the village without this field.
+        private const string VillageFacingKey = "village.facing";
+        private Func<string> _captureVillageFacing;
+
+        private static string FacingToken(ulong anchor, long x, long z) =>
+            FormattableString.Invariant($"1,{anchor:X16},{x},{z}");
+
+        internal static string FacingForCheckpoint(string checkpoint, long x, long z) =>
+            FacingToken(HashText(checkpoint), x, z);
+
+        private bool ReadVillageFacing(out ulong anchor, out int x, out int z)
+        {
+            anchor = 0; x = 0; z = 10000;
+            if (!_sections.TryGetValue(VillageFacingKey, out var raw)) return true;
+            if (raw.Length > 32) return false;
+            var parts = raw.Split(',');
+            var inv = CultureInfo.InvariantCulture;
+            if (parts.Length != 4 ||
+                !ulong.TryParse(parts[1], NumberStyles.AllowHexSpecifier, inv, out anchor) ||
+                !int.TryParse(parts[2], NumberStyles.AllowLeadingSign, inv, out x) ||
+                !int.TryParse(parts[3], NumberStyles.AllowLeadingSign, inv, out z) ||
+                raw != FacingToken(anchor, x, z) || (x == 0 && z == 10000) ||
+                x < -10000 || x > 10000 || z < -10000 || z > 10000) return false;
+            // Face uses integer square roots and truncates both components.
+            int square = x * x + z * z;
+            return (x == 0 || z == 0) ? square == 10000 * 10000 :
+                square >= 9998 * 9998 && square <= 10002 * 10002;
+        }
+
+        internal bool VillageFacingMatches(string checkpoint, out int x, out int z)
+        {
+            // A well-formed extension left behind by a v1 client belongs only to its
+            // original actor checkpoint. Never turn it into movement or apply it to a walk.
+            return ReadVillageFacing(out ulong anchor, out x, out z) &&
+                (x != 0 || z != 10000) && !PilgrimWalk.HasValue && anchor == HashText(checkpoint);
+        }
+
+        internal void BindVillageFacing(Func<string> capture)
+        {
+            _captureVillageFacing = capture;
+            if (capture == null) _sections.Remove(VillageFacingKey);
+        }
+
+        private void SyncVillageFacing()
+        {
+            // Before binding an actual simulation, retain the exact bytes on load / re-save.
+            if (_captureVillageFacing == null) return;
+            string token = _captureVillageFacing();
+            if (token == null) _sections.Remove(VillageFacingKey);
+            else SetSection(VillageFacingKey, token);
+        }
+    }
+
     public sealed partial class ArenaSimulation
     {
+        private void RestoreVillageActors(ForgeVillageCheckpoint c)
+        {
+            foreach(var npc in Npcs)
+            {
+                var n=c.People[npc.Id];npc.Xmm=n[0];npc.Zmm=n[1];npc.PreviousXmm=n[2];npc.PreviousZmm=n[3];npc.AttackCooldownTicks=CombatV2?(int)n[4]:Math.Min(CombatV2Rules.VillagerRecoveryTicks,(int)n[4]);npc.InteractionCooldownTicks=(int)n[5];npc.PatrolIndex=(int)n[6];npc.Behavior=(NpcBehavior)n[7];
+            }
+        }
+
+        private void BindVillageCapture(NpcForgeState forge)
+        {
+            forge.Capture = Progression.InCourt ? null : CaptureForgeVillage;
+            Progression.BindVillageFacing(IsVillage && Progression.EntryAct == 2 && CombatV2
+                ? (Func<string>)CaptureVillageFacing : null);
+        }
+
         private void BindForge()
         {
             var forge=Progression.Social.Forge;if(forge==null){RestoreAnnouncedBlows();return;}
@@ -59,12 +131,14 @@ namespace AreArpg.Core
             {
                 CurrentTick=c.Tick;_rng.Restore(c.Rng0,c.Rng1);PlayerXmm=c.X;PlayerZmm=c.Z;PrevPlayerXmm=c.PreviousX;PrevPlayerZmm=c.PreviousZ;
                 _directionXbp=c.DirectionX;_directionZbp=c.DirectionZ;PlayerHealth=Math.Min(MaxPlayerHealth,c.Health);Resource=c.Resource;Array.Copy(c.Cooldowns,Cooldowns,4);
-                foreach(var npc in Npcs)
+                if (CombatV2 && Progression.VillageFacingMatches(forge.Checkpoint, out int fx, out int fz))
                 {
-                    var n=c.People[npc.Id];npc.Xmm=n[0];npc.Zmm=n[1];npc.PreviousXmm=n[2];npc.PreviousZmm=n[3];npc.AttackCooldownTicks=CombatV2?(int)n[4]:Math.Min(CombatV2Rules.VillagerRecoveryTicks,(int)n[4]);npc.InteractionCooldownTicks=(int)n[5];npc.PatrolIndex=(int)n[6];npc.Behavior=(NpcBehavior)n[7];
+                    FacingXbp = fx;
+                    FacingZbp = fz;
                 }
+                RestoreVillageActors(c);
             }
-            forge.Capture=Progression.InCourt ? null : CaptureForgeVillage;
+            BindVillageCapture(forge);
             BindCompanion();
             BindForgePopulation();
             // Last, once player and companion stand where the save left them: every world is entered through here.
@@ -85,7 +159,16 @@ namespace AreArpg.Core
             // Saving must use this explicit restart, not the previous simulation's defeated player.
             // BindForge installs the new capture delegate after the checkpoint is read back.
             forge.Capture=null;
+            Progression.BindVillageFacing(null);
         }
+        private string CaptureVillageFacing()
+        {
+            if ((FacingXbp == 0 && FacingZbp == 10000) || !IsVillage || Progression.EntryAct != 2 ||
+                Progression.PilgrimWalk.HasValue || VillagePlaceLayout.RoomAt(PlayerXmm, PlayerZmm) != VillagePlace.None)
+                return null;
+            return CharacterProgression.FacingForCheckpoint(CaptureForgeVillage(), FacingXbp, FacingZbp);
+        }
+
         private string CaptureForgeVillage()
         {
             if(Progression.EntryAct!=2)return "-";

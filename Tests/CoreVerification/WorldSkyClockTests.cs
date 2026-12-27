@@ -36,6 +36,13 @@ internal static class WorldSkyClockTests
         legacy.Step();
         require(WorldSkyClock.CurrentPhaseTicks(legacy) == 1UL && WorldSkyClock.CurrentLunarTicks(legacy) == 1UL,
                 "world-sky-legacy-projection-without-mutating-save");
+        // The optional bridge residue has a single canonical non-zero representation.
+        foreach (string value in new[] { "", "0", "01", "-1", "+1", " 1", "1 ", "57600", "18446744073709551616" })
+        {
+            var invalid = CharacterProgression.CreateEntryProfile();
+            invalid.SetSection("openworld-pilot-moon.v1", value);
+            require(!CharacterProgression.TryLoad(invalid.SaveString(), out _), "world-sky-pilot-invalid-[" + value + "]");
+        }
         // The expedition clock is parked in the source while the player is at a settlement.
         // Its elapsed time must still count toward the lunar window on both sides.
         foreach (var spoke in new[] { OpenWorldPilotSpoke.North, OpenWorldPilotSpoke.South })

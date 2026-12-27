@@ -12,8 +12,11 @@ namespace AreArpg.UnityClient
         private Mesh _pine;
         private Material _foliage;
         private FjordLayout _fjord;
+        private bool _villageRoad, _roadPaving, _millPaving, _approach;
+        // The first complete row just outside the village's 27 m floor.
+        private const float PreviewEdge = -16f;
 
-        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null, FjordLayout fjord = null)
+        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null, FjordLayout fjord = null, bool roadApproach = false)
         {
             if (map == null)
             {
@@ -28,6 +31,13 @@ namespace AreArpg.UnityClient
             var landscape = root.AddComponent<BorderlandLandscape>();
             // Act 10: the Rotwellen fjord lies west of the station; its basin is cut out of the relief.
             landscape._fjord = region == RegionNetwork.Aschenzoll ? fjord : null;
+            if (OpenWorldPilotActivation.Active)
+            {
+                landscape._villageRoad = region == RegionNetwork.Aschengrenze;
+                landscape._roadPaving = region == RegionNetwork.Aschenstrasse;
+                landscape._millPaving = region == RegionNetwork.AlteMuehle;
+            }
+            landscape._approach = landscape._roadPaving && roadApproach;
             bool forest = region == RegionNetwork.Waldweg;
             var centre = new Vector2(forest ? 46 : 28, forest ? 58 : 28);
             landscape.BuildTerrain(map, centre, ground);
@@ -50,6 +60,15 @@ namespace AreArpg.UnityClient
         {
             if (BorderlandMaps.IsRegional(map.ContentHash)) return BorderlandMaps.HeightMm(map, Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f;
             float rim = Mathf.Max(Mathf.Abs(x) - centre.x, Mathf.Abs(z) - centre.y);
+            // The old village backdrop rose across the road starting at 28 m.
+            // Carry the actual street through its northern lip, with the same
+            // 24 m falloff on both banks. Keep pines on the resulting surface.
+            if (_villageRoad && z > 0f)
+            {
+                const float end = 2f * OpenWorldPilotProjection.StreetSpacingMm * .001f + 34f;
+                const float half = ArenaSimulation.AshRoadPavingHalfWidthMm * .001f + 5.5f;
+                rim = Mathf.Min(rim, Mathf.Max(Mathf.Abs(x) - half, z - end));
+            }
             rim = Mathf.Min(rim, FjordDistance(x, z) - 8f);
             return -.37f + Mathf.SmoothStep(0, 1, Mathf.Clamp01(rim / 24f)) *
                 (.35f + map.HeightMm(Mathf.RoundToInt(x * 1000), Mathf.RoundToInt(z * 1000)) * .001f);
@@ -67,7 +86,19 @@ namespace AreArpg.UnityClient
                 {
                     int i = z * stride + x;
                     float wx = x0 + x * stepX, wz = z0 + z * stepZ;
-                    vertices[i] = new Vector3(wx, Surface(map, centre, wx, wz), wz);
+                    float height = Surface(map, centre, wx, wz);
+                    // The first row of the regional mesh sits at 24 m, inside
+                    // the authored floor. Seat just this hidden lip on the ash
+                    // underlay so that it cannot bury the slate 2 cm below zero.
+                    // The next row (28 m) and the entire open map keep Core height.
+                    if ((_roadPaving || (_millPaving && wz < 0f)) &&
+                        Mathf.Abs(wx) <= stepX + .001f && Mathf.Abs(Mathf.Abs(wz) - (centre.y - stepZ)) < .001f &&
+                        BorderlandMaps.IsRegional(map.ContentHash))
+                        height = Mathf.Min(height, -.10f);
+                    vertices[i] = new Vector3(wx, height, wz);
+                    // Share the source grid and winding. Keep the village's own
+                    // surface behind the gate, including at the south palisade.
+                    if (_approach && wz < PreviewEdge) continue;
                     if (x == steps || z == steps || (Mathf.Abs(wx + stepX / 2) < centre.x - 3 &&
                         Mathf.Abs(wz + stepZ / 2) < centre.y - 3) || FjordDistance(wx + stepX / 2, wz + stepZ / 2) < 0) continue;
                     indices.Add(i); indices.Add(i + stride); indices.Add(i + 1);
@@ -107,6 +138,8 @@ namespace AreArpg.UnityClient
                 float x = anchor.Xmm * .001f, z = anchor.Zmm * .001f;
                 if (Mathf.Abs(x) < centre.x + 4 && Mathf.Abs(z) < centre.y + 4) continue;
                 if (FjordDistance(x, z) < 5f) continue;
+                // The authored ordinal controls scale and orientation, even on omitted trees.
+                if (_approach && z < PreviewEdge) { index++; continue; }
                 float height = Surface(map, centre, x, z);
                 float size = .89f + (index % 11) * .049f;
                 batches[(x >= 0 ? 1 : 0) + (z >= 0 ? 2 : 0)].Add(

@@ -1,0 +1,222 @@
+using AreArpg.Core;
+using UnityEngine;
+using Exterior = AreArpg.Core.OpenWorldPilotProjection;
+
+namespace AreArpg.UnityClient
+{
+    public sealed partial class ArenaRuntime
+    {
+        // A single, unit-scale origin for all visible parts of the current
+        // area, including both sides of each adjoining path. Neither actors
+        // nor the camera use the chart derivative as a ground velocity.
+        private Transform _exteriorOrigin;
+        private WorldHorizon _exteriorHorizon;
+        private bool _refreshExteriorSite;
+
+        internal Transform ExteriorOrigin => _exteriorOrigin;
+        private static float ExteriorBearing(Exterior.Space area) =>
+            area == Exterior.Space.BellCourt ? 90f : 0f;
+
+        private static bool Neighbours(Exterior.Space a, Exterior.Space b) =>
+            (a == Exterior.Space.BellCourt && b == Exterior.Space.Village) ||
+            (a == Exterior.Space.Village && b == Exterior.Space.AshRoad) ||
+            (a == Exterior.Space.AshRoad && b == Exterior.Space.OldMill);
+
+        private static Vector3 ExteriorTranslation(Exterior.Pose p, Quaternion bearing)
+        {
+            var native = new Vector3(p.LocalXmm, p.LocalYmm, p.LocalZmm) * .001f;
+            var world = new Vector3(p.WorldXmm, p.WorldYmm, p.WorldZmm) * .001f;
+            return world - bearing * native;
+        }
+
+        private bool ExteriorJoin(ArenaSimulation next, out float turn, out Vector3 shift)
+        {
+            shift = Vector3.zero;
+            turn = 0f;
+            if (!OpenWorldPilotRuntimeEnabled || !_entryProfile || _resourceLand != null) return false;
+            var a = Exterior.Capture(_game);
+            var b = Exterior.Capture(next);
+            if (!a.HasWorldPose || !b.HasWorldPose ||
+                !(Neighbours(a.Location, b.Location) || Neighbours(b.Location, a.Location))) return false;
+            turn = ExteriorBearing(a.Location) - ExteriorBearing(b.Location);
+            Quaternion source = Quaternion.Euler(0, ExteriorBearing(a.Location), 0);
+            Quaternion destination = Quaternion.Euler(0, ExteriorBearing(b.Location), 0);
+            shift = Quaternion.Inverse(destination) *
+                (ExteriorTranslation(a, source) - ExteriorTranslation(b, destination));
+            return true;
+        }
+
+        // Update reads and writes native coordinates, including the cached
+        // camera obstacles and the walk surface matrices. LateUpdate and the
+        // submitted image share a single scene transform. No per-mesh scaling.
+        private void BeginExteriorUpdate()
+        {
+            if (_exteriorOrigin == null) return;
+            if (_cameraRig != null) _cameraRig.SetExteriorOrigin(null);
+            _exteriorOrigin.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+        }
+
+        private void OnDisable() => BeginExteriorUpdate();
+
+        // The two old checkpoints do not describe the same point. Keep the
+        // district and its save owner until the player reaches the other end.
+        private bool OnPilgrimPath => OpenWorldPilotRuntimeEnabled && _entryProfile &&
+            _game != null && _game.Progression.PilgrimWalk.HasValue;
+        private static bool PilgrimHudControl(ArenaHudControl c) =>
+            c == ArenaHudControl.MenuCharacter || c == ArenaHudControl.MenuInventory ||
+            c == ArenaHudControl.MenuQuests || c == ArenaHudControl.MenuSettings ||
+            c == ArenaHudControl.CameraCloser || c == ArenaHudControl.CameraFarther || c == ArenaHudControl.CameraReset;
+        private bool _pilgrimMoved;
+        private bool _pilgrimDirty;
+
+        private bool HandlePilgrimGate()
+        {
+            if (!OpenWorldPilotRuntimeEnabled || !_entryProfile) return false;
+            bool village = _game.AtVillageCourtGate;
+            if (!village)
+            {
+                if (!_game.InCourt || _game.AtKilnSideGate || _game.AtRavenRefugeDoor) return false;
+                long dx = _game.PlayerXmm - CourtLayout.ExitXmm;
+                long dz = _game.PlayerZmm - CourtLayout.ExitZmm;
+                if (dx * dx + dz * dz > ArenaSimulation.PassageRadiusMm * ArenaSimulation.PassageRadiusMm)
+                    return false;
+            }
+            // No entry on an idle load or while turning back out of the trigger.
+            long moved = village ? _game.PrevPlayerZmm - _game.PlayerZmm : _game.PrevPlayerXmm - _game.PlayerXmm;
+            long input = village ? -_moveWorldZ : -_moveWorldX;
+            if (moved <= 0 || input < 200 || _game.ActionKind != CombatActionKind.None || SimulationPaused) return true;
+            if (!_game.TryBeginPilgrimWalk())
+            {
+                SetMessage(() => UiText.English ? "Follow the path between the tower and the village." :
+                    "Folge dem Weg zwischen Turm und Dorf.");
+                return true;
+            }
+            ResetWorldInteractions();
+            _meleeChain.Clear();
+            _pilgrimMoved = _pilgrimDirty = false;
+            SaveCharacter();
+            return true;
+        }
+
+        // Reuse the ordinary input owner and accumulator, including pause,
+        // frame catch-up, touch cancellation and the camera's native basis.
+        private bool StepPilgrimPath()
+        {
+            var before = _game.Progression.PilgrimWalk.Value;
+            long start = BeginStepTiming();
+            _game.Step();
+            EndStepTiming(start);
+            var walk = _game.Progression.PilgrimWalk.Value;
+            long input = walk.FromCourt ? _moveWorldX : _moveWorldZ;
+            _pilgrimMoved = before.DistanceMm != walk.DistanceMm;
+            _pilgrimDirty |= _pilgrimMoved;
+            if (walk.DistanceMm == walk.LengthMm)
+            {
+                var next = _game.TryPreparePilgrimArrival();
+                if (next != null) PresentPassageArrival(next);
+                else SetMessage(() => UiText.English ? "Passage unavailable. You can turn back." :
+                    "Der Durchgang ist versperrt. Du kannst umkehren.");
+                return true;
+            }
+            if (walk.DistanceMm == 0 && input > 200 && _game.TryCancelPilgrimWalk())
+            {
+                SaveCharacter();
+                _pilgrimMoved = _pilgrimDirty = false;
+                return true;
+            }
+            if (!_pilgrimMoved && _pilgrimDirty)
+            {
+                SaveCharacter();
+                _pilgrimDirty = false;
+            }
+            return _storageFault;
+        }
+
+        private void PresentPilgrim()
+        {
+            var pose = Exterior.Capture(_game);
+            Vector3 foot = new Vector3(pose.LocalXmm, pose.LocalYmm, pose.LocalZmm) * .001f;
+            Vector3 change = foot - _hero.position;
+            _hero.position = foot + Vector3.up * 1.05f;
+            AnimateActor(_hero, _pilgrimMoved ? Mathf.RoundToInt(change.x * 1000f) : 0,
+                _pilgrimMoved ? Mathf.RoundToInt(change.z * 1000f) : 0);
+            FollowHeroLight();
+            if (_cameraRig != null) _cameraRig.SetContext(_pilgrimMoved, false, false, Vector3.zero);
+        }
+
+        private void PresentExterior()
+        {
+            if (!OpenWorldPilotRuntimeEnabled || !_entryProfile || _resourceLand != null ||
+                _game == null || _hero == null || _game.Progression.EntryAct == 0) return;
+            var pose = Exterior.Capture(_game);
+            if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&
+                pose.Location != Exterior.Space.Village && pose.Location != Exterior.Space.AshRoad &&
+                pose.Location != Exterior.Space.OldMill)) return;
+
+            bool startup = _exteriorOrigin == null;
+            if (_exteriorOrigin == null)
+            {
+                _exteriorOrigin = new GameObject("Exterior walking frame").transform;
+                _exteriorOrigin.SetParent(transform, true);
+                _exteriorHorizon = GetComponentInChildren<WorldHorizon>();
+            }
+            if (startup)
+            {
+                // In a cold save the visual and lens are initially at the
+                // prefab origin. Start on the verified checkpoint instead.
+                float x = pose.LocalXmm * .001f, z = pose.LocalZmm * .001f;
+                float ground = OnPilgrimPath ? pose.LocalYmm * .001f : GroundHeight(x, z) + WalkSurfaceHeight(x, z);
+                _hero.position = new Vector3(x, 1.05f + ground, z);
+                if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
+            }
+            UpdateVillageDetail(_hero.position);
+            RegisterArea(false);
+            RegisterExterior(_hero);
+            RegisterExterior(_companionVisual);
+            RegisterExterior(_pilotEscortActor);
+            if (_heroLight != null) RegisterExterior(_heroLight.transform);
+            if (_levelLight != null) RegisterExterior(_levelLight.transform);
+            if (_bossWarning != null) RegisterExterior(_bossWarning.transform);
+            var bearing = Quaternion.Euler(0, ExteriorBearing(pose.Location), 0);
+            _exteriorOrigin.SetPositionAndRotation(ExteriorTranslation(pose, bearing), bearing);
+            if (_cameraRig != null) _cameraRig.SetExteriorOrigin(_exteriorOrigin);
+            if (_exteriorHorizon != null) _exteriorHorizon.RefreshSite(startup || _refreshExteriorSite);
+            _refreshExteriorSite = false;
+        }
+
+        private void RegisterExterior(Transform part, bool retire = false)
+        {
+            if (part == null) return;
+            // Do not wait for deferred Destroy before replacing the outgoing
+            // chapter. No shared hero, camera, lights or UI are retired here.
+            if (retire) { part.gameObject.SetActive(false); return; }
+            // Only project roots owned by this runtime. Preserve nested rigs.
+            if (part.parent == null || part.parent == transform) part.SetParent(_exteriorOrigin, true);
+        }
+
+        private void RegisterArea(bool retire)
+        {
+            foreach (var part in _chapterScenery) RegisterExterior(part, retire);
+            foreach (var part in _monsterVisuals.Values) RegisterExterior(part, retire);
+            foreach (var part in _lootVisuals.Values) RegisterExterior(part, retire);
+            foreach (var part in _supplyVisuals.Values) RegisterExterior(part, retire);
+            foreach (var part in _npcVisuals.Values) RegisterExterior(part, retire);
+            foreach (var part in _npcBlowWarnings.Values) RegisterExterior(part, retire);
+            foreach (var part in _regionalSources.Values) RegisterExterior(part, retire);
+            RegisterExterior(_regionalWorker, retire);
+            RegisterExterior(_regionalDetails, retire);
+            RegisterExterior(_roadBear, retire);
+            RegisterExterior(_roadHunter, retire);
+            RegisterExterior(_roadTraveler, retire);
+            RegisterExterior(_roadWarning, retire);
+            RegisterExterior(_roadArrow, retire);
+            RegisterExterior(_hunterPurse, retire);
+            RegisterExterior(_villageResidents, retire);
+            RegisterExterior(_villageWork, retire);
+            RegisterExterior(_buildLayer, retire);
+            RegisterExterior(_buildGhost, retire);
+            RegisterExterior(_resourceSign, retire);
+            RegisterExterior(_orselFigure, retire);
+        }
+    }
+}

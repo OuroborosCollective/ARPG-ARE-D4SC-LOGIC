@@ -71,9 +71,9 @@ namespace AreArpg.Core
             ResidenceLicenceGold.ToString("N0", CultureInfo.GetCultureInfo("de-DE")) + " Gold.";
         private ulong _curfewSinceTick;
 
-        /// <summary>Night on the sky clock (the village's night window).</summary>
-        public bool ImmergruenNight => VillageEconomyRules.IsNight(WorldSkyClock.CurrentPhaseTicks(this));
-        public ulong SkyDay => WorldSkyClock.CurrentDay(this);
+        /// <summary>Night in Immergrün on the settlement calendar, including queries from outside the city.</summary>
+        public bool ImmergruenNight => VillageEconomyRules.IsNight(WorldSkyClock.SettlementTicks(this));
+        public ulong SkyDay => WorldSkyClock.SettlementTicks(this) / WorldSkyClock.TicksPerDay;
         /// <summary>The city gate: open by day, at night only to the licence holder.</summary>
         public bool CityGateOpen => !ImmergruenNight || Progression.Journey.CityLicence;
         /// <summary>
