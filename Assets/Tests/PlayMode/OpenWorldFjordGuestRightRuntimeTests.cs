@@ -330,6 +330,20 @@ namespace AreArpg.PlayMode.Tests
             yield return Walk(OpenWorldPilotFjordGuestLayout.LodgingX,OpenWorldPilotFjordGuestLayout.LodgingZ,true);
             Assert.IsTrue(Queue());Tick(0,0);Assert.IsTrue(Game().Progression.KnowsAlchemistCrescentMark);runtime.ScriptMove((0,0));Time.timeScale=1;yield return new WaitForSeconds(.45f);Time.timeScale=0;Pose();CaptureFrame("protected_lodging_animated");
             Assert.IsFalse(Queue(),"statement does not replay");
+            var perform = typeof(ArenaRuntime).GetMethod("PerformSlateAction", Hidden);
+            Assert.IsNotNull(perform);
+            Assert.AreEqual(SlateStage.Lesson, Game().SlateAction);
+            perform.Invoke(runtime, new object[]{SlateStage.Accepted});
+            Assert.AreEqual(SlateStage.None, Game().Progression.SlateTrail, "No acceptance before the lesson");
+            perform.Invoke(runtime, new object[]{SlateStage.Lesson});
+            Assert.AreEqual(SlateStage.Lesson, Game().Progression.SlateTrail);
+            Assert.IsFalse(Queue());
+            Assert.AreEqual(SlateStage.Accepted, Game().SlateAction);
+            perform.Invoke(runtime, new object[]{SlateStage.Accepted});
+            yield return ColdRestart();
+            Assert.AreEqual(SlateStage.Accepted, Game().Progression.SlateTrail);
+            Assert.IsTrue(Game().AtPilotFjordLodging);
+            Assert.AreEqual(SlateStage.None, Game().SlateAction);
             TestContext.WriteLine("FJORD_GUEST_NATIVE_PASS actualTicks="+ticks+" realShelterFurnishingGuardAndCrescent=true");
         }
     }

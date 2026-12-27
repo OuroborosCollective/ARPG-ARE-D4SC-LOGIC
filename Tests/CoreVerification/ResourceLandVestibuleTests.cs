@@ -406,6 +406,7 @@ internal static class ResourceLandVestibuleTests
         BridgeStepContract878(require);
         FailedBridgeLanding878(require);
         SpokeStepContract878(require);
+        OpenWorldHubTests.Run(require);
         CliffStepContract879(require);
         WildwoodRecovery879(require);
         GuestBookContract(require);
@@ -1031,9 +1032,17 @@ internal static class ResourceLandVestibuleTests
                     CharacterProgression.TryLoad(progress.SaveString(), out var saved) &&
                     saved.StableHash == progress.StableHash, label + "-bounded-save-" + i);
             }
+            for (int tick = 0; tick < 23; tick++) land.AdvanceSkyTick();
+            ulong moon = WorldSkyClock.CurrentLunarTicks(game);
+            ulong calendar = progress.Social.Forge.ProcessedTicks;
             var last = OpenWorldPilotProjection.Capture(game);
             require(land.AtBridgeAnchor && OpenWorldPilotBridge.TryBeginReturn(game), label + "-transfer");
             var first = OpenWorldPilotProjection.Capture(game);
+            require(WorldSkyClock.CurrentLunarTicks(game) == moon && progress.Social.Forge.ProcessedTicks == calendar,
+                label + "-moon-transfer");
+            string checkpoint = progress.SaveString();
+            require(CharacterProgression.TryLoad(checkpoint, out var reloaded) && reloaded.SaveString() == checkpoint &&
+                WorldSkyClock.CurrentLunarTicks(new ArenaSimulation(9863, reloaded)) == moon, label + "-moon-reload");
             require(last.WorldXmm == first.WorldXmm && last.WorldZmm == first.WorldZmm &&
                 !progress.ResourceLandRoute.HasValue && progress.OpenWorldPilotTransit.Value.Returning, label + "-seam");
             game.SetMoveInput(-10000, 0);

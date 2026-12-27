@@ -205,9 +205,10 @@ namespace AreArpg.UnityClient
             if (_camera != null && _camera.clearFlags != clear) _camera.clearFlags = clear;
             // Without the sky shader the clear colour stands in for the night sky and matches the night fog.
             if (_camera != null && _worldSkyMaterial == null) _camera.backgroundColor = new Color(.10f,.12f,.17f);
-            ulong phase = WorldSkyClock.CurrentPhaseTicks(_game);
-            if (!changed && phase == _worldSkyPhase && reduced == _worldSkyReduced && _villageLightGlow >= 0f) return;
-            _worldSkyPhase = phase;
+            ulong lunar = WorldSkyClock.CurrentLunarTicks(_game);
+            if (!changed && lunar == _worldSkyPhase && reduced == _worldSkyReduced && _villageLightGlow >= 0f) return;
+            _worldSkyPhase = lunar;
+            ulong phase = WorldSkyClock.PhaseTicks(lunar);
             _worldSkyReduced = reduced;
             // The full moon is already up on a new save. It climbs and sinks across the sky but never sets
             // (owner 2026-12-05); its light stays while its shape wanes to a crescent and returns to full.
@@ -221,7 +222,7 @@ namespace AreArpg.UnityClient
             {
                 _worldSkyMaterial.SetVector("_MoonDirection", new Vector4(moon.x,moon.y,moon.z,0f));
                 _worldSkyMaterial.SetFloat("_Daylight",0f);
-                _worldSkyMaterial.SetFloat("_MoonPhase",MoonPhaseAngle(WorldSkyClock.CurrentLunarTicks(_game) / (float)WorldSkyClock.TicksPerLunarCycle));
+                _worldSkyMaterial.SetFloat("_MoonPhase",MoonPhaseAngle(lunar / (float)WorldSkyClock.TicksPerLunarCycle));
                 _worldSkyMaterial.SetFloat("_CloudPhase",angle);
                 _worldSkyMaterial.SetFloat("_CloudAmount",reduced ? 0f : .94f);
                 _worldSkyMaterial.SetFloat("_StarAmount",reduced ? .55f : 1f);
@@ -248,9 +249,16 @@ namespace AreArpg.UnityClient
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.Exponential;
                 RenderSettings.fogColor = new Color(.10f,.12f,.17f);
-                RenderSettings.fogDensity = expedition ? .0045f : .003f;
+                float density = expedition ? .0045f : .003f;
+                if (PilotCliffActive && !PilotUpperCliffActive && !_game.CanBeginPilotUpperCliffVisit)
+                {
+                    var path = _game.Progression.PilotCliffVisit.Value;
+                    float mist = 1f - Mathf.Clamp01((path.LengthMm - path.DistanceMm) / 55000f);
+                    density = Mathf.Lerp(density, .12f, mist);
+                }
+                RenderSettings.fogDensity = density;
             }
-            ApplyImmergruenSky(phase, reduced, moon);
+            ApplyImmergruenSky(WorldSkyClock.CurrentPhaseTicks(_game), reduced, moon);
         }
 
         /// <summary>Lowest and highest moon elevation over one orbit; the moon never touches the horizon.</summary>

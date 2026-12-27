@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-27 [#877] Vier Orte sind über das Ressourcenland verbunden. Der Rückweg benutzt die gespeicherte Dorfkennung. Schilder, Gefäße und Mondprüfung folgen den tatsächlichen Zugangsregeln. Nach angenommener Spurensuche führt der Weg mit freiwilligem Warten zum Annahmehaus. Pallisade prüfte zwölf Richtungen, 81 Neuladungen und den früher gescheiterten Stationsstand.
+
 - 2026-12-27 [#878 · Unity] `FjordCheckpointSurvivesACompletedJourneyReturn` läuft vom Reisewald über Aschenzoll zum Hafen. Vor #896 löste das Rücklesen die Schreibsperre aus. Mit dem korrigierten Leser bestanden auf Pallisade die Prüfungen von Hauptstand, Sicherung und Wiedereinstieg.
 
 - 2026-12-27 [#878] Am Rotwellen-Fjord prüfte der Lader nach der Rückkehr aus dem Wald zu früh den gesamten Spielstand. Er prüft dort zuerst den Reiseabschnitt. Drei Fehler auf f79a6154 reproduziert, danach 172 Hafen- und 37.759 Core-Prüfungen auf Pallisade bestanden.

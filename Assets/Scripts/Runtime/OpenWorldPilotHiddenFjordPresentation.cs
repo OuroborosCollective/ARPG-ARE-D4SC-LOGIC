@@ -98,7 +98,12 @@ namespace AreArpg.UnityClient
             if(PollPilotTravelMenu(layout,ref _pilotHiddenFjordAccumulator))return true;
             if(!ShowPilotHiddenFjordHero()){SetMessage(()=>UiText.T("Der gespeicherte Reiseweg ist nicht verfügbar."));UpdateHud();return true;}
             ClearHiddenFjordPendingActions();
-            if(Input.GetKeyDown(KeyCode.E))QueuePilotFjordGuestAction();
+            if (Input.GetKeyDown(KeyCode.E) && !_pilotFjordGuestRequested)
+            {
+                var action = LodgingAction;
+                if (action != SlateStage.None) PerformSlateAction(action);
+                else QueuePilotFjordGuestAction();
+            }
             ProcessPilotFjordGuestAction();
             if(_storageFault){UpdateHud();return true;}
             long x=0,z=0;

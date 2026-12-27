@@ -55,7 +55,7 @@ namespace AreArpg.UnityClient
             FjordFire(_fjordInterior, "Archivkerzen", -63.4f, 2.1f, 109.7f, 9f, 3f);
             FjordFire(_fjordInterior, "Feuer der Rüstkammer", -20.7f, 2.1f, 109.7f, 9f, 3f);
             FjordFire(_fjordInterior, "Thronglut", -48.8f, 4.1f, 133.7f, 15f, 6f);
-            if(!OpenWorldPilotRuntimeEnabled||!_game.Progression.PilotNorthVisit.HasValue)FreightSign("Fjord_Westweg", "← Rotwellen", new Vector3(-12.2f, 1.1f, -1.15f));
+            if(!_game.FjordBarrierSide.HasValue)FreightSign("Fjord_Westweg", "← Rotwellen", new Vector3(-12.2f, 1.1f, -1.15f));
             FreightSign("Fjord_Nordtor", "↑ Klippenburg", new Vector3(-46.4f, 1.1f, 13.8f));
             RefreshFjordRooms();
         }
@@ -141,11 +141,11 @@ namespace AreArpg.UnityClient
                     new Vector3(9.5f, height, north - south), rock);
                 massif.SetParent(_fjordGorge, true);
             }
-            if(OpenWorldPilotRuntimeEnabled&&_game.Progression.PilotNorthVisit.HasValue)
+            if(_game.FjordBarrierSide.HasValue)
             {
                 // Match the source gorge's side rock masses; no invented gate, quest or physics owner.
                 // The actual Core pilot visit collision owns the boundary x=-14m.
-                bool south=_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
+                bool south=_game.FjordBarrierSide==OpenWorldPilotSpoke.South;
                 float x=south?-12f:-16f;
                 _pilotHubBarrier=new GameObject("OpenWorld hub rock separation").transform;
                 _pilotHubBarrier.SetParent(_fjordGorge,false);
@@ -191,11 +191,8 @@ namespace AreArpg.UnityClient
         private void RefreshFjordRooms()
         {
             if (_fjordExterior == null || _fjordInterior == null) return;
-            if(_pilotHubBarrier!=null&&_game.Progression.PilotNorthVisit.HasValue)
-            {
-                bool south=_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
-                _pilotHubBarrier.gameObject.SetActive((_game.PlayerXmm<BorderlandMaps.FjordEdgeXmm)==south);
-            }
+            if (_pilotHubBarrier != null)
+                _pilotHubBarrier.gameObject.SetActive(_game.FjordBarrierActive);
             var place = _game.FjordPlace;
             bool hall = place == FjordPlace.Hall;
             bool hallVisible = hall || place == FjordPlace.Bailey || place == FjordPlace.CastleRoad;

@@ -59,8 +59,28 @@ namespace AreArpg.Core
             if(state.HasValue)SetSection(OpenWorldPilotTransitState.Id,state.Value.Token());
             else _sections.Remove(OpenWorldPilotTransitState.Id);
         }
+        // The Forge stays parked during an outing. Carry just its completed
+        // lunar displacement, never a second ticking clock. Absent means zero.
+        private const string PilotMoonSection = "openworld-pilot-moon.v1";
+        internal ulong PilotMoonOffset { get; private set; }
+
+        internal void CompletePilotSky(ulong outing)
+        {
+            PilotMoonOffset = WorldSkyClock.LunarTicks(PilotMoonOffset + WorldSkyClock.LunarTicks(outing));
+            if (PilotMoonOffset == 0) _sections.Remove(PilotMoonSection);
+            else SetSection(PilotMoonSection, PilotMoonOffset.ToString(CultureInfo.InvariantCulture));
+        }
+
         private bool RestoreOpenWorldPilotTransit()
         {
+            PilotMoonOffset = 0;
+            if (_sections.TryGetValue(PilotMoonSection, out var moon))
+            {
+                if (!ulong.TryParse(moon, NumberStyles.None, CultureInfo.InvariantCulture, out ulong offset) ||
+                    offset == 0 || offset >= WorldSkyClock.TicksPerLunarCycle ||
+                    moon != offset.ToString(CultureInfo.InvariantCulture)) return false;
+                PilotMoonOffset = offset;
+            }
             OpenWorldPilotTransit=null;
             if(!_sections.TryGetValue(OpenWorldPilotTransitState.Id,out var token))return true;
             if(EntryAct!=2||(Journey.Active&&!AllowsPilotParkedJourney)||ResourceLandRoute.HasValue||!OpenWorldPilotTransitState.TryRead(token,out var s))return false;
@@ -98,10 +118,12 @@ namespace AreArpg.Core
             var old=game.Progression.ResourceLandRoute.Value;var land=game.ActiveResourceLand;
             if(game.GameOver||game.LootOnGround||!land.AtReturn||!land.AtBridgeAnchor||land.InMansion||land.ActiveEncounterIndex>=0)return false;
             var s=new OpenWorldPilotTransitState(true,old.VillageSeed,old.ParkedTick,old.VillageXmm,old.VillageZmm,0);
+            ulong outing = land.SkyTicks;
             if(!land.TryReturn())return false;
             // Existing return action owns health, rewards and route clear, not the bridge.
             if(!AnchorMatches(game,s))throw new InvalidOperationException("Existing village return anchor differs");
             game.SetMoveInput(0,0);
+            game.Progression.CompletePilotSky(outing);
             game.Progression.SetOpenWorldPilotTransit(s.WithDistance(s.LengthMm));return true;
         }
         public static bool Advance(ArenaSimulation game,long worldXInputBp)

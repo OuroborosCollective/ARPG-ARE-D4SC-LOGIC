@@ -9,6 +9,10 @@ namespace AreArpg.Core
     public sealed class JourneyMapCatalog
     {
         private readonly ForgedWorldMap[] _maps;
+        public bool CentralHub { get; private set; }
+        public JourneyMapCatalog WithCentralHub() =>
+            new JourneyMapCatalog(Borderland, _maps) { City = City, Castle = Castle, CentralHub = true };
+
         public ForgedWorldMap Primary { get; }
         public BorderlandMaps Borderland { get; }
         public JourneyMapCatalog(params ForgedWorldMap[] maps) : this(null, maps) { }
@@ -36,7 +40,7 @@ namespace AreArpg.Core
         public JourneyMapCatalog WithCity(ForgedWorldMap city)
         {
             ImmergruenLayout.For(city);
-            return new JourneyMapCatalog(Borderland, _maps) { City = city };
+            return new JourneyMapCatalog(Borderland, _maps) { City = city, CentralHub = CentralHub };
         }
         /// <summary>The baked castle interior of Immergrün, or null: without it the castle gate in the city stays scenery.</summary>
         public ForgedWorldMap Castle { get; private set; }
@@ -45,7 +49,7 @@ namespace AreArpg.Core
         {
             if (City == null) throw new ArgumentException("The castle map needs the city map");
             ImmergruenLayout.For(castle);
-            return new JourneyMapCatalog(Borderland, _maps) { City = City, Castle = castle };
+            return new JourneyMapCatalog(Borderland, _maps) { City = City, Castle = castle, CentralHub = CentralHub };
         }
     }
 

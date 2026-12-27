@@ -802,13 +802,13 @@ namespace AreArpg.Core
     }
     public sealed partial class ArenaSimulation
     {
-        /// <summary>Technical approach begins at the lower waiting pad in the existing time window.
-        /// Not a claim that the first story revelation or city admission was awarded.</summary>
+        // First sight of the city belongs to the accepted transport investigation.
         public bool CanBeginPilotUpperCliffVisit=>!Progression.PilotUpperCliffVisit.HasValue&&Progression.PilotCliffVisit?.AtWaitingPad==true&&
-            CliffAnchor()&&OpenWorldPilotGates.BlackCityTimeAllowsTravel(WorldSkyClock.CurrentLunarTicks(this),false);
+            Progression.SlateTrail>=SlateStage.Letter&&CliffAnchor()&&OpenWorldPilotGates.BlackCityTimeAllowsTravel(WorldSkyClock.CurrentLunarTicks(this),false);
         public bool TryBeginPilotUpperCliffVisit()
         {
             if(!CanBeginPilotUpperCliffVisit)return false;
+            if(Progression.SlateTrail==SlateStage.Letter&&!Progression.RecordSlateStep(SlateStage.Revealed))return false;
             ActiveResourceLand.RecordSkyAtCheckpoint();Progression.SetPilotUpperCliffVisit(new OpenWorldPilotUpperCliffVisit(0,0));return true;
         }
         private void StepPilotUpperCliffVisit(long xbp,long zbp)
@@ -816,6 +816,11 @@ namespace AreArpg.Core
             if(!CliffAnchor()||!Progression.PilotUpperCliffVisit.HasValue||Progression.PilotCliffVisit?.AtWaitingPad!=true)return;
             var v=Progression.PilotUpperCliffVisit.Value;
             ActiveResourceLand.AdvanceSkyTick();ActiveResourceLand.RecordSkyAtCheckpoint();
+            if (v.AtCityThreshold && xbp > 0 && PilotUpperCliffCityStatus == OpenWorldPilotGates.Status.BlackCityEntryReady)
+            {
+                TryBeginPilotBlackCityTechnicalVisit();
+                return;
+            }
             long speed=PlayerSpeedMmPerTick*FixedMath.Clamp(Progression.MoveSpeedBp,0,10000)/10000;
             var step = Progression.PilotCliffVisit.Value.AdvanceCliff(v, xbp, zbp, speed);
             if (step.Distance != v.DistanceMm || step.Offset != v.OffsetMm)
@@ -827,15 +832,15 @@ namespace AreArpg.Core
             ActiveResourceLand.RecordSkyAtCheckpoint();Progression.SetPilotUpperCliffVisit(null);return true;
         }
         // Inward gate predicate evaluated here at the actual threshold, not the lower waiting ledge.
-        // No story/quest destination exists yet: both ready and closed remain non-committing.
         public OpenWorldPilotGates.Status PilotUpperCliffCityStatus
         {
             get
             {
                 if(Progression.PilotUpperCliffVisit?.AtCityThreshold!=true)return OpenWorldPilotGates.Status.NotAtGate;
                 if(!CliffAnchor())return OpenWorldPilotGates.Status.Busy;
-                return OpenWorldPilotGates.BlackCityTimeAllowsTravel(WorldSkyClock.CurrentLunarTicks(this),false)?
-                    OpenWorldPilotGates.Status.ReservedNoCoreGate:OpenWorldPilotGates.Status.BlackCityLunarGateClosed;
+                if(Progression.SlateTrail<SlateStage.Revealed)return OpenWorldPilotGates.Status.OriginalStoryLocked;
+                return SlateEntryOpen?
+                    OpenWorldPilotGates.Status.BlackCityEntryReady:OpenWorldPilotGates.Status.BlackCityLunarGateClosed;
             }
         }
     }

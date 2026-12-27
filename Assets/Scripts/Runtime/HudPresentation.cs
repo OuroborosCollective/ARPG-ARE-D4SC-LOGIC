@@ -634,6 +634,16 @@ namespace AreArpg.UnityClient
             _hudMinimapDots.localEulerAngles = new Vector3(0f, 0f, yaw);
             float rim = _hudNorth.parent is RectTransform ring ? ring.rect.height * 0.5f - 9f : 73f;
             _hudNorth.anchoredPosition = new Vector2(-Mathf.Sin(yaw * Mathf.Deg2Rad), Mathf.Cos(yaw * Mathf.Deg2Rad)) * rim;
+            if (PilotHiddenFjordActive)
+            {
+                int hiddenDots = 0;
+                if (SlateBearing(out var delta))
+                    PlaceDot(ref hiddenDots, _game.PlayerXmm + (long)(delta.x * 1000), _game.PlayerZmm + (long)(delta.y * 1000),
+                        new Color(.32f, 1f, .52f), 16f, PerMetre, Radius);
+                for (int i = hiddenDots; i < _hudDots.Count; i++) _hudDots[i].enabled = false;
+                _hudMinimapLabel.text = UiText.English ? "Hidden fjord" : "Verborgenes Fjorddorf";
+                return;
+            }
             int used = 0;
             foreach (var m in _game.Monsters)
                 if (!m.IsDead) PlaceDot(ref used, m.Xmm, m.Zmm, m.Kind >= 2 ? new Color(1f, 0.25f, 0.1f) : new Color(0.9f, 0.18f, 0.14f), m.Kind >= 2 ? 13f : 9f, PerMetre, Radius);

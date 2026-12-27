@@ -81,7 +81,7 @@ namespace AreArpg.UnityClient
                 case PilotFjordGuestStage.Granted:return "Richte die Unterkunft ein.";
                 case PilotFjordGuestStage.Furnished:return "Gehe zum Wachposten und stelle die Wache auf.";
                 case PilotFjordGuestStage.Guarded:return "Sprich mit dem Meisteralchemisten.";
-                default:return "Das Halbmondzeichen ist als Hinweis vermerkt.";
+                default:return SlateObjective();
             }
         }
         private string PilotFjordGuestActionLabel()
@@ -102,8 +102,17 @@ namespace AreArpg.UnityClient
             if(_storageFault||SimulationPaused||PilotFjordGuestActionLabel()==null)return false;
             _pilotFjordGuestRequested=true;return true;
         }
+        private SlateStage LodgingAction =>
+            !_pilotFjordGuestUnavailable && PilotFjordStoryActive ? _game.SlateAction : SlateStage.None;
+
         private void DrawPilotFjordGuestInteraction(ArenaHudLayout layout)
         {
+            var action = LodgingAction;
+            if (action != SlateStage.None)
+            {
+                if (GUI.Button(layout.ContextActionRect, SlateLabel(action))) PerformSlateAction(action);
+                return;
+            }
             var label=PilotFjordGuestActionLabel();
             if(label==null)return;
             Rect q=layout.QuestTrackerRect;
