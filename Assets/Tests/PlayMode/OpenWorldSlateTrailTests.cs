@@ -14,6 +14,32 @@ using Space = AreArpg.Core.OpenWorldPilotProjection.Space;
 
 namespace AreArpg.PlayMode.Tests
 {
+    public sealed partial class EntryJourneyRuntimeTests
+    {
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Issue877ForestArrivalShowsOnlyAvailableExitsAfterReload()
+        {
+            // Load an original station checkpoint without a previously walked spoke.
+            InstallJourneyStationFixture();
+            typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, Type.EmptyTypes, null).Invoke(_runtime, null);
+            yield return ReloadEntryCheckpoint();
+            yield return null;
+            Assert.IsTrue(Game.InAschenzoll && Game.Progression.Freight.Reported);
+            Assert.IsFalse(Game.Progression.PilotNorthVisit.HasValue);
+            Assert.IsFalse(Game.CanStand(-14500, -4000));
+            Assert.IsNull(GameObject.Find("Fjord_Westweg"));
+            Assert.IsNull(GameObject.Find("Woodland_Sign_Waldweg jenseits von Aschenzoll"));
+            Assert.IsNotNull(GameObject.Find("Woodland_Sign_Zurück zum Wald"));
+            var rock = GameObject.Find("OpenWorld hub rock separation");
+            Assert.IsNotNull(rock, "The closed pier must have a visible natural boundary");
+            var meshes = rock.GetComponentsInChildren<Renderer>();
+            Assert.IsNotEmpty(meshes);
+            foreach (var mesh in meshes) Assert.LessOrEqual(mesh.bounds.max.x, -13.9f);
+            MoveStory(0, 18000);
+            Assert.AreEqual(0, Game.JourneyPassage);
+        }
+    }
+
     public sealed partial class OpenWorldWalkThroughGateTests
     {
         void SlateFrame(string name, Space where)

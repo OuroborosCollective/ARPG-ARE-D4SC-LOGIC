@@ -34,6 +34,11 @@ internal static class OpenWorldHubTests
         var border = new BorderlandMaps(Read("RegionalMaps/" + RegionNetwork.Aschenstrasse),
             Read("RegionalMaps/" + RegionNetwork.AlteMuehle), Read("RegionalMaps/" + BorderlandMaps.FjordAsset));
         var maps = new JourneyMapCatalog(border, new[] { Read("JourneyMaps/Wald_v1_731904") });
+        if (File.Exists(Wildwood))
+        {
+            CheckParkedReturn(maps.WithCentralHub(), false, check);
+            CheckParkedReturn(maps.WithCentralHub(), true, check);
+        }
         foreach (bool central in new[] { false, true })
         {
             var p = AschenzollTests.Station().Progression;
@@ -43,11 +48,55 @@ internal static class OpenWorldHubTests
             var game = new ArenaSimulation(71, p, System.Numerics.BigInteger.One, LootCatalog.Version1,
                 central ? maps.WithCentralHub() : maps);
             check(game.CanStand(-14500, -4000) == !central, "hub-station-ferry-" + central);
+            check(game.FjordBarrierActive == central && game.StationRoadOpen == !central,
+                "hub-forest-signs-and-rock-match-exits-" + central);
             game.SetMoveInput(0, 10000);
             for (int i = 0; i < 80 && game.PlayerZmm < 17100; i++) game.Step();
             check(game.PlayerZmm >= 17100 && (game.JourneyPassage == 1) == !central &&
                 (game.TryTraversePassage() != null) == !central, "hub-station-exit-" + central);
         }
+    }
+
+    static void CheckParkedReturn(JourneyMapCatalog maps, bool south, Action<bool,string> check)
+    {
+        var p = AschenzollTests.Station().Progression;
+        p.TravelHunger(2, false);
+        var village = new ArenaSimulation(71, p, 1, LootCatalog.Version1, maps);
+        village.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
+        village.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        var route = new ResourceLandRouteState(false, south ? 362454 : 263999, south ? 1575 : 598999,
+            71, village.CurrentTick, (int)village.PlayerXmm, (int)village.PlayerZmm, 301);
+        p.ResourceLandRoute = route;
+        var data = File.ReadAllBytes(Wildwood);
+        if (!new ResourceLandExpedition(data, true).TryBind(village) ||
+            !(south ? village.TryBeginPilotSouthTransit() : village.TryBeginPilotNorthTransit()))
+            throw new Exception("hub parked departure " + south);
+        village.SetMoveInput(0, south ? -10000 : 10000);
+        for (int i = 0; i < 900; i++)
+        {
+            var v = p.PilotNorthTransit.Value;
+            if (v.DistanceMm == v.LengthMm) break;
+            village.Step();
+        }
+        var arrival = village.TryPreparePilotNorthStation();
+        if (arrival == null) throw new Exception("hub parked arrival " + south);
+        // Old station saves may have no health seed. Normal startup uses its
+        // fallback here, while the actual village remains parked with seed 71.
+        string raw = arrival.Progression.SaveString();
+        if (!CharacterProgression.TryLoad(raw, maps, out var saved) || saved.SaveString() != raw)
+            throw new Exception("hub parked station reload " + south);
+        var station = new ArenaSimulation(0xA11CE2026UL, saved, 1, LootCatalog.Version1, maps);
+        if (!station.TryBeginPilotNorthReturn()) throw new Exception("hub parked station exit " + south);
+        station.SetMoveInput(0, south ? 10000 : -10000);
+        for (int i = 0; i < 900 && saved.PilotNorthVisit.Value.DistanceMm > 0; i++) station.Step();
+        var land = new ResourceLandExpedition(data, true);
+        var back = station.TryPreparePilotNorthWildwood(land);
+        check(back != null && back.CurrentTick == route.ParkedTick && back.PlayerHealth == station.PlayerHealth &&
+            back.Progression.ResourceLandRoute?.VillageSeed == 71 && land.Xmm == route.Xmm && land.Zmm == route.Zmm &&
+            WorldSkyClock.CurrentLunarTicks(station) == WorldSkyClock.CurrentLunarTicks(back) &&
+            saved.PilotNorthVisit.Value.DistanceMm == 0, "hub-return-uses-parked-village-seed-" + south);
     }
 
     static void ProtectedWitness(CharacterProgression p)

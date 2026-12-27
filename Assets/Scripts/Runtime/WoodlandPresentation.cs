@@ -256,7 +256,7 @@ namespace AreArpg.UnityClient
                 FreightSign("Freight_NoticeSign","Aushang",new Vector3(-5,1.2f,-12.2f));
                 BuildFreightScenery();
                 BuildFjordScenery();
-                if(_game.Progression.Freight.Reported)WoodlandPortal("Waldweg jenseits von Aschenzoll",0,18);
+                if(_game.StationRoadOpen)WoodlandPortal("Waldweg jenseits von Aschenzoll",0,18);
             }
         }
         private void UpdateWoodlandPresentation()

@@ -12,17 +12,15 @@ namespace AreArpg.Core
         public int PresentationLocation=>InRavenRefuge?16:CurrentAreaId*10+(InJourneyCave?Progression.Journey.Depth:0);
         public JourneyGeometry JourneyGeometry=>InJourney?Progression.Journey.Current.Geometry:null;
         private ulong JourneySeed=>InImmergruen?Progression.Journey.CitySeed:InJourneyCave?Progression.Journey.CaveSeed:Progression.Journey.RouteSeed;
+        public bool StationRoadOpen => InAschenzoll && Progression.Freight.Reported &&
+            (_journeyMaps?.CentralHub != true || Progression.PilotNorthVisit?.Spoke == OpenWorldPilotSpoke.North);
+
         public int JourneyPassage
         {
             get
             {
                 if(GameOver)return 0;
-                if (!InJourney)
-                {
-                    bool north = _journeyMaps?.CentralHub != true ||
-                        Progression.PilotNorthVisit?.Spoke == OpenWorldPilotSpoke.North;
-                    return north && InAschenzoll && Progression.Freight.Reported && Near(0, 18000) ? 1 : 0;
-                }
+                if (!InJourney) return StationRoadOpen && Near(0, 18000) ? 1 : 0;
                 var g=JourneyGeometry;
                 // Immergrün: its arrival is the only passage and leads back to the road's end.
                 if(InImmergruenCastle)return Near(g.ReturnX,g.ReturnZ)?-1:0;
