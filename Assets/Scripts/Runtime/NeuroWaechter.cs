@@ -85,7 +85,10 @@ namespace AreArpg.UnityClient
             if (node.Evidenz == 0) next = NeuroZustand.Ok;
             else if (node.Evidenz >= FailEvidence) next = NeuroZustand.Fehler;
             else if (node.Evidenz >= WarnEvidence && node.Zustand == NeuroZustand.Ok) next = NeuroZustand.Warnung;
-            if (!good && !string.IsNullOrEmpty(message)) node.Nachricht = message;
+            // The snapshot describes current evidence. Clear a lone outlier too.
+            // The event ring retains earlier warnings and failures.
+            if (node.Evidenz == 0) node.Nachricht = "";
+            else if (!good && !string.IsNullOrEmpty(message)) node.Nachricht = message;
             Change(node, next, next == NeuroZustand.Ok ? "wieder in Ordnung" : node.Nachricht);
         }
 
