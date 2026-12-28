@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-28 [Kampfbild] Treffer folgen dem Ziel, Spuren der Waffe und Licht den Materialien. Der erste Lauf fand Restspuren und fehlende Haupttexturzuordnung. Nach Korrektur auf 6895705994 bestanden 21 Unity-Tests und 37.786 Core-Prüfungen mit privaten Karten.
+
 - 2026-12-27 [#877] Vier Orte sind über das Ressourcenland verbunden. Der Rückweg benutzt die gespeicherte Dorfkennung. Schilder, Gefäße und Mondprüfung folgen den tatsächlichen Zugangsregeln. Nach angenommener Spurensuche führt der Weg mit freiwilligem Warten zum Annahmehaus. Pallisade prüfte zwölf Richtungen, 81 Neuladungen und den früher gescheiterten Stationsstand.
 
 - 2026-12-27 [#878 · Unity] `FjordCheckpointSurvivesACompletedJourneyReturn` läuft vom Reisewald über Aschenzoll zum Hafen. Vor #896 löste das Rücklesen die Schreibsperre aus. Mit dem korrigierten Leser bestanden auf Pallisade die Prüfungen von Hauptstand, Sicherung und Wiedereinstieg.
@@ -4453,6 +4455,8 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 - 2026-12-27 [#881 · Gerundete Distanzanzeige] Der Wächter verwendet den letzten Meldungstext weiter, wenn sich die gemessene Entfernung ändert und die Anzeige gleich bleibt. Beim Wechsel zwischen 2,91 und 2,92 m sank die Zahl der in Unity erfassten Allokationen von 2.401 auf eine wie im Kontrolllauf. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#distanzanzeige-881-20261227).
 
 - 2026-12-27 [#878 · Oberer Klippenweg] Drei PlayMode-Fälle sichern den Aufstieg mit Brief, den Abstieg nach Torschluss und die Sperre ohne Brief. Die frühere Dorfvorlage kann den Aufstieg seit der Queständerung nicht mehr auslösen. In Unity bestanden alle drei Fälle mit gehaltener Eingabe und erneut gelesenem Spielstand. [Nachweis und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#klippenbrief-878-20261227).
+
+- 2026-12-28 [#339 · Build-Prüfung] Die optionale Prüfung `--unity-run` erkennt einen gescheiterten Unity-Build trotz Exit 0. Bei zwei Durchläufen mit vier archivierten Vorgängen wurde jeweils nur der fehlgeschlagene Versuch abgewiesen. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#batchlauf-339-20261228).
 
 - 2026-12-28 [#878 · Rückweg aus Immergrün] Der Vorlagenspeicher hält verlassene Stadtfelder nicht mehr fest. Bei gleicher Kamerapose am Tor blieben nach dem Entladen im Test null statt acht Vorlagen gebunden. Direkt nach der Rückkehr blieb der gemessene Texturspeicher gleich. [Unity-Vergleich](docs/evidence/quality-sky-20261116/logbook-handoff.md#stadtfelder-878-20261228).
 

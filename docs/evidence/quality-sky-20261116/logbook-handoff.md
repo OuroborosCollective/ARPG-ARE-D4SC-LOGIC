@@ -6514,6 +6514,15 @@ Für #878 braucht der obere Klippenweg neben der Mondphase den gefundenen Brief.
 - Auf Pallisade wurden 566 PlayMode-Fälle erkannt. Alle drei ausgewählten Fälle bestanden im Unity-Editor mit Android als Buildziel. Der Aufstieg gelang bei Mondtick 19.205, der Abstieg nach Torschluss bei 19.742. Ohne Brief blieb die Passage auch bei offenem Mondfenster gesperrt. XML-SHA256 `ab501c31540bee31759fc79fa89316519fa0421716f4ec614a506db66aff6e4f`.
 - Die Tests ändern keine Spielregeln. Der frühere Teil der Alchemistenquest, die vollständige Außenstrecke und die Lenovo-Abnahme werden getrennt geprüft. #878 bleibt offen.
 
+## 28.12.2026 · Unity-Abschluss bei der Paketprüfung
+<a id="batchlauf-339-20261228"></a>
+
+Für #339 und #881 kann die Prüfung eines APK, AAB oder Windows-Archivs in `scripts/ci/build_identity.py` zusätzlich `--unity-run /pfad/zum/lauf` erhalten. Der Aufrufer wählt das private Verzeichnis genau dieses abgeschlossenen Versuchs. Die Zuordnung zum Paket bleibt eine Angabe des Aufrufers. Ohne die Option gilt der bisherige Prüfvertrag.
+
+- `unity.log` muss zur Unity-Version passen und genau einen erfolgreichen Build vor dem regulären Batch-Ende enthalten. `build.exit` muss anschließend Erfolg melden. Die Prüfung vor und nach dem Lesen des Archivs muss dieselben Hashes liefern. Die Ausgabe enthält keine Logzeilen.
+- Der abgebrochene Android-Versuch vom 27.12. meldete Exit 0 trotz Platzmangels. Bei zwei Auswertungen aller vier archivierten Läufe wurde dieser Versuch abgewiesen. Die drei regulären Abschlüsse wurden erkannt. Für diese Gegenprobe wurde nur der Lauf geprüft. Das damalige Paket wurde hier nicht neu gebaut.
+- 125 gezielte Vorprüfungen je unter Python 3.10, 3.11 und 3.12. Auf Pallisade bestanden 37.854 Core-Prüfungen mit 288 abgeglichenen Quellen. Archivtests nutzen isolierte Testdaten. Die vollständige Gegenprobe eines frischen und eines inkrementellen Builds mit denselben Eingaben, die Prüfung der Signatur und der Gerätetest bleiben getrennt.
+
 ## 28.12.2026 · Vorlagen nach der Rückkehr aus Immergrün
 <a id="stadtfelder-878-20261228"></a>
 
@@ -6628,3 +6637,13 @@ Quelländerung `5e231698f7902c7c3b2a80f011e7b6593bb63b81` auf `ee58eceb1e5095d21
 Pallisade hatte vorbestehende lokale Unterschiede zu main. Die sechs geänderten Core-Dateien entsprachen nach dem Patch bytegenau der Quelländerung. Der Runtime-Einstieg erhielt denselben gezielten Eingriff auf unterschiedlichem Umgebungsstand. Vorher scheiterte die Übersetzung der neuen Tests an der fehlenden Revision. Danach bestanden 37.309 Core-Prüfungen. Von 349 behaltenen Waffen waren 79 aus dem neuen Satz. Seed 123 belegte Kampf, Aufheben, Ausrüsten und Wiederladen von bone.02. Unity 6000.6.8f1 erzeugte sechs Prefabs und bestand 2/2 PlayMode-Fälle ohne Auslassungen. Der Handtest verwendete echte erzeugte Belege mit gezielter Inventarübergabe. XML SHA-256 `0308b609f78f8698c006039d473238cfbc2982f14f5c4035530bc10dbea8314a`. Beim Verlassen des PlayMode meldete MightyCore eine NullReferenceException. Editor-Exitcode 0. Kein Geräte- oder Auslieferungsnachweis.
 
 Nach dem Review von PR #902 lädt der Handtest für jede der sechs Waffen die Einstiegsszene neu. Nach dem Speichern über die Pausenfunktion und dem Entladen der alten Szene prüft er dieselbe Fundnummer, das konkrete Mesh, den aktiven Renderer und die rechte Hand. Zwei PlayMode-Fälle bestanden auf Pallisade, XML SHA-256 `6636d109d5f70c7d4760d48115f2245f1a87bfe3eb6b76da24dd9ed8c5279953`. Die GUIDs der beiden neuen Skripte blieben bei der Ergänzung des MonoImporter-Abschnitts erhalten.
+
+### 2026-12-28 · Kampflicht, Waffen und Treffer in [PR #919](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/919)
+
+Stand [68957059948f0eb9978aa9b4afd1b9af2e79cce8](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/commit/68957059948f0eb9978aa9b4afd1b9af2e79cce8) über ca72ef64. Die Simulation meldet das Ergebnis des ursprünglichen kritischen Wurfs. Die Darstellung ordnet dem Ziel Partikel, eine kurze Trefferpause und beim kritischen Treffer eine gerichtete Kamerabewegung zu. Die Spur folgt der Waffenspitze. Der gemeinsame URP-Graph erhält Grundtexturen, setzt Lichtkanten und lässt Metall aufblitzen. Die privaten SquigglyFish-Prefabs für Stahl und Schild bleiben in Pallisade. Keine Änderung von Schaden, Tickdauer oder Speicherformat.
+
+Vorher fehlten die kritischen Zielkennungen und die Asche am Ghul. Weitere Gegenproben zeigten einen Rest der Spur, eine fehlende Haupttexturzuordnung, eine zu weit außen liegende Kontaktposition und den Ausfall der Partikel nach einer Pause. [GitHub vor Korrektur](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/52205125517) hatte zwei Fehler. [Danach](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/52209678532) bestanden 366 Tests, 152 blieben übersprungen. Core 37.769, mit privaten Karten 37.786, Quest 4.117 und 25 Quellprüfungen bestanden.
+
+Im grafischen PlayMode von Unity 6000.6.8f1 bestanden alle 21 Tests mit 39.640 privaten Eingaben und beiden installierten Effekt-Prefabs. Der Kampf gegen die Gegner 10, 11 und 12 zeigte Angriff, Rückstoß, Geräusche und Partikel, erhielt 180 EP und blieb nach dem Neuladen abgeschlossen. Für die Abnahme waren 2.145 Projektdateien gebunden. Die private Wildwald-Szene wurde für den Test im Editor registriert. Die zusätzlichen Nachweisprüfungen aus #920 bestanden 53 Tests.
+
+Der private Lauf benötigt den freigeschalteten Dorfspielstand, den Weg zur Dreiergruppe und die registrierte Wildwald-Szene. Die ersten beiden Aufbauten waren unvollständig. Der unabhängige Langlauf zu #878 meldete unter anderem einen blockierten östlichen Dorfweg. Das ist keine Abnahme der gesamten Reise. Kein physischer Gerätetest. Die Director-Brücke lieferte keinen aktuellen verifizierten Rat. Maßgeblich waren die Quellprüfung und die Laufzeitbelege.

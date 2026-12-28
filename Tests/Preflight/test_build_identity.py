@@ -573,6 +573,129 @@ sys.exit(result)
                     folder.rmdir()
 
 
+    # Synthetic archive fixtures exercise the private CLI boundary only. They
+    # are not a Unity build, device run or release-cache equivalence proof.
+    def prepare_batch_check(self):
+        manifest, flags, stamp = self.player_inputs("aab")
+        artifact = self.pack_player("aab", [("base/assets/ARE/BuildIdentity.json", stamp)])
+        folder = self.root / "unity-run"
+        folder.mkdir()
+        target = self.root / "release.receipt"
+        opts = (*flags, "--unity-run", str(folder), "--artifact", str(artifact),
+                "--artifact-receipt", str(target))
+
+        def verify():
+            return self.invoke(manifest, *opts, command="verify-aab")
+
+        return verify, folder, target
+
+    _editor = b"Unity Editor version:    6000.6.8f1 (237b6593792b)\n"
+    _built = b"Build Finished, Result: Success.\n"
+    _done = b"Exiting batchmode successfully now!\n"
+
+    def test_batch_exit_zero_cannot_reverse_a_failed_or_incomplete_unity_build(self):
+        verify, folder, target = self.prepare_batch_check()
+        for body in (b"Build Finished, Result: Failure.\n",
+                     self._built, self._done, self._done + self._built,
+                     self._built + self._built + self._done,
+                     self._built + self._done + self._editor,
+                     self._built + self._done + b"No space left on device\n",
+                     self._built + b"Aborting batchmode due to failure\n" + self._done):
+            with self.subTest(body=body):
+                (folder / "unity.log").write_bytes(self._editor + b"PrivatePlantName\n" + body)
+                (folder / "build.exit").write_bytes(b"0\n")
+                run = verify()
+                self.assert_rejected(run, target, "Unity run refused")
+                self.assertNotIn("PrivatePlantName", run.stderr + run.stdout)
+
+    def test_batch_requires_matching_editor_and_real_exit_status(self):
+        verify, folder, target = self.prepare_batch_check()
+        for editor, wrapper in ((self._editor.replace(b"8f1", b"7f1"), b"0\n"),
+                                (self._editor, b"1\n"), (self._editor, b"00\n"),
+                                (self._editor, b"0\n1"), (self._editor, b"")):
+            with self.subTest(editor=editor, wrapper=wrapper):
+                (folder / "unity.log").write_bytes(editor + self._built + self._done)
+                (folder / "build.exit").write_bytes(wrapper)
+                self.assert_rejected(verify(), target, "Unity run refused")
+
+    def test_batch_rejects_replaced_or_premature_exit_and_missing_files(self):
+        import os
+        verify, folder, target = self.prepare_batch_check()
+        self.assert_rejected(verify(), target, "Cannot read the requested Unity run")
+        log, status = folder / "unity.log", folder / "build.exit"
+        log.write_bytes(self._editor + self._built + self._done)
+        real = self.root / "earlier.exit"
+        real.write_bytes(b"0\n")
+        status.symlink_to(real)
+        self.assert_rejected(verify(), target, "Unity run refused")
+        status.unlink()
+        status.write_bytes(b"0\n")
+        os.utime(status, (1, 1))
+        self.assert_rejected(verify(), target, "Unity run refused")
+        self.assertEqual(b"0\n", real.read_bytes())
+
+    def test_batch_readback_adds_only_run_evidence_to_the_existing_archive_receipt(self):
+        verify, folder, target = self.prepare_batch_check()
+        log = (self._editor + b"PrivatePlantName\n" + self._built + self._done).replace(b"\n", b"\r\n")
+        (folder / "unity.log").write_bytes(log)
+        (folder / "build.exit").write_bytes(b"0\r\n")
+        run = verify()
+        self.assertEqual(0, run.returncode, run.stderr)
+        self.assertEqual(run.stdout.encode("utf-8"), target.read_bytes())
+        self.assertNotIn("PrivatePlantName", run.stdout + run.stderr)
+        self.assertNotIn(str(folder), run.stdout)
+        receipt = json.loads(run.stdout)
+        self.assertEqual("not-verified", receipt["runtime_status"])
+        self.assertEqual("not-verified", receipt["signature_status"])
+        evidence = receipt["unity_batch"]
+        self.assertEqual("operator-supplied", evidence["artifact_association"])
+        self.assertEqual("6000.6.8f1", evidence["unity"])
+        self.assertEqual(hashlib.sha256(log).hexdigest(), evidence["log_sha256"])
+        self.assertEqual(hashlib.sha256(b"0\r\n").hexdigest(), evidence["exit_sha256"])
+
+    def test_batch_refuses_evidence_changed_during_archive_inspection(self):
+        manifest, flags, stamp = self.player_inputs("aab")
+        artifact = self.pack_player("aab", [("base/assets/ARE/BuildIdentity.json", stamp)])
+        target = self.root / "release.receipt"
+        folder = self.root / "unity-run"
+        folder.mkdir()
+        log = self._editor + self._built + self._done
+        (folder / "unity.log").write_bytes(log)
+        (folder / "build.exit").write_bytes(b"0\n")
+        # Run the real archive check. Both reads are valid on their own.
+        probe = r"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import build_identity
+folder = Path(sys.argv[sys.argv.index("--unity-run") + 1])
+inspect = build_identity.player_identity_receipt
+def change_after_inspection(*args, **kwargs):
+    result = inspect(*args, **kwargs)
+    with (folder / "unity.log").open("ab") as stream:
+        stream.write(b"\n")
+    (folder / "build.exit").write_bytes(b"0\n")
+    return result
+build_identity.player_identity_receipt = change_after_inspection
+sys.exit(build_identity.main(sys.argv[2:]))
+"""
+        run = subprocess.run(
+            [sys.executable, "-B", "-c", probe, str(SCRIPT), "verify-aab",
+             "--project", str(self.project), "--source-sha", self.sha,
+             "--package", "com.ouroboroscollective.areashencrypt", "--version-code", "7",
+             "--unity-version", "6000.6.8f1", "--manifest", str(manifest), *flags,
+             "--unity-run", str(folder), "--artifact", str(artifact),
+             "--artifact-receipt", str(target)], capture_output=True, text=True, check=False)
+        self.assertEqual(log + b"\n", (folder / "unity.log").read_bytes())
+        self.assertEqual(1, run.returncode)
+        self.assertEqual("", run.stdout)
+        self.assert_rejected(run, target, "Unity batch changed during archive verification")
+
+    def test_batch_context_is_invalid_without_a_player_archive(self):
+        target = self.root / "unused.json"
+        run = self.invoke(target, "--unity-run", str(self.root))
+        self.assert_rejected(run, target, "requires player verification")
+
     def test_windows_and_bundle_verify_exact_identity_and_whole_file(self):
         for kind, prefix in [('windows', 'ARE Ashen Crypt_Data/StreamingAssets'),
                              ('aab', 'base/assets')]:

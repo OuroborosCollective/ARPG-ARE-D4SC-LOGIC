@@ -13,6 +13,9 @@ generated stamp/signing settings; recheck the same inputs to detect drift.
 After the build and removal of generated stamps, the verification commands check the
 artifact's exact stamp and ZIP digest against the verified source manifest.
 None of these commands prove signature, installed identity, or runtime.
+For a batch build, --unity-run also requires the selected run's unity.log and
+build.exit to agree before and after archive verification. The operator pairs
+that directory to the artifact. The log alone cannot prove its origin.
 Run on a POSIX host with directory-relative file operations for both build targets.
 Do not publish the private manifest or real-input diagnostics (paths may appear
 on stderr); execute real private-input checks only with private logs.
@@ -561,8 +564,12 @@ def main(argv=None):
     parser.add_argument("--artifact", type=Path, help="APK, Play bundle or Windows player ZIP to inspect.")
     parser.add_argument("--artifact-receipt", type=Path,
                         help="New private player receipt for artifact verification.")
+    parser.add_argument("--unity-run", type=Path,
+                        help="Also check this private batch directory's unity.log and build.exit.")
     args = parser.parse_args(argv)
     try:
+        if args.unity_run is not None and args.command not in PLAYER_COMMANDS:
+            raise ValueError("--unity-run requires player verification")
         with ExitStack() as receipts:
             project = args.project.resolve(strict=True)
             bindings = package_bindings(project, args.bind_package, (args.manifest, args.artifact_receipt))
@@ -589,7 +596,14 @@ def main(argv=None):
                 sys.stdout.buffer.write(canonical_bytes(public_identity(data, digest)))
                 return 0
             if args.command in PLAYER_COMMANDS:
+                if args.unity_run is not None:
+                    from release_readback import verify_run
+                    batch = verify_run(args.unity_run, args.unity_version)
                 result = player_identity_receipt(args.artifact, public_identity(data, digest), args.command)
+                if args.unity_run is not None:
+                    if batch != verify_run(args.unity_run, args.unity_version):
+                        raise ValueError("Unity batch changed during archive verification")
+                    result["unity_batch"] = {**batch, "artifact_association": "operator-supplied"}
                 receipt = canonical_bytes(result)
                 target.validate()
                 create_private_receipt(output, receipt)
