@@ -54,9 +54,14 @@ namespace AreArpg.UnityClient
             if (_exteriorOrigin == null) return;
             if (_cameraRig != null) _cameraRig.SetExteriorOrigin(null);
             _exteriorOrigin.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            if (_refugeFlora != null) _refugeFlora.SetWheelDisplay(Matrix4x4.identity);
         }
 
-        private void OnDisable() => BeginExteriorUpdate();
+        private void OnDisable()
+        {
+            BeginExteriorUpdate();
+            if (_atmosphere != null) _atmosphere.SetMillDisplay(Matrix4x4.identity);
+        }
 
         // The two old checkpoints do not describe the same point. Keep the
         // district and its save owner until the player reaches the other end.
@@ -146,12 +151,16 @@ namespace AreArpg.UnityClient
 
         private void PresentExterior()
         {
-            if (!OpenWorldPilotRuntimeEnabled || !_entryProfile || _resourceLand != null ||
-                _game == null || _hero == null || _game.Progression.EntryAct == 0) return;
-            var pose = Exterior.Capture(_game);
+            bool canPresent = OpenWorldPilotRuntimeEnabled && _entryProfile && _resourceLand == null &&
+                _game != null && _hero != null && _game.Progression.EntryAct != 0;
+            var pose = canPresent ? Exterior.Capture(_game) : default;
             if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&
                 pose.Location != Exterior.Space.Village && pose.Location != Exterior.Space.AshRoad &&
-                pose.Location != Exterior.Space.OldMill)) return;
+                pose.Location != Exterior.Space.OldMill))
+            {
+                if (_atmosphere != null) _atmosphere.SetMillDisplay(Matrix4x4.identity);
+                return;
+            }
 
             bool startup = _exteriorOrigin == null;
             if (_exteriorOrigin == null)
@@ -179,6 +188,12 @@ namespace AreArpg.UnityClient
             if (_bossWarning != null) RegisterExterior(_bossWarning.transform);
             var bearing = Quaternion.Euler(0, ExteriorBearing(pose.Location), 0);
             _exteriorOrigin.SetPositionAndRotation(ExteriorTranslation(pose, bearing), bearing);
+            if (pose.Location == Exterior.Space.OldMill)
+            {
+                var mill = _exteriorOrigin.localToWorldMatrix;
+                if (_refugeFlora != null) _refugeFlora.SetWheelDisplay(mill);
+                if (_atmosphere != null) _atmosphere.SetMillDisplay(mill);
+            }
             if (_cameraRig != null) _cameraRig.SetExteriorOrigin(_exteriorOrigin);
             if (_exteriorHorizon != null) _exteriorHorizon.RefreshSite(startup || _refreshExteriorSite);
             _refreshExteriorSite = false;

@@ -114,6 +114,8 @@ namespace AreArpg.UnityClient
         internal static readonly Vector3 WheelHub = new Vector3(7.53f, 1.90f, 7f);
         internal static Vector3 WheelSplash => new Vector3(WheelHub.x, .18f, WheelHub.z);
         private Transform _axle;
+        private readonly List<(MeshRenderer renderer, Bounds native)> _wheelBounds = new List<(MeshRenderer, Bounds)>();
+        private Matrix4x4 _wheelDisplay = Matrix4x4.identity;
         private GameObject _moon;
         private bool _quiet;
 
@@ -140,7 +142,9 @@ namespace AreArpg.UnityClient
                     Bounds wheelMesh = renderer.bounds;
                     Vector3 size = wheelMesh.size;
                     float diameter = Mathf.Max(size.y, size.z);
-                    renderer.bounds = new Bounds(wheelMesh.center, new Vector3(size.x, diameter, diameter));
+                    var native = new Bounds(wheelMesh.center, new Vector3(size.x, diameter, diameter));
+                    _wheelBounds.Add((renderer, native));
+                    renderer.bounds = native;
                 }
             }
             var water = Wash(1, "LastLights/Ripples");
@@ -226,6 +230,23 @@ namespace AreArpg.UnityClient
                 indices += mesh.GetIndexCount(0);
             }
             return indices > 0 && indices <= 720 * 3;
+        }
+
+        // The circular envelope ignores axle spin but follows the exterior's rigid transform.
+        internal void SetWheelDisplay(Matrix4x4 frame)
+        {
+            if (_wheelBounds.Count == 0 || _wheelDisplay == frame) return;
+            _wheelDisplay = frame;
+            foreach (var part in _wheelBounds)
+            {
+                if (frame == Matrix4x4.identity) { part.renderer.bounds = part.native; continue; }
+                Vector3 size = part.native.size;
+                Vector3 worldSize = new Vector3(
+                    Mathf.Abs(frame.m00) * size.x + Mathf.Abs(frame.m01) * size.y + Mathf.Abs(frame.m02) * size.z,
+                    Mathf.Abs(frame.m10) * size.x + Mathf.Abs(frame.m11) * size.y + Mathf.Abs(frame.m12) * size.z,
+                    Mathf.Abs(frame.m20) * size.x + Mathf.Abs(frame.m21) * size.y + Mathf.Abs(frame.m22) * size.z);
+                part.renderer.bounds = new Bounds(frame.MultiplyPoint3x4(part.native.center), worldSize);
+            }
         }
 
         private void SetIvyQuality()

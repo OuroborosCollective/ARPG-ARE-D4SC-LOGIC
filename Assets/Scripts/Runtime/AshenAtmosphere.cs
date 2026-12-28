@@ -12,6 +12,8 @@ namespace AreArpg.UnityClient
         private AtmosphereLibrary _library;
         private readonly List<AudioSource> _sources = new List<AudioSource>();
         private readonly float[] _effectGains = new float[EffectVoices];
+        private static readonly Vector3 MillWaterSource = new Vector3(7f, 1f, 7f);
+        private Matrix4x4 _millDisplay = Matrix4x4.identity;
         private AudioSource _musicA, _musicB, _ambience, _water, _voice, _character, _cue;
         /// <summary>Recorded sentences of a figure's open page (Serach), spoken one after another on their own source.</summary>
         private readonly Queue<AudioClip> _characterLines = new Queue<AudioClip>();
@@ -67,7 +69,7 @@ namespace AreArpg.UnityClient
             if (_library != null) foreach (var entry in _library.Clips) if (entry.Clip != null) _clips[entry.Key] = entry.Clip;
             _musicA = Source("Music A", true, 0); _musicB = Source("Music B", true, 0);
             _ambience = Source("Region ambience", true, 0); _water = Source("Mill water", true, 1);
-            _water.transform.position = new Vector3(7, 1, 7);
+            _water.transform.position = MillWaterSource;
             _voice = Source("NPC speech", false, 0); _voice.priority = 32;
             _character = Source("Figure speech", false, 0); _character.priority = 32;
             for (int i = 0; i < _effects.Length; i++) _effects[i] = Source("World effect " + i, false, .65f);
@@ -152,6 +154,7 @@ namespace AreArpg.UnityClient
 
         private void EnterRegion(int act, bool mansionInterior)
         {
+            if (act != 4) SetMillDisplay(Matrix4x4.identity);
             _mansionInterior = mansionInterior;
             _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech(); StopCharacter();
             _winding.Clear(); _reeling.Clear(); _fallen.Clear();
@@ -648,6 +651,19 @@ namespace AreArpg.UnityClient
             renderer.SetPropertyBlock(_regionGlow);
         }
 
+        internal void SetMillDisplay(Matrix4x4 frame)
+        {
+            if (_millDisplay == frame) return;
+            _millDisplay = frame;
+            if (_act == 4) PlaceMillWater();
+        }
+
+        private void PlaceMillWater()
+        {
+            if (_water != null) _water.transform.position = _millDisplay.MultiplyPoint3x4(MillWaterSource);
+            if (_dust != null) _dust.transform.position = _millDisplay.MultiplyPoint3x4(RefugeScenery.WheelSplash);
+        }
+
         private void ApplyRegionVisuals()
         {
             if (_ash == null || _dust == null) return;
@@ -689,7 +705,7 @@ namespace AreArpg.UnityClient
             spray.enabled = mill;
             if (mill)
             {
-                _dust.transform.position = RefugeScenery.WheelSplash;
+                PlaceMillWater();
                 spray.space = ParticleSystemSimulationSpace.World;
                 spray.x = -.3f; spray.y = .34f; spray.z = -.26f;
             }
