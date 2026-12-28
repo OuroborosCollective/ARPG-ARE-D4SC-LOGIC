@@ -145,7 +145,6 @@ def compile_council(council, responses):
             and council['runtime_evidence'] == 'NOT_EXECUTED'
             and council['dispatch'] == 'NOT_SENT'
             and council['source_revision_verified'] is False
-            and council['unity'] == '6000.7.1f1'
             and data.get('unity') == council['unity']
             and _digest(original) == council['catalog_sha256']
             and _digest(doc.encode('utf-8')) == council['architecture_sha256']
@@ -161,6 +160,9 @@ def compile_council(council, responses):
         same = False
     if not same:
         raise ArchitectureError('TAMPERED_COUNCIL_PACKET')
+    # Diagnose a coherent older snapshot separately, after verifying its integrity.
+    if council['unity'] != '6000.7.1f1':
+        raise ArchitectureError('UNITY_PIN_MISMATCH')
     catalog = {p['department']: set(p['skills']) for p in packets}
     expected = council['snapshot_id']
     if (not isinstance(expected, str) or not HEX64.fullmatch(expected)

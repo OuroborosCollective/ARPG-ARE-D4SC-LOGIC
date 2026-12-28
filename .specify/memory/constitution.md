@@ -1,6 +1,8 @@
 # Ashen Crypt — Spec Kit project guardrails
 
-Version 1.0.0, adopted 2026-11-13 for the bounded Director pilot.
+Version 1.1.0, adopted 2026-11-13 for the bounded Director pilot.
+Last amended 2026-12-28 (minor version: the Unity editor guardrail advances to
+6000.7.1f1 while existing authority and evidence requirements remain unchanged).
 
 This is an adapter to existing authority, not another history or simulation.
 Read [AGENTS.md](../../AGENTS.md), [Memory.md](../../Memory.md),
