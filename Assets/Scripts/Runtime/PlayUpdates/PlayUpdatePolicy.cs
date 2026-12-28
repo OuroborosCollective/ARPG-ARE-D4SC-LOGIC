@@ -39,7 +39,7 @@ namespace AreArpg.UnityClient
     public static class PlayUpdatePolicy
     {
         public const string Title = "Neue Version verfügbar";
-        public const string Body = "Eine neuere Version von Ashen Crypt liegt bei Google Play bereit. Dein Spielstand bleibt erhalten.";
+        public const string Body = "Ashen Crypt hat ein Update. Lies vor der Installation die Hinweise zu Testspielständen bei Google Play.";
         public const string UpdateNow = "Jetzt aktualisieren";
         public const string Later = "Später";
 
