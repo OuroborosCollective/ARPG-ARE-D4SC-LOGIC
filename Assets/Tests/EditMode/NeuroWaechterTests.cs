@@ -118,7 +118,10 @@ namespace AreArpg.EditMode.Tests
             StringAssert.Contains("Langsame Bilder", w.Events[1].Nachricht);
             Assert.AreEqual("wieder in Ordnung", w.Events[2].Nachricht);
             StringAssert.Contains("Gebiet 4 · Die alte Muehle", w.Snapshot());
-            Assert.AreEqual("", budget.Nachricht);
+            Assert.AreEqual("", budget.AktuelleNachricht);
+            StringAssert.Contains("Langsame Bilder", budget.Nachricht);
+            StringAssert.DoesNotContain("Langsame Bilder", w.Snapshot().Split(new[] { "\"ereignisse\"" },
+                System.StringSplitOptions.None)[0]);
         }
 
         [Test]
