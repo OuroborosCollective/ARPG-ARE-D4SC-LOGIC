@@ -46,6 +46,7 @@ internal static class Program
             }
             WoodlandDensityTests.Run(Require);
             TestMath();
+            LongRoadMovementTests.Run(Require);
             TestReplay();
             TestCollisionAndMovement();
             TestCombatLootAndCooldown();

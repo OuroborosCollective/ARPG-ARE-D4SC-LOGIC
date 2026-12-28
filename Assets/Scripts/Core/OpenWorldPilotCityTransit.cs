@@ -58,7 +58,21 @@ namespace AreArpg.Core
                 return Math.Abs(x)<=1800&&Math.Abs(z)<=1800&&x*x+z*z<=1800L*1800;
             }
         }
-        internal OpenWorldPilotCityTransit WithDistance(long d)=>new OpenWorldPilotCityTransit(Returning,SourceXmm,SourceZmm,ParkedTick,d);
+        // A rounded route parameter can move the two world axes farther than the stick requested.
+        internal OpenWorldPilotCityTransit WithDistance(long requestedDistance)
+        {
+            long step = requestedDistance - DistanceMm;
+            long target = Math.Max(0, Math.Min(LengthMm, requestedDistance));
+            var origin = Position;
+            for (; target != DistanceMm; target -= Math.Sign(step))
+            {
+                var next = new OpenWorldPilotCityTransit(Returning, SourceXmm, SourceZmm, ParkedTick, target);
+                var point = next.Position;
+                long dx = point.X - origin.X, dz = point.Z - origin.Z;
+                if (dx * dx + dz * dz <= step * step) return next;
+            }
+            return this;
+        }
         internal string Token()
         {
             var c=CultureInfo.InvariantCulture;
@@ -144,8 +158,8 @@ namespace AreArpg.Core
             var s=Progression.PilotCityTransit.Value;if(!PilotCityAnchor(s))return;
             long input=FixedMath.Clamp(s.Returning?-worldZInput:worldZInput,-10000,10000);
             if(Math.Abs(input)<200)return;
-            long d=Math.Max(0,Math.Min(s.LengthMm,s.DistanceMm+PlayerSpeedMmPerTick*input/10000));
-            if(d!=s.DistanceMm)Progression.SetPilotCityTransit(s.WithDistance(d));
+            var next = s.WithDistance(s.DistanceMm + PlayerSpeedMmPerTick * input / 10000);
+            if (next.DistanceMm != s.DistanceMm) Progression.SetPilotCityTransit(next);
         }
         public bool TryCancelPilotCityTransit()
         {
