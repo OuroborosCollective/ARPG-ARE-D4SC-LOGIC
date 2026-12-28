@@ -93,9 +93,15 @@ def main_head(root):
 
 def fetch(root):
     # No pull, merge, checkout, force update or working-tree mutation.
-    fetch_urls,_=origin_urls(root)
-    git(root, "fetch", "--no-tags", fetch_urls[0], "refs/heads/main:refs/remotes/origin/main")
+    origin_urls(root)
+    # The remote name applies its URL rewrite once; passing an expanded URL would rewrite it again.
+    git(root, "fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
     return main_head(root)
+
+def push_branch(root, commit_sha, branch):
+    origin_urls(root)
+    # Keep the validated remote name so Git does not apply insteadOf rules a second time.
+    git(root, "push", "origin", commit_sha + ":refs/heads/" + branch)
 
 def safe_path(root, name):
     rel = PurePosixPath(name)
@@ -151,9 +157,22 @@ def verify_meta(name, old, new):
         if len(a) != 1 or a != b:
             raise SyncError("Unity GUID cannot be changed automatically")
 
+def review_lines(data):
+    visible=[]
+    for line in data.decode("utf-8").splitlines(keepends=True):
+        if line.endswith("\r\n"):
+            visible.append(line[:-2] + "<CRLF>")
+        elif line.endswith("\n"):
+            visible.append(line[:-1] + "<LF>")
+        elif line.endswith("\r"):
+            visible.append(line[:-1] + "<CR>")
+        else:
+            visible.append(line + "<EOF>")
+    return visible
+
 def diff_preview(old,new,name,full=False):
-    lines=list(difflib.unified_diff(old.decode("utf-8").splitlines(),
-                                    new.decode("utf-8").splitlines(),
+    lines=list(difflib.unified_diff(review_lines(old),
+                                    review_lines(new),
                                     fromfile="base/"+name,tofile="candidate/"+name,n=2))
     if full and (len(lines)>1200 or sum(len(x) for x in lines)>90000):
         raise SyncError("diff too large for full Editor review; use a manually reviewed PR")
@@ -227,6 +246,7 @@ def verified_outgoing_base(root, upstream, name, old, local):
     return "checked-out HEAD" if head_match else match
 
 def outgoing(root, base, paths):
+    assert_no_pending_recovery(root)
     base = commit(root, base)
     if base != main_head(root):
         raise SyncError("publish base must be the current fetched origin/main")
@@ -262,7 +282,7 @@ def gitdir(root):
     return Path(text(root,"rev-parse","--absolute-git-dir")).resolve()
 
 @contextlib.contextmanager
-def lock(root):
+def lock(root, allow_pending_recovery=False):
     folder=gitdir(root)/"pallisade-sync"
     folder.mkdir(mode=0o700,exist_ok=True)
     file=folder/"busy.lock"
@@ -279,12 +299,30 @@ def lock(root):
         # a still-running legacy process during a tool upgrade.
         if prior.isdigit() and Path("/proc",prior.decode()).exists():
             raise SyncError("legacy synchronization lock has a live PID; inspect before recovery")
+        pending=folder/"pending-recovery.json"
+        if pending.is_symlink():
+            raise SyncError("unsafe pending recovery path")
+        if pending.exists() and not allow_pending_recovery:
+            raise SyncError("pending recovery exists; close Unity and run the recover action")
         os.lseek(fd,0,os.SEEK_SET)
         os.ftruncate(fd,0)
         os.write(fd,("flock-v1 pid="+str(os.getpid())+"\\n").encode())
         yield folder
     finally:
         os.close(fd) # OS releases the advisory lock; never unlink the shared inode.
+
+def is_editor_process(item):
+    try:
+        exe=os.readlink(item/"exe")
+    except PermissionError:
+        try:
+            comm=(item/"comm").read_text(encoding="utf-8").strip()
+        except (OSError,UnicodeError):
+            return False
+        return comm=="Unity" or comm.startswith("AssetImportWork")
+    except OSError:
+        return False
+    return "/Editor/Unity" in exe or "AssetImportWorker" in exe
 
 def require_no_editor():
     # Server implementation deliberately fails closed on non-Linux hosts.
@@ -293,10 +331,45 @@ def require_no_editor():
         raise SyncError("automatic write requires Linux process visibility")
     for item in proc.iterdir():
         if not item.name.isdigit():continue
-        try:exe=os.readlink(item/"exe")
-        except OSError:continue
-        if "/Editor/Unity" in exe or "AssetImportWorker" in exe:
+        if is_editor_process(item):
             raise SyncError("Unity editor/worker is active; wait until it closes")
+
+def write_json_atomic(path,value):
+    fd,tmp=tempfile.mkstemp(prefix=".pending-recovery-",dir=path.parent)
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as stream:
+            json.dump(value,stream,indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp,path)
+        directory_fd=os.open(path.parent,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    finally:
+        if os.path.exists(tmp):os.unlink(tmp)
+
+def assert_no_pending_recovery(root):
+    path=gitdir(root)/"pallisade-sync"/"pending-recovery.json"
+    if path.is_symlink():
+        raise SyncError("unsafe pending recovery path")
+    if path.exists():
+        raise SyncError("pending recovery exists; close Unity and run the recover action")
+
+def verified_backup_file(backup,name,before):
+    dest=backup.joinpath(*PurePosixPath(name).parts)
+    for parent in (dest,*dest.parents):
+        if parent==backup:
+            break
+        if parent.is_symlink():
+            raise SyncError("unsafe recovery backup path")
+    if not dest.is_file() or dest.is_symlink():
+        raise SyncError("verified recovery backup is missing")
+    data=source_bytes(dest.read_bytes())
+    if digest(data)!=before:
+        raise SyncError("verified recovery backup hash mismatch")
+    return data
 
 def atomic(path,data):
     fd,tmp=tempfile.mkstemp(prefix=".pallisade-sync-",dir=path.parent)
@@ -330,8 +403,13 @@ def apply(root, ticket):
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_bytes(old)
             if digest(dest.read_bytes())!=row["before"]:raise SyncError("backup verification failed")
-        saved=[]
         require_no_editor()
+        journal_path=folder/"pending-recovery.json"
+        journal={"schema":1,"backup":backup.name,"files":[
+            {"path":row["path"],"before":row["before"],"target":row["target"]}
+            for row in ready
+        ]}
+        write_json_atomic(journal_path,journal)
         receipt_path=backup/"receipt.json"
         tmp_receipt=None
         try:
@@ -343,8 +421,8 @@ def apply(root, ticket):
                 new=git_file(root,ticket["target"],name)
                 if digest(old)!=row["before"] or digest(new)!=row["target"]:raise SyncError("stale plan")
                 atomic(path,new)
-                saved.append(name)
                 if digest(path.read_bytes())!=row["target"]:raise SyncError("readback mismatch")
+            require_no_editor()
             for row in fresh["files"]:
                 if digest(existing(safe_path(root,row["path"])))!=row["target"]:
                     raise SyncError("post-apply verified baseline mismatch")
@@ -357,19 +435,97 @@ def apply(root, ticket):
                 os.fsync(stream.fileno())
             os.replace(tmp_receipt,receipt_path)
             tmp_receipt=None
+            journal_path.unlink()
             return receipt
         except BaseException:
-            if tmp_receipt and os.path.exists(tmp_receipt):os.unlink(tmp_receipt)
-            receipt_path.unlink(missing_ok=True)
-            # Do not destroy another process's concurrent edit to recover.
-            require_no_editor()
-            by_name={row["path"]:row for row in ready}
-            for name in reversed(saved):
-                path=safe_path(root,name)
-                if digest(existing(path))!=by_name[name]["target"]:
-                    raise SyncError("concurrent edit during rollback; inspect verified backup")
-                atomic(path,(backup/name).read_bytes())
+            cleanup_errors=[]
+            if tmp_receipt:
+                try:
+                    Path(tmp_receipt).unlink(missing_ok=True)
+                except OSError as cleanup_error:
+                    cleanup_errors.append(cleanup_error)
+            try:
+                receipt_path.unlink(missing_ok=True)
+            except OSError as cleanup_error:
+                cleanup_errors.append(cleanup_error)
+            try:
+                # Do not restore while Unity is active or overwrite concurrent edits.
+                require_no_editor()
+                for row in reversed(ready):
+                    name=row["path"]
+                    path=safe_path(root,name)
+                    current=digest(existing(path))
+                    if current==row["before"]:
+                        continue
+                    if current!=row["target"]:
+                        raise SyncError("concurrent edit during rollback; inspect verified backup")
+                    backup_data=verified_backup_file(backup,name,row["before"])
+                    require_no_editor()
+                    if digest(existing(path))!=row["target"]:
+                        raise SyncError("concurrent edit during rollback; inspect verified backup")
+                    atomic(path,backup_data)
+                if cleanup_errors:
+                    raise SyncError("receipt cleanup failed; recovery journal retained")
+                journal_path.unlink(missing_ok=True)
+            except BaseException as recovery_error:
+                raise SyncError(
+                    "apply failed; verified backup and recovery journal retained; close Unity and run recover"
+                ) from recovery_error
             raise
+
+def recover(root):
+    require_no_editor()
+    with lock(root,allow_pending_recovery=True) as folder:
+        require_no_editor()
+        journal_path=folder/"pending-recovery.json"
+        if journal_path.is_symlink() or not journal_path.is_file():
+            raise SyncError("no valid pending recovery journal")
+        journal=json.loads(journal_path.read_text(encoding="utf-8"))
+        backup_id=journal.get("backup")
+        rows=journal.get("files")
+        if (journal.get("schema")!=1 or not isinstance(backup_id,str) or
+                not re.fullmatch(r"[0-9a-f]{32}",backup_id) or not isinstance(rows,list)):
+            raise SyncError("invalid pending recovery journal")
+        backups=folder/"backups"
+        backup=backups/backup_id
+        if backups.is_symlink() or backup.is_symlink() or not backup.is_dir():
+            raise SyncError("pending recovery backup is missing or unsafe")
+        if not backup.resolve().is_relative_to(backups.resolve()):
+            raise SyncError("pending recovery backup escapes the sync directory")
+        names=set()
+        restore=[]
+        for row in rows:
+            if not isinstance(row,dict):
+                raise SyncError("invalid pending recovery entry")
+            name,before,target=row.get("path"),row.get("before"),row.get("target")
+            if (not isinstance(name,str) or name in names or
+                    not isinstance(before,str) or not re.fullmatch(r"[0-9a-f]{64}",before) or
+                    not isinstance(target,str) or not re.fullmatch(r"[0-9a-f]{64}",target)):
+                raise SyncError("invalid pending recovery entry")
+            names.add(name)
+            path=safe_path(root,name)
+            current=digest(existing(path))
+            if current==before:
+                continue
+            if current!=target:
+                raise SyncError("local edit differs from both verified hashes; inspect before recovery")
+            restore.append((row,path,verified_backup_file(backup,name,before)))
+        for row,path,data in reversed(restore):
+            require_no_editor()
+            if digest(existing(path))!=row["target"]:
+                raise SyncError("concurrent edit during recovery; verified backup retained")
+            atomic(path,data)
+        receipt=backup/"receipt.json"
+        cleanup=[receipt,*backup.glob(".receipt-*")]
+        for item in cleanup:
+            if item.is_symlink():
+                raise SyncError("unsafe receipt path blocks recovery")
+            try:
+                item.unlink(missing_ok=True)
+            except OSError as cleanup_error:
+                raise SyncError("receipt cleanup failed; recovery journal retained") from cleanup_error
+        journal_path.unlink()
+        return {"status":"RECOVERED","backup":backup_id,"files":[row["path"] for row in rows]}
 
 def publish(root,ticket,title):
     # A user-confirmed, explicit allowlist only. No live index/HEAD/main mutation.
@@ -395,8 +551,7 @@ def publish(root,ticket,title):
             if outgoing(root,ticket["base"],ticket["paths"])!=fresh:raise SyncError("publication plan changed")
             new=text(root,"commit-tree",tree,"-p",fresh["base"],"-m",title)
         branch="pallisade-sync/"+uuid.uuid4().hex[:16]
-        _,push_urls=origin_urls(root)
-        git(root,"push",push_urls[0],new+":refs/heads/"+branch)
+        push_branch(root,new,branch)
         # A failed PR creation must not push again. The existing remote ref is recorded.
         try:
             gh=shutil.which("gh") or str(Path.home()/".local/bin/gh")
@@ -431,10 +586,13 @@ def main():
     publish_parser=sub.add_parser("publish-pr")
     publish_parser.add_argument("--plan",type=Path,required=True)
     publish_parser.add_argument("--title",required=True)
+    sub.add_parser("recover")
     args=parser.parse_args()
     try:
         root=checked_repo(args.repo)
-        if args.action=="analyze":
+        if args.action=="recover":
+            value=recover(root)
+        elif args.action=="analyze":
             target=fetch(root) if args.fetch else main_head(root)
             value=incoming(root,args.base or text(root,"rev-parse","HEAD"),target,args.path)
         elif args.action=="prepare-pr":

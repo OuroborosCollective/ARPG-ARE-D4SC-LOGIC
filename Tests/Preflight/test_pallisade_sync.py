@@ -71,7 +71,7 @@ class GitSyncTests(unittest.TestCase):
     def test_incoming_states_and_preview(self):
         rows={r["path"]:r for r in self.plan()["files"]}
         self.assertEqual(rows[self.path]["state"],"READY")
-        self.assertIn("+new", rows[self.path]["diff"]["preview"])
+        self.assertIn("+new<LF>", rows[self.path]["diff"]["preview"])
         for path in [self.meta,"Packages/manifest.json","Assets/Scripts/Added.cs","Assets/Scripts/Removed.cs"]:
             self.assertEqual(rows[path]["state"],"BLOCKED",path)
         self.write(self.path,"new\n")
@@ -125,7 +125,34 @@ class GitSyncTests(unittest.TestCase):
         row=sync.outgoing(self.root,self.target,[self.path])["files"][0]
         self.assertEqual(row["state"],"READY")
         self.assertFalse(row["diff"]["truncated"])
-        self.assertIn("+line 149",row["diff"]["preview"])
+        self.assertIn("+line 149<LF>",row["diff"]["preview"])
+
+    def test_diff_preview_shows_line_ending_and_eof_changes(self):
+        cases=(
+            (b"line\n",b"line\r\n",("-line<LF>","+line<CRLF>")),
+            (b"line\n",b"line",("-line<LF>","+line<EOF>")),
+            (b"line",b"line\n",("-line<EOF>","+line<LF>")),
+        )
+        for old,new,expected in cases:
+            with self.subTest(old=old,new=new):
+                preview=sync.diff_preview(old,new,"Example.cs",full=True)["preview"]
+                self.assertTrue(all(line in preview for line in expected),preview)
+
+    def test_fetch_and_push_use_validated_remote_name(self):
+        with mock.patch.object(sync,"origin_urls") as validate, \
+                mock.patch.object(sync,"git") as git_command, \
+                mock.patch.object(sync,"main_head",return_value=self.target):
+            self.assertEqual(sync.fetch(self.root),self.target)
+            git_command.assert_called_once_with(
+                self.root,"fetch","--no-tags","origin",
+                "refs/heads/main:refs/remotes/origin/main"
+            )
+            git_command.reset_mock()
+            sync.push_branch(self.root,self.target,"pallisade-sync/test")
+            git_command.assert_called_once_with(
+                self.root,"push","origin",self.target+":refs/heads/pallisade-sync/test"
+            )
+            self.assertEqual(validate.call_count,2)
 
     def test_unexpected_push_destination_blocked(self):
         self.g("remote","set-url","--push","origin","https://example.invalid/other.git")
@@ -166,6 +193,20 @@ class GitSyncTests(unittest.TestCase):
             })
             self.assertEqual(sync.git(self.root,"rev-parse","--show-toplevel",env=env).stdout.decode().strip(),str(self.root))
 
+    def test_unreadable_process_executable_uses_comm_fallback(self):
+        with tempfile.TemporaryDirectory() as temp:
+            process=Path(temp)
+            comm=process/"comm"
+            with mock.patch.object(sync.os,"readlink",side_effect=PermissionError):
+                for name in ("Unity", "AssetImportWork"):
+                    comm.write_text(name+"\n",encoding="utf-8")
+                    self.assertTrue(sync.is_editor_process(process),name)
+                comm.write_text("python3\n",encoding="utf-8")
+                self.assertFalse(sync.is_editor_process(process))
+            with mock.patch.object(sync.os,"readlink",side_effect=PermissionError), \
+                    mock.patch.object(Path,"read_text",side_effect=FileNotFoundError):
+                self.assertFalse(sync.is_editor_process(process))
+
     def test_apply_rolls_back_when_final_verification_fails(self):
         ticket=self.plan([self.path])
         original=sync.existing
@@ -192,6 +233,65 @@ class GitSyncTests(unittest.TestCase):
         self.assertEqual((self.root/self.path).read_bytes(),b"old\n")
         backup_root=sync.gitdir(self.root)/"pallisade-sync"/"backups"
         self.assertFalse(list(backup_root.glob("*/receipt.json")))
+
+    def test_interrupted_rollback_keeps_journal_and_recovery_checks_hashes(self):
+        ticket=self.plan([self.path])
+        calls=0
+
+        def editor_appears_after_write():
+            nonlocal calls
+            calls+=1
+            if calls>=4:
+                raise sync.SyncError("Unity editor is active")
+
+        with mock.patch.object(sync,"require_no_editor",side_effect=editor_appears_after_write), self.assertRaisesRegex(sync.SyncError,"recovery journal retained"):
+            sync.apply(self.root,ticket)
+        self.assertEqual((self.root/self.path).read_bytes(),b"new\n")
+        pending=sync.gitdir(self.root)/"pallisade-sync"/"pending-recovery.json"
+        self.assertTrue(pending.is_file())
+        with self.assertRaisesRegex(sync.SyncError,"pending recovery"):
+            sync.outgoing(self.root,self.target,[self.path])
+        with self.assertRaisesRegex(sync.SyncError,"pending recovery"):
+            sync.apply(self.root,ticket)
+        self.write(self.path,"user edit\n")
+        with self.assertRaisesRegex(sync.SyncError,"differs from both verified hashes"):
+            sync.recover(self.root)
+        self.assertEqual((self.root/self.path).read_bytes(),b"user edit\n")
+        self.assertTrue(pending.is_file())
+        self.write(self.path,"new\n")
+        result=sync.recover(self.root)
+        self.assertEqual(result["status"],"RECOVERED")
+        self.assertEqual((self.root/self.path).read_bytes(),b"old\n")
+        self.assertFalse(pending.exists())
+
+    def test_receipt_cleanup_failure_does_not_prevent_rollback(self):
+        ticket=self.plan([self.path])
+        original_existing=sync.existing
+        original_unlink=Path.unlink
+        failed=False
+
+        def fail_after_write(path):
+            nonlocal failed
+            data=original_existing(path)
+            if not failed and path==(self.root/self.path) and data==b"new\n":
+                failed=True
+                raise OSError("simulated final verification failure")
+            return data
+
+        def fail_receipt_unlink(path,*args,**kwargs):
+            if path.name=="receipt.json":
+                raise OSError("simulated receipt cleanup failure")
+            return original_unlink(path,*args,**kwargs)
+
+        with mock.patch.object(sync,"existing",side_effect=fail_after_write), \
+                mock.patch.object(Path,"unlink",new=fail_receipt_unlink), \
+                self.assertRaisesRegex(sync.SyncError,"recovery journal retained"):
+            sync.apply(self.root,ticket)
+        self.assertEqual((self.root/self.path).read_bytes(),b"old\n")
+        pending=sync.gitdir(self.root)/"pallisade-sync"/"pending-recovery.json"
+        self.assertTrue(pending.is_file())
+        self.assertEqual(sync.recover(self.root)["status"],"RECOVERED")
+        self.assertFalse(pending.exists())
 
     def test_restored_source_is_blocked_across_multiple_receipts(self):
         sync.apply(self.root,self.plan([self.path]))
