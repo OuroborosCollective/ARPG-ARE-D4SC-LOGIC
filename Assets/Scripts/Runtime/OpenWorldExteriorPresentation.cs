@@ -156,8 +156,9 @@ namespace AreArpg.UnityClient
             var pose = canPresent ? Exterior.Capture(_game) : default;
             bool atGate = pose.HasWorldPose &&
                 (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
-            if (_gateBuildings != null && _gateBuildings.gameObject.activeSelf != atGate)
-                _gateBuildings.gameObject.SetActive(atGate);
+            bool showGateBuildings = atGate || (pose.HasWorldPose && pose.Location == Exterior.Space.BridgeTransit);
+            if (_gateBuildings != null && _gateBuildings.gameObject.activeSelf != showGateBuildings)
+                _gateBuildings.gameObject.SetActive(showGateBuildings);
             if (_pilgrimPaving != null && _pilgrimPaving.gameObject.activeSelf != atGate)
                 _pilgrimPaving.gameObject.SetActive(atGate);
             if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&

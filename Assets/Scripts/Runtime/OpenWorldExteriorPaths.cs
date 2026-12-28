@@ -335,9 +335,10 @@ namespace AreArpg.UnityClient
             var pose = exterior ? Exterior.Capture(_game) : default;
             bool atGate = pose.HasWorldPose &&
                 (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
+            bool showGateBuildings = atGate || (pose.HasWorldPose && pose.Location == Exterior.Space.BridgeTransit);
             SetPilgrimPavingVisible(atGate);
-            if (atGate) LoadGateBuildings();
-            if (_gateBuildings != null) _gateBuildings.gameObject.SetActive(atGate);
+            if (showGateBuildings) LoadGateBuildings();
+            if (_gateBuildings != null) _gateBuildings.gameObject.SetActive(showGateBuildings);
             if (atGate)
             {
                 RegisterVillageDetails(_gateTown, fixedBuilding: true);
