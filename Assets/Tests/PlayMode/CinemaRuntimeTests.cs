@@ -246,5 +246,41 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(glowing.All(m => m.GetFloat("_AshenFlash") == 0));
             Assert.LessOrEqual((float)end.GetValue(camera),Time.unscaledTime);
         }
+
+        [UnityTest]
+        public IEnumerator CinemaTiefscharrerKeepsMappedMetalAndFlash()
+        {
+            yield return null;
+            var prefab = Resources.Load<GameObject>("Equipment/Tiefscharrer/Tiefscharrer_World");
+            Assert.IsNotNull(prefab);
+            var original = Resources.Load<Material>("Equipment/Tiefscharrer/Tiefscharrer_Atlas");
+            Assert.IsNotNull(original);
+            var texture = original.GetTexture("_MetallicGlossMap");
+            Assert.IsNotNull(texture);
+            var actor = Object.Instantiate(prefab,Find("Wanderer").transform.position + Vector3.right,Quaternion.identity);
+            try
+            {
+                var picture = _runtime.GetComponent<CombatPicture>();
+                // The normal refresh owns nearby actors. Give it a complete refresh interval.
+                float until = Time.time + .6f;
+                Material coat = null;
+                do
+                {
+                    picture.Near(actor.transform);
+                    coat = actor.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials)
+                        .FirstOrDefault(m => m != null && m.HasProperty("_AshenFlash") &&
+                            m.GetTexture("_MetallicGlossMap") == texture);
+                    if (coat == null) yield return null;
+                } while (coat == null && Time.time < until);
+                Assert.IsNotNull(coat, "Tiefscharrer must keep its metal map on the moon graph");
+                Assert.AreEqual(1f,coat.GetFloat("_Metallic"),.001f,"Tiefscharrer metallic map is multiplied away");
+                picture.Flash(actor.transform,false);
+                Assert.Greater(coat.GetFloat("_AshenFlash"),.99f);
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.AreEqual(0f,coat.GetFloat("_AshenFlash"),.001f);
+                Debug.Log("CINEMA Tiefscharrer map and flash verified");
+            }
+            finally { Object.Destroy(actor); }
+        }
     }
 }

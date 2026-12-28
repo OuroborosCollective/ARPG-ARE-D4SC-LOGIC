@@ -21,7 +21,8 @@ namespace AreArpg.UnityClient
             bool reduced = _atmosphere != null && _atmosphere.ReducedEffects;
             var gear = _game.Progression.Equipment;
             bool attacking = _game.ActionKind == CombatActionKind.Strike || _game.ActionKind == CombatActionKind.HeavyStrike;
-            float lead = _resourceLand != null ? _resourceLand.StrikeTicksToContact :
+            float lead = _resourceLand != null ?
+                _resourceLand.StrikeTicksToContact - Mathf.Clamp01(_resourceAccumulator / TickSeconds) :
                 attacking ? _game.CurrentActionTiming.Startup + 1 - _game.ActionTick - alpha : float.MaxValue;
             // The public project has no licensed hand rig. Animate its actual starter blade on the same ticks.
             if (_weaponHost.parent == _hero && _heroMeleeAnimations.Length == 0)
@@ -436,6 +437,7 @@ namespace AreArpg.UnityClient
                             copy.SetFloat("_Metallic",steel ? .7f : leather ? .06f : .012f);
                             copy.SetFloat("_Smoothness",steel ? .69f : leather ? .38f : .19f);
                         }
+                        else copy.SetFloat("_Metallic",1f); // Lit samples the map directly, without its UI scalar.
                         if (!mat.IsKeywordEnabled("_EMISSION")) copy.SetColor("_EmissionColor",Color.black);
                         if (!mat.IsKeywordEnabled("_NORMALMAP")) copy.SetFloat("_BumpScale",0);
                         materials[i] = copy;

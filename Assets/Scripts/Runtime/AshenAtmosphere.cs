@@ -299,7 +299,13 @@ namespace AreArpg.UnityClient
             }
         }
 
-        private static Vector3 Position(ArenaSimulation game) { return new Vector3(game.PlayerXmm / 1000f, .4f + (game.InJourney?game.JourneyGeometry.HeightMm(game.PlayerXmm,game.PlayerZmm)/1000f:game.InForest?game.Progression.Woodland.Layout.HeightMm(game.PlayerXmm,game.PlayerZmm)/1000f:0), game.PlayerZmm / 1000f); }
+        private static Vector3 Position(ArenaSimulation game) => Position(game,game.PlayerXmm,game.PlayerZmm,.4f);
+        private static Vector3 Position(ArenaSimulation game, long x, long z, float offset)
+        {
+            float ground = game.InJourney ? game.JourneyGeometry.HeightMm(x,z) * .001f :
+                game.InForest ? game.Progression.Woodland.Layout.HeightMm(x,z) * .001f : 0f;
+            return new Vector3(x / 1000f,ground+offset,z / 1000f);
+        }
 
         public void Skill(SkillResult result, int slot, ArenaSimulation game)
         {
@@ -319,13 +325,7 @@ namespace AreArpg.UnityClient
         private void ContactSound(SkillResult result, ArenaSimulation game, WeaponDefinition weapon)
         {
             var target = FirstHit(result, game);
-            Vector3 point = Position(game);
-            if (target != null)
-            {
-                point.x = target.Xmm * .001f;
-                point.z = target.Zmm * .001f;
-                point.y += .5f;
-            }
+            Vector3 point = target == null ? Position(game) : Position(game,target.Xmm,target.Zmm,.9f);
             Effect(Take(ImpactSound(weapon, target), "impact"), point, .8f);
             // Preserve the atmosphere pool's pause/resume contract, with a small secondary accent.
             if (_sparks == null) return;
