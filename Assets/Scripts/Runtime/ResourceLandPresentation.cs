@@ -678,8 +678,13 @@ namespace AreArpg.UnityClient
             _pendingSkills.Clear();
             _pendingPickup = false;
             _pendingDodge = _pendingFlask = _pendingHeal = false;
-            ReleasePresentationTouches();
-            if (!OpenWorldPilotRuntimeEnabled || (resuming && !preserveLiveHubTouch)) _resourceTouch.Reset();
+            bool coldEntry = resuming && !preserveLiveHubTouch;
+            if (!OpenWorldPilotRuntimeEnabled || coldEntry)
+            {
+                ReleasePresentationTouches();
+                _resourceTouch.Reset();
+            }
+            else _meleeChain.Clear();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
             bool initializeGatherSeed = !resuming || !layout.HasGatherSeed;
@@ -702,7 +707,7 @@ namespace AreArpg.UnityClient
             }
             else ShowResourceLandHero();
             _hero.rotation = liveHubHeading ?? (OpenWorldPilotRuntimeEnabled && !resuming ? _resourceDepartureRotation : Quaternion.Euler(0, 90, 0));
-            if (_cameraRig != null) { _cameraRig.SetOccluders(null); if (!OpenWorldPilotRuntimeEnabled || resuming) _cameraRig.SnapToTarget(); }
+            if (_cameraRig != null) { _cameraRig.SetOccluders(null); if (!OpenWorldPilotRuntimeEnabled || coldEntry) _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
             _atmosphere?.SyncWildwoodRegion(layout.UnderMansionRoof);
             _resourceBusy = false;
@@ -988,6 +993,7 @@ namespace AreArpg.UnityClient
             }
             if (_resourceBusy)
             {
+                if (OpenWorldPilotRuntimeEnabled) return true;
                 var notice = new Rect((layout.Width - 340f) * .5f, (layout.Height - 54f) * .5f, 340f, 54f);
                 GUI.Box(notice, _resourceLand == null ? UiText.T("Der Weg nach Wildwood öffnet sich …") : UiText.T("Rückkehr nach Aschengrenze …"));
                 return true;

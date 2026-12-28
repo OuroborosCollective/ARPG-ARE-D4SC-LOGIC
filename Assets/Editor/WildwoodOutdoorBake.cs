@@ -51,7 +51,8 @@ namespace AreArpg.EditorTools
                         bounds.Add(name, box);
                     }
                     bounds[name] = Include(bounds[name], box);
-                    child.SetParent(group.transform, true);
+                    // The cell is instantiated beneath this original authored root. Preserve the child-local frame.
+                    child.SetParent(group.transform, false);
                 }
 
                 if (groups.Count == 0) throw new InvalidDataException("Wildwood has no terrain cells.");
