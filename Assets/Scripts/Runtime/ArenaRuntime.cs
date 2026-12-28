@@ -131,6 +131,39 @@ namespace AreArpg.UnityClient
             new GameObject("ARE_ARPG_Runtime").AddComponent<ArenaRuntime>();
         }
 
+        // One owner-authorised restart for the Android test update. The private
+        // pilot uses a different application identity and never owns these slots.
+        private static bool PrepareTestCheckpoints(string package, string version, string prefix)
+        {
+            if (package != "com.ouroboroscollective.areashencrypt" || version != "1.0.21") return true;
+#if UNITY_EDITOR
+            if (string.IsNullOrEmpty(prefix) || !prefix.StartsWith("QA_", StringComparison.Ordinal))
+                throw new InvalidOperationException("Isolated checkpoint keys required in the editor.");
+#endif
+            const string reset = "ARE_ARPG_test_reset_1_0_21";
+            string marker = prefix + reset;
+            if (PlayerPrefs.HasKey(marker)) return PlayerPrefs.GetInt(marker, 0) == 1;
+            try
+            {
+                string entry = prefix + "ARE_ARPG_entry_v1", arena = prefix + "ARE_ARPG_character_ac1";
+                string[] slots = { entry, entry + "_regional_v1", arena, arena + "_regional_v1" };
+                foreach (string slot in slots)
+                {
+                    PlayerPrefs.DeleteKey(slot);
+                    PlayerPrefs.DeleteKey(slot + "_backup");
+                }
+                foreach (string slot in slots)
+                    if (PlayerPrefs.HasKey(slot) || PlayerPrefs.HasKey(slot + "_backup")) return false;
+
+                // Commit the marker and deletions together, before loading or
+                // writing any new progress. A new install needs the marker too.
+                PlayerPrefs.SetInt(marker, 1);
+                PlayerPrefs.Save();
+                return PlayerPrefs.GetInt(marker, 0) == 1;
+            }
+            catch (PlayerPrefsException) { return false; }
+        }
+
         /// <summary>Load only an independently verified character save and install its real chapter projection.</summary>
         private void Awake()
         {
@@ -141,12 +174,17 @@ namespace AreArpg.UnityClient
             ApplyAndroidHints();
             try { _journeyMaps=LoadJourneyMaps(); }
             catch (Exception e) when(e is FormatException || e is ArgumentException) { Debug.LogError("Journey map validation failed: "+e.Message); }
-            CharacterProgression saved;
+            CharacterProgression saved = null;
+            bool checkpointsReady = true;
+#if UNITY_ANDROID && ASHEN_OPEN_WORLD_PALLISADE && !UNITY_EDITOR
+            if (string.IsNullOrEmpty(EditorTestSaveKey) && OpenWorldPilotRuntimeEnabled)
+                checkpointsReady = PrepareTestCheckpoints(Application.identifier, Application.version, "");
+#endif
             // An older player can continue its last compatible checkpoint without overwriting a regional visit.
             _regionalSaveSlot = PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1") || PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1_backup");
             bool hadSave = !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterSaveKey, "")) ||
                 !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterBackupKey, ""));
-            if (!TryLoadCharacter(out saved))
+            if (!checkpointsReady || !TryLoadCharacter(out saved))
             {
                 _storageFault = true;
                 SetCanonicalMessage("Character save is invalid. Back it up before recovery; gameplay locked.");
