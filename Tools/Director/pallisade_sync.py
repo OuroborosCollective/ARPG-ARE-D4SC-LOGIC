@@ -75,10 +75,15 @@ def checked_repo(root):
 def origin_urls(root):
     allowed=("https://github.com/"+ORIGIN,"https://github.com/"+ORIGIN+".git",
              "git@github.com:"+ORIGIN+".git","ssh://git@github.com/"+ORIGIN+".git")
+    raw_fetch=text(root,"config","--get-all","remote.origin.url").splitlines()
+    raw_push=git(root,"config","--get-all","remote.origin.pushurl",check=False)
+    if raw_push.returncode not in (0,1):raise SyncError("cannot read push configuration")
+    raw_push_urls=raw_push.stdout.decode("utf-8").strip().splitlines() if raw_push.returncode==0 else raw_fetch
     fetch_urls=text(root,"remote","get-url","--all","origin").splitlines()
     push_urls=text(root,"remote","get-url","--push","--all","origin").splitlines()
-    if not fetch_urls or not push_urls or any(url not in allowed for url in fetch_urls+push_urls):
-        raise SyncError("unexpected fetch or push origin; no writes performed")
+    if any(len(values)!=1 or values[0] not in allowed
+           for values in (raw_fetch,raw_push_urls,fetch_urls,push_urls)):
+        raise SyncError("unexpected or multiple fetch/push origins; no writes performed")
     return fetch_urls,push_urls
 
 def commit(root, rev):
@@ -157,27 +162,25 @@ def verify_meta(name, old, new):
         if len(a) != 1 or a != b:
             raise SyncError("Unity GUID cannot be changed automatically")
 
-def review_lines(data):
-    visible=[]
-    for line in data.decode("utf-8").splitlines(keepends=True):
-        if line.endswith("\r\n"):
-            visible.append(line[:-2] + "<CRLF>")
-        elif line.endswith("\n"):
-            visible.append(line[:-1] + "<LF>")
-        elif line.endswith("\r"):
-            visible.append(line[:-1] + "<CR>")
-        else:
-            visible.append(line + "<EOF>")
-    return visible
+LINE_TERMINATORS=(("\r\n","CRLF"),("\n","LF"),("\r","CR"),("\v","VT"),
+                  ("\f","FF"),("\x1c","FS"),("\x1d","GS"),("\x1e","RS"),
+                  ("\x85","NEL"),("\u2028","LS"),("\u2029","PS"))
+
+def review_line(line):
+    for suffix,label in LINE_TERMINATORS:
+        if line.endswith(suffix):
+            return line[:-len(suffix)]+"<"+label+">"
+    return line+"<EOF>"
 
 def diff_preview(old,new,name,full=False):
-    lines=list(difflib.unified_diff(review_lines(old),
-                                    review_lines(new),
-                                    fromfile="base/"+name,tofile="candidate/"+name,n=2))
+    raw=list(difflib.unified_diff(old.decode("utf-8").splitlines(keepends=True),
+                                 new.decode("utf-8").splitlines(keepends=True),
+                                 fromfile="base/"+name,tofile="candidate/"+name,n=2,lineterm=""))
+    lines=[line if i<2 or line.startswith("@@") else review_line(line) for i,line in enumerate(raw)]
     if full and (len(lines)>1200 or sum(len(x) for x in lines)>90000):
         raise SyncError("diff too large for full Editor review; use a manually reviewed PR")
-    return {"added":sum(x.startswith("+") and not x.startswith("+++") for x in lines),
-            "removed":sum(x.startswith("-") and not x.startswith("---") for x in lines),
+    return {"added":sum(x.startswith("+") for x in raw[2:]),
+            "removed":sum(x.startswith("-") for x in raw[2:]),
             "preview":lines if full else lines[:80],"truncated":False if full else len(lines)>80}
 
 def reject_private_content(data):
@@ -239,6 +242,8 @@ def verified_outgoing_base(root, upstream, name, old, local):
             if not row:continue
             if row.get("before")==digest(local) and row.get("target")!=digest(local):
                 return None # known pre-import content, not a new edit
+            if row.get("target")==digest(local) and row.get("target")!=digest(old):
+                return None # known imported content superseded by newer upstream bytes
             if row.get("target")==digest(old) and git_file(root,target,name)==old:
                 match=target
         except (SyncError,OSError,ValueError,KeyError,TypeError):
@@ -319,7 +324,7 @@ def is_editor_process(item):
             comm=(item/"comm").read_text(encoding="utf-8").strip()
         except (OSError,UnicodeError):
             return False
-        return comm=="Unity" or comm.startswith("AssetImportWork")
+        return comm in ("Unity","Unity Main Thre") or comm.startswith("AssetImportWork")
     except OSError:
         return False
     return "/Editor/Unity" in exe or "AssetImportWorker" in exe
@@ -401,7 +406,8 @@ def apply(root, ticket):
             if digest(old)!=row["before"]:raise SyncError("local file changed")
             dest=backup/name
             dest.parent.mkdir(parents=True,exist_ok=True)
-            dest.write_bytes(old)
+            with dest.open("xb") as stream:
+                stream.write(old);stream.flush();os.fsync(stream.fileno())
             if digest(dest.read_bytes())!=row["before"]:raise SyncError("backup verification failed")
         require_no_editor()
         journal_path=folder/"pending-recovery.json"
@@ -464,6 +470,8 @@ def apply(root, ticket):
                     if digest(existing(path))!=row["target"]:
                         raise SyncError("concurrent edit during rollback; inspect verified backup")
                     atomic(path,backup_data)
+                    if digest(existing(path))!=row["before"]:
+                        raise SyncError("rollback readback mismatch")
                 if cleanup_errors:
                     raise SyncError("receipt cleanup failed; recovery journal retained")
                 journal_path.unlink(missing_ok=True)
@@ -515,6 +523,8 @@ def recover(root):
             if digest(existing(path))!=row["target"]:
                 raise SyncError("concurrent edit during recovery; verified backup retained")
             atomic(path,data)
+            if digest(existing(path))!=row["before"]:
+                raise SyncError("recovery readback mismatch")
         receipt=backup/"receipt.json"
         cleanup=[receipt,*backup.glob(".receipt-*")]
         for item in cleanup:
@@ -527,41 +537,111 @@ def recover(root):
         journal_path.unlink()
         return {"status":"RECOVERED","backup":backup_id,"files":[row["path"] for row in rows]}
 
+def build_scoped_commit(root,fresh,title,folder):
+    """Build the explicitly reviewed commit with an independent, real Git index."""
+    ready=[row for row in fresh["files"] if row["state"]=="READY"]
+    if not ready:raise SyncError("no selected changes")
+    if any(row["state"] not in ("READY","CURRENT") for row in fresh["files"]):
+        raise SyncError("blocked publication plan")
+    if not 8<=len(title)<=120 or "\n" in title:raise SyncError("invalid PR title")
+    with tempfile.TemporaryDirectory(dir=folder) as temp:
+        env=clean_env({"GIT_INDEX_FILE":str(Path(temp)/"index")})
+        git(root,"read-tree",fresh["base"],env=env)
+        for row in ready:
+            name=row["path"];data=existing(safe_path(root,name))
+            if digest(data)!=row["local"]:raise SyncError("local file changed")
+            reject_private_content(data)
+            sha=git(root,"hash-object","-w","--stdin",data=data).stdout.decode().strip()
+            git(root,"update-index","--add","--cacheinfo",f"100644,{sha},{name}",env=env)
+        tree=text_with_env(root,env,"write-tree")
+        if outgoing(root,fresh["base"],fresh["paths"])!=fresh:raise SyncError("publication plan changed")
+        new=text(root,"commit-tree",tree,"-p",fresh["base"],"-m",title)
+    actual=changed_paths(root,fresh["base"],new)
+    if actual!={row["path"]:"M" for row in ready}:
+        raise SyncError("isolated commit changed unselected paths")
+    return new
+
+def publication_path(folder,ticket):
+    directory=folder/"publications"
+    directory.mkdir(mode=0o700,exist_ok=True)
+    if directory.is_symlink():raise SyncError("unsafe publication receipt directory")
+    key=digest(json.dumps(ticket,sort_keys=True,separators=(",",":")).encode())
+    path=directory/(key+".json")
+    if path.is_symlink():raise SyncError("unsafe publication receipt")
+    return path
+
+def durable_publication(path,value,first=False):
+    if first:
+        with path.open("x",encoding="utf-8") as stream:
+            json.dump(value,stream,indent=2);stream.flush();os.fsync(stream.fileno())
+        return
+    fd,temp=tempfile.mkstemp(prefix=".publication-",dir=path.parent)
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as stream:
+            json.dump(value,stream,indent=2);stream.flush();os.fsync(stream.fileno())
+        os.replace(temp,path)
+    finally:
+        if os.path.exists(temp):os.unlink(temp)
+
+def update_publication_receipt(path,value):
+    try:durable_publication(path,value)
+    except OSError:
+        # External effects may already be visible. Retain the identity in
+        # stdout and in the original durable pre-push record, never retry.
+        value["receipt_write_error"]="inspect original publication receipt; do not retry"
+
 def publish(root,ticket,title):
     # A user-confirmed, explicit allowlist only. No live index/HEAD/main mutation.
     with lock(root) as folder:
+        publication=publication_path(folder,ticket)
+        if publication.exists():
+            prior=json.loads(publication.read_text(encoding="utf-8"))
+            return {"status":"PLAN_ALREADY_ATTEMPTED","prior":prior,
+                    "action":"inspect the existing branch and PR; never retry an uncertain push"}
         fetch(root)
         fresh=outgoing(root,ticket["base"],ticket["paths"])
         if fresh!=ticket or any(row["state"] not in ("READY","CURRENT") for row in fresh["files"]):
             raise SyncError("stale or blocked publication plan")
-        ready=[row for row in fresh["files"] if row["state"]=="READY"]
-        if not ready:raise SyncError("no selected changes")
-        if not 8<=len(title)<=120 or "\n" in title:raise SyncError("invalid PR title")
-        with tempfile.TemporaryDirectory(dir=folder) as temp:
-            env=clean_env({"GIT_INDEX_FILE":str(Path(temp)/"index")})
-            git(root,"read-tree",fresh["base"],env=env)
-            for row in ready:
-                name=row["path"]
-                data=existing(safe_path(root,name))
-                if digest(data)!=row["local"]:raise SyncError("local file changed")
-                reject_private_content(data)
-                sha=git(root,"hash-object","-w","--stdin",data=data).stdout.decode().strip()
-                git(root,"update-index","--add","--cacheinfo",f"100644,{sha},{name}",env=env)
-            tree=text_with_env(root,env,"write-tree")
-            if outgoing(root,ticket["base"],ticket["paths"])!=fresh:raise SyncError("publication plan changed")
-            new=text(root,"commit-tree",tree,"-p",fresh["base"],"-m",title)
+        new=build_scoped_commit(root,fresh,title,folder)
         branch="pallisade-sync/"+uuid.uuid4().hex[:16]
-        push_branch(root,new,branch)
-        # A failed PR creation must not push again. The existing remote ref is recorded.
+        origin_urls(root)
+        ref="refs/heads/"+branch
+        receipt={"status":"PUSH_PENDING","commit":new,"branch":branch,"base":fresh["base"]}
+        durable_publication(publication,receipt,first=True)
         try:
-            gh=shutil.which("gh") or str(Path.home()/".local/bin/gh")
-            done=command([gh,"pr","create","--repo",ORIGIN,"--base","main","--head",branch,
-                          "--draft","--title",title,"--body",
-                          "Explicit Pallisade synchronization source selection. CI, reviews and native evidence pending."],root)
-            return {"status":"DRAFT_PR_REQUESTED","commit":new,"branch":branch,
-                    "pr":done.stdout.decode("utf-8").strip()}
+            push_branch(root,new,branch)
         except (SyncError,OSError,subprocess.TimeoutExpired):
-            return {"status":"BRANCH_PUSHED_PR_UNCONFIRMED","commit":new,"branch":branch}
+            pass # A timeout/failure can still have created the branch. Read it back.
+        try:
+            observed=text(root,"ls-remote","--heads","origin",ref).splitlines()
+            confirmed=observed==[new+"\t"+ref]
+        except (SyncError,OSError,subprocess.TimeoutExpired):
+            confirmed=False
+        if not confirmed:
+            receipt["status"]="PUSH_UNCONFIRMED"
+            update_publication_receipt(publication,receipt)
+            return receipt
+        receipt["status"]="BRANCH_PUSHED_PR_UNCONFIRMED"
+        update_publication_receipt(publication,receipt)
+        # A failed PR creation must not push again. The verified branch is already recorded.
+        gh=shutil.which("gh") or str(Path.home()/".local/bin/gh")
+        try:
+            command([gh,"pr","create","--repo",ORIGIN,"--base","main","--head",branch,
+                     "--draft","--title",title,"--body",
+                     "Explicit Pallisade synchronization source selection. CI, reviews and native evidence pending."],root)
+        except (SyncError,OSError,subprocess.TimeoutExpired):
+            pass
+        try:
+            view=command([gh,"pr","view",branch,"--repo",ORIGIN,"--json","url,headRefOid,baseRefName,isDraft"],root)
+            observed=json.loads(view.stdout)
+            if (observed.get("headRefOid")==new and observed.get("baseRefName")=="main"
+                    and observed.get("isDraft") is True
+                    and str(observed.get("url","")).startswith("https://github.com/"+ORIGIN+"/pull/")):
+                receipt.update(status="DRAFT_PR_VERIFIED",pr=observed["url"])
+                update_publication_receipt(publication,receipt)
+        except (SyncError,OSError,ValueError,subprocess.TimeoutExpired):
+            pass
+        return receipt
 
 def text_with_env(root,env,*args):
     return git(root,*args,env=env).stdout.decode("utf-8").strip()
@@ -590,6 +670,10 @@ def main():
     args=parser.parse_args()
     try:
         root=checked_repo(args.repo)
+        if args.result and (args.result.exists() or args.result.is_symlink()):
+            raise SyncError("result path already exists; choose an unused path before acting")
+        if args.result:
+            args.result.parent.mkdir(parents=True,exist_ok=True)
         if args.action=="recover":
             value=recover(root)
         elif args.action=="analyze":
@@ -616,13 +700,19 @@ def main():
             args.out.parent.mkdir(parents=True,exist_ok=True)
             with args.out.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
         if args.result:
-            args.result.parent.mkdir(parents=True,exist_ok=True)
-            with args.result.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
+            try:
+                with args.result.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
+            except OSError:
+                # The operation may already have completed. Return its actual
+                # result and identifiers instead of falsely reporting BLOCKED.
+                value["result_write_error"]="result file unavailable; inspect operation readback"
         print(json.dumps(value,indent=2))
     except (SyncError,ValueError,KeyError,OSError,subprocess.TimeoutExpired) as exc:
         message="SYNC BLOCKED: "+(str(exc) if isinstance(exc,SyncError) else type(exc).__name__)
         if args.result and not args.result.exists():
-            with args.result.open("x",encoding="utf-8") as f:json.dump({"status":"BLOCKED","reason":message},f)
+            try:
+                with args.result.open("x",encoding="utf-8") as f:json.dump({"status":"BLOCKED","reason":message},f)
+            except OSError:pass
         print(message,file=sys.stderr)
         return 2
     return 0

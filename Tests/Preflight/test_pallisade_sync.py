@@ -349,6 +349,70 @@ class GitSyncTests(unittest.TestCase):
         with sync.lock(self.root):
             pass
 
+    def test_scoped_commit_does_not_stage_other_local_changes(self):
+        self.g("checkout","-q","--detach",self.target)
+        other="Assets/Scripts/Added.cs"
+        self.write(self.path,"new plus selected edit\n")
+        self.write(other,"unselected local edit\n")
+        original_index=self.g("write-tree")
+        original_head=self.g("rev-parse","HEAD")
+        ticket=sync.outgoing(self.root,self.target,[self.path])
+        with sync.lock(self.root) as folder:
+            new=sync.build_scoped_commit(self.root,ticket,"Reviewed fixture commit",folder)
+        self.assertEqual(self.g("rev-parse",new+"^"),self.target)
+        self.assertEqual(self.g("diff","--name-only",self.target,new),self.path)
+        self.assertEqual(self.g("show",new+":"+self.path),"new plus selected edit")
+        self.assertEqual(self.g("show",new+":"+other),"new")
+        self.assertEqual(self.g("rev-parse","HEAD"),original_head)
+        self.assertEqual(self.g("write-tree"),original_index)
+        self.assertEqual((self.root/other).read_text(),"unselected local edit\n")
+
+    def test_publication_receipt_blocks_repeat_without_remote(self):
+        self.g("checkout","-q","--detach",self.target)
+        self.write(self.path,"new plus selected edit\n")
+        ticket=sync.outgoing(self.root,self.target,[self.path])
+        with sync.lock(self.root) as folder:
+            receipt=sync.publication_path(folder,ticket)
+            sync.durable_publication(receipt,{"status":"PUSH_PENDING","branch":"fixture"},first=True)
+        replay=sync.publish(self.root,ticket,"Reviewed fixture commit")
+        self.assertEqual(replay["status"],"PLAN_ALREADY_ATTEMPTED")
+        self.assertEqual(replay["prior"]["branch"],"fixture")
+
+    def test_unicode_separators_are_visible_in_actual_diff(self):
+        diff=sync.diff_preview("a\u2028b".encode(),b"a\nb",self.path,full=True)
+        self.assertIn("-a<LS>",diff["preview"])
+        self.assertIn("+a<LF>",diff["preview"])
+
+    def test_superseded_verified_import_cannot_override_upstream_revert(self):
+        sync.apply(self.root,self.plan([self.path]))
+        # Real upstream revert: the new commit has B as parent, A's exact tree.
+        reverted=self.g("commit-tree",self.g("rev-parse",self.base+"^{tree}"),"-p",self.target,"-m","upstream revert")
+        self.g("update-ref","refs/remotes/origin/main",reverted)
+        self.assertEqual(self.g("rev-parse","HEAD"),self.base)
+        self.assertEqual(sync.outgoing(self.root,reverted,[self.path])["files"][0]["state"],"BLOCKED")
+        self.write(self.path,"old plus genuine new edit\n")
+        self.assertEqual(sync.outgoing(self.root,reverted,[self.path])["files"][0]["state"],"READY")
+
+    def test_existing_result_path_is_rejected_before_publication(self):
+        result=self.root/"existing-result.json"
+        result.write_text("existing",encoding="utf-8")
+        plan=self.root/"plan.json"
+        plan.write_text(json.dumps({"repo":str(self.root),"operation":"outgoing"}),encoding="utf-8")
+        run=subprocess.run([sys.executable,str(Path(sync.__file__)),"--repo",str(self.root),
+                            "--result",str(result),"publish-pr","--plan",str(plan),
+                            "--title","Reviewed fixture commit"],env=self.git_environment(),capture_output=True,text=True)
+        self.assertEqual(run.returncode,2)
+        self.assertIn("result path already exists",run.stderr)
+        self.assertEqual(result.read_text(),"existing")
+
+    def test_alias_or_rewritten_remote_rejected(self):
+        self.g("remote","set-url","origin","fixture-alias")
+        self.g("config","url.https://github.com/"+sync.ORIGIN+".insteadOf","fixture-alias")
+        with self.assertRaises(sync.SyncError):sync.checked_repo(self.root)
+        self.g("remote","set-url","origin","https://github.com/"+sync.ORIGIN)
+        self.g("config","url.file:///tmp/unapproved-git-fixture.insteadOf","https://github.com/"+sync.ORIGIN)
+        with self.assertRaises(sync.SyncError):sync.checked_repo(self.root)
+
     def test_symlink_refused(self):
         (self.root/self.path).unlink()
         (self.root/self.path).symlink_to(self.root/"Packages/manifest.json")
