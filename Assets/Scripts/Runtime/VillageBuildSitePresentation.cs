@@ -70,6 +70,9 @@ namespace AreArpg.UnityClient
             {
                 foreach (Transform part in _chapterScenery)
                     if (part != null && part.name == AschengrenzeArt.BackdropLabel) CollectWalkSurfaces(part);
+                // The persistent gate town is outside _chapterScenery and must be included after
+                // hiding an unfinished house; otherwise its visible paving loses its height.
+                CollectWalkSurfaces(_gateTown, clear: false);
                 RefreshCameraOccluders();
             }
             foreach (VillagePlace place in lots) _siteViews.Add(BuildSite(place));

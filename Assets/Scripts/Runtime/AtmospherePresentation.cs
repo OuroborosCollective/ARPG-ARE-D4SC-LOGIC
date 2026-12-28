@@ -19,8 +19,8 @@ namespace AreArpg.UnityClient
         private void RebuildAtmosphere()
         {
             if (_atmosphere == null) return;
-            CourtBellVisual bell = null;
-            if (_game.InCourt)
+            CourtBellVisual bell = _game.InCourt && _gateBell != null && _gateBell.isActiveAndEnabled ? _gateBell : null;
+            if (_game.InCourt && bell == null)
                 foreach (Transform root in _chapterScenery)
                 {
                     if (root == null) continue;
