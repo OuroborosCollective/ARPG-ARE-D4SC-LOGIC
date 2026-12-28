@@ -4468,4 +4468,4 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 
 - 2026-12-27 [Boneforged] Sechs Waffen können auf den ersten beiden prozeduralen Krypta-Ebenen fallen. Der bisherige Wurf entscheidet weiter über Menge und Seltenheit. Auf Pallisade bestanden 37.309 Core-Prüfungen und zwei gezielte PlayMode-Tests. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#boneforged-20261227).
 
-- 2026-12-28 · Vergleich vor Unity 6.7. Der Entwurf für durchgehende Hof- und Dorfgebäude kompiliert mit 6000.6.8f1. Der ältere Grafiklauf lädt beim Außenübergang erneut eine Szene. Im Vergleichsstand 02795144 ist außerdem die Metadatenprüfung rot. [Prüfstand und offene Geräteabnahme](docs/evidence/quality-sky-20261116/logbook-handoff.md#vergleich-vor-unity-67).
+- 2026-12-28 [#878] Die Starttests binden vor Awake einen eigenen Prüfslot und entladen ihre Szene vor dem Aufräumen. Vorher blieb ein regulärer Charaktereintrag im getrennten Testprofil. Danach bestanden alle vier Tests ohne verbleibenden Charaktereintrag. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#starttests-im-eigenen-speicherplatz).
