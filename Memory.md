@@ -4454,6 +4454,8 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 
 - 2026-12-27 [#878 · Oberer Klippenweg] Drei PlayMode-Fälle sichern den Aufstieg mit Brief, den Abstieg nach Torschluss und die Sperre ohne Brief. Die frühere Dorfvorlage kann den Aufstieg seit der Queständerung nicht mehr auslösen. In Unity bestanden alle drei Fälle mit gehaltener Eingabe und erneut gelesenem Spielstand. [Nachweis und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#klippenbrief-878-20261227).
 
+- 2026-12-28 [#339 · Build-Prüfung] Die optionale Prüfung `--unity-run` erkennt einen gescheiterten Unity-Build trotz Exit 0. Bei zwei Durchläufen mit vier archivierten Vorgängen wurde jeweils nur der fehlgeschlagene Versuch abgewiesen. [Belege und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#batchlauf-339-20261228).
+
 - 2026-12-28 [#878 · Rückweg aus Immergrün] Der Vorlagenspeicher hält verlassene Stadtfelder nicht mehr fest. Bei gleicher Kamerapose am Tor blieben nach dem Entladen im Test null statt acht Vorlagen gebunden. Direkt nach der Rückkehr blieb der gemessene Texturspeicher gleich. [Unity-Vergleich](docs/evidence/quality-sky-20261116/logbook-handoff.md#stadtfelder-878-20261228).
 
 - 2026-12-27 [#881 · Leistungsdiagnose] Der Neuro-Wächter formatiert nur auffällige Werte und verwendet gleichbleibende Meldungen erneut. In Unity verursachten 1.200 unauffällige Beobachtungspaare zuvor 8.400 zusätzliche Zuweisungen, danach keine. Vier PlayMode-Fälle und 37.776 Core-Prüfungen bestanden. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#watcher-881-20261227).
