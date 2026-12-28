@@ -100,7 +100,7 @@ def fetch(root):
     # No pull, merge, checkout, force update or working-tree mutation.
     origin_urls(root)
     # The remote name applies its URL rewrite once; passing an expanded URL would rewrite it again.
-    git(root, "fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
+    git(root, "fetch", "--no-tags", "--refmap=", "origin", "refs/heads/main:refs/remotes/origin/main")
     return main_head(root)
 
 def push_branch(root, commit_sha, branch):
@@ -291,7 +291,8 @@ def lock(root, allow_pending_recovery=False):
     folder=gitdir(root)/"pallisade-sync"
     folder.mkdir(mode=0o700,exist_ok=True)
     file=folder/"busy.lock"
-    if folder.is_symlink() or file.is_symlink():
+    backups=folder/"backups"
+    if folder.is_symlink() or file.is_symlink() or backups.is_symlink():
         raise SyncError("unsafe synchronization lock path")
     fd=os.open(file,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     try:
@@ -561,10 +562,20 @@ def build_scoped_commit(root,fresh,title,folder):
         raise SyncError("isolated commit changed unselected paths")
     return new
 
+def fsync_directory(path):
+    directory_fd=os.open(path,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
+    try:
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
+
 def publication_path(folder,ticket):
     directory=folder/"publications"
+    existed=directory.exists()
     directory.mkdir(mode=0o700,exist_ok=True)
     if directory.is_symlink():raise SyncError("unsafe publication receipt directory")
+    if not existed:
+        fsync_directory(directory.parent)
     key=digest(json.dumps(ticket,sort_keys=True,separators=(",",":")).encode())
     path=directory/(key+".json")
     if path.is_symlink():raise SyncError("unsafe publication receipt")
@@ -574,12 +585,14 @@ def durable_publication(path,value,first=False):
     if first:
         with path.open("x",encoding="utf-8") as stream:
             json.dump(value,stream,indent=2);stream.flush();os.fsync(stream.fileno())
+        fsync_directory(path.parent)
         return
     fd,temp=tempfile.mkstemp(prefix=".publication-",dir=path.parent)
     try:
         with os.fdopen(fd,"w",encoding="utf-8") as stream:
             json.dump(value,stream,indent=2);stream.flush();os.fsync(stream.fileno())
         os.replace(temp,path)
+        fsync_directory(path.parent)
     finally:
         if os.path.exists(temp):os.unlink(temp)
 
@@ -699,14 +712,19 @@ def main():
             # Plan is kept outside Assets by the Editor window; never overwrite another receipt.
             args.out.parent.mkdir(parents=True,exist_ok=True)
             with args.out.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
+        result_write_failed=False
         if args.result:
             try:
                 with args.result.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
             except OSError:
-                # The operation may already have completed. Return its actual
-                # result and identifiers instead of falsely reporting BLOCKED.
+                # The operation may already have completed. Preserve its actual
+                # identifiers on stdout, but fail explicitly so the Editor does not
+                # treat a missing result file as a successful handoff.
                 value["result_write_error"]="result file unavailable; inspect operation readback"
+                result_write_failed=True
         print(json.dumps(value,indent=2))
+        if result_write_failed:
+            return 3
     except (SyncError,ValueError,KeyError,OSError,subprocess.TimeoutExpired) as exc:
         message="SYNC BLOCKED: "+(str(exc) if isinstance(exc,SyncError) else type(exc).__name__)
         if args.result and not args.result.exists():

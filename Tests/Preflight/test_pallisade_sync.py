@@ -144,7 +144,7 @@ class GitSyncTests(unittest.TestCase):
                 mock.patch.object(sync,"main_head",return_value=self.target):
             self.assertEqual(sync.fetch(self.root),self.target)
             git_command.assert_called_once_with(
-                self.root,"fetch","--no-tags","origin",
+                self.root,"fetch","--no-tags","--refmap=","origin",
                 "refs/heads/main:refs/remotes/origin/main"
             )
             git_command.reset_mock()
@@ -228,8 +228,25 @@ class GitSyncTests(unittest.TestCase):
 
     def test_apply_rolls_back_when_receipt_creation_fails(self):
         ticket=self.plan([self.path])
-        with mock.patch.object(sync.json,"dump",side_effect=OSError("simulated receipt failure")), self.assertRaisesRegex(OSError,"receipt failure"):
+        original_dump=sync.json.dump
+        writes=[]
+        original_atomic=sync.atomic
+
+        def fail_only_applied_receipt(value, stream, *args, **kwargs):
+            if isinstance(value, dict) and value.get("status")=="APPLIED":
+                raise OSError("simulated receipt failure")
+            return original_dump(value, stream, *args, **kwargs)
+
+        def record_atomic(path, data):
+            writes.append(data)
+            return original_atomic(path, data)
+
+        with mock.patch.object(sync.json,"dump",side_effect=fail_only_applied_receipt), \
+                mock.patch.object(sync,"atomic",side_effect=record_atomic), \
+                self.assertRaisesRegex(OSError,"receipt failure"):
             sync.apply(self.root,ticket)
+        self.assertIn(b"new\n", writes, "the imported bytes must be written before receipt creation")
+        self.assertIn(b"old\n", writes, "receipt failure must roll back the imported bytes")
         self.assertEqual((self.root/self.path).read_bytes(),b"old\n")
         backup_root=sync.gitdir(self.root)/"pallisade-sync"/"backups"
         self.assertFalse(list(backup_root.glob("*/receipt.json")))
@@ -417,6 +434,17 @@ class GitSyncTests(unittest.TestCase):
         (self.root/self.path).unlink()
         (self.root/self.path).symlink_to(self.root/"Packages/manifest.json")
         self.assertEqual(self.plan([self.path])["files"][0]["state"],"BLOCKED")
+
+    def test_apply_rejects_symlinked_backup_root_before_writing(self):
+        ticket=self.plan([self.path])
+        sync_folder=sync.gitdir(self.root)/"pallisade-sync"
+        sync_folder.mkdir(parents=True,exist_ok=True)
+        backup_target=Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: backup_target.rmdir())
+        (sync_folder/"backups").symlink_to(backup_target,target_is_directory=True)
+        with self.assertRaisesRegex(sync.SyncError,"unsafe synchronization lock path"):
+            sync.apply(self.root,ticket)
+        self.assertEqual((self.root/self.path).read_bytes(),b"old\n")
 
     def test_unmerged_target_refused(self):
         self.g("update-ref","refs/remotes/origin/main",self.base)
