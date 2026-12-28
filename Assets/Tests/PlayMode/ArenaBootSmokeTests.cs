@@ -146,6 +146,17 @@ namespace AreArpg.PlayMode.Tests
             string root = (string)typeof(ArenaRuntime).GetField("EditorTestSaveKey", Hidden).GetValue(runtime);
             Assert.IsTrue(root != null && root.StartsWith("QA_ARE_ArenaBoot_", System.StringComparison.Ordinal),
                 "A smoke test must never open the regular or private player's slot");
+            // Check both existing and absent player slots. A regression must never
+            // print a player's save data in the assertion or the test report.
+            var players = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (string profile in new[] { "ARE_ARPG_", "ARE_OPENWORLD_PILOT_" })
+            foreach (string character in new[] { "character_ac1", "entry_v1" })
+            foreach (string suffix in new[] { "", "_backup", "_regional_v1", "_regional_v1_backup" })
+            {
+                string name = profile + character + suffix;
+                players.Add(name, PlayerPrefs.HasKey(name) ? PlayerPrefs.GetString(name) : null);
+            }
+
             var quit = typeof(ArenaRuntime).GetMethod("OnApplicationQuit", Hidden);
             Assert.IsNotNull(quit);
             quit.Invoke(runtime, null);
@@ -158,6 +169,13 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(checkpoint == PlayerPrefs.GetString(key + "_backup", ""),
                 "The second real write must rotate the verified smoke checkpoint into its own backup");
             Assert.IsFalse((bool)typeof(ArenaRuntime).GetField("_storageFault", Hidden).GetValue(runtime));
+            foreach (var original in players)
+            {
+                Assert.AreEqual(original.Value != null, PlayerPrefs.HasKey(original.Key), original.Key);
+                if (original.Value != null)
+                    Assert.IsTrue(string.Equals(original.Value, PlayerPrefs.GetString(original.Key),
+                        System.StringComparison.Ordinal), "Quit changed " + original.Key);
+            }
         }
 
     }
