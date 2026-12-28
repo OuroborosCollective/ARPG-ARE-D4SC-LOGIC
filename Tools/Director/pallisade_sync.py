@@ -106,7 +106,7 @@ def fetch(root):
 def push_branch(root, commit_sha, branch):
     origin_urls(root)
     # Keep the validated remote name so Git does not apply insteadOf rules a second time.
-    git(root, "push", "origin", commit_sha + ":refs/heads/" + branch)
+    git(root, "push", "--no-follow-tags", "origin", commit_sha + ":refs/heads/" + branch)
 
 def safe_path(root, name):
     rel = PurePosixPath(name)
@@ -290,6 +290,9 @@ def gitdir(root):
 def lock(root, allow_pending_recovery=False):
     folder=gitdir(root)/"pallisade-sync"
     folder.mkdir(mode=0o700,exist_ok=True)
+    if folder.is_symlink():
+        raise SyncError("unsafe synchronization lock path")
+    fsync_directory(folder.parent)
     file=folder/"busy.lock"
     backups=folder/"backups"
     if folder.is_symlink() or file.is_symlink() or backups.is_symlink():
@@ -348,11 +351,7 @@ def write_json_atomic(path,value):
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(tmp,path)
-        directory_fd=os.open(path.parent,os.O_RDONLY|getattr(os,"O_DIRECTORY",0))
-        try:
-            os.fsync(directory_fd)
-        finally:
-            os.close(directory_fd)
+        fsync_directory(path.parent)
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
@@ -386,6 +385,7 @@ def atomic(path,data):
             os.fsync(stream.fileno())
         shutil.copymode(path,tmp)
         os.replace(tmp,path)
+        fsync_directory(path.parent)
     finally:
         if os.path.exists(tmp):os.unlink(tmp)
 
@@ -410,6 +410,12 @@ def apply(root, ticket):
             with dest.open("xb") as stream:
                 stream.write(old);stream.flush();os.fsync(stream.fileno())
             if digest(dest.read_bytes())!=row["before"]:raise SyncError("backup verification failed")
+            parent=dest.parent
+            while parent!=backup:
+                fsync_directory(parent)
+                parent=parent.parent
+        for parent in (backup,backup.parent,folder):
+            fsync_directory(parent)
         require_no_editor()
         journal_path=folder/"pending-recovery.json"
         journal={"schema":1,"backup":backup.name,"files":[
@@ -419,6 +425,7 @@ def apply(root, ticket):
         write_json_atomic(journal_path,journal)
         receipt_path=backup/"receipt.json"
         tmp_receipt=None
+        journal_unlinked=False
         try:
             for row in ready:
                 require_no_editor()
@@ -442,9 +449,16 @@ def apply(root, ticket):
                 os.fsync(stream.fileno())
             os.replace(tmp_receipt,receipt_path)
             tmp_receipt=None
+            fsync_directory(backup)
             journal_path.unlink()
+            journal_unlinked=True
+            fsync_directory(folder)
             return receipt
-        except BaseException:
+        except BaseException as apply_error:
+            if journal_unlinked:
+                # A completed receipt and imported bytes are already durable.
+                # Never roll them back after the only recovery journal was removed.
+                raise SyncError("apply completed but journal cleanup durability uncertain; inspect receipt before retrying") from apply_error
             cleanup_errors=[]
             if tmp_receipt:
                 try:
@@ -453,6 +467,7 @@ def apply(root, ticket):
                     cleanup_errors.append(cleanup_error)
             try:
                 receipt_path.unlink(missing_ok=True)
+                fsync_directory(backup)
             except OSError as cleanup_error:
                 cleanup_errors.append(cleanup_error)
             try:
@@ -476,6 +491,7 @@ def apply(root, ticket):
                 if cleanup_errors:
                     raise SyncError("receipt cleanup failed; recovery journal retained")
                 journal_path.unlink(missing_ok=True)
+                fsync_directory(folder)
             except BaseException as recovery_error:
                 raise SyncError(
                     "apply failed; verified backup and recovery journal retained; close Unity and run recover"
@@ -535,7 +551,9 @@ def recover(root):
                 item.unlink(missing_ok=True)
             except OSError as cleanup_error:
                 raise SyncError("receipt cleanup failed; recovery journal retained") from cleanup_error
+        fsync_directory(backup)
         journal_path.unlink()
+        fsync_directory(folder)
         return {"status":"RECOVERED","backup":backup_id,"files":[row["path"] for row in rows]}
 
 def build_scoped_commit(root,fresh,title,folder):
@@ -659,6 +677,18 @@ def publish(root,ticket,title):
 def text_with_env(root,env,*args):
     return git(root,*args,env=env).stdout.decode("utf-8").strip()
 
+def write_result(path,value):
+    fd,tmp=tempfile.mkstemp(prefix=".result-",dir=path.parent)
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as stream:
+            json.dump(value,stream,indent=2)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(tmp,path)
+        fsync_directory(path.parent)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo",required=True,type=Path)
@@ -715,7 +745,7 @@ def main():
         result_write_failed=False
         if args.result:
             try:
-                with args.result.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
+                write_result(args.result,value)
             except OSError:
                 # The operation may already have completed. Preserve its actual
                 # identifiers on stdout, but fail explicitly so the Editor does not
@@ -729,7 +759,7 @@ def main():
         message="SYNC BLOCKED: "+(str(exc) if isinstance(exc,SyncError) else type(exc).__name__)
         if args.result and not args.result.exists():
             try:
-                with args.result.open("x",encoding="utf-8") as f:json.dump({"status":"BLOCKED","reason":message},f)
+                write_result(args.result,{"status":"BLOCKED","reason":message})
             except OSError:pass
         print(message,file=sys.stderr)
         return 2

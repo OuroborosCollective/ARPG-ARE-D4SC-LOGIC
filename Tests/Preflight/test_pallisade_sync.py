@@ -89,6 +89,64 @@ class GitSyncTests(unittest.TestCase):
         self.assertEqual(self.g("rev-parse","HEAD"),original_head)
         self.assertEqual(self.g("write-tree"),original_index)
 
+    def test_apply_syncs_backups_sources_receipt_and_journal_in_order(self):
+        ticket=self.plan([self.path])
+        events=[]
+        actual_sync=sync.fsync_directory
+
+        def record(path):
+            path=Path(path)
+            events.append(("sync",path))
+            actual_sync(path)
+
+        original_replace=sync.os.replace
+        def replace(src,dest):
+            events.append(("replace",Path(dest)))
+            return original_replace(src,dest)
+
+        original_unlink=Path.unlink
+        def unlink(path,*args,**kwargs):
+            events.append(("unlink",path))
+            return original_unlink(path,*args,**kwargs)
+
+        with mock.patch.object(sync,"fsync_directory",side_effect=record), \
+                mock.patch.object(sync.os,"replace",side_effect=replace), \
+                mock.patch.object(Path,"unlink",new=unlink):
+            receipt=sync.apply(self.root,ticket)
+        folder=sync.gitdir(self.root)/"pallisade-sync"
+        backup=Path(receipt["backup"])
+        source=self.root/self.path
+        journal=folder/"pending-recovery.json"
+        journal_publish=events.index(("replace",journal))
+        for parent in [(backup/self.path).parent,backup/"Assets",backup,backup.parent,folder,folder.parent]:
+            self.assertIn(("sync",parent),events[:journal_publish],str(parent))
+        self.assertLess(events.index(("replace",source)),events.index(("sync",source.parent)))
+        receipt_index=events.index(("replace",backup/"receipt.json"))
+        journal_unlink=events.index(("unlink",journal))
+        self.assertIn(("sync",backup),events[receipt_index+1:journal_unlink])
+        self.assertIn(("sync",folder),events[journal_unlink+1:])
+
+    def test_apply_reports_uncertain_final_directory_sync_without_rollback(self):
+        folder=sync.gitdir(self.root)/"pallisade-sync"
+        pending=folder/"pending-recovery.json"
+        actual_sync=sync.fsync_directory
+        journal_seen=False
+
+        def fail_final(path):
+            nonlocal journal_seen
+            if pending.exists():
+                journal_seen=True
+            if Path(path)==folder and journal_seen and not pending.exists():
+                raise OSError("simulated journal directory sync failure")
+            return actual_sync(path)
+
+        with mock.patch.object(sync,"fsync_directory",side_effect=fail_final), \
+                self.assertRaisesRegex(sync.SyncError,"durability uncertain"):
+            sync.apply(self.root,self.plan([self.path]))
+        self.assertEqual((self.root/self.path).read_bytes(),b"new\n")
+        receipts=list((folder/"backups").glob("*/receipt.json"))
+        self.assertEqual(len(receipts),1)
+
     def test_apply_stale_and_protected_fail_closed(self):
         ticket=self.plan([self.path])
         self.write(self.path,"local\n")
@@ -150,7 +208,7 @@ class GitSyncTests(unittest.TestCase):
             git_command.reset_mock()
             sync.push_branch(self.root,self.target,"pallisade-sync/test")
             git_command.assert_called_once_with(
-                self.root,"push","origin",self.target+":refs/heads/pallisade-sync/test"
+                self.root,"push","--no-follow-tags","origin",self.target+":refs/heads/pallisade-sync/test"
             )
             self.assertEqual(validate.call_count,2)
 
@@ -409,6 +467,22 @@ class GitSyncTests(unittest.TestCase):
         self.assertEqual(sync.outgoing(self.root,reverted,[self.path])["files"][0]["state"],"BLOCKED")
         self.write(self.path,"old plus genuine new edit\n")
         self.assertEqual(sync.outgoing(self.root,reverted,[self.path])["files"][0]["state"],"READY")
+
+    def test_result_handoff_is_complete_and_exclusive(self):
+        result=self.root/"result.json"
+        def partial_write(value,stream,*args,**kwargs):
+            stream.write('{"status":')
+            raise OSError("simulated partial write")
+        with mock.patch.object(sync.json,"dump",side_effect=partial_write), \
+                self.assertRaisesRegex(OSError,"partial write"):
+            sync.write_result(result,{"status":"APPLIED"})
+        self.assertFalse(result.exists())
+        self.assertFalse(list(self.root.glob(".result-*")))
+        sync.write_result(result,{"status":"APPLIED"})
+        self.assertEqual(json.loads(result.read_text()),{"status":"APPLIED"})
+        with self.assertRaises(FileExistsError):
+            sync.write_result(result,{"status":"BLOCKED"})
+        self.assertEqual(json.loads(result.read_text()),{"status":"APPLIED"})
 
     def test_existing_result_path_is_rejected_before_publication(self):
         result=self.root/"existing-result.json"

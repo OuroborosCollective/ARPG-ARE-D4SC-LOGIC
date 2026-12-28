@@ -154,7 +154,8 @@ namespace AreArpg.Editor
             running.Dispose();
             running = null;
             EditorApplication.update -= Poll;
-            output = File.Exists(currentResult) ? File.ReadAllText(currentResult) :
+            output = exit == 3 ? "Result handoff failed; the operation may have completed. Inspect the publication or apply receipt before retrying." :
+                File.Exists(currentResult) ? File.ReadAllText(currentResult) :
                 "Process ended (exit " + exit + "); no verified receipt. Inspect before retrying.";
             Repaint();
         }
