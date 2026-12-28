@@ -6521,7 +6521,7 @@ Für #339 und #881 kann die Prüfung eines APK, AAB oder Windows-Archivs in `scr
 
 - `unity.log` muss zur Unity-Version passen und genau einen erfolgreichen Build vor dem regulären Batch-Ende enthalten. `build.exit` muss anschließend Erfolg melden. Die Prüfung vor und nach dem Lesen des Archivs muss dieselben Hashes liefern. Die Ausgabe enthält keine Logzeilen.
 - Der abgebrochene Android-Versuch vom 27.12. meldete Exit 0 trotz Platzmangels. Bei zwei Auswertungen aller vier archivierten Läufe wurde dieser Versuch abgewiesen. Die drei regulären Abschlüsse wurden erkannt. Für diese Gegenprobe wurde nur der Lauf geprüft. Das damalige Paket wurde hier nicht neu gebaut.
-- 124 gezielte Vorprüfungen je unter Python 3.10, 3.11 und 3.12. Auf Pallisade bestanden 37.854 Core-Prüfungen mit 288 abgeglichenen Quellen. Archivtests nutzen isolierte Testdaten. Die vollständige Gegenprobe eines frischen und eines inkrementellen Builds mit denselben Eingaben, die Prüfung der Signatur und der Gerätetest bleiben getrennt.
+- 125 gezielte Vorprüfungen je unter Python 3.10, 3.11 und 3.12. Auf Pallisade bestanden 37.854 Core-Prüfungen mit 288 abgeglichenen Quellen. Archivtests nutzen isolierte Testdaten. Die vollständige Gegenprobe eines frischen und eines inkrementellen Builds mit denselben Eingaben, die Prüfung der Signatur und der Gerätetest bleiben getrennt.
 
 ## 28.12.2026 · Vorlagen nach der Rückkehr aus Immergrün
 <a id="stadtfelder-878-20261228"></a>

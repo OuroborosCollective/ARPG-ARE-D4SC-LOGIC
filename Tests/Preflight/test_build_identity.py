@@ -653,6 +653,44 @@ sys.exit(result)
         self.assertEqual(hashlib.sha256(log).hexdigest(), evidence["log_sha256"])
         self.assertEqual(hashlib.sha256(b"0\r\n").hexdigest(), evidence["exit_sha256"])
 
+    def test_batch_refuses_evidence_changed_during_archive_inspection(self):
+        manifest, flags, stamp = self.player_inputs("aab")
+        artifact = self.pack_player("aab", [("base/assets/ARE/BuildIdentity.json", stamp)])
+        target = self.root / "release.receipt"
+        folder = self.root / "unity-run"
+        folder.mkdir()
+        log = self._editor + self._built + self._done
+        (folder / "unity.log").write_bytes(log)
+        (folder / "build.exit").write_bytes(b"0\n")
+        # Run the real archive check. Both reads are valid on their own.
+        probe = r"""
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import build_identity
+folder = Path(sys.argv[sys.argv.index("--unity-run") + 1])
+inspect = build_identity.player_identity_receipt
+def change_after_inspection(*args, **kwargs):
+    result = inspect(*args, **kwargs)
+    with (folder / "unity.log").open("ab") as stream:
+        stream.write(b"\n")
+    (folder / "build.exit").write_bytes(b"0\n")
+    return result
+build_identity.player_identity_receipt = change_after_inspection
+sys.exit(build_identity.main(sys.argv[2:]))
+"""
+        run = subprocess.run(
+            [sys.executable, "-B", "-c", probe, str(SCRIPT), "verify-aab",
+             "--project", str(self.project), "--source-sha", self.sha,
+             "--package", "com.ouroboroscollective.areashencrypt", "--version-code", "7",
+             "--unity-version", "6000.6.8f1", "--manifest", str(manifest), *flags,
+             "--unity-run", str(folder), "--artifact", str(artifact),
+             "--artifact-receipt", str(target)], capture_output=True, text=True, check=False)
+        self.assertEqual(log + b"\n", (folder / "unity.log").read_bytes())
+        self.assertEqual(1, run.returncode)
+        self.assertEqual("", run.stdout)
+        self.assert_rejected(run, target, "Unity batch changed during archive verification")
+
     def test_batch_context_is_invalid_without_a_player_archive(self):
         target = self.root / "unused.json"
         run = self.invoke(target, "--unity-run", str(self.root))
