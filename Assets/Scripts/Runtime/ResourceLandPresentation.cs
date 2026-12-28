@@ -433,6 +433,7 @@ namespace AreArpg.UnityClient
             // route as unsaved; it is written when the hero rests, when the app pauses or quits, and on the way home.
             if (phaseChanged) SaveCharacter();
             else if (moved) _resourceUnsaved = true;
+            TraceExteriorStep();
         }
 
         private IEnumerator EnterResourceLand()

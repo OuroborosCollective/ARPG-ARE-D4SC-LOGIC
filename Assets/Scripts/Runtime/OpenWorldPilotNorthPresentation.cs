@@ -118,7 +118,7 @@ namespace AreArpg.UnityClient
                 _pilotNorthAccumulator-=TickSeconds;
                 long before=PilotNorthReverse?_game.Progression.PilotNorthVisit.Value.DistanceMm:_game.Progression.PilotNorthTransit.Value.DistanceMm;
                 long worldZ=PilotSouth&&PilotNorthReverse?x:z;
-                _game.SetMoveInput(0,worldZ);_game.Step();
+                _game.SetMoveInput(0,worldZ);StepObservedSimulation();
                 long after=PilotNorthReverse?_game.Progression.PilotNorthVisit.Value.DistanceMm:_game.Progression.PilotNorthTransit.Value.DistanceMm;
                 _pilotNorthMoved|=before!=after;
             }

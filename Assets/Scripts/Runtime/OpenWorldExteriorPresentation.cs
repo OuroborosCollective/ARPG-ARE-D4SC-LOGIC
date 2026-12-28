@@ -109,7 +109,7 @@ namespace AreArpg.UnityClient
         {
             var before = _game.Progression.PilgrimWalk.Value;
             long start = BeginStepTiming();
-            _game.Step();
+            StepObservedSimulation();
             EndStepTiming(start);
             var walk = _game.Progression.PilgrimWalk.Value;
             long input = walk.FromCourt ? _moveWorldX : _moveWorldZ;

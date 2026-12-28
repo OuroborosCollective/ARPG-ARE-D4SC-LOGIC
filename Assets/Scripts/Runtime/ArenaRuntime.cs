@@ -238,6 +238,7 @@ namespace AreArpg.UnityClient
             if (_entryProfile) WorldHorizon.Attach(this, _hero);
             InitializePostProcessing();
             BuildHud();
+            OpenExteriorTrace(Application.persistentDataPath);
             ResumeResourceLand();
             PresentExterior();
         }
@@ -342,6 +343,7 @@ namespace AreArpg.UnityClient
         private void OnApplicationPause(bool paused)
         {
             _appPaused = paused;
+            TracePause(paused);
             if (_atmosphere != null) _atmosphere.Suspend(_appPaused || _appUnfocused);
             if (paused)
             {
@@ -1954,7 +1956,7 @@ namespace AreArpg.UnityClient
                 for (int slot = 0; slot < _practiceBefore.Length; slot++) _practiceBefore[slot] = _game.Progression.PracticeLevel(slot);
                 bool ordinaryHubStep = _game.ActionKind == CombatActionKind.None;
                 long stepStart = BeginStepTiming();
-                _game.Step();
+                StepObservedSimulation();
                 EndStepTiming(stepStart);
                 PollSerachBark();
                 // #277: a save from before the flask gave its excess heal potions back as herbs on this first step.

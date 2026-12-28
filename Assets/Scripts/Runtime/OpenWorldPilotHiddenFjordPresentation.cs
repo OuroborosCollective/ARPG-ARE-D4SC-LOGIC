@@ -130,7 +130,7 @@ namespace AreArpg.UnityClient
                 _pilotHiddenFjordAccumulator-=TickSeconds;
                 _pilotHiddenFjordStepped=true;
                 var before=_game.Progression.PilotHiddenFjordVisit.Value;
-                _game.SetMoveInput(x,z);_game.Step();
+                _game.SetMoveInput(x,z);StepObservedSimulation();
                 var after=_game.Progression.PilotHiddenFjordVisit.Value;
                 _pilotHiddenFjordMoved|=before.WorldXmm!=after.WorldXmm||before.WorldZmm!=after.WorldZmm;
                 if(x>200&&_game.TryCancelPilotHiddenFjordTechnicalVisit())

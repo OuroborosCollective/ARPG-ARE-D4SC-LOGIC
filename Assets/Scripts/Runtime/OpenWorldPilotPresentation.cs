@@ -185,7 +185,7 @@ namespace AreArpg.UnityClient
             {
                 _pilotBridgeAccumulator-=TickSeconds;
                 var before=_game.Progression.OpenWorldPilotTransit.Value.DistanceMm;
-                _game.SetMoveInput(x,z);_game.Step();
+                _game.SetMoveInput(x,z);StepObservedSimulation();
                 _pilotBridgeMoved|=before!=_game.Progression.OpenWorldPilotTransit.Value.DistanceMm;
             }
             if(_pilotBridgeMoved&&x==0&&z==0){_pilotBridgeMoved=false;SaveCharacter();}
