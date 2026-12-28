@@ -21,13 +21,18 @@ namespace AreArpg.UnityClient
         private static Rect LanternRestRect(ArenaHudLayout layout)
         {
             var action = layout.ContextActionRect;
-            return new Rect(action.x, action.y - 70f, action.width, 42f);
+            return new Rect(action.x, action.y - 44f, action.width, 42f);
         }
 
         private static Rect LanternUpgradeRect(ArenaHudLayout layout)
         {
+            // The cost and missing-material lines can wrap to three lines.
+            // Keep the 76-unit box between the recipe row and the rest button.
             var action = layout.ContextActionRect;
-            return new Rect(action.x, action.y - 118f, action.width, 42f);
+            const float width = 432f;
+            float left = Mathf.Clamp(action.center.x - width * .5f,
+                layout.QuestTrackerRect.xMax + 6f, layout.MinimapRect.xMin - 8f - width);
+            return new Rect(left, action.y - 122f, width, 76f);
         }
 
         /// <summary>Up to three recipe buttons share one row above the upgrade button.</summary>

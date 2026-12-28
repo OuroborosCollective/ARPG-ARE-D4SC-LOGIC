@@ -237,7 +237,8 @@ namespace AreArpg.UnityClient
             InitializeWorldSky();
             if (_entryProfile) WorldHorizon.Attach(this, _hero);
             InitializePostProcessing();
-            BuildHud();
+            // A camera can submit a frame after Awake but before the first Update.
+            UpdateHud();
             OpenExteriorTrace(Application.persistentDataPath);
             ResumeResourceLand();
             PresentExterior();
@@ -1627,7 +1628,11 @@ namespace AreArpg.UnityClient
             bool walking = ExteriorJoin(next, out float turn, out Vector3 shift);
             // The destination owns the surviving HP. A progression-only save can
             // heal a wounded player on the first cold start on the road or at the mill.
-            bool carryWound = walking && next.PlayerHealth < next.MaxPlayerHealth;
+            // The first court shares the crypt's act but owns a new progression.
+            // Its first automatic save must already carry any surviving wound.
+            bool fromCrypt = next.InCourt && !_game.InCourt && _game.Progression.EntryAct == 1 &&
+                _game.CryptCleared && _game.AtWorldPassage;
+            bool carryWound = (walking || fromCrypt) && next.PlayerHealth < next.MaxPlayerHealth;
             if (carryWound || OnPilgrimPath || next.RiftFloor > 0 || _game.RiftFloor > 0 ||
                 next.InRavenRefuge || _game.InRavenRefuge)
                 WriteCharacterCheckpoint(next.Progression, next.SaveHealthCheckpoint());

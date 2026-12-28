@@ -29,6 +29,7 @@ namespace AreArpg.UnityClient
         private Vector4 _hudGeometry;
         private int _hudBuiltAct = -1;
         private bool _hudBuiltEnglish;
+        private bool _hudBuiltJournal;
         private Text _hudChapter, _hudLevel, _hudHealthText, _hudFocusText, _hudObjective, _hudMessage;
         private Image _hudHealthFill, _hudFocusFill, _hudXpFill, _hudFade;
         private Image _hudDonate; private Text _hudDonateLabel, _hudTakeRationLabel;
@@ -82,6 +83,7 @@ namespace AreArpg.UnityClient
 
             _hudBuiltAct = _game != null ? _game.PresentationLocation : -1;
             _hudBuiltEnglish = UiText.English;
+            _hudBuiltJournal = _game != null && StoryJournalAvailable;
             _hudGameplay = AshenUiTheme.Node("Gameplay", _hudRoot).gameObject;
             AshenUiTheme.Stretch((RectTransform)_hudGameplay.transform);
             Transform g = _hudGameplay.transform;
@@ -469,13 +471,15 @@ namespace AreArpg.UnityClient
             return Fraction(p.TotalExperience - floor, next - floor);
         }
 
-        /// <summary>Refresh the projection; rebuild only when screen or safe area changed.</summary>
+        /// <summary>The first court unlocks the journal without changing the displayed act.</summary>
         private void UpdateHud()
         {
             if (_game == null) return;
             ArenaHudLayout l = CurrentHudLayout();
             var geometry = new Vector4(HudScreenWidth, HudScreenHeight, l.SafeArea.xMin + l.SafeArea.width * 3f, l.SafeArea.yMin + l.SafeArea.height * 7f);
-            if (_hudCanvas == null || _hudRoot == null || geometry != _hudGeometry || _hudBuiltAct != _game.PresentationLocation || _hudBuiltEnglish != UiText.English) BuildHud();
+            if (_hudCanvas == null || _hudRoot == null || geometry != _hudGeometry
+                || _hudBuiltAct != _game.PresentationLocation || _hudBuiltEnglish != UiText.English
+                || _hudBuiltJournal != StoryJournalAvailable) BuildHud();
 
             _hudFault.SetActive(_storageFault);
             bool over = _game.GameOver;
