@@ -34,6 +34,77 @@ namespace AreArpg.PlayMode.Tests
             yield return OutdoorJourney878(true);
         }
 
+        [UnityTest, Timeout(1800000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878CourtVillageWildwoodRoundTripStaysInOneExterior()
+        {
+            _runtime.enabled = false;
+            yield return ArriveAtCourt(); // Fixture ends here. The whole exterior trip uses the same slot and touches.
+            var camera = (Camera)WorldRuntimeField("_camera");
+            var hero = (Transform)WorldRuntimeField("_hero");
+            var screen = ArenaRuntime.HudScreenOverride;
+            var input = PlayerDevice.Scripted;
+            var previousTarget = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            var faults = new List<string>();
+            var player = new JourneyPlayer(() => _runtime, 8000);
+            var bell = Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
+            Assert.IsNotNull(bell);
+            Assert.IsNotNull(bell.TowerWithoutBell);
+            Bounds Tower()
+            {
+                var pieces = _scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<MeshFilter>())
+                    .Where(f => f.sharedMesh == bell.TowerWithoutBell && f.TryGetComponent(out MeshRenderer r) &&
+                        r.enabled && !r.forceRenderingOff && r.sharedMaterial != null &&
+                        (camera.cullingMask & (1 << r.gameObject.layer)) != 0).ToArray();
+                Assert.AreEqual(1, pieces.Length, "One authored bell tower at the court");
+                return pieces[0].GetComponent<MeshRenderer>().bounds;
+            }
+            void ActiveChanged(Scene prior, Scene next) => faults.Add("Exterior scene changed to " + next.path);
+            void Loaded(Scene scene, LoadSceneMode mode) => faults.Add("Exterior loaded " + scene.path);
+            void Unloaded(Scene scene) => faults.Add("Exterior unloaded " + scene.path);
+            SceneManager.activeSceneChanged += ActiveChanged;
+            SceneManager.sceneLoaded += Loaded;
+            SceneManager.sceneUnloaded += Unloaded;
+            try
+            {
+                Assert.AreEqual(_scene, SceneManager.GetActiveScene());
+                PlayerDevice.Scripted = player.Phone;
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                UseFrameClock(PlayerRunFrame);
+                camera.targetTexture = target;
+                _runtime.enabled = true;
+                yield return player.Frame();
+                var start = Tower();
+                yield return Cross878(player, faults, "out-court-village", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
+                yield return player.Settle();
+                yield return ContinueToWildwood878(player, faults);
+                yield return Cross878(player, faults, "return-village-court", 0, ArenaSimulation.ReturnPassageZmm, 2);
+                yield return player.Settle();
+                yield return player.Frame();
+                var end = Tower();
+                Assert.LessOrEqual(Vector3.Distance(start.center, end.center), .02f, "Returned bell tower moved");
+                Assert.LessOrEqual(Vector3.Distance(start.size, end.size), .02f, "Returned bell tower changed scale");
+                Assert.AreSame(hero, WorldRuntimeField("_hero"));
+                Assert.AreSame(camera, WorldRuntimeField("_camera"));
+                Assert.AreEqual(_scene, SceneManager.GetActiveScene());
+                Assert.IsTrue(Game.InCourt);
+                Assert.AreEqual(0, player.Deaths);
+                Assert.IsEmpty(faults, string.Join("\n", faults));
+            }
+            finally
+            {
+                SceneManager.activeSceneChanged -= ActiveChanged;
+                SceneManager.sceneLoaded -= Loaded;
+                SceneManager.sceneUnloaded -= Unloaded;
+                player.Phone.LiftAll();
+                _runtime.enabled = false;
+                camera.targetTexture = previousTarget;
+                RenderTexture.ReleaseTemporary(target);
+                PlayerDevice.Scripted = input;
+                ArenaRuntime.HudScreenOverride = screen;
+            }
+        }
+
         IEnumerator ContinueToWildwood878(JourneyPlayer player, List<string> faults)
         {
             const string zone = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
@@ -58,6 +129,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Game.Progression.OpenWorldPilotTransit.HasValue);
             Assert.IsFalse(Game.Progression.ResourceLandRoute.HasValue);
             var sameVillage = Game;
+            bool hunterFavor = Game.Progression.Road.FavorClaimed;
             int hunger = Game.Progression.HungerStage;
             var supply = Game.Progression.SupplyChoice;
             var phone = player.Phone;
@@ -113,7 +185,7 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), NativeJourneyMaps, out var saved));
                     Assert.AreEqual(hunger, saved.HungerStage);
                     Assert.AreEqual(supply, saved.SupplyChoice);
-                    Assert.IsTrue(saved.Road.FavorClaimed);
+                    Assert.AreEqual(hunterFavor, saved.Road.FavorClaimed);
                     if (index == 1)
                     {
                         Assert.IsTrue(bridge.HasValue && !bridge.Value.Returning);
@@ -124,7 +196,8 @@ namespace AreArpg.PlayMode.Tests
                     {
                         Assert.IsFalse(bridge.HasValue || saved.OpenWorldPilotTransit.HasValue);
                         Assert.IsTrue(Game.ActiveResourceLand != null && Game.ActiveResourceLand.AtReturn);
-                        Assert.AreEqual(zone, SceneManager.GetActiveScene().path);
+                        Assert.AreEqual(_scene, SceneManager.GetActiveScene());
+                        Assert.IsFalse(SceneManager.GetSceneByPath(zone).isLoaded);
                         Assert.IsTrue(saved.ResourceLandRoute.HasValue);
                         Assert.AreEqual(departure.Value.ParkedTick, saved.ResourceLandRoute.Value.ParkedTick);
                         Assert.AreEqual(departure.Value.Seed, saved.ResourceLandRoute.Value.VillageSeed);
@@ -170,7 +243,7 @@ namespace AreArpg.PlayMode.Tests
             }
             Assert.AreEqual(taps, phone.TapCount);
             Assert.IsFalse(Game.GameOver || (bool)WorldRuntimeField("_storageFault"));
-            TestContext.WriteLine("JOIN878 crypt, court, village, road, mill, village, bridge, Wildwood, bridge, village. One gate finger.");
+            TestContext.WriteLine("JOIN878 Village, bridge, Wildwood, bridge, village. One gate finger.");
         }
 
         IEnumerator OutdoorJourney878(bool newJourney)
@@ -637,10 +710,14 @@ namespace AreArpg.PlayMode.Tests
                     CheckBoots878(label, hero, camera, target, pixels, faults);
                 var planes = GeometryUtility.CalculateFrustumPlanes(camera);
                 var floor = hero.position - Vector3.up * 1.05f;
-                // Terrain belongs to the loaded Wildwood. Looking only in the
-                // parked entry scene would confuse its backdrop with the actual ground.
-                var groundScene = pose.Location == Place878.WildwoodExterior ? SceneManager.GetActiveScene() : _scene;
-                var roots = groundScene.GetRootGameObjects();
+                var roots = _scene.GetRootGameObjects();
+                if (pose.Location == Place878.WildwoodExterior)
+                {
+                    var forest = _runtime.transform.Find("Wildwood exterior/Wildwood");
+                    Assert.IsNotNull(forest, "Streamed forest terrain missing");
+                    Assert.AreEqual(_scene, forest.gameObject.scene);
+                    roots = new[] { forest.gameObject };
+                }
                 var surfaces = roots.SelectMany(root => root.GetComponentsInChildren<MeshRenderer>())
                     .Where(r => r.enabled && r.isVisible && !r.forceRenderingOff && r.sharedMaterial != null &&
                         (camera.cullingMask & (1 << r.gameObject.layer)) != 0 && !r.transform.IsChildOf(hero) &&
