@@ -23,6 +23,14 @@ namespace AreArpg.UnityClient
             bool attacking = _game.ActionKind == CombatActionKind.Strike || _game.ActionKind == CombatActionKind.HeavyStrike;
             float lead = _resourceLand != null ? _resourceLand.StrikeTicksToContact :
                 attacking ? _game.CurrentActionTiming.Startup + 1 - _game.ActionTick - alpha : float.MaxValue;
+            // The public project has no licensed hand rig. Animate its actual starter blade on the same ticks.
+            if (_weaponHost.parent == _hero && _heroMeleeAnimations.Length == 0)
+            {
+                float t = Mathf.Clamp01((1.7f - lead) / 3.2f);
+                float travel = Mathf.Sin(t * Mathf.PI);
+                _weaponHost.localRotation = Quaternion.Euler(82f * travel, 0f, -22f + 32f * travel);
+                _weaponHost.localPosition = new Vector3(.85f - .54f * travel, .12f, .1f + .46f * travel);
+            }
             fx.Swing(_hero, _equippedVisual != null ? _equippedVisual : _weaponHost, gear.Weapon,
                 !SimulationPaused && !_game.GameOver && lead <= 1.4f && lead >= -0.75f, reduced);
             fx.Dress(_hero, _weaponHost, _shieldVisual, _lanternCore, reduced);
@@ -179,6 +187,17 @@ namespace AreArpg.UnityClient
                 // Bias towards the visible torso instead of a loose extremity of the skinned bounds.
                 result = shield ? box.center : Vector3.Lerp(p,box.center,.44f);
             }
+            // A broad skinned bound (or the fallback capsule) can reach past the midpoint of the duel.
+            if (!shield && hero != null)
+            {
+                Vector3 contactOffset = result - actor.position;
+                float height = contactOffset.y;
+                contactOffset.y = 0;
+                Vector3 separation = actor.position - hero.position;
+                separation.y = 0;
+                result = actor.position + Vector3.up * height +
+                    Vector3.ClampMagnitude(contactOffset,separation.magnitude * .30f);
+            }
             return result - direction*.025f;
         }
 
@@ -251,11 +270,22 @@ namespace AreArpg.UnityClient
         {
             if (arc == null || tip == null) return;
             float distance = (tip.position - previous).sqrMagnitude;
-            if (distance > 6.25f) arc.Clear();
             bool draw = swing && distance > .000016f && distance <= 6.25f;
-            arc.emitting = draw;
-            if (draw) trailEnd = Time.time + arc.time;
-            else if (Time.time >= trailEnd && arc.positionCount > 0) arc.Clear();
+            if (draw)
+            {
+                arc.enabled = true;
+                arc.emitting = true;
+                trailEnd = Time.time + arc.time;
+            }
+            else
+            {
+                arc.emitting = false;
+                if (Time.time >= trailEnd || distance > 6.25f)
+                {
+                    arc.enabled = false;
+                    arc.Clear();
+                }
+            }
             if (draw && hammer && Time.time >= nextDust)
             {
                 Burst(Surface.Dust,tip.position,Vector3.up,false,false);
