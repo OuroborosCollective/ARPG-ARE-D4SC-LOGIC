@@ -184,7 +184,8 @@ namespace AreArpg.Core
     {
         public bool TrySetFieldPauldronEquipped(bool equipped)
         {
-            if (GameOver || !Progression.Equipment.SetFieldPauldronEquipped(equipped)) return false;
+            // Field pauldron can displace regional armour and shrink the parked health pool.
+            if (GameOver || Progression.PilgrimWalk.HasValue || !Progression.Equipment.SetFieldPauldronEquipped(equipped)) return false;
             KeepWithinPools(); // the field pauldron takes the place of a worn cuirass or shoulder pieces
             return true;
         }

@@ -1,6 +1,6 @@
 {
   "schema": "ashen.director.neural-catalog.v1",
-  "unity": "6000.6.8f1",
+  "unity": "6000.7.1f1",
   "departments": [
     {
       "id": "game_design",

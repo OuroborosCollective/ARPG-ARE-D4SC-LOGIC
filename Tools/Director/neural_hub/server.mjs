@@ -35,7 +35,7 @@ const inputSchema=z.object({
   issues:z.array(issue).max(100).default([])
 }).strict();
 const HARNESS_GUIDANCE = [
-  'This MCP server is a read-only advisory surface for the existing Ashen Crypt Unity Game Director (Unity 6000.6.8f1).',
+  'This MCP server is a read-only advisory surface for the existing Ashen Crypt Unity Game Director (Unity 6000.7.1f1).',
   'First call director_snapshot to obtain the current snapshotId; reuse that exact snapshotId for later calls.',
   'Prefer one relevant advice_<department> tool for a narrowly scoped user request. Do not broadcast across all 28 advisors by default.',
   'Use director_consult only when explicitly comparing independent architecture tracks; it consults all 28 advisors and never executes work.',
@@ -49,7 +49,7 @@ const HARNESS_GUIDANCE = [
 ].join('\n');
 const server=new MCPServer({
   name:'ashen-neural-hub',version:'0.1.0',
-  description:'Unity 6000.6.8f1: read-only, provenance-bound 28-advisor council; no runtime authority',
+  description:'Unity 6000.7.1f1: read-only, provenance-bound 28-advisor council; no runtime authority',
   allowedOrigins:[], // turn on SDK Origin validation; only localhost-class origins permitted
   instructions:HARNESS_GUIDANCE
 });
@@ -79,7 +79,7 @@ for(const advisor of advisoryCatalog(snapshot)){
       content:{
         type:'text',
         text:[
-          'ASHEN CRYPT UNITY 6000.6.8f1: advisory-only.',
+          'ASHEN CRYPT UNITY 6000.7.1f1: advisory-only.',
           'Specialist department: '+advisor.id+' ('+advisor.title+').',
           'Allowed skill references: '+advisor.skills.join(', '),
           'Architecture SHA-256: '+snapshot.architectureSha256,

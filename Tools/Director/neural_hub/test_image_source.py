@@ -55,7 +55,7 @@ class ExternalCommandDouble:
         if command[0] == "runuser":
             if command[-1] == "project_status":
                 return json.dumps({"ok": True, "action": "project_status", "data": {
-                    "source_commit_sha": SHA, "unity_version": "6000.6.8f1",
+                    "source_commit_sha": SHA, "unity_version": "6000.7.1f1",
                     "project_root": "/var/lib/unityarpg/workspaces/test-only",
                     "tracked_changes": [], "untracked_game_inputs": []}})
             if command[-2:] == ["rev-parse", "HEAD"]:

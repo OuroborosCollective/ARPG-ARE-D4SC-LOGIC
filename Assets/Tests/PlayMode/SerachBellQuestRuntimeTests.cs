@@ -258,6 +258,30 @@ namespace AreArpg.PlayMode.Tests
                 var returned=Shards(ActualBellVisual(),CourtFrame());
                 for(int i=0;i<actual.Length;i++)
                     Assert.Less(Vector3.Distance(returned[i],actual[i]),.01f,"Bronze moved on walking back "+i);
+
+                // Earned the broken bell in this same run. Depart from the village through the
+                // actual Core bridge API and save/cold boot before arriving in another region.
+                Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm,CourtLayout.ExitZmm,1500,1500));
+                FollowPilgrimPassage(true);
+                Assert.IsTrue(Game.IsVillage);
+                WalkPlayerTo(ResourceLandExpedition.EntranceXmm, ResourceLandExpedition.EntranceZmm);
+                Assert.IsTrue(OpenWorldPilotBridge.TryBeginDeparture(Game), "Canonical bridge departure");
+                Assert.IsTrue(OpenWorldPilotBridge.Advance(Game,10000));
+                Assert.IsTrue(Game.Progression.OpenWorldPilotTransit.HasValue);
+                CallWorldInteraction("SaveCharacter");
+                Assert.IsTrue(SceneManager.SetActiveScene(_previous));
+                yield return SceneManager.UnloadSceneAsync(_scene);
+                yield return SceneManager.LoadSceneAsync("AshenEntry",LoadSceneMode.Additive);
+                _scene=SceneManager.GetSceneByPath("Assets/Scenes/AshenEntry.unity");
+                Assert.IsTrue(SceneManager.SetActiveScene(_scene));
+                _runtime=new GameObject("Serach_Bell_Bridge_Reload").AddComponent<ArenaRuntime>(); _runtime.enabled=false;
+                Assert.IsTrue(Game.Progression.OpenWorldPilotTransit.HasValue,"Cold bridge ownership");
+                Assert.AreEqual(BellState.Broken,Game.Progression.Bell);
+                var bridgeBell=(CourtBellVisual)WorldRuntimeField("_gateBell");
+                Assert.IsNotNull(bridgeBell,"Bridge startup must bind the authored passive tower.");
+                Assert.IsFalse(bridgeBell.BellVisible);
+                Assert.AreEqual(4,bridgeBell.VisibleFragmentCount);
+                Assert.IsFalse(BellAtmosphere.RequestedEffects.Contains("court_bell"),"Bridge must not acquire court sound ownership.");
 #endif
             } finally { Time.timeScale=1f; }
         }

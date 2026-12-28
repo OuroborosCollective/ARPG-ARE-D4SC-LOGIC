@@ -17,7 +17,7 @@ class NeuralCortexTests(unittest.TestCase):
         (self.project / "Assets").mkdir(parents=True)
         (self.project / "ProjectSettings").mkdir()
         (self.project / "ProjectSettings/ProjectVersion.txt").write_text(
-            "m_EditorVersion: 6000.6.8f1\n")
+            "m_EditorVersion: 6000.7.1f1\n")
         self.catalog = Path(__file__).with_name("neural_catalog.json")
 
     def test_shader_only_wakes_shader_department(self):
@@ -79,7 +79,7 @@ class NeuralCortexTests(unittest.TestCase):
     def test_hash_hint_never_claims_runtime_or_authority(self):
         result = route("Unity Shader Graph", self.catalog, self.project,
                        observed_skill_states={"shader-graph-create-custom-node": "INSTALLED"})
-        self.assertEqual("6000.6.8f1", result["unity"])
+        self.assertEqual("6000.7.1f1", result["unity"])
         self.assertEqual("NOT_EXECUTED", result["runtime_evidence"])
         hints = [s for s in result["selected"][0]["skills"]
                  if s["name"] == "shader-graph-create-custom-node"]

@@ -12,7 +12,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 URP = 'com.unity.render-pipelines.universal'
-URP_VERSION = '17.6.0'
+URP_VERSION = '17.7.0'
 PIPELINE = 'Assets/Settings/Rendering/AreUrpPipeline.asset'
 RENDERER = 'Assets/Settings/Rendering/AreUrpRenderer.asset'
 GLOBAL_SETTINGS = 'Assets/Settings/Rendering/AreUrpGlobalSettings.asset'

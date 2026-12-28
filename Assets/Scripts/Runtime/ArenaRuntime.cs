@@ -1765,12 +1765,14 @@ namespace AreArpg.UnityClient
             _stepTicksThisFrame = 0;
             BeginExteriorUpdate();
             var impactAtmosphere = _atmosphere;
+            _nativeCombatEffectFrame = OpenWorldPilotRuntimeEnabled && _entryProfile && _resourceLand == null;
             if (impactAtmosphere != null)
-                impactAtmosphere.BeginExteriorHitFrame(OpenWorldPilotRuntimeEnabled && _entryProfile && _resourceLand == null);
+                impactAtmosphere.BeginExteriorHitFrame(_nativeCombatEffectFrame);
             bool arenaFrame;
             try { arenaFrame = UpdateNativeFrame(); }
             finally
             {
+                _nativeCombatEffectFrame = false;
                 try { PresentExterior(); }
                 finally { if (impactAtmosphere != null) impactAtmosphere.FlushExteriorHitFrame(); }
             }

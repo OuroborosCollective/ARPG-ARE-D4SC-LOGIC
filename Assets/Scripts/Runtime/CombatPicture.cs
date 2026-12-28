@@ -59,9 +59,10 @@ namespace AreArpg.UnityClient
             Transform weapon = _equippedVisual != null ? _equippedVisual : _weaponHost;
             Vector3 point = fx.Contact(actor, shield ? null : weapon, direction, shield);
             var kind = shield ? CombatPicture.Surface.Block : CombatPicture.Classify(enemy);
-            fx.Burst(kind, point, direction, critical, reduced);
+            Vector3 displayedPoint = CombatFxPoint(point);
+            fx.Burst(kind, displayedPoint, CombatFxDirection(direction), critical, reduced);
             if (!shield && _game.Progression.Equipment.Weapon?.Definition.Family == WeaponFamily.Mace)
-                fx.Burst(CombatPicture.Surface.Dust, point, Vector3.up, false, reduced);
+                fx.Burst(CombatPicture.Surface.Dust, displayedPoint, Vector3.up, false, reduced);
             if (kind == CombatPicture.Surface.Steel || shield) fx.Flash(actor, reduced);
             if (weapon != null) fx.Flash(weapon, reduced);
             if (!shield && critical && _cameraRig != null && !reduced) _cameraRig.CriticalKick(direction);

@@ -64,7 +64,7 @@ export function readSnapshot({architectureBytes,catalogBytes,gitRevision,expecte
   if(!md.startsWith('# ARE / Ashen Crypt')||md.split(MARKER).length!==2)throw Error('INVALID_ARCHITECTURE');
   const catalog=parseJson(catalogBytes);
   if(!plain(catalog)||!keys(catalog,['schema','unity','departments'])
-    ||catalog.schema!=='ashen.director.neural-catalog.v1'||catalog.unity!=='6000.6.8f1'
+    ||catalog.schema!=='ashen.director.neural-catalog.v1'||catalog.unity!=='6000.7.1f1'
     ||!Array.isArray(catalog.departments)||catalog.departments.length!==28)throw Error('INVALID_CATALOG');
   const ids=new Set();
   const advisors=catalog.departments.map(d=>{
@@ -78,7 +78,7 @@ export function readSnapshot({architectureBytes,catalogBytes,gitRevision,expecte
     return Object.freeze({id:d.id,title:d.title,skills:Object.freeze([...d.skills]),snapshotId:''});
   });
   if(ids.size!==Object.keys(RULES).length)throw Error('MISSING_DEPARTMENTS');
-  const snapshotId=digest(Buffer.from(JSON.stringify([gitRevision,docHash,catalogHash,'6000.6.8f1'])));
+  const snapshotId=digest(Buffer.from(JSON.stringify([gitRevision,docHash,catalogHash,'6000.7.1f1'])));
   return Object.freeze({
     schema:'ashen.neural-hub.snapshot.v1',
     snapshotId,

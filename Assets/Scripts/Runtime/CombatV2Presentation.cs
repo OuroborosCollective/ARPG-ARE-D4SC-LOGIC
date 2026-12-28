@@ -100,11 +100,11 @@ namespace AreArpg.UnityClient
             EnsureCombatEffects();
             if (_guardShimmer != null)
             {
-                _guardShimmer.transform.position = _hero.position + Vector3.up * 1.4f;
+                _guardShimmer.transform.position = CombatFxPoint(_hero.position + Vector3.up * 1.4f);
                 _guardShimmer.Emit(_atmosphere != null && _atmosphere.ReducedEffects ? 4 : 12);
                 if (cast.Target != HealTargetKind.Self)
                 {
-                    _guardShimmer.transform.position = new Vector3(cast.TargetXmm / 1000f, .9f, cast.TargetZmm / 1000f);
+                    _guardShimmer.transform.position = CombatFxPoint(new Vector3(cast.TargetXmm / 1000f, .9f, cast.TargetZmm / 1000f));
                     _guardShimmer.Emit(_atmosphere != null && _atmosphere.ReducedEffects ? 3 : 8);
                 }
             }
@@ -117,7 +117,7 @@ namespace AreArpg.UnityClient
             EnsureCombatEffects();
             if (_guardShimmer == null) return;
             Vector3 at = heal.Target == HealTargetKind.Self && _hero != null ? _hero.position : new Vector3(heal.TargetXmm / 1000f, 0f, heal.TargetZmm / 1000f);
-            _guardShimmer.transform.position = at + Vector3.up * 1.1f;
+            _guardShimmer.transform.position = CombatFxPoint(at + Vector3.up * 1.1f);
             _guardShimmer.Emit(_atmosphere != null && _atmosphere.ReducedEffects ? 10 : 30);
         }
 
@@ -134,7 +134,7 @@ namespace AreArpg.UnityClient
             EnsureCombatEffects();
             if (_guardShimmer != null)
             {
-                _guardShimmer.transform.position = _hero.position + Vector3.up * .9f;
+                _guardShimmer.transform.position = CombatFxPoint(_hero.position + Vector3.up * .9f);
                 _guardShimmer.Emit(_atmosphere != null && _atmosphere.ReducedEffects ? 8 : 24);
             }
             Transform guard = _shieldVisual != null ? _shieldVisual : _weaponHost;
@@ -157,7 +157,7 @@ namespace AreArpg.UnityClient
             if (_shockwave != null)
             {
                 var shape = _shockwave.shape; shape.radius = .6f;
-                _shockwave.transform.position = _hero.position + Vector3.up * .1f;
+                _shockwave.transform.position = CombatFxPoint(_hero.position + Vector3.up * .1f);
                 _shockwave.Emit(_atmosphere != null && _atmosphere.ReducedEffects ? 4 : 12);
             }
         }
@@ -168,7 +168,7 @@ namespace AreArpg.UnityClient
             EnsureCombatEffects();
             if (_guardShimmer != null)
             {
-                _guardShimmer.transform.position = _hero.position + Vector3.up * 1.1f;
+                _guardShimmer.transform.position = CombatFxPoint(_hero.position + Vector3.up * 1.1f);
                 _guardShimmer.Emit(_atmosphere != null && _atmosphere.ReducedEffects ? 10 : 30);
             }
         }
