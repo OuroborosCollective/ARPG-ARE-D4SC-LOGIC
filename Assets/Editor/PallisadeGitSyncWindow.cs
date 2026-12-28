@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,7 +13,7 @@ namespace AreArpg.Editor
     {
         private string baseline = "";
         private string paths = "";
-        private string title = "";
+        private string prTitle = "";
         private string currentPlan = "";
         private string operation = "";
         private string currentResult = "";
@@ -42,7 +41,7 @@ namespace AreArpg.Editor
             baseline = EditorGUILayout.TextField("Base commit (optional)", baseline);
             EditorGUILayout.LabelField("Explicit source paths (one per line)");
             paths = EditorGUILayout.TextArea(paths, GUILayout.MinHeight(70));
-            title = EditorGUILayout.TextField("Draft PR title", title);
+            prTitle = EditorGUILayout.TextField("Draft PR title", prTitle);
             using (new EditorGUI.DisabledScope(running != null || queuedUntilClose ||
                 EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling ||
                 EditorApplication.isUpdating))
@@ -61,14 +60,14 @@ namespace AreArpg.Editor
                             Process.GetCurrentProcess().Id.ToString()}, true);
                 }
                 using (new EditorGUI.DisabledScope(operation != "outgoing" ||
-                    !File.Exists(currentPlan) || title.Length < 8))
+                    !File.Exists(currentPlan) || prTitle.Length < 8))
                 {
                     if (GUILayout.Button("Publish selected files to a draft PR") &&
                         EditorUtility.DisplayDialog("Publish draft PR",
                             "Only the reviewed source paths will be committed to a new branch. " +
-                            "The current Git index and main remain untouched. Review the diff for private content.",
+                            "The current Git index and main remain untouched. Review the full diff for private content.",
                             "Publish draft PR", "Cancel"))
-                        StartCommand("publish-pr", new[] {"--plan", currentPlan, "--title", title}, false);
+                        StartCommand("publish-pr", new[] {"--plan", currentPlan, "--title", prTitle}, false);
                 }
                 if (GUILayout.Button("Read latest receipt")) ReadLatest();
             }

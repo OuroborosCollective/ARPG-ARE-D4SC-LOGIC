@@ -125,13 +125,15 @@ def verify_meta(name, old, new):
         if len(a) != 1 or a != b:
             raise SyncError("Unity GUID cannot be changed automatically")
 
-def diff_preview(old,new,name):
+def diff_preview(old,new,name,full=False):
     lines=list(difflib.unified_diff(old.decode("utf-8").splitlines(),
                                     new.decode("utf-8").splitlines(),
                                     fromfile="base/"+name,tofile="candidate/"+name,n=2))
+    if full and (len(lines)>1200 or sum(len(x) for x in lines)>90000):
+        raise SyncError("diff too large for full Editor review; use a manually reviewed PR")
     return {"added":sum(x.startswith("+") and not x.startswith("+++") for x in lines),
             "removed":sum(x.startswith("-") and not x.startswith("---") for x in lines),
-            "preview":lines[:80],"truncated":len(lines)>80}
+            "preview":lines if full else lines[:80],"truncated":False if full else len(lines)>80}
 
 def reject_private_content(data):
     # Supplemental conservative check, not a guarantee of no secrets.
@@ -170,6 +172,31 @@ def incoming(root, base, target, paths=None):
     return {"schema":1,"operation":"incoming","repo":str(root),"base":base,
             "target":target,"paths":selected,"files":rows}
 
+def verified_outgoing_base(root, upstream, name, old):
+    """A local change may be exported only from known upstream-identical bytes."""
+    try:
+        local_head=commit(root,text(root,"rev-parse","HEAD"))
+        if git_file(root,local_head,name)==old:
+            return "checked-out HEAD"
+    except SyncError:
+        pass
+    # Successful imports record exact target bytes for each verified path, even CURRENT.
+    backups=gitdir(root)/"pallisade-sync"/"backups"
+    if backups.is_symlink():return None
+    for path in backups.glob("*/receipt.json"):
+        if path.is_symlink() or path.parent.is_symlink():continue
+        try:
+            receipt=json.loads(path.read_text(encoding="utf-8"))
+            if receipt.get("status")!="APPLIED":continue
+            target=commit(root,receipt["target"])
+            if git(root,"merge-base","--is-ancestor",target,upstream,check=False).returncode:continue
+            row=next((x for x in receipt.get("verified_files",[]) if x.get("path")==name),None)
+            if row and row.get("target")==digest(old) and git_file(root,target,name)==old:
+                return target
+        except (SyncError,OSError,ValueError,KeyError,TypeError):
+            continue
+    return None
+
 def outgoing(root, base, paths):
     base = commit(root, base)
     if base != main_head(root):
@@ -185,10 +212,19 @@ def outgoing(root, base, paths):
             path = safe_path(root,name)
             old, local = git_file(root,base,name),existing(path)
             verify_meta(name,old,local);reject_private_content(local)
-            row.update(base=digest(old),local=digest(local),state="CURRENT" if old==local else "READY",diff=diff_preview(old,local,name))
+            if old==local:
+                row.update(base=digest(old),local=digest(local),state="CURRENT",diff=diff_preview(old,local,name,full=True))
+            else:
+                verified=verified_outgoing_base(root,base,name,old)
+                if verified is None:
+                    raise SyncError("upstream source differs from local verified base; reconcile before publishing")
+                row.update(base=digest(old),local=digest(local),state="READY",verified_base=verified,
+                           diff=diff_preview(old,local,name,full=True))
         except SyncError as exc:
             row.update(state="BLOCKED",reason=str(exc))
         rows.append(row)
+    if sum(len(json.dumps(r)) for r in rows)>200000:
+        raise SyncError("selected diffs too large for review; select fewer files")
     return {"schema":1,"operation":"outgoing","repo":str(root),"base":base,
             "paths":names,"files":rows}
 
@@ -249,6 +285,7 @@ def apply(root, ticket):
         saved=[];require_no_editor()
         try:
             for row in ready:
+                require_no_editor()
                 name=row["path"];path=safe_path(root,name);old=existing(path)
                 new=git_file(root,ticket["target"],name)
                 if digest(old)!=row["before"] or digest(new)!=row["target"]:raise SyncError("stale plan")
@@ -257,8 +294,11 @@ def apply(root, ticket):
         except BaseException:
             for name in reversed(saved):atomic(safe_path(root,name),(backup/name).read_bytes())
             raise
+        for row in fresh["files"]:
+            if digest(existing(safe_path(root,row["path"])))!=row["target"]:
+                raise SyncError("post-apply verified baseline mismatch")
         receipt={"status":"APPLIED","base":fresh["base"],"target":fresh["target"],
-                 "files":ready,"backup":str(backup)}
+                 "files":ready,"verified_files":fresh["files"],"backup":str(backup)}
         (backup/"receipt.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
         return receipt
 

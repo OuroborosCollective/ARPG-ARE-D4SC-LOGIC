@@ -81,11 +81,34 @@ class GitSyncTests(unittest.TestCase):
 
     def test_outgoing_explicit_and_credentials(self):
         ticket=sync.outgoing(self.root,self.target,[self.path])
-        self.assertEqual(ticket["files"][0]["state"],"READY")
+        self.assertEqual(ticket["files"][0]["state"],"BLOCKED")
+        self.write(self.path,"new\n")
+        self.assertEqual(sync.outgoing(self.root,self.target,[self.path])["files"][0]["state"],"CURRENT")
+        self.write(self.path,"old\n")
+        self.g("checkout","-q","--detach",self.target)
+        self.write(self.path,"new plus local edit\n")
+        self.assertEqual(sync.outgoing(self.root,self.target,[self.path])["files"][0]["state"],"READY")
         self.write(self.path,"-----BEGIN PRIVATE KEY-----\n")
         self.assertEqual(sync.outgoing(self.root,self.target,[self.path])["files"][0]["state"],"BLOCKED")
         with self.assertRaises(sync.SyncError):sync.outgoing(self.root,self.target,[])
         with self.assertRaises(sync.SyncError):sync.outgoing(self.root,self.base,[self.path])
+
+    def test_stale_local_edit_does_not_remove_upstream_fix(self):
+        self.write(self.path,"old plus local edit\n")
+        self.assertEqual(sync.outgoing(self.root,self.target,[self.path])["files"][0]["state"],"BLOCKED")
+
+    def test_verified_sync_base_allows_new_local_edit(self):
+        sync.apply(self.root,self.plan([self.path]))
+        self.write(self.path,"new plus local edit\n")
+        self.assertEqual(sync.outgoing(self.root,self.target,[self.path])["files"][0]["state"],"READY")
+
+    def test_outgoing_diff_is_full(self):
+        self.g("checkout","-q","--detach",self.target)
+        self.write(self.path,"".join("line %d\n" % i for i in range(150)))
+        row=sync.outgoing(self.root,self.target,[self.path])["files"][0]
+        self.assertEqual(row["state"],"READY")
+        self.assertFalse(row["diff"]["truncated"])
+        self.assertIn("+line 149",row["diff"]["preview"])
 
     def test_symlink_refused(self):
         (self.root/self.path).unlink()
