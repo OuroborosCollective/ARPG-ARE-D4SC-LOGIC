@@ -42,7 +42,8 @@ namespace AreArpg.PlayMode.Tests
         int frames;int originalQuality=-1;
         ProfilerRecorder triangles, draws, setPass;
         static string Number(double n)=>n.ToString("F3",System.Globalization.CultureInfo.InvariantCulture);
-        static void Residency(string label)
+        // Retain names only. A test holding UnityEngine.Objects across the unload would bias the observation.
+        static (string[] tiles,string[] originals,string[] variants) Residency(string label)
         {
             var variants=new List<Texture2D>();var originals=new List<Texture2D>();
             foreach(var texture in Resources.FindObjectsOfTypeAll<Texture2D>())
@@ -54,6 +55,25 @@ namespace AreArpg.PlayMode.Tests
             string Describe(List<Texture2D> a)=>string.Join(",",a.GroupBy(t=>t.format.ToString()).OrderBy(g=>g.Key).Select(g=>g.Key+":"+g.Count()));
             long V(List<Texture2D> a)=>a.Sum(t=>Profiler.GetRuntimeMemorySizeLong(t));
             TestContext.WriteLine("CITYRES "+label+" variantCount="+variants.Count+" variantBytes="+V(variants)+" variantFormats="+Describe(variants)+" originalCount="+originals.Count+" originalBytes="+V(originals)+" originalFormats="+Describe(originals)+" totalTextureBytes="+Texture.currentTextureMemory+" unityAllocated="+Profiler.GetTotalAllocatedMemoryLong());
+            const BindingFlags flags=BindingFlags.Static|BindingFlags.NonPublic;
+            var cache=(Dictionary<string,GameObject>)typeof(PassiveArtVisuals).GetField("PrefabCache",flags).GetValue(null);
+            var adapters=(Dictionary<Material,Material>)typeof(PassiveArtVisuals).GetField("PipelineAdapters",flags).GetValue(null);
+            var keys=cache.Where(p=>p.Value!=null&&p.Key.StartsWith("Immergruen/Tile_",StringComparison.Ordinal))
+                .Select(p=>p.Key).OrderBy(k=>k,StringComparer.Ordinal).ToArray();
+            string[] Paths(List<Texture2D> textures)=>textures.Select(t=>AssetDatabase.GetAssetPath(t))
+                .OrderBy(k=>k,StringComparer.Ordinal).ToArray();
+            int adapterRefs=adapters.Count(p=>p.Value!=null&&p.Value.mainTexture is Texture2D texture&&originals.Contains(texture));
+            TestContext.WriteLine("CITYCACHE878 "+label+" tiles="+keys.Length+" prefabs="+cache.Count+
+                " adapters="+adapters.Count+" groundAdapters="+adapterRefs);
+            var groups=Resources.FindObjectsOfTypeAll<Texture2D>().GroupBy(t=>
+            {
+                string path=AssetDatabase.GetAssetPath(t);
+                if(string.IsNullOrEmpty(path))return "runtime";
+                return string.Join("/",path.Split('/').Take(3));
+            }).Select(g=>new{key=g.Key,count=g.Count(),bytes=g.Sum(t=>Profiler.GetRuntimeMemorySizeLong(t))})
+                .OrderByDescending(g=>g.bytes).ThenBy(g=>g.key,StringComparer.Ordinal).Take(12);
+            foreach(var group in groups)TestContext.WriteLine("CITYTEX878 "+label+" "+group.key+" count="+group.count+" bytes="+group.bytes);
+            return (keys,Paths(originals),Paths(variants));
         }
         IEnumerator MeasureGrounds(string place,MeshRenderer[] grounds,float yaw)
         {
@@ -238,7 +258,7 @@ namespace AreArpg.PlayMode.Tests
             qaSlot.Acquire(Slot);PlayerPrefs.SetString(Slot,source.text);PlayerPrefs.Save();
             village=SceneManager.CreateScene("AshenEntry");runtime=Open(village);yield return null;
             var g=Game(runtime);Assert.IsTrue(g.InJourney&&!g.InImmergruen&&g.Progression.Freight.Reported);
-            Residency("initial_road");
+            var initial=Residency("initial_road");
             yield return Until(()=>g.Progression.PilotCityTransit.HasValue,50,"true original road-city gate");
             yield return CrossCity(false);
             g=Game(runtime);Assert.IsTrue(g.InImmergruen&&g.Progression.Journey.CityMapHash==ImmergruenLayout.PublishedMapHash);
@@ -264,7 +284,11 @@ namespace AreArpg.PlayMode.Tests
             Residency("settled_return_road");
             // Explicit test-only unload, separately logged, distinguishes residual cache from live objects.
             yield return Resources.UnloadUnusedAssets();yield return null;
-            Residency("after_explicit_test_unload");
+            var after=Residency("after_explicit_test_unload");
+            // Compare against the actual road baseline, including assets held by other loaded scenes.
+            CollectionAssert.IsSubsetOf(after.tiles,initial.tiles,"The prefab cache pins departed Immergruen tiles");
+            CollectionAssert.IsSubsetOf(after.originals,initial.originals,"Original city grounds remain after test unload");
+            CollectionAssert.IsSubsetOf(after.variants,initial.variants,"Meadow grounds remain after test unload");
             TestContext.WriteLine("NATIVE_CITY_CIRCUIT_PASS nonzero_camera_frames="+frames+" exact_source_checkpoint_and_both_cold_reloads=true");
         }
     }
