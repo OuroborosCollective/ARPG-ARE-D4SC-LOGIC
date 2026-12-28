@@ -3,6 +3,7 @@
 import argparse
 import contextlib
 import difflib
+import fcntl
 import hashlib
 import json
 import os
@@ -31,8 +32,20 @@ class SyncError(RuntimeError):
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
+GIT_LOCATION_VARS = {"GIT_DIR","GIT_WORK_TREE","GIT_COMMON_DIR","GIT_INDEX_FILE",
+                     "GIT_OBJECT_DIRECTORY","GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                     "GIT_CONFIG_COUNT","GIT_CONFIG_PARAMETERS","GIT_NAMESPACE","GIT_PREFIX",
+                     "GIT_CEILING_DIRECTORIES","GIT_REPLACE_REF_BASE"}
+
+def clean_env(extra=None):
+    env={k:v for k,v in os.environ.items() if k not in GIT_LOCATION_VARS
+         and not k.startswith(("GIT_CONFIG_KEY_","GIT_CONFIG_VALUE_"))}
+    env["GIT_NO_REPLACE_OBJECTS"]="1"
+    if extra:env.update(extra)
+    return env
+
 def command(args, root, env=None, data=None, check=True):
-    done = subprocess.run(args, cwd=root, env=env, input=data, stdout=subprocess.PIPE,
+    done = subprocess.run(args, cwd=root, env=clean_env() if env is None else env, input=data, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, timeout=180, check=False)
     if check and done.returncode:
         # Never echo credential-bearing subprocess URLs or authentication output.
@@ -50,11 +63,17 @@ def checked_repo(root):
     root = Path(root).resolve()
     if Path(text(root, "rev-parse", "--show-toplevel")).resolve() != root:
         raise SyncError("select the repository root")
-    remote = text(root, "remote", "get-url", "origin")
-    if remote not in ("https://github.com/" + ORIGIN, "https://github.com/" + ORIGIN + ".git",
-                      "git@github.com:" + ORIGIN + ".git", "ssh://git@github.com/" + ORIGIN + ".git"):
-        raise SyncError("unexpected origin; no writes performed")
+    origin_urls(root)
     return root
+
+def origin_urls(root):
+    allowed=("https://github.com/"+ORIGIN,"https://github.com/"+ORIGIN+".git",
+             "git@github.com:"+ORIGIN+".git","ssh://git@github.com/"+ORIGIN+".git")
+    fetch_urls=text(root,"remote","get-url","--all","origin").splitlines()
+    push_urls=text(root,"remote","get-url","--push","--all","origin").splitlines()
+    if not fetch_urls or not push_urls or any(url not in allowed for url in fetch_urls+push_urls):
+        raise SyncError("unexpected fetch or push origin; no writes performed")
+    return fetch_urls,push_urls
 
 def commit(root, rev):
     if not SHA.fullmatch(rev):
@@ -68,7 +87,8 @@ def main_head(root):
 
 def fetch(root):
     # No pull, merge, checkout, force update or working-tree mutation.
-    git(root, "fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
+    fetch_urls,_=origin_urls(root)
+    git(root, "fetch", "--no-tags", fetch_urls[0], "refs/heads/main:refs/remotes/origin/main")
     return main_head(root)
 
 def safe_path(root, name):
@@ -172,17 +192,17 @@ def incoming(root, base, target, paths=None):
     return {"schema":1,"operation":"incoming","repo":str(root),"base":base,
             "target":target,"paths":selected,"files":rows}
 
-def verified_outgoing_base(root, upstream, name, old):
-    """A local change may be exported only from known upstream-identical bytes."""
+def verified_outgoing_base(root, upstream, name, old, local):
+    """Recognize known upstream-identical bytes and reject known restored content."""
+    head_match=False
     try:
         local_head=commit(root,text(root,"rev-parse","HEAD"))
-        if git_file(root,local_head,name)==old:
-            return "checked-out HEAD"
+        head_match=git_file(root,local_head,name)==old
     except SyncError:
         pass
-    # Successful imports record exact target bytes for each verified path, even CURRENT.
     backups=gitdir(root)/"pallisade-sync"/"backups"
     if backups.is_symlink():return None
+    match=None
     for path in backups.glob("*/receipt.json"):
         if path.is_symlink() or path.parent.is_symlink():continue
         try:
@@ -191,11 +211,14 @@ def verified_outgoing_base(root, upstream, name, old):
             target=commit(root,receipt["target"])
             if git(root,"merge-base","--is-ancestor",target,upstream,check=False).returncode:continue
             row=next((x for x in receipt.get("verified_files",[]) if x.get("path")==name),None)
-            if row and row.get("target")==digest(old) and git_file(root,target,name)==old:
-                return target
+            if not row:continue
+            if row.get("before")==digest(local) and row.get("target")!=digest(local):
+                return None # known pre-import content, not a new edit
+            if row.get("target")==digest(old) and git_file(root,target,name)==old:
+                match=target
         except (SyncError,OSError,ValueError,KeyError,TypeError):
             continue
-    return None
+    return "checked-out HEAD" if head_match else match
 
 def outgoing(root, base, paths):
     base = commit(root, base)
@@ -215,7 +238,7 @@ def outgoing(root, base, paths):
             if old==local:
                 row.update(base=digest(old),local=digest(local),state="CURRENT",diff=diff_preview(old,local,name,full=True))
             else:
-                verified=verified_outgoing_base(root,base,name,old)
+                verified=verified_outgoing_base(root,base,name,old,local)
                 if verified is None:
                     raise SyncError("upstream source differs from local verified base; reconcile before publishing")
                 row.update(base=digest(old),local=digest(local),state="READY",verified_base=verified,
@@ -236,14 +259,25 @@ def lock(root):
     folder=gitdir(root)/"pallisade-sync"
     folder.mkdir(mode=0o700,exist_ok=True)
     file=folder/"busy.lock"
+    if folder.is_symlink() or file.is_symlink():
+        raise SyncError("unsafe synchronization lock path")
+    fd=os.open(file,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
     try:
-        fd=os.open(file,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
-    except FileExistsError as exc:
-        raise SyncError("another synchronization is running; inspect the lock") from exc
-    try:
-        os.write(fd,str(os.getpid()).encode());os.close(fd);yield folder
+        try:
+            fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise SyncError("another synchronization is running; inspect the lock") from exc
+        prior=os.read(fd,256).strip()
+        # A previous O_EXCL implementation stored only its PID. Do not disturb
+        # a still-running legacy process during a tool upgrade.
+        if prior.isdigit() and Path("/proc",prior.decode()).exists():
+            raise SyncError("legacy synchronization lock has a live PID; inspect before recovery")
+        os.lseek(fd,0,os.SEEK_SET)
+        os.ftruncate(fd,0)
+        os.write(fd,("flock-v1 pid="+str(os.getpid())+"\\n").encode())
+        yield folder
     finally:
-        file.unlink(missing_ok=True)
+        os.close(fd) # OS releases the advisory lock; never unlink the shared inode.
 
 def require_no_editor():
     # Server implementation deliberately fails closed on non-Linux hosts.
@@ -282,7 +316,10 @@ def apply(root, ticket):
             if digest(old)!=row["before"]:raise SyncError("local file changed")
             dest=backup/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(old)
             if digest(dest.read_bytes())!=row["before"]:raise SyncError("backup verification failed")
-        saved=[];require_no_editor()
+        saved=[]
+        require_no_editor()
+        receipt_path=backup/"receipt.json"
+        tmp_receipt=None
         try:
             for row in ready:
                 require_no_editor()
@@ -291,16 +328,31 @@ def apply(root, ticket):
                 if digest(old)!=row["before"] or digest(new)!=row["target"]:raise SyncError("stale plan")
                 atomic(path,new);saved.append(name)
                 if digest(path.read_bytes())!=row["target"]:raise SyncError("readback mismatch")
+            for row in fresh["files"]:
+                if digest(existing(safe_path(root,row["path"])))!=row["target"]:
+                    raise SyncError("post-apply verified baseline mismatch")
+            receipt={"status":"APPLIED","base":fresh["base"],"target":fresh["target"],
+                     "files":ready,"verified_files":fresh["files"],"backup":str(backup)}
+            fd,tmp_receipt=tempfile.mkstemp(prefix=".receipt-",dir=backup)
+            with os.fdopen(fd,"w",encoding="utf-8") as stream:
+                json.dump(receipt,stream,indent=2)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(tmp_receipt,receipt_path)
+            tmp_receipt=None
+            return receipt
         except BaseException:
-            for name in reversed(saved):atomic(safe_path(root,name),(backup/name).read_bytes())
+            if tmp_receipt and os.path.exists(tmp_receipt):os.unlink(tmp_receipt)
+            receipt_path.unlink(missing_ok=True)
+            # Do not destroy another process's concurrent edit to recover.
+            require_no_editor()
+            by_name={row["path"]:row for row in ready}
+            for name in reversed(saved):
+                path=safe_path(root,name)
+                if digest(existing(path))!=by_name[name]["target"]:
+                    raise SyncError("concurrent edit during rollback; inspect verified backup")
+                atomic(path,(backup/name).read_bytes())
             raise
-        for row in fresh["files"]:
-            if digest(existing(safe_path(root,row["path"])))!=row["target"]:
-                raise SyncError("post-apply verified baseline mismatch")
-        receipt={"status":"APPLIED","base":fresh["base"],"target":fresh["target"],
-                 "files":ready,"verified_files":fresh["files"],"backup":str(backup)}
-        (backup/"receipt.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
-        return receipt
 
 def publish(root,ticket,title):
     # A user-confirmed, explicit allowlist only. No live index/HEAD/main mutation.
@@ -313,7 +365,7 @@ def publish(root,ticket,title):
         if not ready:raise SyncError("no selected changes")
         if not 8<=len(title)<=120 or "\n" in title:raise SyncError("invalid PR title")
         with tempfile.TemporaryDirectory(dir=folder) as temp:
-            env=os.environ.copy();env["GIT_INDEX_FILE"]=str(Path(temp)/"index")
+            env=clean_env({"GIT_INDEX_FILE":str(Path(temp)/"index")})
             git(root,"read-tree",fresh["base"],env=env)
             for row in ready:
                 name=row["path"];data=existing(safe_path(root,name))
@@ -325,7 +377,8 @@ def publish(root,ticket,title):
             if outgoing(root,ticket["base"],ticket["paths"])!=fresh:raise SyncError("publication plan changed")
             new=text(root,"commit-tree",tree,"-p",fresh["base"],"-m",title)
         branch="pallisade-sync/"+uuid.uuid4().hex[:16]
-        git(root,"push","origin",new+":refs/heads/"+branch)
+        _,push_urls=origin_urls(root)
+        git(root,"push",push_urls[0],new+":refs/heads/"+branch)
         # A failed PR creation must not push again. The existing remote ref is recorded.
         try:
             gh=shutil.which("gh") or str(Path.home()/".local/bin/gh")

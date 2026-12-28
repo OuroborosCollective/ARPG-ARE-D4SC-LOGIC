@@ -1,6 +1,7 @@
 """Real Git fixture tests for Pallisade synchronization; no live remote mutations."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -41,7 +42,12 @@ class GitSyncTests(unittest.TestCase):
         self.assertEqual(sync.checked_repo(self.root), self.root)
 
     def g(self,*args):
-        return subprocess.check_output(["git","-C",str(self.root),*args],stderr=subprocess.DEVNULL,text=True).strip()
+        env={k:v for k,v in os.environ.items() if k not in
+             {"GIT_DIR","GIT_WORK_TREE","GIT_INDEX_FILE","GIT_COMMON_DIR",
+              "GIT_OBJECT_DIRECTORY","GIT_ALTERNATE_OBJECT_DIRECTORIES","GIT_CONFIG_COUNT",
+              "GIT_CONFIG_PARAMETERS","GIT_NAMESPACE","GIT_PREFIX"}
+             and not k.startswith(("GIT_CONFIG_KEY_","GIT_CONFIG_VALUE_"))}
+        return subprocess.check_output(["git","-C",str(self.root),*args],stderr=subprocess.DEVNULL,text=True,env=env).strip()
 
     def write(self,path,content):
         dest=self.root/path
@@ -109,6 +115,37 @@ class GitSyncTests(unittest.TestCase):
         self.assertEqual(row["state"],"READY")
         self.assertFalse(row["diff"]["truncated"])
         self.assertIn("+line 149",row["diff"]["preview"])
+
+    def test_unexpected_push_destination_blocked(self):
+        self.g("remote","set-url","--push","origin","https://example.invalid/other.git")
+        with self.assertRaises(sync.SyncError):
+            sync.checked_repo(self.root)
+
+    def test_inherited_location_cannot_redirect_repository(self):
+        with tempfile.TemporaryDirectory() as second:
+            subprocess.check_call(["git","-C",second,"init","-q"])
+            original=os.environ.get("GIT_DIR")
+            try:
+                os.environ["GIT_DIR"]=str(Path(second)/".git")
+                self.assertEqual(sync.checked_repo(self.root),self.root)
+                self.assertEqual(sync.main_head(self.root),self.target)
+            finally:
+                if original is None: os.environ.pop("GIT_DIR",None)
+                else: os.environ["GIT_DIR"]=original
+
+    def test_restored_pre_import_source_blocked(self):
+        sync.apply(self.root,self.plan([self.path]))
+        self.write(self.path,"old\n")
+        self.assertEqual(sync.outgoing(self.root,self.target,[self.path])["files"][0]["state"],"BLOCKED")
+
+    def test_lock_reacquisition_and_exclusion(self):
+        with sync.lock(self.root) as folder:
+            with self.assertRaises(sync.SyncError):
+                with sync.lock(self.root):
+                    pass
+        (folder/"busy.lock").write_text("99999999",encoding="utf-8") # abandoned legacy PID
+        with sync.lock(self.root):
+            pass
 
     def test_symlink_refused(self):
         (self.root/self.path).unlink()
