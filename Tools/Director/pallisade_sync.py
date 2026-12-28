@@ -7,7 +7,6 @@ import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
@@ -15,6 +14,7 @@ import sys
 import tempfile
 import time
 import uuid
+from pathlib import Path, PurePosixPath
 
 ORIGIN = "OuroborosCollective/ARPG-ARE-D4SC-LOGIC"
 SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -40,13 +40,19 @@ GIT_LOCATION_VARS = {"GIT_DIR","GIT_WORK_TREE","GIT_COMMON_DIR","GIT_INDEX_FILE"
 def clean_env(extra=None):
     env={k:v for k,v in os.environ.items() if k not in GIT_LOCATION_VARS
          and not k.startswith(("GIT_CONFIG_KEY_","GIT_CONFIG_VALUE_"))}
+    if extra:
+        for key,value in extra.items():
+            if key in GIT_LOCATION_VARS and key != "GIT_INDEX_FILE":
+                continue
+            if key.startswith(("GIT_CONFIG_KEY_","GIT_CONFIG_VALUE_")):
+                continue
+            env[key]=value
     env["GIT_NO_REPLACE_OBJECTS"]="1"
-    if extra:env.update(extra)
     return env
 
 def command(args, root, env=None, data=None, check=True):
-    done = subprocess.run(args, cwd=root, env=clean_env() if env is None else env, input=data, stdout=subprocess.PIPE,
-                          stderr=subprocess.PIPE, timeout=180, check=False)
+    done = subprocess.run(args, cwd=root, env=clean_env(env), input=data, capture_output=True,
+                          timeout=180, check=False)
     if check and done.returncode:
         # Never echo credential-bearing subprocess URLs or authentication output.
         raise SyncError("command failed: " + args[0] + " " + args[1] +
@@ -234,7 +240,8 @@ def outgoing(root, base, paths):
             # Never include untracked or protected binary/Unity asset changes automatically.
             path = safe_path(root,name)
             old, local = git_file(root,base,name),existing(path)
-            verify_meta(name,old,local);reject_private_content(local)
+            verify_meta(name,old,local)
+            reject_private_content(local)
             if old==local:
                 row.update(base=digest(old),local=digest(local),state="CURRENT",diff=diff_preview(old,local,name,full=True))
             else:
@@ -295,7 +302,9 @@ def atomic(path,data):
     fd,tmp=tempfile.mkstemp(prefix=".pallisade-sync-",dir=path.parent)
     try:
         with os.fdopen(fd,"wb") as stream:
-            stream.write(data);stream.flush();os.fsync(stream.fileno())
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
         shutil.copymode(path,tmp)
         os.replace(tmp,path)
     finally:
@@ -310,11 +319,16 @@ def apply(root, ticket):
         if any(row["state"] not in ("READY","CURRENT") for row in fresh["files"]):
             raise SyncError("plan contains blocked/conflicting files; select only safe changes")
         ready=[row for row in fresh["files"] if row["state"]=="READY"]
-        backup=folder/"backups"/uuid.uuid4().hex;backup.mkdir(mode=0o700,parents=True)
+        backup=folder/"backups"/uuid.uuid4().hex
+        backup.mkdir(mode=0o700,parents=True)
         for row in ready:
-            name=row["path"];path=safe_path(root,name);old=existing(path)
+            name=row["path"]
+            path=safe_path(root,name)
+            old=existing(path)
             if digest(old)!=row["before"]:raise SyncError("local file changed")
-            dest=backup/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(old)
+            dest=backup/name
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            dest.write_bytes(old)
             if digest(dest.read_bytes())!=row["before"]:raise SyncError("backup verification failed")
         saved=[]
         require_no_editor()
@@ -323,10 +337,13 @@ def apply(root, ticket):
         try:
             for row in ready:
                 require_no_editor()
-                name=row["path"];path=safe_path(root,name);old=existing(path)
+                name=row["path"]
+                path=safe_path(root,name)
+                old=existing(path)
                 new=git_file(root,ticket["target"],name)
                 if digest(old)!=row["before"] or digest(new)!=row["target"]:raise SyncError("stale plan")
-                atomic(path,new);saved.append(name)
+                atomic(path,new)
+                saved.append(name)
                 if digest(path.read_bytes())!=row["target"]:raise SyncError("readback mismatch")
             for row in fresh["files"]:
                 if digest(existing(safe_path(root,row["path"])))!=row["target"]:
@@ -368,7 +385,8 @@ def publish(root,ticket,title):
             env=clean_env({"GIT_INDEX_FILE":str(Path(temp)/"index")})
             git(root,"read-tree",fresh["base"],env=env)
             for row in ready:
-                name=row["path"];data=existing(safe_path(root,name))
+                name=row["path"]
+                data=existing(safe_path(root,name))
                 if digest(data)!=row["local"]:raise SyncError("local file changed")
                 reject_private_content(data)
                 sha=git(root,"hash-object","-w","--stdin",data=data).stdout.decode().strip()
@@ -398,10 +416,21 @@ def main():
     parser.add_argument("--repo",required=True,type=Path)
     parser.add_argument("--result",type=Path)
     sub=parser.add_subparsers(dest="action",required=True)
-    a=sub.add_parser("analyze");a.add_argument("--base");a.add_argument("--fetch",action="store_true");a.add_argument("--path",action="append");a.add_argument("--out",type=Path,required=True)
-    a=sub.add_parser("apply");a.add_argument("--plan",type=Path,required=True);a.add_argument("--after-editor",type=int)
-    a=sub.add_parser("prepare-pr");a.add_argument("--path",action="append",required=True);a.add_argument("--fetch",action="store_true");a.add_argument("--out",type=Path,required=True)
-    a=sub.add_parser("publish-pr");a.add_argument("--plan",type=Path,required=True);a.add_argument("--title",required=True)
+    analyze=sub.add_parser("analyze")
+    analyze.add_argument("--base")
+    analyze.add_argument("--fetch",action="store_true")
+    analyze.add_argument("--path",action="append")
+    analyze.add_argument("--out",type=Path,required=True)
+    apply_parser=sub.add_parser("apply")
+    apply_parser.add_argument("--plan",type=Path,required=True)
+    apply_parser.add_argument("--after-editor",type=int)
+    prepare=sub.add_parser("prepare-pr")
+    prepare.add_argument("--path",action="append",required=True)
+    prepare.add_argument("--fetch",action="store_true")
+    prepare.add_argument("--out",type=Path,required=True)
+    publish_parser=sub.add_parser("publish-pr")
+    publish_parser.add_argument("--plan",type=Path,required=True)
+    publish_parser.add_argument("--title",required=True)
     args=parser.parse_args()
     try:
         root=checked_repo(args.repo)

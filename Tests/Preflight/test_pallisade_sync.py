@@ -2,10 +2,13 @@
 import importlib.util
 import json
 import os
-from pathlib import Path
+import select
 import subprocess
+import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location("pallisade_sync", Path(__file__).resolve().parents[2] / "Tools/Director/pallisade_sync.py")
 sync = importlib.util.module_from_spec(SPEC)
@@ -41,13 +44,21 @@ class GitSyncTests(unittest.TestCase):
         self.g("checkout","-q","--detach",self.base)
         self.assertEqual(sync.checked_repo(self.root), self.root)
 
+    def git_environment(self):
+        repository_location = {
+            "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+            "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+            "GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS", "GIT_NAMESPACE",
+            "GIT_PREFIX", "GIT_CEILING_DIRECTORIES", "GIT_REPLACE_REF_BASE",
+        }
+        return {
+            key: value for key, value in os.environ.items()
+            if key not in repository_location
+            and not key.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))
+        }
+
     def g(self,*args):
-        env={k:v for k,v in os.environ.items() if k not in
-             {"GIT_DIR","GIT_WORK_TREE","GIT_INDEX_FILE","GIT_COMMON_DIR",
-              "GIT_OBJECT_DIRECTORY","GIT_ALTERNATE_OBJECT_DIRECTORIES","GIT_CONFIG_COUNT",
-              "GIT_CONFIG_PARAMETERS","GIT_NAMESPACE","GIT_PREFIX"}
-             and not k.startswith(("GIT_CONFIG_KEY_","GIT_CONFIG_VALUE_"))}
-        return subprocess.check_output(["git","-C",str(self.root),*args],stderr=subprocess.DEVNULL,text=True,env=env).strip()
+        return subprocess.check_output(["git","-C",str(self.root),*args],stderr=subprocess.DEVNULL,text=True,env=self.git_environment()).strip()
 
     def write(self,path,content):
         dest=self.root/path
@@ -110,7 +121,7 @@ class GitSyncTests(unittest.TestCase):
 
     def test_outgoing_diff_is_full(self):
         self.g("checkout","-q","--detach",self.target)
-        self.write(self.path,"".join("line %d\n" % i for i in range(150)))
+        self.write(self.path,"".join(f"line {i}\n" for i in range(150)))
         row=sync.outgoing(self.root,self.target,[self.path])["files"][0]
         self.assertEqual(row["state"],"READY")
         self.assertFalse(row["diff"]["truncated"])
@@ -123,15 +134,108 @@ class GitSyncTests(unittest.TestCase):
 
     def test_inherited_location_cannot_redirect_repository(self):
         with tempfile.TemporaryDirectory() as second:
-            subprocess.check_call(["git","-C",second,"init","-q"])
-            original=os.environ.get("GIT_DIR")
-            try:
-                os.environ["GIT_DIR"]=str(Path(second)/".git")
+            subprocess.check_call(["git","-C",second,"init","-q"],env=self.git_environment())
+            injected = {
+                "GIT_DIR": str(Path(second)/".git"),
+                "GIT_WORK_TREE": second,
+                "GIT_INDEX_FILE": str(Path(second)/".git/index"),
+                "GIT_COMMON_DIR": str(Path(second)/".git"),
+                "GIT_OBJECT_DIRECTORY": str(Path(second)/".git/objects"),
+                "GIT_ALTERNATE_OBJECT_DIRECTORIES": str(Path(second)/".git/objects"),
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "remote.origin.url",
+                "GIT_CONFIG_VALUE_0": "https://example.invalid/redirect.git",
+                "GIT_NAMESPACE": "foreign",
+                "GIT_PREFIX": "foreign/",
+            }
+            with mock.patch.dict(os.environ, injected):
+                self.assertEqual(self.g("rev-parse","--show-toplevel"),str(self.root))
                 self.assertEqual(sync.checked_repo(self.root),self.root)
                 self.assertEqual(sync.main_head(self.root),self.target)
-            finally:
-                if original is None: os.environ.pop("GIT_DIR",None)
-                else: os.environ["GIT_DIR"]=original
+
+    def test_explicit_command_environment_cannot_redirect_repository(self):
+        with tempfile.TemporaryDirectory() as second:
+            subprocess.check_call(["git","-C",second,"init","-q"],env=self.git_environment())
+            env=self.git_environment()
+            env.update({
+                "GIT_DIR": str(Path(second)/".git"),
+                "GIT_WORK_TREE": second,
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "remote.origin.url",
+                "GIT_CONFIG_VALUE_0": "https://example.invalid/redirect.git",
+            })
+            self.assertEqual(sync.git(self.root,"rev-parse","--show-toplevel",env=env).stdout.decode().strip(),str(self.root))
+
+    def test_apply_rolls_back_when_final_verification_fails(self):
+        ticket=self.plan([self.path])
+        original=sync.existing
+        failed=False
+
+        def fail_after_write(path):
+            nonlocal failed
+            data=original(path)
+            if not failed and path==(self.root/self.path) and data==b"new\n":
+                failed=True
+                raise OSError("simulated final verification failure")
+            return data
+
+        with mock.patch.object(sync,"existing",side_effect=fail_after_write), self.assertRaisesRegex(OSError,"final verification"):
+            sync.apply(self.root,ticket)
+        self.assertEqual((self.root/self.path).read_bytes(),b"old\n")
+        backup_root=sync.gitdir(self.root)/"pallisade-sync"/"backups"
+        self.assertFalse(list(backup_root.glob("*/receipt.json")))
+
+    def test_apply_rolls_back_when_receipt_creation_fails(self):
+        ticket=self.plan([self.path])
+        with mock.patch.object(sync.json,"dump",side_effect=OSError("simulated receipt failure")), self.assertRaisesRegex(OSError,"receipt failure"):
+            sync.apply(self.root,ticket)
+        self.assertEqual((self.root/self.path).read_bytes(),b"old\n")
+        backup_root=sync.gitdir(self.root)/"pallisade-sync"/"backups"
+        self.assertFalse(list(backup_root.glob("*/receipt.json")))
+
+    def test_restored_source_is_blocked_across_multiple_receipts(self):
+        sync.apply(self.root,self.plan([self.path]))
+        self.write(self.path,"old\n")
+        backups=sync.gitdir(self.root)/"pallisade-sync"/"backups"
+        older=backups/"00000000000000000000000000000000"
+        older.mkdir(parents=True,exist_ok=True)
+        receipt={"status":"APPLIED","target":self.base,"verified_files":[{
+            "path":self.path,"before":sync.digest(b"new\n"),"target":sync.digest(b"old\n")
+        }]}
+        (older/"receipt.json").write_text(json.dumps(receipt),encoding="utf-8")
+        row=sync.outgoing(self.root,self.target,[self.path])["files"][0]
+        self.assertEqual(row["state"],"BLOCKED")
+
+    def test_lock_is_released_when_holder_process_terminates(self):
+        script=(
+            "import sys,time\n"
+            "from pathlib import Path\n"
+            "sys.path.insert(0,sys.argv[1])\n"
+            "import pallisade_sync\n"
+            "with pallisade_sync.lock(Path(sys.argv[2])):\n"
+            " print('LOCKED',flush=True)\n"
+            " time.sleep(60)\n"
+        )
+        process=subprocess.Popen(
+            [sys.executable,"-c",script,str(Path(sync.__file__).parent),str(self.root)],
+            stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,env=self.git_environment()
+        )
+        try:
+            ready,_,_=select.select([process.stdout],[],[],5)
+            self.assertTrue(ready,"child process did not acquire the synchronization lock")
+            self.assertEqual(process.stdout.readline().strip(),"LOCKED")
+            with self.assertRaises(sync.SyncError):
+                sync.lock(self.root).__enter__()
+            process.terminate()
+            process.wait(timeout=5)
+            with sync.lock(self.root):
+                pass
+        finally:
+            if process.poll() is None:
+                process.terminate()
+                process.wait(timeout=5)
+            process.stdout.close()
+            process.stderr.close()
 
     def test_restored_pre_import_source_blocked(self):
         sync.apply(self.root,self.plan([self.path]))
@@ -139,10 +243,8 @@ class GitSyncTests(unittest.TestCase):
         self.assertEqual(sync.outgoing(self.root,self.target,[self.path])["files"][0]["state"],"BLOCKED")
 
     def test_lock_reacquisition_and_exclusion(self):
-        with sync.lock(self.root) as folder:
-            with self.assertRaises(sync.SyncError):
-                with sync.lock(self.root):
-                    pass
+        with sync.lock(self.root) as folder, self.assertRaises(sync.SyncError), sync.lock(self.root):
+            pass
         (folder/"busy.lock").write_text("99999999",encoding="utf-8") # abandoned legacy PID
         with sync.lock(self.root):
             pass

@@ -12,7 +12,9 @@ The Linux process-owned advisory lock is released by the OS at termination; the 
 
 CLI:
 ```sh
-plan="Library/PallisadeGitSync/plan-$(date -u +%Y%m%dT%H%M%SZ)-$.json"
+mkdir -p Library/PallisadeGitSync
+plan_dir="$(mktemp -d Library/PallisadeGitSync/run.XXXXXXXX)"
+plan="$plan_dir/plan.json"
 python3 Tools/Director/pallisade_sync.py --repo "$PWD" analyze --fetch --base <sha> --path Assets/Scripts/Example.cs --out "$plan"
 python3 Tools/Director/pallisade_sync.py --repo "$PWD" apply --plan "$plan"
 ```
