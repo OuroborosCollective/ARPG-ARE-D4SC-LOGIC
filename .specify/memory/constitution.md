@@ -1,6 +1,8 @@
 # Ashen Crypt — Spec Kit project guardrails
 
-Version 1.0.0, adopted 2026-11-13 for the bounded Director pilot.
+Version 1.1.0, adopted 2026-11-13 for the bounded Director pilot.
+Last amended 2026-12-28 (minor version: the Unity editor guardrail advances to
+6000.7.1f1 while existing authority and evidence requirements remain unchanged).
 
 This is an adapter to existing authority, not another history or simulation.
 Read [AGENTS.md](../../AGENTS.md), [Memory.md](../../Memory.md),
@@ -8,7 +10,7 @@ Read [AGENTS.md](../../AGENTS.md), [Memory.md](../../Memory.md),
 [the workflow agreement](../../docs/SPEC_DIRECTOR_WORKFLOW.md) from the repository root.
 
 - AreArpg.Core owns deterministic gameplay, the 100-ms clock, progression and saves.
-- Unity 6000.6.8f1, established scenes, models and licensed private overlays remain intact.
+- Unity 6000.7.1f1, established scenes, models and licensed private overlays remain intact.
 - Reproduce a bug before fixing it. Original reproduction, affected regressions and real
   CoreVerification are mandatory even where upstream templates call tests optional.
 - Record exact source revisions and real evidence; static, Core, Editor, build and device

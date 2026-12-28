@@ -119,7 +119,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         uses: game-ci/unity-test-runner@v4
         with:
-          unityVersion: '6000.6.8f1'
+          unityVersion: '6000.7.1f1'
           testMode: playmode
           artifactsPath: artifacts-attempt-1
 
@@ -147,7 +147,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         uses: game-ci/unity-test-runner@v4
         with:
-          unityVersion: '6000.6.8f1'
+          unityVersion: '6000.7.1f1'
           testMode: playmode
           artifactsPath: artifacts-attempt-2
 

@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-TARGET = '6000.6.8f1'
+TARGET = '6000.7.1f1'
 
 
 class Unity6MigrationContract(unittest.TestCase):
