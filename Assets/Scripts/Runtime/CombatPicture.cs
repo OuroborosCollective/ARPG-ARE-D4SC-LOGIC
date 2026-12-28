@@ -439,6 +439,8 @@ namespace AreArpg.UnityClient
                         }
                         else copy.SetFloat("_Metallic",1f); // Lit samples the map directly, without its UI scalar.
                         if (!mat.IsKeywordEnabled("_EMISSION")) copy.SetColor("_EmissionColor",Color.black);
+                        else if (!mat.HasProperty("_EmissionMap") || mat.GetTexture("_EmissionMap") == null)
+                            copy.SetTexture("_EmissionMap", Texture2D.whiteTexture);
                         if (!mat.IsKeywordEnabled("_NORMALMAP")) copy.SetFloat("_BumpScale",0);
                         materials[i] = copy;
                         dressed.Add(copy, mesh);

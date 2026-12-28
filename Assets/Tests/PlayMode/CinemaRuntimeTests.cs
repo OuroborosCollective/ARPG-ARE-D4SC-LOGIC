@@ -248,6 +248,39 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest]
+        public IEnumerator CinemaGrubenlichtKeepsUntexturedGlow()
+        {
+            yield return null;
+            var prefab = Resources.Load<GameObject>("AshenRelics/Grubenlicht_World");
+            var original = Resources.Load<Material>("AshenRelics/Gruenspan");
+            Assert.IsNotNull(prefab);
+            Assert.IsNotNull(original);
+            Assert.IsTrue(original.IsKeywordEnabled("_EMISSION"));
+            Assert.IsNull(original.GetTexture("_EmissionMap"));
+            var glow = original.GetColor("_EmissionColor");
+            Assert.Greater(glow.g, 0f);
+            var actor = Object.Instantiate(prefab,Find("Wanderer").transform.position + Vector3.right,Quaternion.identity);
+            try
+            {
+                var picture = _runtime.GetComponent<CombatPicture>();
+                Material coat = null;
+                float until = Time.time + 1f;
+                do
+                {
+                    picture.Near(actor.transform);
+                    coat = actor.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials)
+                        .FirstOrDefault(m => m != null && m.HasProperty("_AshenFlash") && m.name.Contains("Gruenspan"));
+                    if (coat == null) yield return null;
+                } while (coat == null && Time.time < until);
+                Assert.IsNotNull(coat);
+                Assert.AreEqual(glow,coat.GetColor("_EmissionColor"));
+                Assert.AreEqual(Texture2D.whiteTexture,coat.GetTexture("_EmissionMap"));
+                Debug.Log("CINEMA Grubenlicht glow verified");
+            }
+            finally { Object.Destroy(actor); }
+        }
+
+        [UnityTest]
         public IEnumerator CinemaTiefscharrerKeepsMappedMetalAndFlash()
         {
             yield return null;
