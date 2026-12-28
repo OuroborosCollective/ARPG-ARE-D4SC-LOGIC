@@ -63,6 +63,15 @@ namespace AreArpg.Core
         internal static string FacingForCheckpoint(string checkpoint, long x, long z) =>
             FacingToken(HashText(checkpoint), x, z);
 
+        // The live producer and the checkpoint reader use the same fixed-point unit-vector contract.
+        internal static bool IsVillageFacingVector(long x, long z)
+        {
+            if (x < -10000 || x > 10000 || z < -10000 || z > 10000) return false;
+            long square = x * x + z * z;
+            return (x == 0 || z == 0) ? square == 10000 * 10000 :
+                square >= 9998 * 9998 && square <= 10002 * 10002;
+        }
+
         private bool ReadVillageFacing(out ulong anchor, out int x, out int z)
         {
             anchor = 0; x = 0; z = 10000;
@@ -74,12 +83,8 @@ namespace AreArpg.Core
                 !ulong.TryParse(parts[1], NumberStyles.AllowHexSpecifier, inv, out anchor) ||
                 !int.TryParse(parts[2], NumberStyles.AllowLeadingSign, inv, out x) ||
                 !int.TryParse(parts[3], NumberStyles.AllowLeadingSign, inv, out z) ||
-                raw != FacingToken(anchor, x, z) || (x == 0 && z == 10000) ||
-                x < -10000 || x > 10000 || z < -10000 || z > 10000) return false;
-            // Face uses integer square roots and truncates both components.
-            int square = x * x + z * z;
-            return (x == 0 || z == 0) ? square == 10000 * 10000 :
-                square >= 9998 * 9998 && square <= 10002 * 10002;
+                raw != FacingToken(anchor, x, z) || (x == 0 && z == 10000)) return false;
+            return IsVillageFacingVector(x, z);
         }
 
         internal bool VillageFacingMatches(string checkpoint, out int x, out int z)

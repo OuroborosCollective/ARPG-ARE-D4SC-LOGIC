@@ -29,6 +29,19 @@ namespace AreArpg.UnityClient
             return world - bearing * native;
         }
 
+        // Resolve an accepted impact in its own exterior chart, even when the
+        // live origin was cleared for this simulation tick or a gate is crossed later in the frame.
+        internal static Vector3 DisplayExteriorImpactPoint(ArenaSimulation game, Vector3 native)
+        {
+            if (game == null) return native;
+            var pose = Exterior.Capture(game);
+            if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&
+                pose.Location != Exterior.Space.Village && pose.Location != Exterior.Space.AshRoad &&
+                pose.Location != Exterior.Space.OldMill)) return native;
+            Quaternion bearing = Quaternion.Euler(0, ExteriorBearing(pose.Location), 0);
+            return bearing * native + ExteriorTranslation(pose, bearing);
+        }
+
         private bool ExteriorJoin(ArenaSimulation next, out float turn, out Vector3 shift)
         {
             shift = Vector3.zero;
@@ -73,6 +86,7 @@ namespace AreArpg.UnityClient
             c == ArenaHudControl.CameraCloser || c == ArenaHudControl.CameraFarther || c == ArenaHudControl.CameraReset;
         private bool _pilgrimMoved;
         private bool _pilgrimDirty;
+        private long _pilgrimStepXmm, _pilgrimStepZmm;
 
         private bool HandlePilgrimGate()
         {
@@ -108,12 +122,16 @@ namespace AreArpg.UnityClient
         private bool StepPilgrimPath()
         {
             var before = _game.Progression.PilgrimWalk.Value;
+            var from = Exterior.Capture(_game);
             long start = BeginStepTiming();
             StepObservedSimulation();
             EndStepTiming(start);
             var walk = _game.Progression.PilgrimWalk.Value;
             long input = walk.FromCourt ? _moveWorldX : _moveWorldZ;
             _pilgrimMoved = before.DistanceMm != walk.DistanceMm;
+            var to = Exterior.Capture(_game);
+            _pilgrimStepXmm = _pilgrimMoved ? to.LocalXmm - from.LocalXmm : 0;
+            _pilgrimStepZmm = _pilgrimMoved ? to.LocalZmm - from.LocalZmm : 0;
             _pilgrimDirty |= _pilgrimMoved;
             if (walk.DistanceMm == walk.LengthMm)
             {
@@ -141,10 +159,9 @@ namespace AreArpg.UnityClient
         {
             var pose = Exterior.Capture(_game);
             Vector3 foot = new Vector3(pose.LocalXmm, pose.LocalYmm, pose.LocalZmm) * .001f;
-            Vector3 change = foot - _hero.position;
             _hero.position = foot + Vector3.up * 1.05f;
-            AnimateActor(_hero, _pilgrimMoved ? Mathf.RoundToInt(change.x * 1000f) : 0,
-                _pilgrimMoved ? Mathf.RoundToInt(change.z * 1000f) : 0);
+            // Keep the accepted 100-ms displacement on every rendered frame until the next Core tick.
+            AnimateActor(_hero, _pilgrimMoved ? _pilgrimStepXmm : 0, _pilgrimMoved ? _pilgrimStepZmm : 0);
             FollowHeroLight();
             if (_cameraRig != null) _cameraRig.SetContext(_pilgrimMoved, false, false, Vector3.zero);
         }

@@ -1129,7 +1129,14 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(parkedTick, _runtime.Simulation.CurrentTick, "Rebuilding the parked village must restore its 100-ms clock.");
             Assert.AreEqual(x, Land.Xmm); Assert.AreEqual(y, Land.Ymm); Assert.AreEqual(z, Land.Zmm);
             Assert.That(Vector3.Distance(hero, Field<Transform>("_hero").position), Is.LessThan(.004f));
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            Assert.AreEqual(0, Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).path == Zone),
+                "Resident Wildwood does not load an additive scene.");
+            Assert.AreEqual(_runtime.gameObject.scene, Field<Scene>("_resourceScene"));
+            Assert.IsTrue(ResourceLandPlayTests.ForestRoots(_runtime).Any(o => o.name == "Wildwood"));
+#else
             Assert.AreEqual(1, Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).path == Zone));
+#endif
             Assert.IsFalse(Gate());
             // Every leg reversed, back to the keeper on the porch.
             yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Sacristy), MansionRouteFixture.GalleryXmm, MansionRouteFixture.GalleryZmm, "back to the gallery");
