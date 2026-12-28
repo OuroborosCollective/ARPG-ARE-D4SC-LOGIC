@@ -191,10 +191,6 @@ namespace AreArpg.UnityClient
             if(_pilotBridgeMoved&&x==0&&z==0){_pilotBridgeMoved=false;SaveCharacter();}
             var state=_game.Progression.OpenWorldPilotTransit.Value;
             if(state.DistanceMm!=state.LengthMm)_pilotBridgeLoadAttempted=false;
-            if(!state.Returning&&state.DistanceMm==state.LengthMm&&(!_pilotBridgeLoadAttempted||Input.GetKeyDown(KeyCode.J)))
-            {
-                _pilotBridgeLoadAttempted=true;SaveCharacter();_resourceBusy=true;StartCoroutine(EnterResourceLand());return true;
-            }
             if(state.DistanceMm==0&&(state.Returning||x< -200||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
             {
                 SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.TransferTo(_movementTouch);_pilotBridgeAccumulator=0;_accumulator=0;
@@ -212,6 +208,16 @@ namespace AreArpg.UnityClient
             AnimateActor(_hero,p.WorldXmm-_pilotBridgeLastX,p.WorldZmm-_pilotBridgeLastZ);
             _pilotBridgeLastX=p.WorldXmm;_pilotBridgeLastZ=p.WorldZmm;
             RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();UpdateHud();UpdateMenu();
+            // The final step still belongs to the bridge. Publish it before
+            // EnterResourceLand can yield and leave this frame visible.
+            if (!state.Returning && state.DistanceMm == state.LengthMm &&
+                (!_pilotBridgeLoadAttempted || Input.GetKeyDown(KeyCode.J)))
+            {
+                _pilotBridgeLoadAttempted = true;
+                SaveCharacter();
+                _resourceBusy = true;
+                StartCoroutine(EnterResourceLand());
+            }
             return true;
         }
     }
