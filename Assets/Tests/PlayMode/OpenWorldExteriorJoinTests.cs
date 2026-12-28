@@ -71,6 +71,17 @@ namespace AreArpg.PlayMode.Tests
             try
             {
                 Assert.AreEqual(_scene, SceneManager.GetActiveScene());
+                PlayerDevice.Scripted = player.Phone;
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                UseFrameClock(PlayerRunFrame);
+                camera.targetTexture = target;
+                _runtime.enabled = true;
+                yield return player.Frame();
+                // The preceding crypt exit is an allowed instance arrival. Start the
+                // exterior trace at rest, before any input on the accepted outdoor route.
+                for (int i = 0; i < 20 && (float)WorldRuntimeField("_regionFade") > 0f; i++)
+                    yield return player.Frame();
+                Assert.AreEqual(0f, (float)WorldRuntimeField("_regionFade"));
                 if (!string.IsNullOrEmpty(evidence))
                 {
                     Assert.IsNull(WorldRuntimeField("_exteriorTrace"), "Route capture requires an isolated QA profile");
@@ -83,12 +94,6 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsNotNull(trace, "The real runtime recorder must be open before the first crossing");
                     TestContext.WriteLine("EXTERIOR_TRACE " + ((System.IO.FileStream)trace.BaseStream).Name);
                 }
-                PlayerDevice.Scripted = player.Phone;
-                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
-                UseFrameClock(PlayerRunFrame);
-                camera.targetTexture = target;
-                _runtime.enabled = true;
-                yield return player.Frame();
                 var start = Tower();
                 yield return Cross878(player, faults, "out-court-village", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
                 yield return player.Settle();
