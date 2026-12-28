@@ -8,7 +8,7 @@ Read [AGENTS.md](../../AGENTS.md), [Memory.md](../../Memory.md),
 [the workflow agreement](../../docs/SPEC_DIRECTOR_WORKFLOW.md) from the repository root.
 
 - AreArpg.Core owns deterministic gameplay, the 100-ms clock, progression and saves.
-- Unity 6000.6.8f1, established scenes, models and licensed private overlays remain intact.
+- Unity 6000.7.1f1, established scenes, models and licensed private overlays remain intact.
 - Reproduce a bug before fixing it. Original reproduction, affected regressions and real
   CoreVerification are mandatory even where upstream templates call tests optional.
 - Record exact source revisions and real evidence; static, Core, Editor, build and device

@@ -1,6 +1,6 @@
 # Ashen Crypt Neural Director – Fachabteilungen (v1)
 
-Unity-Pin: 6000.6.8f1. Authority: bestehender Unity Game Director auf VPS.
+Unity-Pin: 6000.7.1f1. Authority: bestehender Unity Game Director auf VPS.
 Status: Offline-Routing-Kandidat; keine neue Runtime oder Installation.
 
 ## Architektur
@@ -21,7 +21,7 @@ und Physik ab. Diese Einträge sind Skill-Verweise und keine neuen Installatione
   unverändert und ergänzt eine neural_cortex-Empfehlung für reale Projektpfade.
 - Höchstens drei Abteilungen werden vorgeschlagen, der Rest nur als deferred.
 - Keine passenden Schlüsselwörter: NO_DOMAIN_MATCH; kein Broadcast.
-- Nur der aus ProjectSettings gelesene Unity-6000.6.8f1-Pin wird akzeptiert.
+- Nur der aus ProjectSettings gelesene Unity-6000.7.1f1-Pin wird akzeptiert.
 - Routing ohne Projekt ist ausdrücklich abgelehnt (PROJECT_REQUIRED); es gibt
   keine projektlosen NOT_VERIFIED-Kandidaten.
 - Manifest akzeptiert ausschließlich id/title/triggers/skills, verbietet
@@ -49,7 +49,7 @@ Tool-Discovery, Tool-Ausführung, echte Editor-Tests, Cache-Hit-Raten und
 Runtime-Beweise sind vier getrennte Grenzen. Keine neue Broker-/Spielauthority.
 
 Der laufende Unity Accelerator ist KEIN MCP-Server. Cache-Warming gehört
-separat in die aktive Unity-6000.6.8f1-Editor-/Asset-Pipeline mit
+separat in die aktive Unity-6000.7.1f1-Editor-/Asset-Pipeline mit
 gemessenen Zeiten und ohne parallelen Editorstart. Alte Unity-2022
 Projektkopien werden nicht als aktive Buildgrundlage verwendet.
 

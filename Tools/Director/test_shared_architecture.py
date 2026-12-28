@@ -20,7 +20,7 @@ class SharedArchitectureTests(unittest.TestCase):
         self.catalog = self.root / 'neural_catalog.json'
         self.catalog.write_text(json.dumps({
             'schema': 'ashen.director.neural-catalog.v1',
-            'unity': '6000.6.8f1',
+            'unity': '6000.7.1f1',
             'departments': [
                 {'id': f'dep_{i:02d}', 'title': f'Test advisor {i}', 'triggers': ['test'],
                  'skills': [f'skill-{i}']} for i in range(28)]},
@@ -28,7 +28,7 @@ class SharedArchitectureTests(unittest.TestCase):
         self.revision = 'a' * 40
 
     def freeze(self):
-        return prepare_council(self.doc, self.catalog, self.revision, '6000.6.8f1')
+        return prepare_council(self.doc, self.catalog, self.revision, '6000.7.1f1')
 
     def responses(self, frozen):
         answers = []
@@ -60,7 +60,7 @@ class SharedArchitectureTests(unittest.TestCase):
         repo_root = Path(__file__).resolve().parents[2]
         architecture = repo_root / 'docs/ARCHITECTURE.md'
         catalog = Path(__file__).with_name('neural_catalog.json')
-        actual = prepare_council(architecture, catalog, 'a' * 40, '6000.6.8f1')
+        actual = prepare_council(architecture, catalog, 'a' * 40, '6000.7.1f1')
         self.assertEqual(28, len(actual['packets']))
         self.assertEqual(1, actual['packets'][0]['architecture_markdown'].count(
             '<!-- ashen.shared-architecture.v1 -->'))
@@ -85,14 +85,14 @@ class SharedArchitectureTests(unittest.TestCase):
         frozen = self.freeze()
         self.doc.write_text(self.doc.read_text() + '\nchanged\n', encoding='utf-8')
         with self.assertRaisesRegex(ArchitectureError, 'ARCHITECTURE_DIGEST_MISMATCH'):
-            prepare_council(self.doc, self.catalog, self.revision, '6000.6.8f1',
+            prepare_council(self.doc, self.catalog, self.revision, '6000.7.1f1',
                             expected_doc_sha256=frozen['architecture_sha256'])
 
     def test_old_catalog_fails_after_change(self):
         frozen = self.freeze()
         self.catalog.write_text(self.catalog.read_text() + '\n', encoding='utf-8')
         with self.assertRaisesRegex(ArchitectureError, 'CATALOG_DIGEST_MISMATCH'):
-            prepare_council(self.doc, self.catalog, self.revision, '6000.6.8f1',
+            prepare_council(self.doc, self.catalog, self.revision, '6000.7.1f1',
                             expected_catalog_sha256=frozen['catalog_sha256'])
 
     def test_unity_version_drift_is_refused(self):

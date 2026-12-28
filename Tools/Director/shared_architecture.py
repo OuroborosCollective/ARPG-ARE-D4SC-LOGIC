@@ -54,7 +54,7 @@ def prepare_council(architecture_md, catalog_json, source_revision, unity_versio
     """Prepare exactly one immutable architecture snapshot for 28 advisors."""
     if not isinstance(source_revision, str) or not HEX40.fullmatch(source_revision):
         raise ArchitectureError('INVALID_SOURCE_REVISION')
-    if unity_version != '6000.6.8f1':
+    if unity_version != '6000.7.1f1':
         raise ArchitectureError('UNITY_PIN_MISMATCH')
     doc_bytes = _read(architecture_md, 96_000)
     try:
@@ -145,7 +145,7 @@ def compile_council(council, responses):
             and council['runtime_evidence'] == 'NOT_EXECUTED'
             and council['dispatch'] == 'NOT_SENT'
             and council['source_revision_verified'] is False
-            and council['unity'] == '6000.6.8f1'
+            and council['unity'] == '6000.7.1f1'
             and data.get('unity') == council['unity']
             and _digest(original) == council['catalog_sha256']
             and _digest(doc.encode('utf-8')) == council['architecture_sha256']

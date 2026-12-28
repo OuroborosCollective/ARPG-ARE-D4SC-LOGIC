@@ -101,7 +101,7 @@ def verify_workspace_readback(data, expected_sha, expected_root):
     row = data.get("data")
     if not isinstance(row, dict) or row.get("source_commit_sha") != expected_sha:
         raise ValueError("STALE_WORKTREE")
-    if row.get("unity_version") != "6000.6.8f1" or row.get("project_root") != str(expected_root):
+    if row.get("unity_version") != "6000.7.1f1" or row.get("project_root") != str(expected_root):
         raise ValueError("DIRECTOR_IDENTITY_DRIFT")
     if row.get("tracked_changes") != [] or row.get("untracked_game_inputs") != []:
         raise ValueError("DIRTY_UNITY_PROJECT")
@@ -110,7 +110,7 @@ def verify_workspace_readback(data, expected_sha, expected_root):
 
 def expected_snapshot_id(source_sha, architecture_sha256, catalog_sha256):
     # Wire format shared with readSnapshot in advisory.mjs.
-    identity = [source_sha, architecture_sha256, catalog_sha256, "6000.6.8f1"]
+    identity = [source_sha, architecture_sha256, catalog_sha256, "6000.7.1f1"]
     return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
