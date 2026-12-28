@@ -55,6 +55,12 @@ namespace AreArpg.Core
             Remember(); owner.ActiveResourceLand = null; _village = null; return true;
         }
 
+        // The current expedition step owns these cues, including the killing hit after Release().
+        public bool EncounterCritical { get; private set; }
+        public int StrikeTicksToContact => Packs?.ActiveSite >= 0
+            ? (Packs.Action == 1 ? Packs.Startup + 1 - Packs.Age : int.MaxValue)
+            : (Fight?.Action == 1 ? HeroStrike(_village.Progression).Startup + 1 - Fight.ActionAge : int.MaxValue);
+
         public int EncounterCount => EncounterSlots+PackCount;
         public WildwoodEncounter EncounterAt(int i) => IsPackIndex(i)?PilotPackState.Roster[PackIndex(i)].Definition:EncounterDefinition(i);
         private WildwoodFightState Fight => _village?.Progression.WildwoodFight;
@@ -263,7 +269,8 @@ namespace AreArpg.Core
         {
             var p = _village.Progression;
             if (p.WeaponAccuracyBp < 10000 && s.Rng.NextBasisPoints() >= p.WeaponAccuracyBp) return WildwoodCombatEvent.None;
-            long damage = CombatRules.Damage(new CombatStats(p, 0), SkillCatalog.Get(0).PowerBp, guard.Kind, s.Rng, out _, guard.MaxHealth);
+            long damage = CombatRules.Damage(new CombatStats(p, 0), SkillCatalog.Get(0).PowerBp, guard.Kind, s.Rng, out bool critical, guard.MaxHealth);
+            EncounterCritical = critical;
             int effective = (int)Math.Min(s.Health[s.Active], damage);
             s.Health[s.Active] -= effective;
             s.HeroHealth = Math.Min(_village.MaxPlayerHealth, s.HeroHealth + (int)((long)effective * p.GearBonus(WeaponAffix.Siphon) / 10000));

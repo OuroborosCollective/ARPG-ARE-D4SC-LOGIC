@@ -279,6 +279,19 @@ namespace AreArpg.UnityClient
                 foreach (var rig in _heroMeleeAnimations) if (HeroHas(rig, HitTrigger)) rig.SetTrigger(HitTrigger);
             }
             if(_resourceLand.PilotLastHitEncounter>=0)target=_resourceLand.PilotLastHitEncounter;
+            if ((events & WildwoodCombatEvent.HurtGuard) != 0 && target >= 0 &&
+                _wildwoodViews != null && target < _wildwoodViews.Length && _wildwoodViews[target] != null)
+            {
+                var guard = _resourceLand.EncounterAt(target);
+                var actor = _wildwoodViews[target].Root;
+                bool critical = _resourceLand.EncounterCritical;
+                ShowContact(actor, new MonsterState { Kind = guard.Kind }, critical);
+                if (actor != null)
+                {
+                    bool strong = critical && (_atmosphere == null || !_atmosphere.ReducedEffects);
+                    Picture.PauseTarget(actor, strong ? .105f : HitStopSeconds);
+                }
+            }
             int attacker=_resourceLand.EncounterAttackerIndex;
             bool newWindup=attacker>=0&&_resourceLand.EncounterWindup>0&&(oldAttacker!=attacker||oldWindup==0);
             if(OpenWorldPilotRuntimeEnabled&&_atmosphere!=null&&_hero!=null)

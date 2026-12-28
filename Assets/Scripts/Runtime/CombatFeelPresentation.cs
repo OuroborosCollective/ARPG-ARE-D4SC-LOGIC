@@ -78,17 +78,22 @@ namespace AreArpg.UnityClient
         private void PresentImpact(SkillResult outcome, int slot)
         {
             if (!_entryProfile || outcome == null || !outcome.Activated || _hero == null) return;
+            bool critical = false;
             foreach (int id in outcome.HitMonsterIds)
             {
                 var visual = HitVisual(id);
                 if (visual == null) continue;
+                bool rolled = outcome.CriticalMonsterIds.Contains(id);
+                critical |= rolled;
+                ShowContact(visual, _game.Monsters.Find(m => m.Id == id), rolled);
                 var away = visual.position - _hero.position; away.y = 0f;
                 _hitDirection[id] = away.sqrMagnitude > .0001f ? away.normalized : _hero.forward;
                 _hitTime[id] = Time.time;
             }
             if (outcome.Hits > 0)
             {
-                _hitStopUntil = Time.unscaledTime + HitStopSeconds;
+                bool stronger = critical && (_atmosphere == null || !_atmosphere.ReducedEffects);
+                _hitStopUntil = Mathf.Max(_hitStopUntil, Time.unscaledTime + (stronger ? .105f : HitStopSeconds));
                 if (_cameraRig != null) _cameraRig.Shake(slot == 3 ? .14f : slot == 1 ? .09f : .05f, slot == 3 ? .3f : .18f);
             }
             EnsureCombatEffects();

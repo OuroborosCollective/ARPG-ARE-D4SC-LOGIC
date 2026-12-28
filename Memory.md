@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+- 2026-12-28 [Kampfbild] Treffer folgen dem Ziel, Spuren der Waffe und Licht den Materialien. Der erste Lauf fand Restspuren und fehlende Haupttexturzuordnung. Nach Korrektur auf 6895705994 bestanden 21 Unity-Tests und 37.786 Core-Prüfungen mit privaten Karten.
+
 - 2026-12-27 [#877] Vier Orte sind über das Ressourcenland verbunden. Der Rückweg benutzt die gespeicherte Dorfkennung. Schilder, Gefäße und Mondprüfung folgen den tatsächlichen Zugangsregeln. Nach angenommener Spurensuche führt der Weg mit freiwilligem Warten zum Annahmehaus. Pallisade prüfte zwölf Richtungen, 81 Neuladungen und den früher gescheiterten Stationsstand.
 
 - 2026-12-27 [#878 · Unity] `FjordCheckpointSurvivesACompletedJourneyReturn` läuft vom Reisewald über Aschenzoll zum Hafen. Vor #896 löste das Rücklesen die Schreibsperre aus. Mit dem korrigierten Leser bestanden auf Pallisade die Prüfungen von Hauptstand, Sicherung und Wiedereinstieg.

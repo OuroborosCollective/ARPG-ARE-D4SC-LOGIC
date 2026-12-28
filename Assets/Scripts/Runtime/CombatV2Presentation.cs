@@ -137,6 +137,8 @@ namespace AreArpg.UnityClient
                 _guardShimmer.transform.position = _hero.position + Vector3.up * .9f;
                 _guardShimmer.Emit(_atmosphere != null && _atmosphere.ReducedEffects ? 8 : 24);
             }
+            Transform guard = _shieldVisual != null ? _shieldVisual : _weaponHost;
+            if (guard != null) ShowContact(guard, null, false, true);
             if (_cameraRig != null) _cameraRig.Shake(.04f, .12f);
         }
 

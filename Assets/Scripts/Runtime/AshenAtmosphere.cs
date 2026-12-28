@@ -299,21 +299,38 @@ namespace AreArpg.UnityClient
             }
         }
 
-        private static Vector3 Position(ArenaSimulation game) { return new Vector3(game.PlayerXmm / 1000f, .4f + (game.InJourney?game.JourneyGeometry.HeightMm(game.PlayerXmm,game.PlayerZmm)/1000f:game.InForest?game.Progression.Woodland.Layout.HeightMm(game.PlayerXmm,game.PlayerZmm)/1000f:0), game.PlayerZmm / 1000f); }
+        private static Vector3 Position(ArenaSimulation game) => Position(game,game.PlayerXmm,game.PlayerZmm,.4f);
+        private static Vector3 Position(ArenaSimulation game, long x, long z, float offset)
+        {
+            float ground = game.InJourney ? game.JourneyGeometry.HeightMm(x,z) * .001f :
+                game.InForest ? game.Progression.Woodland.Layout.HeightMm(x,z) * .001f : 0f;
+            return new Vector3(x / 1000f,ground+offset,z / 1000f);
+        }
 
         public void Skill(SkillResult result, int slot, ArenaSimulation game)
         {
             if (!result.Activated || _suspended) return;
             var weapon = game?.Progression?.Equipment?.Weapon?.Definition;
             Effect(slot <= 1 ? Take(SwingSound(weapon, slot), "swing") : "spell", Position(game), .8f);
-            if (result.Hits > 0) { Effect(Take(ImpactSound(weapon, FirstHit(result, game)), "impact"), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9); }
+            if (result.Hits > 0) ContactSound(result, game, weapon);
         }
 
         /// <summary>Combat v2: the swing was heard at the windup; on the impact tick only the hit sounds.</summary>
         public void Impact(SkillResult result, ArenaSimulation game)
         {
             if (!result.Activated || _suspended || result.Hits <= 0) return;
-            Effect(Take(ImpactSound(game?.Progression?.Equipment?.Weapon?.Definition, FirstHit(result, game)), "impact"), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9);
+            ContactSound(result, game, game?.Progression?.Equipment?.Weapon?.Definition);
+        }
+
+        private void ContactSound(SkillResult result, ArenaSimulation game, WeaponDefinition weapon)
+        {
+            var target = FirstHit(result, game);
+            Vector3 point = target == null ? Position(game) : Position(game,target.Xmm,target.Zmm,.9f);
+            Effect(Take(ImpactSound(weapon, target), "impact"), point, .8f);
+            // Preserve the atmosphere pool's pause/resume contract, with a small secondary accent.
+            if (_sparks == null) return;
+            _sparks.transform.position = point;
+            _sparks.Emit(ReducedEffects ? 1 : 3);
         }
 
         /// <summary>

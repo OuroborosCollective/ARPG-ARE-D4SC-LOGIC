@@ -344,9 +344,21 @@ namespace AreArpg.UnityClient
             {
                 float t = Time.unscaledTime * 38f, fade = left / _shakeSeconds;
                 var offset = new Vector3(Mathf.PerlinNoise(t, .3f) - .5f, Mathf.PerlinNoise(.7f, t) - .5f, 0f) * (2f * _shakeAmplitude * fade);
+                float kick = Mathf.Clamp01((_kickEnd - Time.unscaledTime) / .16f);
+                if (kick > 0) offset += _kickDirection * (.122f * kick * kick);
                 Vector3 shaken = eye + rotation * offset;
                 if (!LensBlocked(shaken)) transform.position = shaken;
             }
+        }
+
+        private Vector3 _kickDirection;
+        private float _kickEnd;
+        public void CriticalKick(Vector3 toward)
+        {
+            var local = transform.InverseTransformDirection(toward);
+            _kickDirection = new Vector3(local.x, local.y + .36f, 0).normalized;
+            _kickEnd = Time.unscaledTime + .16f;
+            Shake(.14f, .22f);
         }
 
         private float _shakeUntil = -1f, _shakeAmplitude, _shakeSeconds;

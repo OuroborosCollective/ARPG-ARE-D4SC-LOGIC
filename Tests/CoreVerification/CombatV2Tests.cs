@@ -22,6 +22,7 @@ public static class CombatV2Tests
         HasteKeepsLegacyAndOtherActions(check);
         HasteReplaysWithTheSameInputs(check);
         HasteCheckpointsKeepCommittedEffects(check);
+        CriticalImpactReceipt(check);
         StrikeLandsOnItsImpactTickOnce(check);
         ImpactsDoNotRepeatAfterDefeat(check);
         WeaponArchetypesSetTheTiming(check);
@@ -907,6 +908,33 @@ public static class CombatV2Tests
         var target = Target(legacy, 1500);
         var hit = legacy.ActivateSkill(0);
         check(hit.Activated && hit.TotalDamage > 0 && target.Health < 50000, "combat-v2-legacy-strike-stays-instant");
+    }
+
+    private static void CriticalImpactReceipt(Action<bool,string> check)
+    {
+        var field = typeof(SkillResult).GetField("CriticalMonsterIds");
+        check(field != null, "combat-crit-carries-real-target-ids");
+        int normal = 0, critical = 0;
+        for (ulong seed = 1; seed <= 128; seed++)
+        {
+            var world = V2World(seed, out _);
+            var victim = Target(world, 900);
+            var before = new CombatStats(world.Progression, 0);
+            world.ActivateSkill(0);
+            for (int i = 0; i < 4; i++) world.Step();
+            var hit = world.Impacts[0];
+            var ids = (List<int>)field.GetValue(hit);
+            check(hit.TotalDamage == CombatRules.PreviewDamage(before, SkillCatalog.Get(0).PowerBp,
+                victim.Kind, ids.Count > 0, victim.MaxHealth), "combat-reported-crit-matches-damage-" + seed);
+            if (ids.Count == 0) normal++;
+            else critical++;
+            check(hit.HitMonsterIds.Count == 1 && hit.HitMonsterIds[0] == victim.Id &&
+                  (ids.Count == 0 || (ids.Count == 1 && ids[0] == victim.Id)),
+                  "combat-critical-subset-" + seed);
+            world.Step();
+            check(world.Impacts.Count == 0, "combat-no-second-flash-" + seed);
+        }
+        check(normal > 0 && critical > 0, "combat-both-real-rolls-observed");
     }
 
     private static void StrikeLandsOnItsImpactTickOnce(Action<bool, string> check)
