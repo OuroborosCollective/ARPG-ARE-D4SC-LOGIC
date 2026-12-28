@@ -125,6 +125,24 @@ namespace AreArpg.PlayMode.Tests
             var faces = paving.Select(t => t.GetComponentsInChildren<MeshRenderer>()
                 .Where(r => r.enabled && !r.forceRenderingOff).ToArray()).ToArray();
             Assert.IsTrue(faces.All(f => f.Length > 0));
+            // Find the authored landmarks by mesh and placement independently of
+            // the district currently owning the quest. Instance identity must
+            // survive every rendered frame, including the hand-off in both directions.
+            var bellArt = Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
+            Assert.IsNotNull(bellArt);
+            var hall = Resources.Load<GameObject>("ARE/Visuals/EntryVillageWorld").transform.Find(
+                "AschengrenzeDorfumbau/Häuser und Vorratshalle/Vorratshalle mit Schnitzgiebel");
+            Assert.IsNotNull(hall);
+            var gable = hall.GetComponentInChildren<MeshFilter>();
+            Assert.IsNotNull(gable);
+            var sceneMeshes = village.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshFilter>())
+                .Where(f => f.TryGetComponent(out MeshRenderer r) && r.enabled && !r.forceRenderingOff).ToArray();
+            var towerBody = sceneMeshes.Single(f => f.sharedMesh == bellArt.TowerWithoutBell);
+            var storehouse = sceneMeshes.Where(f => f.sharedMesh == gable.sharedMesh)
+                .OrderBy(f => (f.transform.position - gable.transform.position).sqrMagnitude).First();
+            Assert.Less(Vector3.Distance(storehouse.transform.position, gable.transform.position), .02f);
+            var landmarks = new[] { towerBody, storehouse };
+            var placements = landmarks.Select(f => f.transform.localToWorldMatrix).ToArray();
             int sceneEvents = 0, frames = 0, grounded = 0;
             int lastFrame = -1;
             var prior = OpenWorldPilotProjection.Capture(Game);
@@ -149,6 +167,14 @@ namespace AreArpg.PlayMode.Tests
                     long dx = pose.WorldXmm - prior.WorldXmm, dz = pose.WorldZmm - prior.WorldZmm;
                     long stride = ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000;
                     Assert.LessOrEqual(dx * dx + dz * dz, stride * stride, "Horizontal movement per 100 ms input sample");
+                    for (int i = 0; i < landmarks.Length; i++)
+                    {
+                        var landmark = landmarks[i];
+                        Assert.IsTrue(landmark != null && landmark.gameObject.activeInHierarchy &&
+                            landmark.TryGetComponent(out MeshRenderer mesh) && mesh.enabled && !mesh.forceRenderingOff,
+                            "The crossing replaced " + (i == 0 ? "the bell tower" : "the village storehouse"));
+                        Assert.AreEqual(placements[i], landmark.transform.localToWorldMatrix, "The landmark moved");
+                    }
                     prior = pose;
                     var foot = new Vector3(pose.WorldXmm, pose.WorldYmm, pose.WorldZmm) * .001f;
                     bool onPaving = false;

@@ -577,8 +577,7 @@ namespace AreArpg.UnityClient
         /// <summary>Only changes projection. Core collision rules remain canonical and unchanged.</summary>
         private void BuildChapterScenery()
         {
-            _villageDetails.Clear();
-            _villageDetailReady = false;
+            ResetVillageDetails();
             ResetRavenProjection();
             BuildChapterSceneryParts();
             BuildExteriorApproaches();

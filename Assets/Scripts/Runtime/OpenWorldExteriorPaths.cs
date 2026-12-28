@@ -6,6 +6,44 @@ namespace AreArpg.UnityClient
 {
     public sealed partial class ArenaRuntime
     {
+        private Transform _gateBuildings, _gateTown, _gateTower, _gateChoir;
+        private CourtBellVisual _gateBell;
+
+        private static void RetireBuildingCopy(Transform copy, Transform fixedBuilding)
+        {
+            if (copy == null || fixedBuilding == null) return;
+            copy.gameObject.SetActive(false);
+            Destroy(copy.gameObject);
+        }
+
+        // Keep authored buildings in the common exterior scene independently of
+        // district actors. The court's native axes have one fixed quarter turn.
+        private void LoadGateBuildings()
+        {
+            if (_gateBuildings != null) return;
+            _gateBuildings = new GameObject("Glockenhof und Aschengrenze").transform;
+            _gateBuildings.SetParent(transform, true);
+            var village = Resources.Load<GameObject>("ARE/Visuals/EntryVillageWorld");
+            _gateTown = BorderPiece(_gateBuildings, village, "AschengrenzeDorfumbau");
+            if (_gateTown != null) MarketGoodsPresentation.Dress(_gateTown);
+            var court = Resources.Load<GameObject>("ARE/Visuals/EntryCourtWorld");
+            if (court == null) return;
+            var frame = new GameObject("Glockenhof").transform;
+            frame.SetParent(_gateBuildings, false);
+            frame.SetPositionAndRotation(CourtOrigin, Quaternion.Euler(0, 90, 0));
+            _gateTower = BorderPiece(frame, court, "Glockenhof/Glockenturm");
+            _gateChoir = BorderPiece(frame, court, "Glockenhof/Chorkapelle");
+            if (_gateTower != null) _gateBell = CourtBellVisual.BindInCourt(_gateTower.GetChild(0), frame);
+        }
+
+        private Bounds GateBuildingBounds(Bounds world)
+        {
+            if (!_game.InCourt) return world;
+            var delta = world.center - CourtOrigin;
+            return new Bounds(new Vector3(-delta.z, delta.y, delta.x),
+                new Vector3(world.size.z, world.size.y, world.size.x));
+        }
+
         private const float RoadOffset = Exterior.StreetSpacingMm * .001f;
         private const float RoadRise = Exterior.RoadGroundMm * .001f;
         private const string VillagePath = "AschengrenzeDorfumbau/Pflaster und Ascheboden/Durchgehende Dorfstraße";
@@ -106,6 +144,7 @@ namespace AreArpg.UnityClient
             public Bounds NativeBounds;
             public UnityEngine.Rendering.ShadowCastingMode Casting;
             public int LastBand, Levels;
+            public bool FixedBuilding;
         }
 
         private readonly System.Collections.Generic.List<VillageDetail> _villageDetails =
@@ -115,7 +154,19 @@ namespace AreArpg.UnityClient
         private Vector3 _villageDetailCentre;
         private bool _villageDetailReady;
 
-        private void RegisterVillageDetails(Transform town)
+        private void ResetVillageDetails()
+        {
+            foreach (var item in _villageDetails)
+            {
+                if (!item.FixedBuilding || item.Renderer == null) continue;
+                if (item.Levels > 1) item.Renderer.forceMeshLod = -1;
+                item.Renderer.shadowCastingMode = item.Casting;
+            }
+            _villageDetails.Clear();
+            _villageDetailReady = false;
+        }
+
+        private void RegisterVillageDetails(Transform town, bool fixedBuilding = false)
         {
             if (town == null) return;
             town.GetComponentsInChildren(true, _villageRenderers);
@@ -128,7 +179,8 @@ namespace AreArpg.UnityClient
                 if (levels < 2 && renderer.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) continue;
                 _villageDetails.Add(new VillageDetail
                 {
-                    Renderer = renderer, NativeBounds = renderer.bounds, Casting = renderer.shadowCastingMode,
+                    Renderer = renderer, FixedBuilding = fixedBuilding, Casting = renderer.shadowCastingMode,
+                    NativeBounds = fixedBuilding ? GateBuildingBounds(renderer.bounds) : renderer.bounds,
                     Levels = levels, LastBand = -1
                 });
             }
@@ -167,9 +219,9 @@ namespace AreArpg.UnityClient
         // Install the same static village on either approach, without actors or
         // interactions. The market, roofs and whole street share the original
         // transforms. Truncating the road had rescaled all its paving, too.
-        private Transform PlaceVillageArt(Transform frame, GameObject prefab)
+        private Transform PlaceVillageArt(Transform frame, GameObject prefab, bool fixedTown = false)
         {
-            var town = BorderPiece(frame, prefab, "AschengrenzeDorfumbau");
+            var town = fixedTown && _gateTown != null ? _gateTown : BorderPiece(frame, prefab, "AschengrenzeDorfumbau");
             var wall = BorderPiece(frame, prefab, "VillagePalisadeRimPass1");
             if (wall != null) OpenVillageSouthGate(wall.Find("Art_VillagePalisadeRimPass1/SouthWall"));
             BorderPiece(frame, prefab, "VillageHeroPass1");
@@ -203,7 +255,7 @@ namespace AreArpg.UnityClient
             foreach (Transform piece in village.transform)
                 if (piece.name == "bush" && piece.position.z < 0f && Mathf.Abs(piece.position.x) <= 16f)
                     BorderPiece(south, piece);
-            PlaceVillageArt(south, village);
+            PlaceVillageArt(south, village, fixedTown: true);
             BuildWarmVillageWindows(south);
         }
 
@@ -221,6 +273,8 @@ namespace AreArpg.UnityClient
             // Distant procession, graves and off-route foliage stay unloaded.
             foreach (Transform piece in lawn)
             {
+                if ((piece.name == "Glockenturm" && _gateTower != null) ||
+                    (piece.name == "Chorkapelle" && _gateChoir != null)) continue;
                 if (piece.name == "Dochtpilger") continue; // replaced by the saved court resident
                 var p = piece.position;
                 if (p.z < 47f || p.z > 68f || p.x < -11f || p.x > 10f) continue;
@@ -279,13 +333,29 @@ namespace AreArpg.UnityClient
             _approachHunterRig = null;
             bool exterior = OpenWorldPilotRuntimeEnabled && _entryProfile && _game.Progression.EntryAct != 0;
             var pose = exterior ? Exterior.Capture(_game) : default;
-            SetPilgrimPavingVisible(pose.HasWorldPose &&
-                (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village));
+            bool atGate = pose.HasWorldPose &&
+                (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
+            SetPilgrimPavingVisible(atGate);
+            if (atGate) LoadGateBuildings();
+            if (_gateBuildings != null) _gateBuildings.gameObject.SetActive(atGate);
+            if (atGate)
+            {
+                RegisterVillageDetails(_gateTown, fixedBuilding: true);
+                if (_gateBell != null) _gateBell.Project(_game.Progression.Bell);
+            }
             if (!exterior) return;
             switch (pose.Location)
             {
                 case Exterior.Space.BellCourt:
                 {
+                    foreach (var part in _chapterScenery)
+                    {
+                        var court = part == null ? null : part.Find("Art_EntryCourtWorld/Glockenhof");
+                        if (court == null) continue;
+                        RetireBuildingCopy(court.Find("Glockenturm"), _gateTower);
+                        RetireBuildingCopy(court.Find("Chorkapelle"), _gateChoir);
+                        break;
+                    }
                     PlacePilgrimVillage();
                     break;
                 }
@@ -295,6 +365,7 @@ namespace AreArpg.UnityClient
                     {
                         var village = part == null ? null : part.Find("Art_EntryVillageWorld");
                         if (village == null) continue;
+                        RetireBuildingCopy(village.Find("AschengrenzeDorfumbau"), _gateTown);
                         FitVillageGround(village.Find("Ground"));
                         SetVillageBackdrop(village.Find("VillageRollingHorizonPass1"), village.Find("Abtei am Aschengrat"));
                         RegisterVillageDetails(village);

@@ -154,6 +154,12 @@ namespace AreArpg.UnityClient
             bool canPresent = OpenWorldPilotRuntimeEnabled && _entryProfile && _resourceLand == null &&
                 _game != null && _hero != null && _game.Progression.EntryAct != 0;
             var pose = canPresent ? Exterior.Capture(_game) : default;
+            bool atGate = pose.HasWorldPose &&
+                (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
+            if (_gateBuildings != null && _gateBuildings.gameObject.activeSelf != atGate)
+                _gateBuildings.gameObject.SetActive(atGate);
+            if (_pilgrimPaving != null && _pilgrimPaving.gameObject.activeSelf != atGate)
+                _pilgrimPaving.gameObject.SetActive(atGate);
             if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&
                 pose.Location != Exterior.Space.Village && pose.Location != Exterior.Space.AshRoad &&
                 pose.Location != Exterior.Space.OldMill))

@@ -6647,3 +6647,17 @@ Vorher fehlten die kritischen Zielkennungen und die Asche am Ghul. Weitere Gegen
 Im grafischen PlayMode von Unity 6000.6.8f1 bestanden alle 21 Tests mit 39.640 privaten Eingaben und beiden installierten Effekt-Prefabs. Der Kampf gegen die Gegner 10, 11 und 12 zeigte Angriff, Rückstoß, Geräusche und Partikel, erhielt 180 EP und blieb nach dem Neuladen abgeschlossen. Für die Abnahme waren 2.145 Projektdateien gebunden. Die private Wildwald-Szene wurde für den Test im Editor registriert. Die zusätzlichen Nachweisprüfungen aus #920 bestanden 53 Tests.
 
 Der private Lauf benötigt den freigeschalteten Dorfspielstand, den Weg zur Dreiergruppe und die registrierte Wildwald-Szene. Die ersten beiden Aufbauten waren unvollständig. Der unabhängige Langlauf zu #878 meldete unter anderem einen blockierten östlichen Dorfweg. Das ist keine Abnahme der gesamten Reise. Kein physischer Gerätetest. Die Director-Brücke lieferte keinen aktuellen verifizierten Rat. Maßgeblich waren die Quellprüfung und die Laufzeitbelege.
+
+## Vergleich vor Unity 6.7
+
+Gesicherter Ausgangspunkt des Außenwelt-PR #921 ist `0279514489c2983c86dd8f57312c4816cb2b48b1`. Das Projekt verwendet Unity `6000.6.8f1 (237b6593792b)`. Der darauf aufsetzende Sicherungsentwurf enthält den Zwischenstand für dauerhaft platzierte Dorfgebäude, Glockenturm und Chorkapelle. Der freigegebene Android-Build 1.0.20 stammt aus `0b0845a4`.
+
+| Prüfung vor dem Editorwechsel | Ergebnis |
+|---|---|
+| Android/Pallisade-Kompilierung mit den Referenzen des installierten Unity-Editors | Für #921 und die sechs zusätzlichen Quelldateiänderungen des Sicherungsentwurfs kompilierten jeweils Core (131 Quelldateien), Runtime (156) und PlayMode-Tests (195). |
+| Deterministische Core-Prüfung mit gebackenen Karten | 38.510 bestanden auf `587602ec`. Core- und CoreVerification-Git-Bäume sind auf `02795144` identisch. |
+| GitHub-Job core auf `02795144` | `test_every_asset_and_folder_has_a_unique_guid` meldete vor dem Update den fehlenden Eintrag `MonoImporter:` für `Assets/Editor/WildwoodOutdoorBake.cs.meta`. [Lauf 52303877404](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/52303877404/job/161757225637) |
+| Älterer nativer Lauf mit privaten Szenendaten | Bei Frame 6781, auf dem Weg vom Nordpfad ins Ressourcenland, lud Unity die separate Wildwood-Szene. Der Ladevorgang dauerte 969,478 ms. Dieselbe Szene steht im signierten Paket von 1.0.20. Der Messwert gehört zum früheren Lauf. |
+| Offene Prüfungen | Grafischer Rundgang Glockenhof → Dorf → Ressourcenland → Dorf → Glockenhof auf dem eingefrorenen PR, sichtbarer Boden beim Wenden, brückenübergreifende Zeit, Kaltstart sowie Touch und Framezeiten auf dem Lenovo. |
+
+Für den Versionsvergleich beide Editorläufe mit derselben Git-Revision, denselben Privatdaten, demselben Testspielstand und demselben Testfilter ausführen. Die frühere 1.0.20-Aufnahme belegt einen Fehler im ausgelieferten Spiel. Für erstmals beobachtete Unterschiede im Sicherungsentwurf ist ein Gegenlauf auf 6000.6.8f1 erforderlich.
