@@ -22,10 +22,20 @@ namespace AreArpg.PlayMode.Tests
         private static readonly long[] NorthGraveSpot = { -105625, 36875 }, BellGuardSpot = { -375, 56875 },
             OpenGraveSpot = { -55625, -11125 }, ChapelInsideSpot = { 125, 64875 };
 
+        // These walks advance Core directly between taps. Present the same frame
+        // as ArenaRuntime.Update before asking the camera for a touch target.
+        private void PresentSerachCourt()
+        {
+            CallWorldInteraction("BeginExteriorUpdate");
+            try { CallWorldInteraction("UpdatePresentation", 1f); }
+            finally { CallWorldInteraction("PresentExterior"); }
+            var view = (Camera)WorldRuntimeField("_camera");
+            view.GetComponent<ArenaCameraRig>().SnapToTarget();
+        }
+
         private void TapSerachPlace(string kind, int id)
         {
-            typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
-            Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();
+            PresentSerachCourt();
             TapWorldLabel(kind, id);
         }
 
@@ -87,7 +97,7 @@ namespace AreArpg.PlayMode.Tests
                 SelectSerachAnswer("Ich hole dir die Funken."); TickOnce();
                 SelectSerachAnswer("Verlassen");
                 Assert.AreEqual("active", Game.Progression.SerachQuestStatus);
-                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                PresentSerachCourt();
                 AssertOnlyMarker(0);
                 var serach = Find(CourtLore.SerachName).transform;
                 var socket = serach.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Socket_Lantern_Flame");
@@ -108,7 +118,7 @@ namespace AreArpg.PlayMode.Tests
                 AssertOnlyMarker(1);
                 Assert.AreEqual("Hole den ersten Erinnerungsfunken aus der Glockenwacht.", SerachTracker());
 
-                CallWorldInteraction("UpdatePresentation", 1f);
+                PresentSerachCourt();
                 yield return null;
                 var distant = SerachMarker(SerachSite.BellGuard).transform.Find("MemoryFlame");
                 Assert.Less(distant.GetComponent<Renderer>().sharedMaterial.GetFloat("_Gather"), .05f,
@@ -116,7 +126,7 @@ namespace AreArpg.PlayMode.Tests
 
                 // 2. The first ember at the Glockenwacht: speak the name and take it; Serach sees it in his light.
                 Assert.IsTrue(WalkCourt(BellGuardSpot[0], BellGuardSpot[1], 400, 2600));
-                CallWorldInteraction("UpdatePresentation", 1f);
+                PresentSerachCourt();
                 yield return null;
                 var light = SerachMarker(SerachSite.BellGuard).transform.Find("MemoryFlame");
                 var wick = light.GetComponent<Renderer>().sharedMaterial;
@@ -167,7 +177,7 @@ namespace AreArpg.PlayMode.Tests
                 _runtime.enabled = false;
                 Assert.IsTrue(Game.InCourt);
                 Assert.AreEqual("2,a,st-,1", SerachToken());
-                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                PresentSerachCourt();
                 AssertOnlyMarker(3);
                 Assert.IsNull(Find("MemoryAfterglow"), "No afterimage is restored from save");
 
@@ -211,7 +221,7 @@ namespace AreArpg.PlayMode.Tests
                 _runtime.enabled = false;
                 Assert.AreEqual("completed", Game.Progression.SerachQuestStatus);
                 Assert.AreEqual(SerachQuestEnding.Neutral, Game.Progression.SerachEnding);
-                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                PresentSerachCourt();
                 AssertOnlyMarker(-1);
                 Assert.IsTrue(WalkCourt(CourtLore.SerachSpeakXmm, CourtLore.SerachSpeakZmm, 500, 720));
                 TapSerachPlace("Serach", 0);

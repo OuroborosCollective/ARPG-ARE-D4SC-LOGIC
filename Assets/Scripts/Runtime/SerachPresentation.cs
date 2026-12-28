@@ -128,6 +128,10 @@ namespace AreArpg.UnityClient
             var old = scenery.Find("Art_EntryCourtWorld/Glockenhof/Dochtpilger");
             if (old != null) old.gameObject.SetActive(false);
             _serachFigure = CreateSerachVisual(scenery);
+            // The lantern socket follows the animated hand even during a camera
+            // rebase. Only the resident speaker needs continuous bone updates.
+            foreach (var rig in _serachFigure.GetComponentsInChildren<Animator>(true))
+                rig.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             _serachFigure.gameObject.SetActive(_game.Progression.SerachPerson.CanSpeak);
         }
 

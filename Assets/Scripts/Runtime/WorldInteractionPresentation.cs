@@ -214,7 +214,8 @@ namespace AreArpg.UnityClient
         }
 
         private static bool IsSpeakerLabel(WorldTargetKind kind) =>
-            kind == WorldTargetKind.Npc || kind == WorldTargetKind.WaystoneTraveller || kind == WorldTargetKind.FjordHuntress || kind == WorldTargetKind.RavenLead;
+            kind == WorldTargetKind.Serach || kind == WorldTargetKind.Npc || kind == WorldTargetKind.WaystoneTraveller ||
+            kind == WorldTargetKind.FjordHuntress || kind == WorldTargetKind.RavenLead;
 
         private Rect PlaceWorldLabel(ArenaHudLayout layout, Vector2 point, int index)
         {

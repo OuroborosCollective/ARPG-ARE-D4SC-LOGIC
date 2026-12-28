@@ -13,6 +13,7 @@ namespace AreArpg.PlayMode.Tests
     {
         private void BellLead(SerachLead lead, string answer)
         {
+            if (Game.InCourt) PresentSerachCourt();
             TapWorldLabel("History",(int)lead);
             SelectSerachAnswer(answer); TickOnce();
             SelectSerachAnswer("Verlassen");
