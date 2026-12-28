@@ -502,6 +502,15 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             VillageOnly();
             Assert.IsTrue(ResourceLandExpedition.CanDepart(Game), "Cold restart must keep the return anchor without bouncing");
+            // StartVillage earned this checkpoint in world 9863. With the bridge
+            // gone, the next real departure must still belong to the same world.
+            Assert.AreEqual(saved.AnchorXmm, Game.PlayerXmm);
+            Assert.AreEqual(saved.AnchorZmm, Game.PlayerZmm);
+            yield return HeadEast();
+            runtime.ScriptMove((0, 0));
+            TestContext.WriteLine($"HOME878 original=9863 first={saved.Seed} next={Bridge.Value.Seed}");
+            Assert.AreEqual(9863UL, saved.Seed, "Initial load ignored the saved village world");
+            Assert.AreEqual(saved.Seed, Bridge.Value.Seed, "Cold return switched the village world");
         }
 
         // Send one unbroken physical finger sequence through the actual HUD capture.

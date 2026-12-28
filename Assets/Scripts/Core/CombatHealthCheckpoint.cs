@@ -146,7 +146,17 @@ namespace AreArpg.Core
             finally { _sections.Remove(CombatHealthCheckpoint.Name); }
         }
 
-        public ulong HealthCheckpointSeedOr(ulong seed) => LoadedHealth?.Seed ?? PilgrimWalk?.Seed ?? seed;
+        public ulong HealthCheckpointSeedOr(ulong seed)
+        {
+            if (LoadedHealth != null) return LoadedHealth.Seed;
+            if (PilgrimWalk.HasValue) return PilgrimWalk.Value.Seed;
+            // A healthy hero returning from Wildwood can have neither an HP token
+            // nor an active route. BindForge must still see the saved village seed.
+            if (EntryAct == 2 && !InCourt && PilotRedCryptTechnicalRun == null && Social.Forge != null &&
+                ForgeVillageCheckpoint.TryRead(Social.Forge.Checkpoint, out var village) && village != null)
+                return village.Seed;
+            return seed;
+        }
     }
 
     public sealed partial class ArenaSimulation

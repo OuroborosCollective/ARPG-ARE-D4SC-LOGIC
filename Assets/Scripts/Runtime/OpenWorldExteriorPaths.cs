@@ -206,6 +206,7 @@ namespace AreArpg.UnityClient
             AddCourtAshPlain(yard);
             AddCourtFireLight(yard, BellCourtFire);
             if (_game.Progression.SerachPerson.CanSpeak) CreateSerachVisual(yard);
+            BuildCourtChapel(yard, controlsDoor: false);
             // Keep the entire walkable lip with its tower, chapel and paving.
             // Distant procession, graves and off-route foliage stay unloaded.
             foreach (Transform piece in lawn)

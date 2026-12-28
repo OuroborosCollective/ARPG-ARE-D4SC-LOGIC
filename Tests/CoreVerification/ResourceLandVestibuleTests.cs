@@ -1163,6 +1163,23 @@ internal static class ResourceLandVestibuleTests
             for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm > 0; i++) game.Step();
             require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.PlayerXmm == homeX && game.PlayerZmm == homeZ,
                 label + "-home");
+
+            // The transit is gone and a healthy hero has no separate health token.
+            // Reopen with the player's default seed, without feeding it the parked seed.
+            string homeSave = game.SaveHealthCheckpoint();
+            require(CharacterProgression.TryLoad(homeSave, out var homeProfile) &&
+                homeProfile.SaveString() == homeSave && !homeProfile.OpenWorldPilotTransit.HasValue &&
+                !homeProfile.ResourceLandRoute.HasValue, label + "-home-cold-record");
+            if (homeProfile == null) return;
+            homeProfile.Social.EnableForge();
+            homeProfile.UseCombatV2();
+            ulong homeSeed = homeProfile.HealthCheckpointSeedOr(0xA11CE2026UL);
+            var cold = new ArenaSimulation(homeSeed, homeProfile);
+            require(cold.ResumeHealthCheckpoint() && homeSeed == departure.Seed &&
+                cold.CurrentTick == departure.ParkedTick && cold.PlayerXmm == homeX && cold.PlayerZmm == homeZ &&
+                cold.PlayerHealth == game.PlayerHealth && ResourceLandExpedition.CanDepart(cold) &&
+                WorldSkyClock.CurrentLunarTicks(cold) == moon && homeProfile.Social.Forge.ProcessedTicks == calendar,
+                label + "-home-cold-anchor");
         }
     }
 

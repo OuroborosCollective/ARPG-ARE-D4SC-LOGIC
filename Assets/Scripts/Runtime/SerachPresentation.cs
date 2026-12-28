@@ -14,16 +14,20 @@ namespace AreArpg.UnityClient
         private const float ChildChapelLeafZ = 63.79f;
 
         /// <summary>Project the Core's separated rear room in the existing choir chapel.</summary>
-        private void BuildChildChapel(Transform scenery)
+        private void BuildChildChapel(Transform scenery) => BuildCourtChapel(scenery, controlsDoor: true);
+
+        // Both views project the same court-local wall and saved door pose. Only
+        // the occupied court owns the hinges that respond to an interaction.
+        private void BuildCourtChapel(Transform scenery, bool controlsDoor)
         {
             var root = new GameObject("Serach_Kinderkapelle_Wand").transform;
             root.SetParent(scenery, false);
-            float floor = GroundHeight(0f, 64f);
+            float floor = CourtLayout.HeightMm(0, 64000) * .001f;
             var stone = new Color(.30f, .29f, .28f);
             void Wall(string name, Vector3 center, Vector3 size)
             {
                 var wall = Shape(PrimitiveType.Cube, name, center, size, stone);
-                wall.SetParent(root, true);
+                wall.SetParent(root, false);
             }
             Wall("Kinderkapelle_Wand_Links", new Vector3(-2.2f, floor + 1.5f, 64f), new Vector3(2f, 3f, .25f));
             Wall("Kinderkapelle_Wand_Rechts", new Vector3(2.2f, floor + 1.5f, 64f), new Vector3(2f, 3f, .25f));
@@ -33,12 +37,17 @@ namespace AreArpg.UnityClient
             Wall("Kinderkapelle_Rueckwand", new Vector3(0f, floor + 1.5f, 66.5f), new Vector3(6.4f, 3f, .25f));
             // Two 1.2 m leaves hang on the court face of the wall. Opened, each folds flat onto its own 2.0 m wall segment and
             // stays inside the band the Core blocks in front of the wall (half wall plus player radius), out of the walkable court.
-            _childChapelDoor = new GameObject("Serach_Kinderkapelle_Tuer").transform;
-            _childChapelDoor.SetParent(root, false);
-            _childChapelDoor.position = new Vector3(0f, floor, ChildChapelLeafZ);
-            _childChapelHinges[0] = ChildChapelLeaf("Links", -1.2f, floor);
-            _childChapelHinges[1] = ChildChapelLeaf("Rechts", 1.2f, floor);
-            UpdateChildChapelDoor();
+            var door = new GameObject("Serach_Kinderkapelle_Tuer").transform;
+            door.SetParent(root, false);
+            door.localPosition = new Vector3(0f, floor, ChildChapelLeafZ);
+            var left = ChildChapelLeaf(door, "Links", -1.2f);
+            var right = ChildChapelLeaf(door, "Rechts", 1.2f);
+            if (controlsDoor)
+            {
+                _childChapelDoor = door;
+                _childChapelHinges[0] = left;
+                _childChapelHinges[1] = right;
+            }
             PlaceChildMonument(scenery);
         }
 
@@ -49,28 +58,32 @@ namespace AreArpg.UnityClient
             float x = ChildMonument.Xmm * .001f, z = ChildMonument.Zmm * .001f;
             var root = new GameObject("ARE_Engelempore").transform;
             root.SetParent(scenery, false);
-            root.position = new Vector3(x, GroundHeight(x, z), z);
-            root.rotation = Quaternion.LookRotation(Vector3.left); // its 1.9 m width runs along the path, its face looks west to it
+            float floor = CourtLayout.HeightMm(ChildMonument.Xmm, ChildMonument.Zmm) * .001f;
+            root.localPosition = new Vector3(x, floor, z);
+            root.localRotation = Quaternion.LookRotation(Vector3.left); // its 1.9 m width runs along the path, its face looks west to it
             if (PassiveArtVisuals.TryBind(root, "Engelempore")) return;
             var plinth = Shape(PrimitiveType.Cube, "Engelempore_Sockel", Vector3.zero, new Vector3(1.6f, 1.2f, .7f), new Color(.33f, .31f, .29f));
             plinth.SetParent(root, false); plinth.localPosition = new Vector3(0f, .6f, 0f); plinth.localRotation = Quaternion.identity;
         }
 
-        private Transform ChildChapelLeaf(string side, float hingeX, float floor)
+        private Quaternion ChildChapelPose => Quaternion.Euler(0f, _game.Progression.ChildChapelOpen ? 180f : 0f, 0f);
+
+        private Transform ChildChapelLeaf(Transform door, string side, float hingeX)
         {
             var hinge = new GameObject("Kinderkapelle_Tuerangel_" + side).transform;
-            hinge.SetParent(_childChapelDoor, false);
-            hinge.position = new Vector3(hingeX, floor, ChildChapelLeafZ);
-            var leaf = Shape(PrimitiveType.Cube, "Kinderkapelle_Tuerblatt_" + side, new Vector3(hingeX * .5f, floor + 1.35f, ChildChapelLeafZ),
+            hinge.SetParent(door, false);
+            hinge.localPosition = new Vector3(hingeX, 0f, 0f);
+            hinge.localRotation = ChildChapelPose;
+            var leaf = Shape(PrimitiveType.Cube, "Kinderkapelle_Tuerblatt_" + side, new Vector3(-hingeX * .5f, 1.35f, 0f),
                 new Vector3(1.2f, 2.7f, .16f), new Color(.24f, .16f, .12f));
-            leaf.SetParent(hinge, true);
+            leaf.SetParent(hinge, false);
             return hinge;
         }
 
         private void UpdateChildChapelDoor()
         {
             if (_childChapelDoor == null) return;
-            var pose = Quaternion.Euler(0f, _game.Progression.ChildChapelOpen ? 180f : 0f, 0f);
+            var pose = ChildChapelPose;
             foreach (var hinge in _childChapelHinges) hinge.localRotation = pose;
         }
 
