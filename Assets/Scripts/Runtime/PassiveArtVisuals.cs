@@ -64,7 +64,10 @@ namespace AreArpg.UnityClient
             if (PrefabCache.TryGetValue(key, out GameObject cached)) return cached;
             GameObject prefab = Resources.Load<GameObject>(ResourceRoot + key);
             if (prefab == null) MissingPrefabs.Add(key);
-            else PrefabCache[key] = prefab;
+            // The approach and city streams own their live tiles. A static reference would keep
+            // the original ground material alive even after the last tile instance was destroyed.
+            else if (!key.StartsWith("Immergruen/Tile_", System.StringComparison.Ordinal))
+                PrefabCache[key] = prefab;
             return prefab;
         }
 

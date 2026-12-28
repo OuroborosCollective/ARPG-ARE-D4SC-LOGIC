@@ -6514,6 +6514,15 @@ Für #878 braucht der obere Klippenweg neben der Mondphase den gefundenen Brief.
 - Auf Pallisade wurden 566 PlayMode-Fälle erkannt. Alle drei ausgewählten Fälle bestanden im Unity-Editor mit Android als Buildziel. Der Aufstieg gelang bei Mondtick 19.205, der Abstieg nach Torschluss bei 19.742. Ohne Brief blieb die Passage auch bei offenem Mondfenster gesperrt. XML-SHA256 `ab501c31540bee31759fc79fa89316519fa0421716f4ec614a506db66aff6e4f`.
 - Die Tests ändern keine Spielregeln. Der frühere Teil der Alchemistenquest, die vollständige Außenstrecke und die Lenovo-Abnahme werden getrennt geprüft. #878 bleibt offen.
 
+## 28.12.2026 · Vorlagen nach der Rückkehr aus Immergrün
+<a id="stadtfelder-878-20261228"></a>
+
+Der dauerhafte Vorlagenspeicher hielt nach dem Verlassen der Stadt noch acht Stadtfelder fest. Die aktiven Instanzen bleiben unter der Kontrolle der jeweiligen Umgebung. Nur Vorlagen mit dem Präfix `Immergruen/Tile_` entfallen im dauerhaften Speicher. Es gibt keinen neuen Entladeaufruf im Spiel.
+
+- Der PlayMode-Test vergleicht Vorlagen, Originaltexturen und Varianten nach dem Entladen mit dem Straßenbestand zu Beginn. Derselbe Test scheiterte vor der Änderung und bestand danach. Unter 43.270 Eingaben unterscheidet sich nur `PassiveArtVisuals.cs`. Die Ansicht am Stadttor war bei gleicher Kamera identisch.
+- Nach der Rückkehr meldete Unity in beiden Läufen 164.011.658 Texturbytes. Erst nach dem ausdrücklichen Entladen im Test waren es 136.883.011 gegenüber 52.121.816 Bytes. Die Messung gilt für den Editor mit mittlerer Qualität. Entladezeitpunkt im Spiel, Bildrate und Speicher auf dem Tablet bleiben offen.
+- XML-SHA256 zuvor `10622b3ffd7cad761b9926a0205bafd03912b1d26e254deff41cddf5808946bc`, danach `8766a5eea0a8df95caeff63c3e73858442a9c2d46caa8340cc1b0dff38b23c17`.
+
 ## 27.12.2026 · Speicherzuweisungen im Neuro-Wächter
 <a id="watcher-881-20261227"></a>
 
