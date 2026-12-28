@@ -205,7 +205,6 @@ namespace AreArpg.UnityClient
                     BorderPiece(south, piece);
             PlaceVillageArt(south, village);
             BuildWarmVillageWindows(south);
-            BuildPilgrimPaving(south);
         }
 
         private void PlacePilgrimCourt()
@@ -234,11 +233,24 @@ namespace AreArpg.UnityClient
                     if (bell != null) bell.Project(_game.Progression.Bell);
                 }
             }
-            BuildPilgrimPaving(null);
         }
 
-        private void BuildPilgrimPaving(Transform villageFrame)
+        private Transform _pilgrimPaving;
+
+        // Both approaches use village/world coordinates for this stretch. Keeping
+        // the slabs outside the chapter projection also preserves their renderers
+        // when the active court or village state changes at the end of the walk.
+        private void SetPilgrimPavingVisible(bool visible)
         {
+            if (_pilgrimPaving != null)
+            {
+                if (_pilgrimPaving.gameObject.activeSelf != visible)
+                    _pilgrimPaving.gameObject.SetActive(visible);
+                return;
+            }
+            if (!visible) return;
+            _pilgrimPaving = new GameObject("Pilgerweg").transform;
+            _pilgrimPaving.SetParent(transform, true);
             var slate = Resources.Load<Material>("ARE/Borderland/RoughSlate");
             const int pieces = 9;
             const long start = OpenWorldPilotPilgrimWalk.VillageEdgeZmm;
@@ -249,13 +261,12 @@ namespace AreArpg.UnityClient
                 long b = start + (end - start) * (i + 1) / pieces;
                 float z = (a + b) * .0005f;
                 float rise = OpenWorldPilotPilgrimWalk.FloorYmm(0, (a + b) / 2) * .001f;
-                // The two scenes share the very same stone edges. Seat the
-                // underside in the ash plain, including the low court end.
+                // Seat the underside in the ash plain, including the low court end.
                 var p = new Vector3(0, rise - .8f, z);
-                if (villageFrame != null) p = villageFrame.TransformPoint(p);
-                var stone = ChapterShape(PrimitiveType.Cube, "Pilgerweg_Schiefer", p,
-                    new Vector3(3.2f, 1.6f, (a-b) * .001f), new Color(.36f,.33f,.32f), "AshStoneFloor");
-                if (villageFrame != null) stone.rotation = villageFrame.rotation;
+                var stone = Shape(PrimitiveType.Cube, "Pilgerweg_Schiefer", p,
+                    new Vector3(3.2f, 1.6f, (a-b) * .001f), new Color(.36f,.33f,.32f));
+                stone.SetParent(_pilgrimPaving, true);
+                FitHungerArt(stone, "AshStoneFloor");
                 ProjectRoadStone(stone, slate);
             }
         }
@@ -266,8 +277,11 @@ namespace AreArpg.UnityClient
             _approachFlora = null;
             _approachHunter = _approachWitness = null;
             _approachHunterRig = null;
-            if (!OpenWorldPilotRuntimeEnabled || !_entryProfile || _game.Progression.EntryAct == 0) return;
-            var pose = Exterior.Capture(_game);
+            bool exterior = OpenWorldPilotRuntimeEnabled && _entryProfile && _game.Progression.EntryAct != 0;
+            var pose = exterior ? Exterior.Capture(_game) : default;
+            SetPilgrimPavingVisible(pose.HasWorldPose &&
+                (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village));
+            if (!exterior) return;
             switch (pose.Location)
             {
                 case Exterior.Space.BellCourt:
