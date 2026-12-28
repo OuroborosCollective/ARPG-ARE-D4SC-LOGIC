@@ -60,7 +60,13 @@ namespace AreArpg.UnityClient
             if (ring != null)
             {
                 Vector3 size = ring.localScale;
-                // The inner rim starts at 32 m; its new lip is beyond the mill.
+                // The inner lip of Osthang spans [-32, 76.16] on the village X axis.
+                // Keep both ends beyond the walkable court and the Wildwood bridge.
+                const float west = (Exterior.CourtOriginXmm + CourtLayout.MinZmm) * .001f - 10f;
+                const float east = OpenWorldPilotTransitState.EndXmm * .001f + 10f;
+                const float stretch = (east - west) / (32f + 76.16f);
+                size.x *= stretch;
+                ring.localPosition += Vector3.right * (west + 32f * stretch);
                 size.z *= (RoadOffset * 2f + 34f) / 32f;
                 ring.localScale = size;
             }
@@ -145,7 +151,12 @@ namespace AreArpg.UnityClient
                     d <= 20f * 20f ? 3 : d <= 36f * 36f ? 4 : 5;
                 if (band == item.LastBand || item.Renderer == null) continue;
                 if (item.Levels > 1)
-                    item.Renderer.forceMeshLod = (short)Mathf.Min(band, item.Levels - 1);
+                {
+                    // The six-level village meshes still submit both colour and
+                    // shadow passes on approach. Keep the two closest bands intact.
+                    int level = band >= 2 && item.Levels == 6 ? band + 1 : band;
+                    item.Renderer.forceMeshLod = (short)Mathf.Min(level, item.Levels - 1);
+                }
                 if (item.Casting != UnityEngine.Rendering.ShadowCastingMode.Off)
                     item.Renderer.shadowCastingMode = band < 4 ? item.Casting : UnityEngine.Rendering.ShadowCastingMode.Off;
                 item.LastBand = band;
