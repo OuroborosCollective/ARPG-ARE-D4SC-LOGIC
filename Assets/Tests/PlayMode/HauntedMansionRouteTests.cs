@@ -114,6 +114,10 @@ namespace AreArpg.PlayMode.Tests
 
         private IEnumerator WaitForZone()
         {
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            if (_runtime.Simulation.Progression.OpenWorldPilotTransit.HasValue)
+                yield return ResourceLandPlayTests.CrossToWildwood(_runtime);
+#endif
             for (int i = 0; i < 900 && (Land == null || Field<bool>("_resourceBusy")); i++) yield return null;
             Assert.IsNotNull(Land, "The active checkpoint must rehydrate during ordinary ArenaRuntime startup.");
             Assert.AreEqual(Zone, SceneManager.GetActiveScene().path);
@@ -1151,6 +1155,9 @@ namespace AreArpg.PlayMode.Tests
             yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.OntoOldApproach), MansionRouteFixture.WalkEndXmm, MansionRouteFixture.WalkEndZmm, "off the old approach");
             yield return WalkWildwood(true);
             Assert.IsTrue(Land.AtReturn); Assert.IsTrue(Gate()); Assert.IsFalse(Gate());
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            yield return ResourceLandPlayTests.CrossToVillage(_runtime);
+#endif
             for (int i = 0; i < 900 && Land != null; i++) yield return null;
             Assert.IsNull(Land); Assert.AreEqual(_village, SceneManager.GetActiveScene());
             Assert.AreEqual(villageX, _runtime.Simulation.PlayerXmm, "Return to the exact original walkable gate position.");

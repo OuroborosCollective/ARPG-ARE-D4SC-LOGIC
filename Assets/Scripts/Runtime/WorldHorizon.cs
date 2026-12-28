@@ -58,8 +58,16 @@ namespace AreArpg.UnityClient
             renderer.allowOcclusionWhenDynamic = false;
         }
 
-        private void LateUpdate()
+        // An exterior publishes the player, bearing and horizon together. Never read a
+        // later native pose against the previous projected frame. Other areas still
+        // refresh in LateUpdate, and a passage can replace the site in the same frame.
+        private int _refreshFrame = -1;
+        private void LateUpdate() => RefreshSite(false);
+
+        internal void RefreshSite(bool force)
         {
+            if (!force && _refreshFrame == Time.frameCount) return;
+            _refreshFrame = Time.frameCount;
             var game = _arena != null && _arena.isActiveAndEnabled ? _arena.Simulation : null;
             string site = WorldHorizonSite.For(game);
             if (site != _wanted)
@@ -80,9 +88,12 @@ namespace AreArpg.UnityClient
             if (_wanted == null || _hero == null) return;
             // Retain gentle parallax without reaching the scenery on long woodland routes. Keep
             // bearings fixed to world north when the player turns, and the baseline fixed on stairs.
-            var position = _hero.position;
+            var frame = _arena.ExteriorOrigin;
+            var position = frame == null ? _hero.position : frame.InverseTransformPoint(_hero.position);
             position.y = 0f;
-            transform.position = position - Vector3.ClampMagnitude(position * .22f, 9f);
+            position -= Vector3.ClampMagnitude(position * .22f, 9f);
+            transform.SetPositionAndRotation(frame == null ? position : frame.TransformPoint(position),
+                frame == null ? Quaternion.identity : frame.rotation);
         }
 
         private void BeginLoad()
@@ -187,6 +198,7 @@ namespace AreArpg.UnityClient
 
         private void OnDisable()
         {
+            _refreshFrame = -1;
             _wanted = null;
             _shownIn = null;
             ReleaseMesh();

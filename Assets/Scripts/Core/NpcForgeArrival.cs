@@ -35,6 +35,9 @@ namespace AreArpg.Core
 
     public sealed partial class CharacterProgression
     {
+        internal bool VillageArrivalDue => Social.Forge != null && !CampDecisionMade &&
+            !Social.Forge.Archive.Events.Any(e => e.Kind == MemoryKind.Quest && e.Context == ArrivalScene.Context);
+
         internal const string CampDecisionPrefix = "camp.decision.";
         /// <summary>
         /// Owner rule 2026-11-15: Mara's missing rations are decided once. The decision is made by refilling the camp,
@@ -75,9 +78,7 @@ namespace AreArpg.Core
         {
             get
             {
-                var forge = Progression.Social.Forge;
-                return forge != null && !GameOver && IsVillage && Progression.EntryAct == 2 && !Progression.CampDecisionMade &&
-                    !forge.Archive.Events.Any(e => e.Kind == MemoryKind.Quest && e.Context == ArrivalScene.Context);
+                return !GameOver && IsVillage && Progression.EntryAct == 2 && Progression.VillageArrivalDue;
             }
         }
 

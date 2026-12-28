@@ -236,6 +236,14 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Game.Progression.PilotNorthVisit.Value.Returning);
         }
 
+        static void CheckSpokeStep878(OpenWorldPilotProjection.Pose from, OpenWorldPilotProjection.Pose to)
+        {
+            long dx = to.WorldXmm - from.WorldXmm, dz = to.WorldZmm - from.WorldZmm;
+            long speed = ArenaSimulation.PlayerSpeedMmPerTick;
+            Assert.LessOrEqual(dx * dx + dz * dz, speed * speed,
+                $"One connector tick jumped from {from.WorldXmm},{from.WorldZmm} to {to.WorldXmm},{to.WorldZmm}");
+        }
+
         IEnumerator CrossHub878(Spoke spoke, bool reverse)
         {
             Vector2 direction = spoke == Spoke.North ? (reverse ? Vector2.down : Vector2.up)
@@ -245,9 +253,12 @@ namespace AreArpg.PlayMode.Tests
             int moving = 0, stalled = 0;
             for (int frame = 0; frame < 900; frame++)
             {
+                var from = OpenWorldPilotProjection.Capture(Game);
                 HubTouch878(direction);
                 yield return null;
                 HubFrame878(spoke);
+                if (from.Location == Space.NorthTransit)
+                    CheckSpokeStep878(from, OpenWorldPilotProjection.Capture(Game));
                 if (reverse && spoke == Spoke.South && Game.Progression.EntryAct == 10)
                     Assert.Less(Game.PlayerXmm, -14000, "No harbour shortcut into Aschenzoll");
                 if (!Busy && (reverse ? Land != null : Game.Progression.EntryAct == 10)) break;

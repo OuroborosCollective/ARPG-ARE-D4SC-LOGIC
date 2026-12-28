@@ -113,41 +113,50 @@ namespace AreArpg.UnityClient
         {
             PlaceChronicle(scenery);
             var old = scenery.Find("Art_EntryCourtWorld/Glockenhof/Dochtpilger");
-            _serachFigure = new GameObject(CourtLore.SerachName).transform;
-            _serachFigure.SetParent(scenery, false);
+            if (old != null) old.gameObject.SetActive(false);
+            _serachFigure = CreateSerachVisual(scenery);
+            _serachFigure.gameObject.SetActive(_game.Progression.SerachPerson.CanSpeak);
+        }
+
+        // Coordinates in the authored court. Only PlaceSerach owns the interaction
+        // anchor. The village can render the same model without registering a target.
+        private Transform CreateSerachVisual(Transform scenery)
+        {
+            var figure = new GameObject(CourtLore.SerachName).transform;
+            figure.SetParent(scenery, false);
             float x = CourtLore.SerachXmm * .001f, z = CourtLore.SerachZmm * .001f;
-            _serachFigure.position = new Vector3(x, GroundHeight(x, z), z);
+            float floor = CourtLayout.HeightMm(CourtLore.SerachXmm, CourtLore.SerachZmm) * .001f;
+            figure.localPosition = new Vector3(x, floor, z);
             // He turns to the hero who comes up the pilgrim path into the bell court (#323), not to the exit.
             var towardArrival = new Vector3(-x, 0f, CourtLayout.BellCourtZmm * .001f - z);
-            _serachFigure.rotation = towardArrival.sqrMagnitude > .01f ? Quaternion.LookRotation(towardArrival) : Quaternion.Euler(0f, 180f, 0f);
+            figure.localRotation = towardArrival.sqrMagnitude > .01f ? Quaternion.LookRotation(towardArrival) : Quaternion.Euler(0f, 180f, 0f);
 
             // The owner's revised model (Serach, der Dochtpilger, 2026-12-12) first; the first Pilgerkutte and the primitive
             // figure only where it is not provisioned.
-            if (PassiveArtVisuals.TryBind(_serachFigure, "Serach_Dochtpilger") || PassiveArtVisuals.TryBind(_serachFigure, "Serach_Pilgerkutte"))
-                TintSerachLantern();
-            else BuildSerachFallback();
+            if (PassiveArtVisuals.TryBind(figure, "Serach_Dochtpilger") || PassiveArtVisuals.TryBind(figure, "Serach_Pilgerkutte"))
+                TintSerachLantern(figure);
+            else BuildSerachFallback(figure);
             // The authored socket follows the lantern idle at every level of detail.
             Transform wick = null;
-            foreach (var part in _serachFigure.GetComponentsInChildren<Transform>(true))
+            foreach (var part in figure.GetComponentsInChildren<Transform>(true))
             {
                 if (part.name == "Socket_Lantern_Flame") { wick = part; break; }
                 if (part.name == "Serach_Erinnerungsflamme") wick = part;
             }
             if (wick != null) MemoryFlame.Attach(wick, this, lantern: true);
-            if (old != null) old.gameObject.SetActive(false);
-            _serachFigure.gameObject.SetActive(_game.Progression.SerachPerson.CanSpeak);
 
             // The grave is a visual marker. It stays east of the pilgrim path and adds no collision.
-            var grave = SerachShape(PrimitiveType.Cube, "Serach_Grabstein", new Vector3(-.9f, .28f, -.3f),
+            var grave = SerachShape(figure, PrimitiveType.Cube, "Serach_Grabstein", new Vector3(-.9f, .28f, -.3f),
                 new Vector3(.47f, .57f, .19f), new Color(.29f, .28f, .26f));
             grave.localRotation = Quaternion.Euler(-8f, 0f, -7f);
+            return figure;
         }
 
-        private void TintSerachLantern()
+        private static void TintSerachLantern(Transform figure)
         {
             var properties = new MaterialPropertyBlock();
             int emission = Shader.PropertyToID("_EmissionColor");
-            foreach (var renderer in _serachFigure.GetComponentsInChildren<Renderer>())
+            foreach (var renderer in figure.GetComponentsInChildren<Renderer>())
             {
                 var materials = renderer.sharedMaterials;
                 for (int i = 0; i < materials.Length; i++)
@@ -161,29 +170,29 @@ namespace AreArpg.UnityClient
             }
         }
 
-        private Transform SerachShape(PrimitiveType type, string name, Vector3 offset, Vector3 size, Color color)
+        private Transform SerachShape(Transform figure, PrimitiveType type, string name, Vector3 offset, Vector3 size, Color color)
         {
             var part = Shape(type, name, Vector3.zero, size, color);
-            part.SetParent(_serachFigure, false);
+            part.SetParent(figure, false);
             part.localPosition = offset;
             return part;
         }
 
-        private void BuildSerachFallback()
+        private void BuildSerachFallback(Transform figure)
         {
             var robe = new Color(.17f, .13f, .14f);
-            SerachShape(PrimitiveType.Capsule, "Serach_Kutte", new Vector3(0f, .81f, 0f), new Vector3(.7f, .81f, .55f), robe);
-            SerachShape(PrimitiveType.Sphere, "Serach_Kapuze", new Vector3(0f, 1.55f, .02f), new Vector3(.46f, .51f, .43f), robe);
-            SerachShape(PrimitiveType.Sphere, "Serach_Schleier", new Vector3(0f, 1.53f, .17f), new Vector3(.30f, .34f, .16f),
+            SerachShape(figure, PrimitiveType.Capsule, "Serach_Kutte", new Vector3(0f, .81f, 0f), new Vector3(.7f, .81f, .55f), robe);
+            SerachShape(figure, PrimitiveType.Sphere, "Serach_Kapuze", new Vector3(0f, 1.55f, .02f), new Vector3(.46f, .51f, .43f), robe);
+            SerachShape(figure, PrimitiveType.Sphere, "Serach_Schleier", new Vector3(0f, 1.53f, .17f), new Vector3(.30f, .34f, .16f),
                 new Color(.08f, .061f, .07f));
 
             var wood = new Color(.26f, .15f, .09f);
-            SerachShape(PrimitiveType.Cylinder, "Serach_Stab", new Vector3(.43f, .96f, .14f), new Vector3(.074f, .96f, .074f),
+            SerachShape(figure, PrimitiveType.Cylinder, "Serach_Stab", new Vector3(.43f, .96f, .14f), new Vector3(.074f, .96f, .074f),
                 wood).localRotation = Quaternion.Euler(0f, 0f, -6f);
-            SerachShape(PrimitiveType.Cylinder, "Serach_Stabkrümmung", new Vector3(.65f, 1.96f, .14f),
+            SerachShape(figure, PrimitiveType.Cylinder, "Serach_Stabkrümmung", new Vector3(.65f, 1.96f, .14f),
                 new Vector3(.071f, .15f, .071f), wood).localRotation = Quaternion.Euler(0f, 0f, -52f);
-            SerachShape(PrimitiveType.Cube, "Serach_Laterne", new Vector3(-.38f, .91f, .22f), new Vector3(.17f, .25f, .17f), wood);
-            var flame = SerachShape(PrimitiveType.Sphere, "Serach_Erinnerungsflamme", new Vector3(-.38f, 1.08f, .22f),
+            SerachShape(figure, PrimitiveType.Cube, "Serach_Laterne", new Vector3(-.38f, .91f, .22f), new Vector3(.17f, .25f, .17f), wood);
+            var flame = SerachShape(figure, PrimitiveType.Sphere, "Serach_Erinnerungsflamme", new Vector3(-.38f, 1.08f, .22f),
                 new Vector3(.095f, .19f, .095f), new Color(.52f, .026f, .038f));
             var material = flame.GetComponent<Renderer>().sharedMaterial;
             if (material.HasProperty("_EmissionColor"))

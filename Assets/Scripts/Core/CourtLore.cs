@@ -221,7 +221,7 @@ namespace AreArpg.Core
     public sealed partial class ArenaSimulation
     {
         public const long VillageCourtGateRadiusMm = 850;
-        private const long CourtRevisitXmm = 1000, CourtRevisitZmm = 55500;
+        internal const long CourtRevisitXmm = 1000, CourtRevisitZmm = 55500;
         public bool AtVillageCourtGate => IsVillage && Progression.EntryAct == 2 &&
             !ArrivalScenePending && InsidePlace == VillagePlace.None &&
             !Progression.ResourceLandRoute.HasValue &&

@@ -210,6 +210,87 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        // #878. Exercise the normal input frame and redraw the same targets after
+        // the road has been placed in world space. A local coordinate must not
+        // become a second on-screen location for the same piece of equipment.
+        [UnityTest, Timeout(240000), Category("PlayerRun")]
+        public IEnumerator Issue878RoadRelicTouchMatchesTheRenderedFrameAndPersists()
+        {
+            const RegionalRelic id = RegionalRelic.Schlackengarde;
+            var prior = PlayerDevice.Scripted;
+            var size = ArenaRuntime.HudScreenOverride;
+            var phone = new ScriptedPhone();
+            var camera = (Camera)WorldRuntimeField("_camera");
+            var previous = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(1280, 800, 24);
+            object Relic() => ((IList)WorldRuntimeField("_worldTargets")).Cast<object>().Single(t =>
+                t.GetType().GetField("Kind").GetValue(t).ToString() == "Relic" &&
+                (int)t.GetType().GetField("Id").GetValue(t) == (int)id);
+            try
+            {
+                _runtime.enabled = false;
+                yield return ArriveOnRoad();
+                MoveStory(0, -2000);
+                yield return StoryAction(HungerAction.InspectTrail);
+                Assert.IsTrue(Game.TryGetRegionalRelicSource(id, out long x, out long z));
+                MoveStory(x, z);
+                Assert.IsTrue(Game.TryGetWorldRelic(id, out _, out _));
+                Assert.IsFalse(Game.Progression.Equipment.OwnsRegionalRelic(id));
+                PlayerDevice.Scripted = phone;
+                ArenaRuntime.HudScreenOverride = new Vector2(target.width, target.height);
+                camera.targetTexture = target;
+                UseDeviceFrameClock();
+                _runtime.enabled = true;
+                phone.Commit();
+                yield return null;
+                camera.GetComponent<ArenaCameraRig>().SnapToTarget();
+                for (int i = 0; i < 3; i++) { phone.Commit(); yield return null; }
+
+                var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+                var frame = OpenWorldPilotProjection.Capture(Game);
+                Assert.IsTrue(frame.HasWorldPose && frame.Location == OpenWorldPilotProjection.Space.AshRoad);
+                Assert.AreEqual(OpenWorldPilotProjection.StreetSpacingMm, frame.WorldZmm - frame.LocalZmm);
+                var actual = Relic();
+                var hit = (Rect)actual.GetType().GetField("Hit").GetValue(actual);
+                Assert.GreaterOrEqual(hit.height, 48, "Normal live pickup");
+                Vector3 anchor = (Vector3)actual.GetType().GetField("Anchor").GetValue(actual);
+                Assert.AreEqual(x * .001f, anchor.x, .002f);
+                Assert.AreEqual(z * .001f, anchor.z, .002f);
+                Vector3 world = anchor + .001f * new Vector3(frame.WorldXmm - frame.LocalXmm,
+                    frame.WorldYmm - frame.LocalYmm, frame.WorldZmm - frame.LocalZmm);
+                Vector3 screen = camera.WorldToScreenPoint(world);
+                Assert.IsTrue(screen.z > 0 && layout.IsWithinSafeArea(screen), "Road item not in the live view");
+                Vector2 expected = layout.ToGuiTouch(screen);
+                TestContext.WriteLine("road pickup local=" + anchor + " world=" + world +
+                    " raw=" + camera.WorldToScreenPoint(anchor) + " visible=" + screen + " box=" + hit);
+                string before = Game.Progression.SaveString();
+                CallWorldInteraction("RefreshWorldTargets", layout);
+                var refreshed = Relic();
+                var updated = (Rect)refreshed.GetType().GetField("Hit").GetValue(refreshed);
+                var ring = (Vector2)refreshed.GetType().GetField("Point").GetValue(refreshed);
+                Assert.GreaterOrEqual(updated.height, 48, "Pickup disappeared on redraw");
+                Assert.LessOrEqual(Vector2.Distance(ring, expected), .5f, "Ring must follow the rendered relic");
+                Assert.IsTrue(updated.Contains(hit.center), "A redraw displaced the touch target");
+                Assert.AreEqual(before, Game.Progression.SaveString(), "Redrawing must not alter progress");
+
+                phone.Tap(layout, updated.center);
+                for (int i = 0; i < 12 && !Game.Progression.Equipment.OwnsRegionalRelic(id); i++)
+                { phone.Commit(); yield return null; }
+                Assert.IsTrue(Game.Progression.Equipment.OwnsRegionalRelic(id));
+                Assert.IsFalse(Game.TryGetWorldRelic(id, out _, out _));
+                Assert.IsFalse((bool)WorldRuntimeField("_storageFault"));
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), NativeJourneyMaps, out var saved));
+                Assert.IsTrue(saved.Equipment.OwnsRegionalRelic(id), "The pickup must survive a cold read");
+            }
+            finally
+            {
+                if (camera != null) camera.targetTexture = previous;
+                RenderTexture.ReleaseTemporary(target);
+                PlayerDevice.Scripted = prior;
+                ArenaRuntime.HudScreenOverride = size;
+            }
+        }
+
         [UnityTest, Timeout(120000)]
         public IEnumerator Issue878RealStrikeAndHeavyStrikeAreLocalizedInBothDirections()
         {

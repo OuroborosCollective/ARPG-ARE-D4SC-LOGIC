@@ -104,7 +104,21 @@ namespace AreArpg.UnityClient
             _regionFade = 0f;
             _pilotBridgeLoadAttempted=false;_pilotBridgeMoved=false;_pilotBridgeAccumulator=0;
             _pilotBridgeLastX=_game.PlayerXmm;_pilotBridgeLastZ=_game.PlayerZmm;
-            SaveCharacter();return true;
+            SaveCharacter();
+            // The stick, the travel key and the context button can all start
+            // transit after this frame's expedition poll. Bind the real deck
+            // now without polling input again or spending a second tick.
+            PresentBridgeOrReportFailure();
+            return true;
+        }
+
+        private bool PresentBridgeOrReportFailure()
+        {
+            if (ShowPilotBridgeHero()) return true;
+            FailResourceLand(() => UiText.T("Der Open-World-Weg kann derzeit nicht dargestellt werden."));
+            _storageFault = true;
+            UpdateHud();
+            return false;
         }
 
         // Route only the controls available on the travel HUD. Combat and interactions stay local.
@@ -144,7 +158,7 @@ namespace AreArpg.UnityClient
         {
             var layout=CurrentHudLayout();
             if(PollPilotTravelMenu(layout,ref _pilotBridgeAccumulator))return true;
-            if(!ShowPilotBridgeHero()){FailResourceLand(()=>UiText.T("Der Open-World-Weg kann derzeit nicht dargestellt werden."));_storageFault=true;UpdateHud();return true;}
+            if (!PresentBridgeOrReportFailure()) return true;
             long x=0,z=0;
             if(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow))x-=10000;
             if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow))x+=10000;

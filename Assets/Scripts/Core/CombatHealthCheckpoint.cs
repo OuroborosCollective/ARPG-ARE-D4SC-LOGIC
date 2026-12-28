@@ -146,7 +146,7 @@ namespace AreArpg.Core
             finally { _sections.Remove(CombatHealthCheckpoint.Name); }
         }
 
-        public ulong HealthCheckpointSeedOr(ulong seed) => LoadedHealth?.Seed ?? seed;
+        public ulong HealthCheckpointSeedOr(ulong seed) => LoadedHealth?.Seed ?? PilgrimWalk?.Seed ?? seed;
     }
 
     public sealed partial class ArenaSimulation

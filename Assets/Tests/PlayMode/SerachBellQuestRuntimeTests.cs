@@ -49,7 +49,7 @@ namespace AreArpg.PlayMode.Tests
                 BellLead(SerachLead.Clapper,"Klöppel bergen");
                 Assert.IsTrue(Game.Progression.HasSerachLead(SerachLead.Clapper));
                 Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm,CourtLayout.ExitZmm,1500,1500));
-                CallWorldInteraction("AdvanceCrypt"); Assert.IsTrue(Game.IsVillage);
+                FollowPilgrimPassage(true); Assert.IsTrue(Game.IsVillage);
                 if(Game.ArrivalScenePending) Assert.IsTrue(Game.CompleteArrivalScene());
                 RaiseHouses(VillagePlace.Smithy); // Fixture only: the rest of the route and quest events are actual gameplay.
                 EnterHouse(VillagePlace.Smithy);
@@ -57,7 +57,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.Progression.HasSerachLead(SerachLead.Cast));
                 LeaveHouse();
                 WalkPlayerTo(0,ArenaSimulation.ReturnPassageZmm);
-                CallWorldInteraction("AdvanceCrypt"); Assert.IsTrue(Game.InCourt);
+                FollowPilgrimPassage(false); Assert.IsTrue(Game.InCourt);
                 ReachBellTower();
                 TickOnce();
         }
@@ -159,6 +159,34 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.Progression.HasSerachLead(SerachLead.Shatter));
                 Assert.IsFalse(Game.BellSheltersHero); Assert.IsTrue(BellAsh.isPlaying);
                 Assert.IsFalse(BellAtmosphere.RequestedEffects.Contains("court_bell"));
+                // CourtLayout is local to the court. Compare the rendered
+                // underside in that same frame, including after a rotated
+                // exterior projection. A yaw keeps the vertical axis intact.
+                void CheckBronzeGround(MeshRenderer r, Transform frame)
+                {
+                    Vector3 p=r.transform.position;
+                    float foot=r.bounds.min.y;
+                    if(frame!=null)
+                    {
+                        Assert.IsTrue(r.transform.IsChildOf(frame));
+                        Assert.Less(Vector3.Distance(frame.up,Vector3.up),.0001f);
+                        p=frame.InverseTransformPoint(p);
+                        foot=frame.InverseTransformPoint(r.bounds.min).y;
+                    }
+                    float ground=CourtLayout.HeightMm((long)(p.x*1000),(long)(p.z*1000))/1000f;
+                    TestContext.WriteLine("BELL878 "+r.name+" local="+p.ToString("F3")+" foot="+foot+" ground="+ground);
+                    Assert.AreEqual(ground+.035f,foot,.01f,r.name);
+                }
+                Transform CourtFrame()
+                {
+#if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
+                    var frame=(Transform)WorldRuntimeField("_exteriorOrigin");
+                    Assert.IsNotNull(frame);
+                    return frame;
+#else
+                    return null;
+#endif
+                }
                 var visual=ActualBellVisual();
                 if(visual!=null) {
                     Assert.IsFalse(visual.BellVisible); Assert.AreEqual(4,visual.VisibleFragmentCount);
@@ -166,8 +194,7 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsNotNull(fragments); Assert.AreEqual(0,fragments.GetComponentsInChildren<Collider>().Length);
                     foreach(var r in fragments.GetComponentsInChildren<MeshRenderer>())
                     {
-                        Vector3 p=r.transform.position;
-                        Assert.AreEqual(CourtLayout.HeightMm((long)(p.x*1000),(long)(p.z*1000))/1000f+.035f,r.bounds.min.y,.01f);
+                        CheckBronzeGround(r,CourtFrame());
                     }
                 }
                 Assert.IsFalse(Game.TryFollowSerachLead(SerachLead.Ring));
@@ -183,6 +210,54 @@ namespace AreArpg.PlayMode.Tests
                 if(reloaded!=null) {Assert.IsFalse(reloaded.BellVisible);Assert.AreEqual(4,reloaded.VisibleFragmentCount);}
                 Assert.IsFalse(BellAtmosphere.RequestedEffects.Contains("court_bell"));
                 Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm,CourtLayout.ExitZmm,1500,1500),"The broken tower never blocks the village passage");
+#if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
+                // The tower remains in view beyond the exit. A passive copy of
+                // its intact source mesh would silently undo the player's choice.
+                Assert.IsNotNull(reloaded, "The private court must load its actual bell");
+                var art=Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
+                Vector3[] Shards(CourtBellVisual view, Transform frame)
+                {
+                    Assert.IsFalse(view.BellVisible);
+                    Assert.AreEqual(4,view.VisibleFragmentCount);
+                    var root=view.transform.Find("ARE_CourtBell_BronzeFragments");
+                    Assert.IsNotNull(root);
+                    Assert.IsEmpty(root.GetComponentsInChildren<Collider>(true));
+                    var renderers=root.GetComponentsInChildren<MeshRenderer>().OrderBy(r=>r.name).ToArray();
+                    Assert.AreEqual(4,renderers.Length);
+                    foreach(var r in renderers)
+                    {
+                        Assert.IsTrue(r.enabled && !r.forceRenderingOff && r.sharedMaterial!=null);
+                        CollectionAssert.Contains(art.Fragments,r.GetComponent<MeshFilter>().sharedMesh);
+                        CheckBronzeGround(r,frame);
+                    }
+                    return renderers.Select(r=>view.transform.InverseTransformPoint(r.transform.position)).ToArray();
+                }
+                var actual=Shards(reloaded,CourtFrame());
+                FollowPilgrimPassage(true);
+                Assert.IsTrue(Game.IsVillage && !Game.ArrivalScenePending);
+                Assert.AreEqual(BellState.Broken,Game.Progression.Bell);
+                var scenery=(System.Collections.Generic.List<Transform>)WorldRuntimeField("_chapterScenery");
+                var yard=scenery.Single(t=>t!=null && t.name=="Bell courtyard verge");
+                var filters=yard.GetComponentsInChildren<MeshFilter>();
+                var intact=filters.Count(f=>f.sharedMesh==art.SourceMesh);
+                var bare=filters.Count(f=>f.sharedMesh==art.TowerWithoutBell);
+                var views=yard.GetComponentsInChildren<CourtBellVisual>();
+                TestContext.WriteLine("BELL878 broken village source="+intact+" bare="+bare+" views="+views.Length);
+                Assert.AreEqual(0,intact,"The unbroken bell reappeared at the village end of the walk");
+                Assert.AreEqual(1,bare,"A single stripped tower must remain in the approach");
+                Assert.AreEqual(1,views.Length);
+                var projected=Shards(views.Single(),yard);
+                for(int i=0;i<actual.Length;i++)
+                    Assert.Less(Vector3.Distance(projected[i],actual[i]),.01f,"Bronze changed position beside the tower "+i);
+                Assert.IsFalse(BellAtmosphere.RequestedEffects.Contains("court_bell"));
+                WalkPlayerTo(0,ArenaSimulation.ReturnPassageZmm);
+                FollowPilgrimPassage(false);
+                Assert.IsTrue(Game.InCourt && !Game.BellSheltersHero);
+                Assert.AreEqual(BellState.Broken,Game.Progression.Bell);
+                var returned=Shards(ActualBellVisual(),CourtFrame());
+                for(int i=0;i<actual.Length;i++)
+                    Assert.Less(Vector3.Distance(returned[i],actual[i]),.01f,"Bronze moved on walking back "+i);
+#endif
             } finally { Time.timeScale=1f; }
         }
     }

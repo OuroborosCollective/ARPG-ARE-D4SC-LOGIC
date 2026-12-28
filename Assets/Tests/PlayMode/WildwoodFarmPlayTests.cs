@@ -226,6 +226,9 @@ namespace AreArpg.PlayMode.Tests
             for (int i = 0; i < 35; i++) StepLand(-10000, 0);
             for (int i = 0; i < 27; i++) StepLand(0, -10000);
             Assert.IsTrue(Gate());
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            yield return ResourceLandPlayTests.CrossToVillage(_runtime);
+#endif
             for (int i = 0; i < 900 && Land != null; i++) yield return null;
             Assert.IsNull(Land); Assert.IsNull(_runtime.Simulation.ActiveResourceLand); Assert.IsFalse(Strike());
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Slot), out var returned));

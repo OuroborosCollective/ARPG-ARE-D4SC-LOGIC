@@ -74,6 +74,8 @@ namespace AreArpg.PlayMode.Tests
 
             long[] route = CourtRoute(CourtLayout.ExitXmm, CourtLayout.ExitZmm);
             Assert.IsNotEmpty(route, "the Core must supply the real Aschenwacht walking route");
+            // Report the entire walked lane, including the arch, in one failed run.
+            var lane = new System.Collections.Generic.List<string>();
             int routePoints = route.Length / 2;
             for (int point = 8; point < routePoints; point += 8)
             {
@@ -88,7 +90,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(WalkCourt(x, z, 650, 600), "walk to Core route point " + point);
                 typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
                 yield return WaitForWorldHorizon();
-                AssertAschenwachtCorridorClear("Hof-Wegpunkt " + point);
+                CollectCourtObstructions("Hof-Wegpunkt " + point, lane);
             }
 
             Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500, 2400), "walk to the north arch without teleporting");
@@ -105,7 +107,8 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.AtWorldPassage, "the north-arch passage is reached on foot");
                 Assert.AreEqual("bellcourt", WorldHorizonSite.For(Game));
                 Assert.IsFalse(WorldHorizonSite.CanShowGenericRidges(Game), "the north arch never exposes a generic ring");
-                AssertAschenwachtCorridorClear("Nordbogen");
+                CollectCourtObstructions("Nordbogen", lane);
+                Assert.IsEmpty(lane, "Obstructions on the walked procession route including the arch: " + string.Join("; ", lane));
             }
             finally
             {
@@ -113,7 +116,29 @@ namespace AreArpg.PlayMode.Tests
                 _runtime.CloseMenu();
             }
 
+#if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
+            var previousDevice = PlayerDevice.Scripted;
+            var previousScreen = ArenaRuntime.HudScreenOverride;
+            var walker = new JourneyPlayer(() => _runtime, 600);
+            try
+            {
+                PlayerDevice.Scripted = walker.Phone;
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                UseFrameClock(PlayerRunFrame);
+                // The old action no longer transports the party through the pilot connector.
+                yield return walker.Travel("Nordbogen", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
+                Assert.Zero(walker.Deaths);
+                Assert.IsFalse(Game.Progression.PilgrimWalk.HasValue);
+            }
+            finally
+            {
+                walker.Phone.LiftAll();
+                PlayerDevice.Scripted = previousDevice;
+                ArenaRuntime.HudScreenOverride = previousScreen;
+            }
+#else
             typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
+#endif
             Assert.IsTrue(Game.IsVillage, "the north arch must lead into the village");
             yield return WaitForWorldHorizon();
             Assert.AreEqual("village", WorldHorizonSite.For(Game));
@@ -133,7 +158,128 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsNull(request.GetValue(horizon), "the horizon plate or fallback must settle before checking its bounds");
         }
 
+        // The entire four-metre band follows the Core height grid, including the
+        // rising steps behind the player and the falling ground ahead. Each box
+        // encloses its full bilinear patch. No point samples can hide thin faces.
+        private sealed class CourtPathBand331
+        {
+            readonly Matrix4x4 toLocal;
+            readonly long left, near, right, far;
+            public readonly Bounds WorldBounds;
+
+            internal CourtPathBand331(Matrix4x4 frame, Vector3 surface)
+            {
+                toLocal = frame.inverse;
+                Vector3 p = toLocal.MultiplyPoint3x4(surface);
+                left = Mathf.FloorToInt(p.x * 1000f) - 2000;
+                near = Mathf.FloorToInt(p.z * 1000f) - 2000;
+                right = Mathf.CeilToInt(p.x * 1000f) + 2000;
+                far = Mathf.CeilToInt(p.z * 1000f) + 2000;
+
+                var box = new Bounds(surface + Vector3.up * 1.6f, Vector3.zero);
+                for (long x = left; ; x = Next(x, CourtLayout.MinXmm, right))
+                {
+                    for (long z = near; ; z = Next(z, CourtLayout.MinZmm, far))
+                    {
+                        var floor = new Vector3(x, CourtLayout.HeightMm(x, z), z) * .001f;
+                        box.Encapsulate(frame.MultiplyPoint3x4(floor + Vector3.up * .198f));
+                        box.Encapsulate(frame.MultiplyPoint3x4(floor + Vector3.up * 3.002f));
+                        if (z == far) break;
+                    }
+                    if (x == right) break;
+                }
+                box.Expand(.002f);
+                WorldBounds = box;
+            }
+
+            // CourtLayout interpolates between the cell centres.
+            static long Next(long at, long origin, long limit)
+            {
+                const long cell = CourtLayout.HeightCellMm;
+                long remainder = ((at - origin - cell / 2) % cell + cell) % cell;
+                return System.Math.Min(limit, at + cell - remainder);
+            }
+
+            internal bool Intersects(Vector3 a, Vector3 b, Vector3 c)
+            {
+                if (!TriangleIntersectsBounds(a, b, c, WorldBounds)) return false;
+                a = toLocal.MultiplyPoint3x4(a);
+                b = toLocal.MultiplyPoint3x4(b);
+                c = toLocal.MultiplyPoint3x4(c);
+                for (long x = left; x < right; )
+                {
+                    long nextX = Next(x, CourtLayout.MinXmm, right);
+                    for (long z = near; z < far; )
+                    {
+                        long nextZ = Next(z, CourtLayout.MinZmm, far);
+                        if (Hits(a, b, c, x, z, nextX, nextZ)) return true;
+                        z = nextZ;
+                    }
+                    x = nextX;
+                }
+                return false;
+            }
+
+            static bool Hits(Vector3 a, Vector3 b, Vector3 c, long x, long z, long x1, long z1)
+            {
+                if (Mathf.Max(a.x, Mathf.Max(b.x, c.x)) < x * .001f - .0001f ||
+                    Mathf.Min(a.x, Mathf.Min(b.x, c.x)) > x1 * .001f + .0001f ||
+                    Mathf.Max(a.z, Mathf.Max(b.z, c.z)) < z * .001f - .0001f ||
+                    Mathf.Min(a.z, Mathf.Min(b.z, c.z)) > z1 * .001f + .0001f) return false;
+                long sw = CourtLayout.HeightMm(x, z), se = CourtLayout.HeightMm(x1, z);
+                long nw = CourtLayout.HeightMm(x, z1), ne = CourtLayout.HeightMm(x1, z1);
+                long lo = System.Math.Min(System.Math.Min(sw, se), System.Math.Min(nw, ne));
+                long hi = System.Math.Max(System.Math.Max(sw, se), System.Math.Max(nw, ne));
+                // Outward tolerance for integral height truncation and the world transform.
+                var box = new Bounds();
+                box.SetMinMax(new Vector3(x * .001f - .0001f, (lo + 198) * .001f, z * .001f - .0001f),
+                    new Vector3(x1 * .001f + .0001f, (hi + 3002) * .001f, z1 * .001f + .0001f));
+                if (!TriangleIntersectsBounds(a, b, c, box)) return false;
+                if (hi - lo <= 2 || (x1 - x <= 8 && z1 - z <= 8)) return true;
+                if (x1 - x >= z1 - z)
+                {
+                    long mid = x + (x1 - x) / 2;
+                    return Hits(a, b, c, x, z, mid, z1) || Hits(a, b, c, mid, z, x1, z1);
+                }
+                long split = z + (z1 - z) / 2;
+                return Hits(a, b, c, x, z, x1, split) || Hits(a, b, c, x, split, x1, z1);
+            }
+        }
+
+        [Test]
+        public void Issue331CorridorCatchesLowAndHighObstructionsOnBothSidesOfTheSteps()
+        {
+            // Gate 24 and its two adjacent walking contacts in court-local millimetres.
+            foreach (var frame in new[] { Matrix4x4.identity,
+                Matrix4x4.TRS(new Vector3(-94f, 4f, -28f), Quaternion.Euler(0, 90, 0), Vector3.one) })
+            {
+                Vector3 Point(long x, long z, int clearance) =>
+                    frame.MultiplyPoint3x4(new Vector3(x, CourtLayout.HeightMm(x, z) + clearance, z) * .001f);
+                var band = new CourtPathBand331(frame, Point(124, -31225, 0));
+                bool Hit(long x, long z, int mm) => band.Intersects(Point(x, z, mm),
+                    Point(x + 10, z, mm), Point(x, z + 10, mm));
+                foreach (long z in new[] { -33085L, -31225L, -29365L })
+                {
+                    Assert.IsFalse(Hit(124, z, 120), "A correctly seated tread");
+                    Assert.IsTrue(Hit(124, z, 200), "Lower boundary");
+                    Assert.IsTrue(Hit(124, z, 3000), "Upper boundary");
+                    Assert.IsFalse(Hit(124, z, 3050), "Above the band");
+                }
+                Assert.IsTrue(Hit(2114, -31225, 320), "Near the outer edge");
+                Assert.IsFalse(Hit(2150, -31225, 320), "Outside the corridor");
+                Assert.IsTrue(band.Intersects(Point(-3000, -31225, 650), Point(3000, -31225, 650),
+                    Point(124, -28000, 650)), "Crossing face with all vertices outside");
+            }
+        }
+
         private void AssertAschenwachtCorridorClear(string station)
+        {
+            var found = new System.Collections.Generic.List<string>();
+            CollectCourtObstructions(station, found);
+            Assert.IsEmpty(found, station + " " + string.Join("; ", found));
+        }
+
+        private void CollectCourtObstructions(string station, System.Collections.Generic.List<string> found)
         {
             var hero = Find("Wanderer");
             Assert.IsNotNull(hero, "the real player presentation is present at " + station);
@@ -141,20 +287,36 @@ namespace AreArpg.PlayMode.Tests
             // stands 1.05 m above that surface (the runtime places him at 1.05 + ground), so measure from the surface.
             Vector3 surface = hero.transform.position - Vector3.up * 1.05f;
             Bounds corridor = new Bounds(surface + Vector3.up * 1.6f, new Vector3(4f, 2.8f, 4f));
+            CourtPathBand331 band = null;
+            if (Game.InCourt)
+            {
+                var frame = Matrix4x4.identity;
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                var origin = (Transform)typeof(ArenaRuntime).GetField("_exteriorOrigin", Flags).GetValue(_runtime);
+                Assert.IsNotNull(origin, station + " court world origin");
+                Assert.IsTrue(hero.transform.IsChildOf(origin), station + " actual player in court frame");
+                frame = origin.localToWorldMatrix;
+#endif
+                band = new CourtPathBand331(frame, surface);
+                corridor = band.WorldBounds;
+            }
             var blockers = new System.Collections.Generic.List<string>();
             foreach (var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
                 if (renderer.gameObject.scene != _scene || !renderer.enabled || !renderer.gameObject.activeInHierarchy || renderer.forceRenderingOff)
                     continue;
                 if (IsAschenwachtPathExempt(renderer, hero.transform)) continue;
-                if (RendererSurfaceIntersectsCorridor(renderer, corridor, station))
+                if (RendererSurfaceIntersectsCorridor(renderer, corridor, station, band))
                     blockers.Add(RendererHierarchyPath(renderer.transform) + " bounds=" + renderer.bounds);
             }
-            Assert.IsEmpty(blockers, station + ": active renderer geometry intersects the 4 m-wide, 0.2–3 m-high path corridor. " +
-                "Blocking renderer hierarchy (including parent): " + string.Join("; ", blockers));
+            if (blockers.Count == 0) return;
+            string detail = station + ": active renderer geometry intersects the 4 m-wide, 0.2–3 m-high path corridor. " +
+                "Blocking renderer hierarchy (including parent): " + string.Join("; ", blockers);
+            TestContext.WriteLine("COURT331 " + detail);
+            found.Add(detail);
         }
 
-        private bool RendererSurfaceIntersectsCorridor(Renderer renderer, Bounds corridor, string station)
+        private bool RendererSurfaceIntersectsCorridor(Renderer renderer, Bounds corridor, string station, CourtPathBand331 band)
         {
             if (!renderer.bounds.Intersects(corridor)) return false;
             var horizon = renderer.GetComponent<WorldHorizon>();
@@ -167,16 +329,32 @@ namespace AreArpg.PlayMode.Tests
                 string site = WorldHorizonSite.For(Game);
                 var asset = Resources.Load<TextAsset>("Weltferne/" + site);
                 Assert.IsNotNull(asset, station + ": visible horizon mesh has no source WFH1 asset for " + site);
-                return HorizonAssetIntersectsCorridor(asset, horizon.transform, corridor, station);
+                return HorizonAssetIntersectsCorridor(asset, horizon.transform, corridor, station, band);
             }
             var meshFilter = renderer.GetComponent<MeshFilter>();
+            if (band != null && renderer is MeshRenderer solid && meshFilter != null && meshFilter.sharedMesh != null)
+            {
+#if !UNITY_EDITOR
+                if (!meshFilter.sharedMesh.isReadable) return true;
+#endif
+                var mesh = meshFilter.sharedMesh;
+                for (int sub = 0; sub < mesh.subMeshCount; ++sub)
+                    if (mesh.GetTopology(sub) != MeshTopology.Triangles) return true;
+                bool found = false, hit = false;
+                ReadRenderedFaces(solid, (a, b, c) =>
+                {
+                    found = true;
+                    if (!hit) hit = band.Intersects(a, b, c);
+                });
+                return !found || hit;
+            }
             if (meshFilter != null && meshFilter.sharedMesh != null && meshFilter.sharedMesh.isReadable)
                 return MeshIntersectsCorridor(meshFilter.sharedMesh, renderer.transform, corridor);
             // For unreadable imported renderers, retain the conservative broad-phase bound.
             return true;
         }
 
-        private static bool HorizonAssetIntersectsCorridor(TextAsset asset, Transform transform, Bounds corridor, string station)
+        private static bool HorizonAssetIntersectsCorridor(TextAsset asset, Transform transform, Bounds corridor, string station, CourtPathBand331 band)
         {
             byte[] data = asset.bytes;
             Assert.IsTrue(System.BitConverter.IsLittleEndian && data.Length >= 8 && data[0] == (byte)'W' &&
@@ -190,7 +368,7 @@ namespace AreArpg.PlayMode.Tests
                 Vector3 a = transform.TransformPoint(ReadHorizonPoint(data, start));
                 Vector3 b = transform.TransformPoint(ReadHorizonPoint(data, start + 16));
                 Vector3 c = transform.TransformPoint(ReadHorizonPoint(data, start + 32));
-                if (TriangleIntersectsBounds(a, b, c, corridor)) return true;
+                if (band != null ? band.Intersects(a, b, c) : TriangleIntersectsBounds(a, b, c, corridor)) return true;
             }
             return false;
         }

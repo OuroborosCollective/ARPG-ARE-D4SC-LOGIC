@@ -70,6 +70,7 @@ namespace AreArpg.Core
             SyncCraftSection();
             SyncCompanionRecoverySection();
             SyncVillageSection();
+            SyncVillageFacing();
             SyncHousesSection();
             SyncEconomySection();
             SyncArmorSection();
@@ -84,6 +85,7 @@ namespace AreArpg.Core
             SyncImmergruenCastleSection();
             SyncImmergruenGateSection();
             SyncWaysideSection();
+            SyncRoadApproach();
         }
 
         private static void MixSectionText(ref ulong hash, string text)
@@ -193,11 +195,12 @@ namespace AreArpg.Core
             if (!p.RestoreCraftSection()) return false;
             p.RestoreCompanionRecoverySection();
             p.RestoreVillageSection();
+            if (!p.ReadVillageFacing(out _, out _, out _)) return false;
             // Jewelry haste participates in Wildwood's action-duration validation, so restore those slots first.
             // A wayside creature may chase the hero into the borderland while the hero stays on the road (plain checkpoint):
             // its position is then checked against the same borderland the game walked it on (#329, 2026-12-14).
             // The wayside is restored before the health checkpoint: its fallen members are the sources of that checkpoint's drops.
-            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreCourtVisit() || !p.RestoreSerachQuest() || !p.RestoreSerachPerson() || !p.RestoreSerachFlame() || !p.RestoreChildChapel() || !p.RestoreSerachWarmth() || !p.RestoreCheckpointLanternSection() || !p.RestoreFlaskSection() || !p.RestoreWaysideSection(borderland ?? maps?.Borderland) || !p.ReadHealthCheckpoint(borderland ?? maps?.Borderland) || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || !p.RestorePilotPacks() || !p.RestoreOpenWorldPilotTransit() || !p.RestorePilotNorthTransit() || !p.RestorePilotNorthVisit() || !p.RestorePilotRoadTransit() || !p.RestorePilotParkedJourney() || !p.RestoreImmergruenSection() || !p.RestoreImmergruenCastleSection() || !p.RestoreImmergruenGateSection() || !p.RestorePilotTransportLead() || !p.RestorePilotCityTransit() || !p.RestorePilotCliffVisit() || !p.RestorePilotUpperCliffVisit() || !p.RestorePilotBlackCityTechnicalVisit() || !p.RestorePilotRedCryptTechnicalRun() || !p.RestorePilotHiddenFjordVisit() || !p.RestorePilotAlchemistHutVisit() || p.SaveString() != saved) return false;
+            if (!p.RestoreHousesSection() || !p.RestoreEconomySection() || !p.RestoreChronicleSection() || !p.RestoreArmorSection() || !p.RestoreCombatSection() || !p.RestoreHealingSection() || !p.RestoreCourtVisit() || !p.RestoreSerachQuest() || !p.RestoreSerachPerson() || !p.RestoreSerachFlame() || !p.RestoreChildChapel() || !p.RestoreSerachWarmth() || !p.RestoreCheckpointLanternSection() || !p.RestoreFlaskSection() || !p.RestoreWaysideSection(borderland ?? maps?.Borderland) || !p.ReadHealthCheckpoint(borderland ?? maps?.Borderland) || !p.RestoreSuppliesSection() || !p.RestoreJewelrySection() || !p.RestoreResourceLandSection() || !p.RestorePilotPacks() || !p.RestoreOpenWorldPilotTransit() || !p.RestorePilotNorthTransit() || !p.RestorePilotNorthVisit() || !p.RestorePilotRoadTransit() || !p.RestorePilotParkedJourney() || !p.RestoreImmergruenSection() || !p.RestoreImmergruenCastleSection() || !p.RestoreImmergruenGateSection() || !p.RestorePilotTransportLead() || !p.RestorePilotCityTransit() || !p.RestorePilotCliffVisit() || !p.RestorePilotUpperCliffVisit() || !p.RestorePilotBlackCityTechnicalVisit() || !p.RestorePilotRedCryptTechnicalRun() || !p.RestorePilotHiddenFjordVisit() || !p.RestorePilotAlchemistHutVisit() || !p.ReadRoadApproach() || !p.RestorePilgrimWalk() || p.SaveString() != saved) return false;
             progress = p;
             return true;
         }

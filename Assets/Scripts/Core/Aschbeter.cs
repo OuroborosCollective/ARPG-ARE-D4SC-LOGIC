@@ -179,6 +179,31 @@ namespace AreArpg.Core
             LastSwing = LastOutcome = Stamina == 0 ? AschbeterSwing.Fatal : AschbeterSwing.Staggered;
         }
 
+        // The gate walk parks this encounter without resetting the enemy at the portal.
+        // Its record has exactly the order already used by HashFields.
+        internal static AschbeterState ReadParked(string token, ulong tick, bool fallen)
+        {
+            var a = JourneyNumbers.Read(token, 14);
+            if (a == null) return null;
+            foreach (var n in a) if (n < int.MinValue || n > int.MaxValue) return null;
+            if (a[0] < 0 || a[0] > tick || System.Numerics.BigInteger.Abs(a[1]) > 200000 ||
+                System.Numerics.BigInteger.Abs(a[2]) > 200000 || !CourtLayout.CanStand((long)a[1], (long)a[2]) ||
+                a[3] < 0 || a[3] >= LookSteps || a[4] < 0 || a[4] > (int)AschbeterMode.Dead ||
+                a[5] < 0 || a[5] > a[0] || a[6] < 0 || a[6] > 2 || a[7] < 0 || a[7] > RecoveryTicks ||
+                a[8] < 0 || a[8] > 8 || a[9] < 0 || a[9] > (int)AschbeterSwing.Fatal ||
+                a[10] < 0 || a[10] > 1 || a[11] < 0 || a[11] > a[10] ||
+                a[12] < 0 || a[12] > (int)AschbeterSwing.Fatal || a[13] < 0 || a[13] > a[0]) return null;
+            var mode = (AschbeterMode)(int)a[4];
+            if (fallen != (mode == AschbeterMode.Dead) || (fallen && a[6] != 0) ||
+                (a[6] == 0 && !fallen && mode != AschbeterMode.Fall)) return null;
+            return new AschbeterState((long)a[1], (long)a[2], (int)a[3])
+            {
+                Ticks = (int)a[0], Mode = mode, ModeTicks = (int)a[5], Stamina = (int)a[6],
+                ClawCooldown = (int)a[7], StrikeCooldown = (int)a[8], LastSwing = (AschbeterSwing)(int)a[9],
+                ClawContact = a[10] == 1, ClawHit = a[11] == 1, LastOutcome = (AschbeterSwing)(int)a[12], Outcomes = (int)a[13]
+            };
+        }
+
         /// <summary>The state's fields for the world hash, in a fixed order.</summary>
         internal long[] HashFields()
         {

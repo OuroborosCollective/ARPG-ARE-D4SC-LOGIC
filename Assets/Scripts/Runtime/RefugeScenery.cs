@@ -18,12 +18,14 @@ namespace AreArpg.UnityClient
         private Light _millLantern;
         private const float MillLanternIntensity = 8f;
 
-        public static Transform Create(bool mill)
+        public static Transform Create(bool mill) => Create(mill, 0f);
+
+        internal static Transform Create(bool mill, float spacing)
         {
             var root = new GameObject(mill ? "OldMill_Refuge" : "AshRoad_Verges");
             var scenery = root.AddComponent<RefugeScenery>();
             scenery.AddRoadside(mill);
-            scenery.AddAshFlora(mill);
+            scenery.AddAshFlora(mill, spacing, 0f, 0f);
             if (mill) scenery.AddShelter();
             return root.transform;
         }
@@ -268,29 +270,51 @@ namespace AreArpg.UnityClient
 
         private void AddRoadside(bool mill)
         {
+            PlaceVerge(mill, 0f, 0f);
             for (int side = -1; side <= 1; side += 2)
-            {
+                for (int i = 0; i < 3; i++)
+                    BindClump("Route_OuterRocks_" + side + "_" + i, "AshRocks", new Vector3(side * 31, -.1f, -18 + i * 17), 3.2f, 4f);
+        }
+
+        // Reuse the same authored clumps at the same landmarks in both charts.
+        internal void PlaceVerge(bool mill, float offset, float rise)
+        {
+            for (int side = -1; side <= 1; side += 2)
                 for (int i = 0; i < 6; i++)
                 {
+                    float z = offset - 20 + i * 8;
+                    if (Mathf.Abs(z) > 34f) continue;
                     float x = side * (5.4f + i % 3 * .75f);
                     if (mill && side < 0) x = -15f - i % 2;
                     BindClump("Route_Grass_" + side + "_" + i, "RoadsideShrub" + i % 2,
-                        new Vector3(x, -.08f, -20 + i * 8), 1f, 2.9f, i * 47 + side * 15);
+                        new Vector3(x, rise - .08f, z), 1f, 2.9f, i * 47 + side * 15);
                 }
-                for (int i = 0; i < 3; i++)
-                    BindClump("Route_OuterRocks_" + side + "_" + i, "AshRocks", new Vector3(side * 31, -.1f, -18 + i * 17), 3.2f, 4f);
-            }
         }
 
         /// <summary>
         /// Ember plants in the open ash field (owner direction 2026-11-20). Passive art only: without the private
         /// plant visuals nothing is placed, and nothing here blocks movement.
         /// </summary>
-        private void AddAshFlora(bool mill)
+        internal void AddAshFlora(bool mill, float spacing, float offset, float rise)
         {
             int number = 0;
             foreach (AshFloraScatter.Spot spot in AshFloraScatter.Spots(mill))
-                BindClump("Ash_Flora_" + number++, spot.Key, spot.Position, spot.Height, spot.Width, spot.Yaw);
+            {
+                string name = "Ash_Flora_" + number++;
+                var position = spot.Position;
+                if (spacing > 0f)
+                {
+                    // Both views use the same world strip. Keep the whole clump
+                    // on its own side, including a 5 cm margin at the seam.
+                    float side = mill ? -1f : 1f;
+                    float limit = (spacing - spot.Width) * .5f - .05f;
+                    position.z = side * Mathf.Min(side * position.z, limit);
+                }
+                position.z += offset;
+                position.y += rise;
+                if (offset != 0f && Mathf.Abs(position.z) > 34f) continue;
+                BindClump(name, spot.Key, position, spot.Height, spot.Width, spot.Yaw);
+            }
             foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
             {
                 var materials = renderer.sharedMaterials;

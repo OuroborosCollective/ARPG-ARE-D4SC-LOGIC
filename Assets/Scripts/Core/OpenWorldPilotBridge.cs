@@ -49,7 +49,7 @@ namespace AreArpg.Core
         public OpenWorldPilotTransitState? OpenWorldPilotTransit { get; private set; }
 
         // Receipts of completed visits remain portable. Active projection and pack ownership require the pilot.
-        public bool RequiresOpenWorldRuntime => OpenWorldPilotTransit.HasValue || PilotNorthTransit.HasValue ||
+        public bool RequiresOpenWorldRuntime => PilgrimWalk.HasValue || OpenWorldPilotTransit.HasValue || PilotNorthTransit.HasValue ||
             PilotNorthVisit.HasValue || PilotRoadTransit.HasValue || PilotCityTransit.HasValue ||
             PilotCliffVisit.HasValue || PilotHiddenFjordVisit.HasValue || PilotAlchemistHutVisit.HasValue ||
             PilotPacks?.ActiveSite >= 0;

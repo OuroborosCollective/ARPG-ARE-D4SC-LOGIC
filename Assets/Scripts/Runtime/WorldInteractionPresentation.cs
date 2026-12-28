@@ -85,6 +85,15 @@ namespace AreArpg.UnityClient
             }
         }
 
+        // Camera focus and gameplay targets use local coordinates. Live actors
+        // and the lens may already belong to the projected outdoor frame.
+        private Vector3 SpeakerAnchor(Transform actor, float height)
+        {
+            Vector3 foot = actor.position;
+            if (_cameraRig != null) foot = _cameraRig.NativePoint(foot);
+            return foot + Vector3.up * height;
+        }
+
         private void RefreshWorldTargets(ArenaHudLayout layout)
         {
             _worldTargets.Clear();
@@ -96,7 +105,7 @@ namespace AreArpg.UnityClient
                 if (_game.CanTalkToWorldNpc(npc.Id) && _npcVisuals.TryGetValue(npc.Id, out var actor) && actor != null)
                 {
                     AddWorldTarget(WorldTargetKind.Npc, npc.Id, npc.Xmm, npc.Zmm, UiText.T("Sprechen"));
-                    _worldTargets[_worldTargets.Count - 1].Anchor = actor.position + Vector3.up * 1.35f;
+                    _worldTargets[_worldTargets.Count - 1].Anchor = SpeakerAnchor(actor, 1.35f);
                 }
             for (int i = 0; i <= (int)HungerAction.BreakKilnVase + 1; i++)
             {
@@ -132,7 +141,7 @@ namespace AreArpg.UnityClient
             if (_game.CanSpeakToSerach && _serachFigure != null)
             {
                 AddWorldTarget(WorldTargetKind.Serach, 0, CourtLore.SerachXmm, CourtLore.SerachZmm, UiText.T("Sprechen"));
-                _worldTargets[_worldTargets.Count - 1].Anchor = _serachFigure.position + Vector3.up * 1.55f;
+                _worldTargets[_worldTargets.Count - 1].Anchor = SpeakerAnchor(_serachFigure, 1.55f);
             }
             if (_game.CanOpenChildChapel && _childChapelDoor != null)
                 AddWorldTarget(WorldTargetKind.ChildChapel, 0, ChildChapel.DoorXmm, ChildChapel.DoorZmm, UiText.T("Siegel lösen"), 1.2f);
@@ -149,7 +158,7 @@ namespace AreArpg.UnityClient
             if (_game.OrselInReach && _orselFigure != null && _game.TryGetOrselTeachingSpot(out long ox, out long oz))
             {
                 AddWorldTarget(WorldTargetKind.Orsel, 0, ox, oz, UiText.T("Sprechen"));
-                _worldTargets[_worldTargets.Count - 1].Anchor = _orselFigure.position + Vector3.up * 1.35f;
+                _worldTargets[_worldTargets.Count - 1].Anchor = SpeakerAnchor(_orselFigure, 1.35f);
             }
             if (_game.VillageBoardInReach && _game.InsidePlace == VillagePlace.None)
                 AddWorldTarget(WorldTargetKind.Board, 0, VillageEconomyLayout.PlaceXmm(VillageSpot.Board),
@@ -191,12 +200,13 @@ namespace AreArpg.UnityClient
             for (int i = 0; i < _worldTargets.Count; i++)
             {
                 var target = _worldTargets[i];
-                Vector3 screen = _camera.WorldToScreenPoint(target.Anchor);
+                Vector3 display = _cameraRig != null ? _cameraRig.DisplayPoint(target.Anchor) : target.Anchor;
+                Vector3 screen = _camera.WorldToScreenPoint(display);
                 // On narrow displays the name anchor can be clipped while the speaker is still visible.
                 // Keep the touch ring on the actor, never project a hidden or behind-camera speaker.
                 if (IsSpeakerLabel(target.Kind) &&
                     (screen.z <= 0 || !layout.IsWithinSafeArea(screen)))
-                    screen = _camera.WorldToScreenPoint(target.Anchor - Vector3.up * .8f);
+                    screen = _camera.WorldToScreenPoint(display - Vector3.up * .8f);
                 if (screen.z <= 0 || !layout.IsWithinSafeArea(screen)) continue;
                 target.Point = layout.ToGuiTouch(screen);
                 target.Hit = PlaceWorldLabel(layout, target.Point, i);
@@ -765,7 +775,7 @@ namespace AreArpg.UnityClient
                 Vector3 focus = _worldConversation.Anchor;
                 if (_worldConversation.Kind == WorldTargetKind.Npc &&
                     _npcVisuals.TryGetValue(_worldConversation.Id, out var speaker) && speaker != null)
-                    focus = speaker.position + Vector3.up * 1.35f;
+                    focus = SpeakerAnchor(speaker, 1.35f);
                 _cameraRig.SetInteractionFocus(focus, true);
                 return;
             }

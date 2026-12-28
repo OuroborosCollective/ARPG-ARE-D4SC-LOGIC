@@ -24,9 +24,18 @@ namespace AreArpg.UnityClient
                 {
                     var pose = AreArpg.Core.OpenWorldPilotProjection.Capture(_game);
                     var world = new Vector3(pose.WorldXmm * .001f, 0f, pose.WorldZmm * .001f);
-                    // Match the rendered frame. Towns, stations and the forest road retain local player coordinates.
+                    // Update samples the hero before BeginExteriorUpdate restores the local frame.
                     switch (pose.Location)
                     {
+                        case PilotSpace.BellCourt:
+                        case PilotSpace.Village:
+                        case PilotSpace.AshRoad:
+                        case PilotSpace.OldMill:
+                            // Match PresentExterior, including the walk while the local actor is parked.
+                            if (_entryProfile && _resourceLand == null && _game.Progression.EntryAct != 0 &&
+                                pose.HasWorldPose && _exteriorOrigin != null)
+                                expected = world;
+                            break;
                         case PilotSpace.NorthTransit:
                             if (_pilotNorthSurface != null) expected = _pilotNorthSurface.LocalFromWorld(world);
                             break;

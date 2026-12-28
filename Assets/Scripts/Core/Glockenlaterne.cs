@@ -90,6 +90,7 @@ namespace AreArpg.Core
     {
         /// <summary>Five metres: the authored arrival offset of a journey passage stays inside the lantern's reach.</summary>
         public const long CheckpointLanternRadiusMm = 5000L;
+        public const long DefaultCheckpointLanternZmm = -23000L;
 
         /// <summary>One lantern per playable area, not one per individual floor or checkpoint instance.</summary>
         public int CheckpointLanternAreaId
@@ -136,7 +137,7 @@ namespace AreArpg.Core
                 z = Progression.HungerStage > 0 ? (Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
                 return true;
             }
-            x = 0; z = -23000;
+            x = 0; z = DefaultCheckpointLanternZmm;
             return true;
         }
 
@@ -290,6 +291,10 @@ namespace AreArpg.Core
             // The rest shares the restart's reset, which parks the borderland pose for a world that is built anew. This world
             // plays on: its pose is captured again, as after the world was opened (chapter sweep, 2026-12-14).
             if (RegionalMap != null) { Progression.RegionalPose = "-"; Progression.CaptureBorderland = SaveRegionalPose; }
+            // A live rest keeps this simulation. Only a restart may leave the parked
+            // village snapshot in charge until the next world is constructed.
+            if (IsVillage && Progression.EntryAct == 2 && Progression.Social.Forge != null)
+                BindVillageCapture(Progression.Social.Forge);
             SaveJourneyPlayer();
             SaveRoadPlayer();
             SaveInvestigationPlayer();

@@ -27,6 +27,7 @@ namespace AreArpg.UnityClient
             !PilotCliffActive && _resourceDepartureScene.IsValid() && _resourceDepartureScene.isLoaded;
 
         private bool _resourceRequested, _resourceBusy, _resourceSunWasEnabled, _resourceHudWasEnabled;
+        private bool _pilotBridgeLandingPending;
         private bool _resourceOwnerDestroyed;
         private float _resourceAccumulator, _resourceFarPlane;
         // The route in memory is always current. It is written to storage at fixed points, never while walking:
@@ -224,6 +225,18 @@ namespace AreArpg.UnityClient
                     }
                     if (!held) _resourceTouch.Reset();
                 }
+                // A scene unload can resume before the regular input poll. Publish
+                // the saved westbound landing in this final busy frame, after
+                // checking contact ownership. The next poll can walk from it.
+                if (_pilotBridgeLandingPending)
+                {
+                    _pilotBridgeLandingPending = false;
+                    _resourceBusy = false;
+                    FollowHeroLight();
+                    UpdateWorldCamera();
+                    UpdateHud();
+                    UpdateMenu();
+                }
                 return true;
             }
             if (_resourceLand == null) { ReleaseResourceHud(); return false; }
@@ -294,12 +307,29 @@ namespace AreArpg.UnityClient
             // An engaged guard keeps the fight in memory; its fixed points (spotting, hits, rewards) save at once.
             if (_resourceUnsaved && x == 0 && z == 0 && _resourceLand.ActiveEncounterIndex < 0 && !_storageFault) SaveCharacter();
             ShowResourceLandHero();
+            UpdateWildwoodCameraContext();
             RefreshWorldSky();
             FollowHeroLight();
             // The step of the last tick, not of this frame: the walk cycle holds between two ticks.
             AnimateActor(_hero, _resourceLand.Xmm - _resourcePreviousXmm, _resourceLand.Zmm - _resourcePreviousZmm);
             RefreshResourceHud(layout);
             return true;
+        }
+
+        // Expedition input owns the frame, so the village camera context is not refreshed here.
+        private void UpdateWildwoodCameraContext()
+        {
+            if (_cameraRig == null) return;
+            bool moving = _resourceLand.Xmm != _resourcePreviousXmm || _resourceLand.Zmm != _resourcePreviousZmm;
+            bool engaged = _resourceLand.ActiveEncounterIndex >= 0;
+            Bounds? impact = null;
+            if (engaged && _resourceLand.EncounterWindup > 0 && _wildwoodWarning != null && _wildwoodWarning.enabled)
+            {
+                Vector3 centre = _cameraRig.NativePoint(_wildwoodWarning.transform.position);
+                float diameter = CombatV2Rules.EnemyImpactReachMm * .002f;
+                impact = new Bounds(centre, new Vector3(diameter, 0f, diameter));
+            }
+            _cameraRig.SetContext(moving, engaged, false, Vector3.zero, impact);
         }
 
         /// <summary>The expedition draws its own three panels; the move pad exists for fingers only.</summary>
@@ -822,7 +852,15 @@ namespace AreArpg.UnityClient
             _resourceExteriorTerrains.Clear();
             ClearMansionBindings();
             if (!PilotBridgeActive) _resourceTouch.Reset();
-            if (PilotBridgeActive) { ShowPilotBridgeHero(); _pilotBridgeAccumulator = 0; var pose = OpenWorldPilotProjection.Capture(_game); _pilotBridgeLastX = pose.WorldXmm; _pilotBridgeLastZ = pose.WorldZmm; }
+            if (PilotBridgeActive)
+            {
+                _pilotBridgeAccumulator = 0f;
+                _pilotBridgeMoved = _pilotBridgeLoadAttempted = false;
+                var pose = OpenWorldPilotProjection.Capture(_game);
+                _pilotBridgeLastX = pose.WorldXmm;
+                _pilotBridgeLastZ = pose.WorldZmm;
+                PresentBridgeOrReportFailure();
+            }
             else _hero.SetPositionAndRotation(_resourceDeparturePosition, _resourceDepartureRotation);
             _camera.farClipPlane = _resourceFarPlane;
             if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
@@ -833,7 +871,8 @@ namespace AreArpg.UnityClient
             _atmosphere?.EnterRegion(_game.CurrentAreaId);
             if (_cameraRig != null) { RefreshCameraOccluders(); if (!PilotBridgeActive) _cameraRig.SnapToTarget(); }
             RefreshWorldSky();
-            _resourceBusy = false;
+            _pilotBridgeLandingPending = PilotBridgeActive && !_storageFault;
+            _resourceBusy = _pilotBridgeLandingPending;
         }
 
         private static Rect MansionTalkRect(ArenaHudLayout layout)
