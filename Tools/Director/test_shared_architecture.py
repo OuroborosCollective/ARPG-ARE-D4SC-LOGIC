@@ -1,4 +1,5 @@
 """Behavioral tests with clearly synthetic advisor inputs, not live AI or Unity."""
+import hashlib
 import json
 import tempfile
 import unittest
@@ -20,7 +21,7 @@ class SharedArchitectureTests(unittest.TestCase):
         self.catalog = self.root / 'neural_catalog.json'
         self.catalog.write_text(json.dumps({
             'schema': 'ashen.director.neural-catalog.v1',
-            'unity': '6000.6.8f1',
+            'unity': '6000.7.1f1',
             'departments': [
                 {'id': f'dep_{i:02d}', 'title': f'Test advisor {i}', 'triggers': ['test'],
                  'skills': [f'skill-{i}']} for i in range(28)]},
@@ -28,7 +29,7 @@ class SharedArchitectureTests(unittest.TestCase):
         self.revision = 'a' * 40
 
     def freeze(self):
-        return prepare_council(self.doc, self.catalog, self.revision, '6000.6.8f1')
+        return prepare_council(self.doc, self.catalog, self.revision, '6000.7.1f1')
 
     def responses(self, frozen):
         answers = []
@@ -60,7 +61,7 @@ class SharedArchitectureTests(unittest.TestCase):
         repo_root = Path(__file__).resolve().parents[2]
         architecture = repo_root / 'docs/ARCHITECTURE.md'
         catalog = Path(__file__).with_name('neural_catalog.json')
-        actual = prepare_council(architecture, catalog, 'a' * 40, '6000.6.8f1')
+        actual = prepare_council(architecture, catalog, 'a' * 40, '6000.7.1f1')
         self.assertEqual(28, len(actual['packets']))
         self.assertEqual(1, actual['packets'][0]['architecture_markdown'].count(
             '<!-- ashen.shared-architecture.v1 -->'))
@@ -85,14 +86,14 @@ class SharedArchitectureTests(unittest.TestCase):
         frozen = self.freeze()
         self.doc.write_text(self.doc.read_text() + '\nchanged\n', encoding='utf-8')
         with self.assertRaisesRegex(ArchitectureError, 'ARCHITECTURE_DIGEST_MISMATCH'):
-            prepare_council(self.doc, self.catalog, self.revision, '6000.6.8f1',
+            prepare_council(self.doc, self.catalog, self.revision, '6000.7.1f1',
                             expected_doc_sha256=frozen['architecture_sha256'])
 
     def test_old_catalog_fails_after_change(self):
         frozen = self.freeze()
         self.catalog.write_text(self.catalog.read_text() + '\n', encoding='utf-8')
         with self.assertRaisesRegex(ArchitectureError, 'CATALOG_DIGEST_MISMATCH'):
-            prepare_council(self.doc, self.catalog, self.revision, '6000.6.8f1',
+            prepare_council(self.doc, self.catalog, self.revision, '6000.7.1f1',
                             expected_catalog_sha256=frozen['catalog_sha256'])
 
     def test_unity_version_drift_is_refused(self):
@@ -171,6 +172,29 @@ class SharedArchitectureTests(unittest.TestCase):
         answers = self.responses(frozen)
         frozen['unity'] = '2022.3.62f1'
         with self.assertRaisesRegex(ArchitectureError, 'TAMPERED_COUNCIL_PACKET'):
+            compile_council(frozen, answers)
+
+    def test_coherent_previous_unity_snapshot_is_stale_not_tampered(self):
+        frozen = self.freeze()
+        # Construct the coherent wire form emitted by the previous Unity pin.
+        old = '6000.6.8f1'
+        catalog = json.loads(frozen['catalog_json'])
+        catalog['unity'] = old
+        raw = json.dumps(catalog, ensure_ascii=False)
+        catalog_sha = hashlib.sha256(raw.encode('utf-8')).hexdigest()
+        identity = hashlib.sha256(json.dumps([
+            frozen['source_revision_claim'], frozen['architecture_sha256'], catalog_sha, old
+        ], separators=(',', ':')).encode('ascii')).hexdigest()
+        frozen.update(unity=old, catalog_json=raw, catalog_sha256=catalog_sha,
+                      snapshot_id=identity)
+        for packet in frozen['packets']:
+            packet.update(catalog_sha256=catalog_sha, snapshot_id=identity)
+        answers = self.responses(frozen)
+        with self.assertRaisesRegex(ArchitectureError, '^UNITY_PIN_MISMATCH$'):
+            compile_council(frozen, answers)
+        # An actually inconsistent old packet is still rejected as tampered.
+        frozen['packets'][0]['architecture_markdown'] += '\ninjected\n'
+        with self.assertRaisesRegex(ArchitectureError, '^TAMPERED_COUNCIL_PACKET$'):
             compile_council(frozen, answers)
 
     def test_packet_source_revision_must_match_the_council(self):

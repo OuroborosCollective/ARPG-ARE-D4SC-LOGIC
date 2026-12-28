@@ -19,8 +19,8 @@ from urllib.parse import urlsplit
 import zipfile
 import zlib
 
-VERSION = '6000.6.8f1'
-VERSION_WITH_REVISION = f'{VERSION} (237b6593792b)'
+VERSION = '6000.7.1f1'
+VERSION_WITH_REVISION = f'{VERSION} (d6f3d73be958)'
 PACKAGE_NAME = re.compile(r'[a-z0-9._-]+')
 REQUIRED_FILES = (
     'ProjectSettings/ProjectVersion.txt',
@@ -269,6 +269,10 @@ def inspect_project(root):
     for wfname in ('.github/workflows/unity-playmode-smoke.yml',
                   '.github/workflows/unity-android-build.yml'):
         wf = files.get(wfname, '')
+        expected_count = 2 if wfname.endswith('unity-playmode-smoke.yml') else 1
+        editor_pins = re.findall(r"(?m)^[ \t]*unityVersion:[ \t]*'([^']+)'[ \t]*$", wf)
+        if editor_pins != [VERSION] * expected_count:
+            errors.append('Unity workflow editor pin mismatch in ' + wfname)
         if 'Fail closed if Unity credentials are missing' not in wf:
             errors.append('Missing credential guard in ' + wfname)
         if wfname == '.github/workflows/unity-playmode-smoke.yml':
@@ -280,6 +284,8 @@ def inspect_project(root):
         elif 'UNITY_LICENSE' not in wf or 'UNITY_EMAIL' not in wf or 'UNITY_PASSWORD' not in wf:
             errors.append('Missing explicit license env in ' + wfname)
     android = files.get('.github/workflows/unity-android-build.yml', '')
+    if re.findall(r'(?:^|\s)--unity-version[ \t]+([^\s\\]+)', android) != [VERSION]:
+        errors.append('Android receipt editor pin mismatch')
     if 'apk-receipt' not in android or 'apk-receipt.json' not in android:
         errors.append('Missing SHA-bound APK artifact receipt verification')
     if 'if-no-files-found: error' not in android:

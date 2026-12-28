@@ -1,6 +1,6 @@
 {
   "schema": "ashen.director.upstream-source-registry.v1",
-  "unityVersion": "6000.6.8f1",
+  "unityVersion": "6000.7.1f1",
   "purpose": "Provenance-bound offline discovery. This is not evidence of install, compatibility, permission, live runtime, or tool availability.",
   "sources": [
     {

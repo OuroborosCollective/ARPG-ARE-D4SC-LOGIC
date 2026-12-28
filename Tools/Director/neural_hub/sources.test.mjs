@@ -102,7 +102,7 @@ test('source selection is deterministic and never reports Unity runtime success'
   const r=loadSourceRegistry(raw,catalog);
   assert.deepEqual(discoverSources(r,'world_design',{limit:4}),discoverSources(r,'world_design',{limit:4}));
   const x=discoverSources(r,'world_design',{limit:4});
-  assert.equal(x.unityVersion,'6000.6.8f1');
+  assert.equal(x.unityVersion,'6000.7.1f1');
   assert.equal(x.runtimeVerified,false);
   assert.equal(x.installationPerformed,false);
   assert.equal(x.sourceInspectionOnly,true);
