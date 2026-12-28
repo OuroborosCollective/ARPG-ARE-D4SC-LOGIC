@@ -47,6 +47,9 @@ namespace AreArpg.PlayMode.Tests
             var target = RenderTexture.GetTemporary(320, 200, 24);
             var faults = new List<string>();
             var player = new JourneyPlayer(() => _runtime, 8000);
+            string evidence = Environment.GetEnvironmentVariable("ARE_878_EVIDENCE_DIR");
+            string marker = null;
+            System.IO.BinaryWriter trace = null;
             var bell = Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
             Assert.IsNotNull(bell);
             Assert.IsNotNull(bell.TowerWithoutBell);
@@ -68,6 +71,18 @@ namespace AreArpg.PlayMode.Tests
             try
             {
                 Assert.AreEqual(_scene, SceneManager.GetActiveScene());
+                if (!string.IsNullOrEmpty(evidence))
+                {
+                    Assert.IsNull(WorldRuntimeField("_exteriorTrace"), "Route capture requires an isolated QA profile");
+                    string directory = System.IO.Path.Combine(evidence, "roundtrip-" + Guid.NewGuid().ToString("N"));
+                    System.IO.Directory.CreateDirectory(directory);
+                    marker = System.IO.Path.Combine(directory, "exterior-trace.on");
+                    using (System.IO.File.Open(marker, System.IO.FileMode.CreateNew)) { }
+                    CallWorldInteraction("OpenExteriorTrace", directory);
+                    trace = (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
+                    Assert.IsNotNull(trace, "The real runtime recorder must be open before the first crossing");
+                    TestContext.WriteLine("EXTERIOR_TRACE " + ((System.IO.FileStream)trace.BaseStream).Name);
+                }
                 PlayerDevice.Scripted = player.Phone;
                 ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
                 UseFrameClock(PlayerRunFrame);
@@ -89,10 +104,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(_scene, SceneManager.GetActiveScene());
                 Assert.IsTrue(Game.InCourt);
                 Assert.AreEqual(0, player.Deaths);
+                if (marker != null)
+                    Assert.AreSame(trace, WorldRuntimeField("_exteriorTrace"), "The recorder must span all four legs");
                 Assert.IsEmpty(faults, string.Join("\n", faults));
             }
             finally
             {
+                if (trace != null) CallWorldInteraction("CloseExteriorTrace", (byte)7);
+                if (marker != null) System.IO.File.Delete(marker);
                 SceneManager.activeSceneChanged -= ActiveChanged;
                 SceneManager.sceneLoaded -= Loaded;
                 SceneManager.sceneUnloaded -= Unloaded;
