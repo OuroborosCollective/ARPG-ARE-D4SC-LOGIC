@@ -135,3 +135,7 @@ Tools/Director/KnowledgeGraph/obj/
 /FilmEditor/Linux/Raven.webm.meta
 /Assets/StreamingAssets/AshenFilms/Raven.mp4
 /Assets/StreamingAssets/AshenFilms/Raven.mp4.meta
+
+# Licensed SquigglyFish particle prefabs for the private Unity build
+/Assets/Resources/ARE/Cinema/
+/Assets/Resources/ARE/Cinema.meta

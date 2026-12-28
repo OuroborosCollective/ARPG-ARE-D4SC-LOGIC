@@ -202,7 +202,8 @@ namespace AreArpg.Core
             if(i<0||s.HP[i]==0||!Within(Xmm,Zmm,s.X[i],s.Z[i],_village.AttackRange(0))||!GuardSight(Xmm,Zmm,s.X[i],s.Z[i]))return WildwoodCombatEvent.None;
             var p=_village.Progression;var w=PilotPackState.Roster[i].Definition;var rng=Fight.Rng;
             if(p.WeaponAccuracyBp<10000&&rng.NextBasisPoints()>=p.WeaponAccuracyBp)return WildwoodCombatEvent.None;
-            long damage=CombatRules.Damage(new CombatStats(p,0),SkillCatalog.Get(0).PowerBp,w.Kind,rng,out _,w.MaxHealth);
+            long damage=CombatRules.Damage(new CombatStats(p,0),SkillCatalog.Get(0).PowerBp,w.Kind,rng,out bool critical,w.MaxHealth);
+            EncounterCritical=critical;
             int effective=(int)Math.Min(s.HP[i],damage);s.HP[i]-=effective;_pilotLastHit=i+EncounterSlots;
             Fight.HeroHealth=Math.Min(_village.MaxPlayerHealth,Fight.HeroHealth+(int)((long)effective*p.GearBonus(WeaponAffix.Siphon)/10000));
             p.RecordPractice(0,PracticeRules.ExperienceFromEffectiveAmount(effective));p.RecordWeaponPractice(effective);
@@ -237,6 +238,7 @@ namespace AreArpg.Core
         }
         private bool StepPilotPacks(bool strike,bool dodge,long steerX,long steerZ,out WildwoodCombatEvent events)
         {
+            EncounterCritical=false;
             events=WildwoodCombatEvent.None;_pilotLastHit=_pilotLastAttacker=-1;
             var s=Packs;if(s==null||InMansion)return false;
             AdvancePackPatrols(s);

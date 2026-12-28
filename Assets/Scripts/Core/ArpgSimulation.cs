@@ -227,6 +227,8 @@ namespace AreArpg.Core
         public long TargetXmm, TargetZmm;
         /// <summary>Monsters that actually took damage, in application order; presentation hit reactions only.</summary>
         public readonly System.Collections.Generic.List<int> HitMonsterIds = new System.Collections.Generic.List<int>();
+        // Presentation receipt of the original roll. Never sampled a second time.
+        public readonly System.Collections.Generic.List<int> CriticalMonsterIds = new System.Collections.Generic.List<int>();
         /// <summary>Weapon-skill levels gained by this activation and the trained type; presentation feedback only.</summary>
         public int WeaponLevelUps;
         public WeaponFamily? TrainedFamily;
@@ -1254,6 +1256,7 @@ namespace AreArpg.Core
             result.TotalDamage = CombatRules.AddReportedDamage(result.TotalDamage, damage);
             result.Hits++;
             result.HitMonsterIds.Add(enemy.Id);
+            if (crit) result.CriticalMonsterIds.Add(enemy.Id);
             if (enemy.Kind == 4)
             {
                 var h = Progression.Road; h.Started = true; h.AggroTicks = 80;

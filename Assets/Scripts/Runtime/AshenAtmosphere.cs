@@ -306,14 +306,14 @@ namespace AreArpg.UnityClient
             if (!result.Activated || _suspended) return;
             var weapon = game?.Progression?.Equipment?.Weapon?.Definition;
             Effect(slot <= 1 ? Take(SwingSound(weapon, slot), "swing") : "spell", Position(game), .8f);
-            if (result.Hits > 0) { Effect(Take(ImpactSound(weapon, FirstHit(result, game)), "impact"), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9); }
+            if (result.Hits > 0) { Effect(Take(ImpactSound(weapon, FirstHit(result, game)), "impact"), Position(game), .8f); }
         }
 
         /// <summary>Combat v2: the swing was heard at the windup; on the impact tick only the hit sounds.</summary>
         public void Impact(SkillResult result, ArenaSimulation game)
         {
             if (!result.Activated || _suspended || result.Hits <= 0) return;
-            Effect(Take(ImpactSound(game?.Progression?.Equipment?.Weapon?.Definition, FirstHit(result, game)), "impact"), Position(game), .8f); _sparks.transform.position = Position(game); _sparks.Emit(ReducedEffects ? 3 : 9);
+            Effect(Take(ImpactSound(game?.Progression?.Equipment?.Weapon?.Definition, FirstHit(result, game)), "impact"), Position(game), .8f);
         }
 
         /// <summary>
