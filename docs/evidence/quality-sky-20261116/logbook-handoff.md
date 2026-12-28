@@ -6514,6 +6514,15 @@ Für #878 braucht der obere Klippenweg neben der Mondphase den gefundenen Brief.
 - Auf Pallisade wurden 566 PlayMode-Fälle erkannt. Alle drei ausgewählten Fälle bestanden im Unity-Editor mit Android als Buildziel. Der Aufstieg gelang bei Mondtick 19.205, der Abstieg nach Torschluss bei 19.742. Ohne Brief blieb die Passage auch bei offenem Mondfenster gesperrt. XML-SHA256 `ab501c31540bee31759fc79fa89316519fa0421716f4ec614a506db66aff6e4f`.
 - Die Tests ändern keine Spielregeln. Der frühere Teil der Alchemistenquest, die vollständige Außenstrecke und die Lenovo-Abnahme werden getrennt geprüft. #878 bleibt offen.
 
+## 28.12.2026 · Unity-Abschluss bei der Paketprüfung
+<a id="batchlauf-339-20261228"></a>
+
+Für #339 und #881 kann die Prüfung eines APK, AAB oder Windows-Archivs in `scripts/ci/build_identity.py` zusätzlich `--unity-run /pfad/zum/lauf` erhalten. Der Aufrufer wählt das private Verzeichnis genau dieses abgeschlossenen Versuchs. Die Zuordnung zum Paket bleibt eine Angabe des Aufrufers. Ohne die Option gilt der bisherige Prüfvertrag.
+
+- `unity.log` muss zur Unity-Version passen und genau einen erfolgreichen Build vor dem regulären Batch-Ende enthalten. `build.exit` muss anschließend Erfolg melden. Die Prüfung vor und nach dem Lesen des Archivs muss dieselben Hashes liefern. Die Ausgabe enthält keine Logzeilen.
+- Der abgebrochene Android-Versuch vom 27.12. meldete Exit 0 trotz Platzmangels. Bei zwei Auswertungen aller vier archivierten Läufe wurde dieser Versuch abgewiesen. Die drei regulären Abschlüsse wurden erkannt. Für diese Gegenprobe wurde nur der Lauf geprüft. Das damalige Paket wurde hier nicht neu gebaut.
+- 125 gezielte Vorprüfungen je unter Python 3.10, 3.11 und 3.12. Auf Pallisade bestanden 37.854 Core-Prüfungen mit 288 abgeglichenen Quellen. Archivtests nutzen isolierte Testdaten. Die vollständige Gegenprobe eines frischen und eines inkrementellen Builds mit denselben Eingaben, die Prüfung der Signatur und der Gerätetest bleiben getrennt.
+
 ## 28.12.2026 · Vorlagen nach der Rückkehr aus Immergrün
 <a id="stadtfelder-878-20261228"></a>
 
