@@ -148,14 +148,22 @@ namespace AreArpg.PlayMode.Tests
             actor = GameObject.Find("Wildwood · " + guard.Name); Assert.IsNotNull(actor); CheckFeet();
             // The currently loaded body is not the lifetime of the encounter. Return no rewards and rebind after an external additive unload.
             var oldRoute = Land; var oldSeed = _runtime.Simulation.Progression.ResourceLandRoute.Value.VillageSeed;
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            var content = _runtime.transform.Find("Wildwood exterior");
+            Assert.IsNotNull(content);
+            Assert.AreEqual(_village, content.gameObject.scene);
+            Object.Destroy(content.gameObject);
+            yield return null;
+#else
             var zone = actor.scene;
             UnityEngine.SceneManagement.SceneManager.SetActiveScene(_village);
             var unload = UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(zone); Assert.IsNotNull(unload); yield return unload;
+#endif
             for (int i = 0; i < 1200 && (Land == oldRoute || Land == null || Field<bool>("_resourceBusy")); i++) yield return null;
             Assert.IsNotNull(Land); Assert.AreNotSame(oldRoute, Land); Assert.AreEqual(5, Land.ActiveEncounterIndex);
             Assert.AreEqual(oldSeed, _runtime.Simulation.Progression.ResourceLandRoute.Value.VillageSeed);
             Assert.AreEqual(coins, _runtime.Simulation.Progression.Social.Coins);
-            Assert.AreEqual(Zone, UnityEngine.SceneManagement.SceneManager.GetActiveScene().path);
+            Assert.IsTrue(ResourceLandPlayTests.ForestRoots(_runtime).Any(root => root.name == "Wildwood"));
         }
 
         [UnityTest, Timeout(1200000)]

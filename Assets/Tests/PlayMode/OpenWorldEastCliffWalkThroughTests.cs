@@ -232,7 +232,7 @@ namespace AreArpg.PlayMode.Tests
             PlayerPrefs.Save();
             yield return Reopen();
             yield return Until(() => !Busy && Land != null, "Reopen the original cliff route", 180);
-            Assert.IsTrue(Forest.isLoaded && Game.IsVillage);
+            Assert.IsTrue(ResidentForest && Game.IsVillage);
             Assert.AreEqual(source.Progression.PilotCliffVisit, Game.Progression.PilotCliffVisit);
             Assert.AreEqual(source.Progression.PilotUpperCliffVisit, Game.Progression.PilotUpperCliffVisit);
             Assert.AreEqual(source.CurrentTick, Game.CurrentTick);
@@ -274,7 +274,7 @@ namespace AreArpg.PlayMode.Tests
                     if (i == 0) finger = phone.GetTouch(0).fingerId;
                     Assert.AreEqual(finger, phone.GetTouch(0).fingerId);
                     yield return null;
-                    Assert.IsTrue(Forest.isLoaded && Land != null && !Busy && Game.Progression.PilotCliffVisit.HasValue);
+                    Assert.IsTrue(ResidentForest && Land != null && !Busy && Game.Progression.PilotCliffVisit.HasValue);
                     Assert.IsFalse(Read<bool>("_storageFault") || Game.GameOver);
                     Assert.AreEqual(accepted, Game.Progression.Freight.Reported);
                     Assert.IsFalse(Game.Progression.PilotBlackCityTechnicalVisit.HasValue, "No technical admission");

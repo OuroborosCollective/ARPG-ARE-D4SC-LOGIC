@@ -167,7 +167,7 @@ namespace AreArpg.PlayMode.Tests
                 yield return Until(()=>Busy(runtime)||Land(runtime)!=null,180,"travel to Wildwood");
                 float handed=Time.realtimeSinceStartup;runtime.ScriptMove((0,0));
                 yield return Until(()=>!Busy(runtime)&&Land(runtime)!=null,180,"Wildwood load");
-                Assert.IsTrue(Land(runtime).AtReturn);Assert.IsTrue(SceneManager.GetSceneByPath(Zone).isLoaded);
+                Assert.IsTrue(Land(runtime).AtReturn);Assert.IsTrue(ResourceLandPlayTests.ForestRoots(runtime).Any(o => o.name == "Wildwood"));
                 Assert.IsTrue(((Canvas)Read(runtime,"_resourceHudCanvas")).enabled);
                 TestContext.WriteLine("PERFLOAD "+Mode+" "+trip+" outbound totalSeconds="+Number(Time.realtimeSinceStartup-begin)+" walkingSeconds="+Number(handed-begin)+" bindSeconds="+Number(Time.realtimeSinceStartup-handed)+" frames="+(frames-f0)+" zeroMask="+(zeroMask-z0));
                 savedQuality=QualitySettings.GetQualityLevel();

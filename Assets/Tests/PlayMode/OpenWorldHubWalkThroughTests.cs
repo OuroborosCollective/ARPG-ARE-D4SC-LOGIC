@@ -73,7 +73,7 @@ namespace AreArpg.PlayMode.Tests
             runtime.ScriptMove((0, 0));
             yield return Until(() => !Busy && Land != null, "Load Wildwood", 180);
             yield return null;
-            Assert.IsTrue(Forest.isLoaded && Land.AtReturn);
+            Assert.IsTrue(ResidentForest && Land.AtReturn);
         }
 
         // Follow the published route at the hero's own speed, including combat
@@ -395,7 +395,7 @@ namespace AreArpg.PlayMode.Tests
                 yield return ApproachReturn878(spoke);
                 yield return CrossHub878(spoke, true);
                 yield return HubIdle878(spoke, Space.WildwoodExterior);
-                Assert.IsTrue(Forest.isLoaded && Land != null && Game.Progression.Woodland.ReachedAschenzoll);
+                Assert.IsTrue(ResidentForest && Land != null && Game.Progression.Woodland.ReachedAschenzoll);
                 Assert.IsFalse(Game.Progression.PilotNorthVisit.HasValue);
                 Assert.AreEqual(gate, OpenWorldPilotGates.Nearby(Game));
                 Assert.AreEqual(source.Xmm, Land.Xmm);

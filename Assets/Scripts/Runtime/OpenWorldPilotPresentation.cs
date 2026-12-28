@@ -93,7 +93,7 @@ namespace AreArpg.UnityClient
             if(!_pilotBridgeSurface.Active)_pilotBridgeSurface.SetActive(true);
             float x=pose.WorldXmm*.001f,z=pose.WorldZmm*.001f;
             if(!_pilotBridgeSurface.TryGround(x,z,out float y))return false;
-            if(_hero!=null)_hero.position=new Vector3(x,y+1.05f,z);
+            if(_hero!=null) { _hero.position=new Vector3(x,y+1.05f,z); PlaceOutdoorWildwood(_hero.position); }
             return true;
         }
 

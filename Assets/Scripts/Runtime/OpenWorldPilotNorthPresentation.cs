@@ -168,12 +168,9 @@ namespace AreArpg.UnityClient
             // The old expedition and its last save remain valid until this verified checkpoint.
             WriteCharacterCheckpoint(next.Progression,next.SaveHealthCheckpoint());
             if(_storageFault){_resourceBusy=false;yield break;}
-            if(!SceneManager.SetActiveScene(_resourceDepartureScene)){_storageFault=true;_resourceBusy=false;yield break;}
-            var zone=_resourceScene;var unload=zone.isLoaded?SceneManager.UnloadSceneAsync(zone):null;
-            if(unload!=null)yield return unload;
-            if(zone.isLoaded){_storageFault=true;_resourceBusy=false;yield break;}
             ReleaseWildwoodViews();_resourceLand=null;_resourceScene=default;_resourceRequested=false;
             _resourceExteriorRenderers.Clear();_resourceExteriorTerrains.Clear();ClearMansionBindings();ReleaseResourceHud();
+            ReleaseOutdoorWildwood();
             bool south=PilotSouth;
             var heading=_hero.rotation;
             ReleasePilotBridgeSurface();ReleasePilotNorthSurface();
@@ -197,23 +194,18 @@ namespace AreArpg.UnityClient
             var next=_game.TryPreparePilotNorthWildwood(layout);
             if(next==null||!ResourceLandAvailable){_resourceBusy=false;yield break;}
             _resourceDepartureScene=SceneManager.GetActiveScene();_resourceDepartureRotation=_hero.rotation;
-            _resourceScene=default;SceneManager.sceneLoaded+=CaptureResourceLandScene;
-            AsyncOperation load=SceneManager.LoadSceneAsync(SceneUtility.GetBuildIndexByScenePath(ResourceLandScenePath),LoadSceneMode.Additive);
-            if(load==null){SceneManager.sceneLoaded-=CaptureResourceLandScene;_resourceBusy=false;yield break;}
-            yield return load;
-            if(!_resourceScene.IsValid()||!_resourceScene.isLoaded){SceneManager.sceneLoaded-=CaptureResourceLandScene;_resourceBusy=false;yield break;}
+            _resourceScene = gameObject.scene;
             GameObject[] roots=null;Exception fault=null;
-            try{roots=BindWildwoodRoots(layout);}
+            try{PlaceOutdoorWildwood(ResourceLandOffset + new Vector3(layout.Xmm*.001f,layout.Ymm*.001f,layout.Zmm*.001f)); roots=BindWildwoodRoots(layout);}
             catch(Exception e){fault=e;}
-            if(fault!=null){Debug.LogException(fault);yield return SceneManager.UnloadSceneAsync(_resourceScene);ClearMansionBindings();_resourceBusy=false;yield break;}
+            if(fault!=null){Debug.LogException(fault);ReleaseOutdoorWildwood();_resourceScene=default;ClearMansionBindings();_resourceBusy=false;yield break;}
             WriteCharacterCheckpoint(next.Progression,next.SaveHealthCheckpoint());
-            if(_storageFault){yield return SceneManager.UnloadSceneAsync(_resourceScene);ClearMansionBindings();_resourceBusy=false;yield break;}
+            if(_storageFault){ReleaseOutdoorWildwood();_resourceScene=default;ClearMansionBindings();_resourceBusy=false;yield break;}
             try
             {
                 try
                 {
                     // Build original parked village projection, then bind the already validated original source layout.
-                    SceneManager.SetActiveScene(_resourceDepartureScene);
                     _resourceSunWasEnabled=_sun!=null&&_sun.enabled;_resourceHudWasEnabled=_hudCanvas!=null&&_hudCanvas.enabled;_resourceFarPlane=_camera.farClipPlane;
                     bool south=PilotSouth;
                     var heading=_hero.rotation;

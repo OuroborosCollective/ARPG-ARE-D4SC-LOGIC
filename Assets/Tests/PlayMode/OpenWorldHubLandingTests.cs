@@ -135,7 +135,7 @@ namespace AreArpg.PlayMode.Tests
             yield return Reopen();
             yield return Until(() => !Busy && Land != null, "Reopen the original connector", 180);
             Assert.AreEqual(source.Progression.PilotNorthTransit, Game.Progression.PilotNorthTransit);
-            Assert.IsTrue(Forest.isLoaded);
+            Assert.IsTrue(ResidentForest);
             var axis = spoke == Spoke.North ? Vector2.up : Vector2.down;
             // The original Wildwood outing owns the light at both ends of this path.
             // Compare the last crossing frame with the committed station, not elapsed wall time.

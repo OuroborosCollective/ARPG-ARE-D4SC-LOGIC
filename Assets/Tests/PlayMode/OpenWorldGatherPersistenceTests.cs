@@ -103,7 +103,7 @@ namespace AreArpg.PlayMode.Tests
             yield return Until(() => Land != null && !Busy, "Reload the actual Wildwood", 180);
             yield return null;
             Assert.AreNotSame(previousLand, Land);
-            Assert.IsTrue(Forest.isLoaded && !Read<bool>("_storageFault"));
+            Assert.IsTrue(ResidentForest && !Read<bool>("_storageFault"));
         }
 
         [UnityTest, Timeout(900000)]

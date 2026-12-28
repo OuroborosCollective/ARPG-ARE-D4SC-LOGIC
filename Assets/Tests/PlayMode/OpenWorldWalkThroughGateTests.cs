@@ -39,6 +39,8 @@ namespace AreArpg.PlayMode.Tests
         ResourceLandExpedition Land => Game.ActiveResourceLand;
         bool Busy => Read<bool>("_resourceBusy");
         string Key => (string)typeof(ArenaRuntime).GetProperty("CharacterSaveKey", Hidden).GetValue(runtime);
+        bool ResidentForest => !Forest.isLoaded && SceneManager.GetActiveScene() == village &&
+            runtime.transform.Find("Wildwood exterior/Wildwood") != null;
         static Scene Forest => SceneManager.GetSceneByPath(Zone);
         ArenaHudLayout Layout => new ArenaHudLayout(1280, 800, new Rect(0, 0, 1280, 800),
             Game.CombatV2, Game.CombatV2 && Game.Progression.Healing.Learned);
@@ -65,7 +67,7 @@ namespace AreArpg.PlayMode.Tests
         {
             oldSaves = null;
             Assert.IsFalse(Forest.isLoaded, "Do not touch an existing Wildwood session.");
-            Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(Zone), 0);
+            Assert.IsNotNull(Resources.Load<TextAsset>(WildwoodOutdoorIndex.Key));
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood"));
             Assert.IsNotNull(Resources.Load<TextAsset>(OpenWorldPilotBridgeSurface.Asset));
             Assert.AreEqual(100, ArenaSimulation.TickMs);
@@ -234,7 +236,7 @@ namespace AreArpg.PlayMode.Tests
             System.Action interrupt = () =>
             {
                 count++;
-                sceneLoaded = Forest.isLoaded;
+                sceneLoaded = ResidentForest;
                 atEnd = Bridge.HasValue && !Bridge.Value.Returning &&
                     Bridge.Value.DistanceMm == anchor.LengthMm;
                 stillVillage = Game.ActiveResourceLand == null && !Game.Progression.ResourceLandRoute.HasValue;
@@ -456,8 +458,8 @@ namespace AreArpg.PlayMode.Tests
             runtime.ScriptMove((0, 0));
             yield return Until(() => !Busy && Land != null, "Load authored Wildwood", 180);
             yield return null;
-            Assert.AreEqual(Forest, SceneManager.GetActiveScene());
-            Assert.IsTrue(Forest.isLoaded && Land.AtReturn);
+            Assert.AreEqual(village, SceneManager.GetActiveScene());
+            Assert.IsTrue(ResidentForest && Land.AtReturn);
             Assert.IsFalse(Bridge.HasValue);
             CheckPose(OpenWorldPilotProjection.Space.WildwoodExterior);
             var route = Game.Progression.ResourceLandRoute.Value;

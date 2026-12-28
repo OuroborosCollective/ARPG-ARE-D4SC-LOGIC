@@ -20,7 +20,12 @@ namespace AreArpg.EditorTools
             bool hasLayout = File.Exists(heights);
             if (hasScene != hasLayout)
                 throw new InvalidDataException("Install both the Wildwood scene and its matching terrain data.");
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            if (!hasScene) throw new InvalidDataException("A playable outdoor build requires the provisioned Wildwood art.");
+            return new[] { EntryScenePath, ScenePath };
+#else
             return hasScene ? new[] { EntryScenePath, ScenePath, wildwood } : new[] { EntryScenePath, ScenePath };
+#endif
         }
 
         /// <summary>Open the explicit two-act profile without replacing the legacy scene or its saves.</summary>
@@ -34,6 +39,9 @@ namespace AreArpg.EditorTools
                 EditorSceneManager.SaveScene(scene, EntryScenePath);
             }
             else EditorSceneManager.OpenScene(EntryScenePath, OpenSceneMode.Single);
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            WildwoodOutdoorBake.Bake();
+#endif
             EditorBuildSettings.scenes = Array.ConvertAll(EntryBuildScenes(), path => new EditorBuildSettingsScene(path, true));
         }
 

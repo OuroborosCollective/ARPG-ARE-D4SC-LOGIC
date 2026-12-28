@@ -380,9 +380,7 @@ namespace AreArpg.PlayMode.Tests
             var land=Land(runtime);Assert.AreEqual(27,land.EncounterCount);Assert.IsTrue(((Canvas)Read(runtime,"_resourceHudCanvas")).enabled);
             var atmosphere=(AshenAtmosphere)Read(runtime,"_atmosphere");Assert.IsTrue(atmosphere.HasMedia,"original installed media library required, no fallback");
             yield return null;
-            var zone=SceneManager.GetSceneByPath(Zone);
-            Assert.AreEqual(zone,SceneManager.GetActiveScene());
-            var world=zone.GetRootGameObjects().Single(r=>r.name=="Wildwood");
+            var world=ResourceLandPlayTests.ForestRoots(runtime).Single(r=>r.name=="Wildwood");
             var trail=world.transform.Find("Wildwood - Pilgerpflaster");Assert.IsNotNull(trail);
             var path=trail.Find("Art_WildwoodPilgerpfad").GetComponent<MeshFilter>();
             var props=trail.Find(PathDressing.PilgrimHolder);Assert.IsNotNull(props);

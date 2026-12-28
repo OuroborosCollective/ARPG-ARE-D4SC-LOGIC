@@ -54,10 +54,28 @@ namespace AreArpg.PlayMode.Tests
             if (!scene && !layout && !UnityEditor.AssetDatabase.IsValidFolder("Assets/PrivateArt/Ressourcenland/Mansion"))
                 Assert.Ignore("The licensed Wildwood route is unavailable in this source-only checkout.");
             Assert.IsTrue(scene && layout, "Both private Wildwood inputs are required.");
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            Assert.IsNotNull(Resources.Load<TextAsset>(WildwoodOutdoorIndex.Key), "Prepare the private outdoor cells.");
+#else
             Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(Zone), 0, "Prepare the Ashen Crypt entry build scenes.");
+#endif
         }
 
         private static object Read(ArenaRuntime drive, string field) => typeof(ArenaRuntime).GetField(field, Hidden).GetValue(drive);
+        internal static GameObject[] ForestRoots(ArenaRuntime drive)
+        {
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            Assert.AreEqual(drive.gameObject.scene, SceneManager.GetActiveScene());
+            var root = drive.transform.Find("Wildwood exterior");
+            Assert.IsNotNull(root, "Missing baked content in the exterior scene.");
+            return root.Cast<Transform>().Select(child => child.gameObject).ToArray();
+#else
+            var scene = SceneManager.GetSceneByPath(Zone);
+            Assert.AreEqual(scene, SceneManager.GetActiveScene());
+            return scene.GetRootGameObjects();
+#endif
+        }
+
         private static bool Queue(ArenaRuntime drive) => (bool)typeof(ArenaRuntime).GetMethod("QueueResourceLand", Hidden).Invoke(drive, null);
 
 #if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
@@ -357,7 +375,7 @@ namespace AreArpg.PlayMode.Tests
                 if (!faultOnResume)
                 {
                     Assert.IsInstanceOf<ResourceLandExpedition>(Read(second, "_resourceLand"), "The saved expedition resumes in Wildwood; the game said: " + Read(second, "_message"));
-                    Assert.IsTrue(SceneManager.GetSceneByPath(Zone).isLoaded);
+                    Assert.IsTrue(ForestRoots(second).Any(o => o.name == "Wildwood"));
                     yield break;
                 }
                 var home = (ArenaSimulation)Read(second, "_game");
@@ -406,7 +424,11 @@ namespace AreArpg.PlayMode.Tests
             try
             {
                 SceneManager.sceneLoaded += ObserveLoad;
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                _preopenedUnderTest = SceneManager.CreateScene("Independent exterior content owner");
+#else
                 yield return SceneManager.LoadSceneAsync(Zone, LoadSceneMode.Additive);
+#endif
                 Assert.IsTrue(_preopenedUnderTest.isLoaded);
                 foreach (GameObject root in _preopenedUnderTest.GetRootGameObjects()) root.SetActive(false);
 
@@ -434,6 +456,16 @@ namespace AreArpg.PlayMode.Tests
                 typeof(ArenaRuntime).GetMethod("PollResourceLand", Hidden).Invoke(runtime, null);
                 Assert.IsTrue((bool)Read(runtime, "_resourceBusy"));
                 Assert.IsFalse(interruptedLoadObserved, "Destroy the owner before Unity completes the real additive load.");
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                var content = runtime.transform.Find("Wildwood exterior");
+                Assert.IsNotNull(content);
+                Assert.AreEqual(_villageUnderTest, content.gameObject.scene);
+                Object.DestroyImmediate(host);
+                yield return null;
+                Assert.IsTrue(content == null);
+                Assert.IsTrue(_villageUnderTest.isLoaded && _preopenedUnderTest.isLoaded);
+                Assert.IsFalse(interruptedLoadObserved);
+#else
                 Object.DestroyImmediate(host);
                 float deadline = Time.realtimeSinceStartup + 90f;
                 while (!interruptedLoadObserved && Time.realtimeSinceStartup < deadline) yield return null;
@@ -442,6 +474,7 @@ namespace AreArpg.PlayMode.Tests
                 while (_interruptedUnderTest.isLoaded && Time.realtimeSinceStartup < deadline) yield return null;
                 Assert.IsFalse(_interruptedUnderTest.isLoaded, "The destroyed runtime's scene must be unloaded after completion.");
                 Assert.IsTrue(_preopenedUnderTest.isLoaded, "A preopened copy belongs to its original owner.");
+#endif
             }
             finally
             {
@@ -730,10 +763,21 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(originalMask, camera.cullingMask);
                 Assert.AreEqual(originalClear, camera.clearFlags);
                 Assert.AreEqual(originalBackground, camera.backgroundColor);
-                var zone = SceneManager.GetSceneByPath(Zone);
-                Assert.AreEqual(zone, SceneManager.GetActiveScene());
-                var zoneRoots = zone.GetRootGameObjects();
+                var zoneRoots = ForestRoots(runtime);
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+                var index = JsonUtility.FromJson<WildwoodOutdoorIndex>(
+                    Resources.Load<TextAsset>(WildwoodOutdoorIndex.Key).text);
+                var terrainCells = index.cells.Where(cell => cell.parent == "Wildwood").ToArray();
+                var provisioned = terrainCells.Select(cell => UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Resources/" + WildwoodOutdoorIndex.Directory + cell.key + ".prefab")).ToArray();
+                Assert.IsTrue(provisioned.All(prefab => prefab != null));
+                Assert.AreEqual(156, provisioned.Sum(prefab => prefab.GetComponentsInChildren<MeshCollider>(true).Length));
+                int readyColliders = zoneRoots.Single(o => o.name == "Wildwood").GetComponentsInChildren<MeshCollider>().Length;
+                Assert.Greater(readyColliders, 0);
+                Assert.Less(readyColliders, 156, "Distant forest terrain must stay out of the landing scene.");
+#else
                 Assert.AreEqual(156, zoneRoots.Single(r => r.name == "Wildwood").GetComponentsInChildren<MeshCollider>().Length);
+#endif
                 var landmarks = zoneRoots.Single(r => r.name == "Bauwerke").transform;
                 foreach (string name in new[] { "DungeonForge_Stollenmund", "Ravenhold_Raeuberposten", "HauntedMansion_Seitenpfad" })
                 {
