@@ -1,5 +1,8 @@
 #if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
 using System.Collections;
+using System.Linq;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
@@ -103,6 +106,128 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Game.AtAnyPassage);
             Assert.AreEqual(0, phone.TapCount);
             Assert.AreEqual(0, beforeLoad + afterLoad, "A world-aligned pilgrim was compared with the parked local actor.");
+        }
+
+        // Follow the submitted camera frame throughout both crossings. A replacement
+        // floor at identical coordinates still loses the original renderer and fails.
+        [UnityTest, Timeout(600000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878PilgrimPavingPersistsAcrossBothGateCrossings()
+        {
+            VillageOnly();
+            var camera = Read<Camera>("_camera");
+            var hero = Read<Transform>("_hero");
+            var display = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(1280, 800, 24);
+            var paving = village.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>())
+                .Where(t => t.name == "Pilgerweg_Schiefer").OrderBy(t => t.position.z).ToArray();
+            Assert.AreEqual(9, paving.Length, "Actual paving across the open space between districts");
+            var matrices = paving.Select(t => t.localToWorldMatrix).ToArray();
+            var faces = paving.Select(t => t.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.enabled && !r.forceRenderingOff).ToArray()).ToArray();
+            Assert.IsTrue(faces.All(f => f.Length > 0));
+            int sceneEvents = 0, frames = 0, grounded = 0;
+            int lastFrame = -1;
+            var prior = OpenWorldPilotProjection.Capture(Game);
+            System.Exception fault = null;
+            void Loaded(Scene s, LoadSceneMode mode) { sceneEvents++; }
+            void Unloaded(Scene s) { sceneEvents++; }
+            void Changed(Scene from, Scene to) { sceneEvents++; }
+            void Observe(ScriptableRenderContext context, Camera actual)
+            {
+                if (actual != camera || fault != null) return;
+                try
+                {
+                    Assert.AreEqual(0, sceneEvents);
+                    Assert.AreEqual(village, SceneManager.GetActiveScene());
+                    Assert.AreSame(hero, Read<Transform>("_hero"));
+                    Assert.AreEqual(village, hero.gameObject.scene);
+                    Assert.LessOrEqual(Read<UnityEngine.UI.Image>("_hudFade").color.a, .001f);
+                    if (lastFrame >= 0) Assert.AreEqual(lastFrame + 1, Time.frameCount);
+                    lastFrame = Time.frameCount;
+                    var pose = OpenWorldPilotProjection.Capture(Game);
+                    Assert.IsTrue(pose.HasWorldPose && prior.HasWorldPose);
+                    long dx = pose.WorldXmm - prior.WorldXmm, dz = pose.WorldZmm - prior.WorldZmm;
+                    long stride = ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000;
+                    Assert.LessOrEqual(dx * dx + dz * dz, stride * stride, "Horizontal movement per 100 ms input sample");
+                    prior = pose;
+                    var foot = new Vector3(pose.WorldXmm, pose.WorldYmm, pose.WorldZmm) * .001f;
+                    bool onPaving = false;
+                    for (int i = 0; i < paving.Length; i++)
+                    {
+                        Assert.IsTrue(paving[i] != null && paving[i].gameObject.activeInHierarchy,
+                            "The gate replaced a loaded paving slab at " + foot.ToString("F3"));
+                        Assert.AreEqual(matrices[i], paving[i].localToWorldMatrix, "The exterior moved under the traveller");
+                        foreach (var face in faces[i])
+                        {
+                            Assert.IsTrue(face != null && face.enabled && !face.forceRenderingOff &&
+                                face.gameObject.activeInHierarchy && face.gameObject.scene == village);
+                            var bounds = face.bounds;
+                            onPaving |= bounds.Contains(new Vector3(foot.x, bounds.center.y, foot.z)) &&
+                                Mathf.Abs(bounds.max.y - foot.y) <= .075f;
+                        }
+                    }
+                    if (pose.WorldZmm < OpenWorldPilotPilgrimWalk.VillageEdgeZmm - 500 &&
+                        pose.WorldZmm > OpenWorldPilotPilgrimWalk.CourtEdgeZmm + 500)
+                    {
+                        Assert.IsTrue(onPaving, "No rendered paving at " + foot.ToString("F3"));
+                        grounded++;
+                    }
+                    TestContext.WriteLine($"PILGRIM_FRAME {lastFrame} tick={Game.CurrentTick} scene={village.handle} " +
+                        $"poseMm={pose.WorldXmm},{pose.WorldYmm},{pose.WorldZmm} hero={hero.position:F3} " +
+                        $"eye={camera.transform.position:F3} rotation={camera.transform.rotation:F4} paving={onPaving}");
+                    frames++;
+                }
+                catch (System.Exception e) { fault = e; }
+            }
+            var player = new JourneyPlayer(() => runtime, 240);
+            try
+            {
+                camera.targetTexture = target;
+                SceneManager.sceneLoaded += Loaded;
+                SceneManager.sceneUnloaded += Unloaded;
+                SceneManager.activeSceneChanged += Changed;
+                RenderPipelineManager.endCameraRendering += Observe;
+                yield return StickUntil(Vector2.down, () => OpenWorldPilotProjection.Capture(Game).WorldZmm <= -33000,
+                    "Walk into the gate", 50);
+                phone.LiftAll();
+                phone.Commit();
+                yield return null;
+                long parked = OpenWorldPilotProjection.Capture(Game).WorldZmm;
+                for (int i = 0; i < 4; i++)
+                {
+                    phone.Commit();
+                    yield return null;
+                    Assert.AreEqual(parked, OpenWorldPilotProjection.Capture(Game).WorldZmm, "Stop in the gate");
+                }
+                yield return StickUntil(Vector2.up, () => OpenWorldPilotProjection.Capture(Game).WorldZmm >= parked + 1200,
+                    "Turn towards the village inside the gate", 16);
+                phone.LiftAll();
+                phone.Commit();
+                yield return null;
+                PlayerDevice.Scripted = player.Phone;
+                yield return player.Travel("Glockenhof", 0, ArenaSimulation.ReturnPassageZmm, 2);
+                Assert.IsTrue(Game.InCourt);
+                yield return player.Travel("Aschengrenze", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
+                yield return player.Frame();
+                if (fault != null) throw fault;
+                Assert.IsTrue(Game.IsVillage);
+                Assert.Zero(sceneEvents);
+                Assert.Zero(player.Deaths);
+                Assert.Zero(phone.TapCount + player.Phone.TapCount);
+                Assert.Greater(frames, 20);
+                Assert.Greater(grounded, 10);
+            }
+            finally
+            {
+                RenderPipelineManager.endCameraRendering -= Observe;
+                SceneManager.activeSceneChanged -= Changed;
+                SceneManager.sceneUnloaded -= Unloaded;
+                SceneManager.sceneLoaded -= Loaded;
+                player.Phone.LiftAll();
+                PlayerDevice.Scripted = phone;
+                camera.targetTexture = display;
+                RenderTexture.ReleaseTemporary(target);
+            }
         }
     }
 }
