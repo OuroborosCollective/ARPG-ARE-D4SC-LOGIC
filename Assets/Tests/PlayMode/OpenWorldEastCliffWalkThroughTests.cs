@@ -88,6 +88,253 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
         }
 
+        // Walk from a checked village checkpoint into the actual forest and along
+        // the baked cliff line, then reopen the saved last metres. Only the test
+        // setup uses Core input. The ledge itself is crossed by one live stick.
+        static string PrepareLedge878(ArenaSimulation game, byte[] data, string route, bool outbound, bool accepted)
+        {
+            void Check(bool ok,string s) { if(!ok) throw new InvalidOperationException(s); }
+            void Walk(ArenaSimulation w,long x,long z) { w.SetMoveInput(x,z); w.Step(); Check(!w.GameOver,"game over"); }
+            Check(game.IsVillage && game.Progression.Woodland.ReachedAschenzoll, "wrong fixture");
+            Check(game.Progression.Freight.Reported == accepted, "freight state before cliff");
+            Check(game.Progression.SlateTrail == (accepted ? SlateStage.Accepted : SlateStage.None), "quest history");
+            for(int i=0;i<100&&!ResourceLandExpedition.CanDepart(game);i++)
+            {
+                long dx=ResourceLandExpedition.EntranceXmm-game.PlayerXmm,dz=ResourceLandExpedition.EntranceZmm-game.PlayerZmm;
+                Walk(game,Math.Abs(dx)>500?Math.Sign(dx)*10000:0,Math.Abs(dx)<=500?Math.Sign(dz)*10000:0);
+            }
+            Check(OpenWorldPilotBridge.TryBeginDeparture(game),"village departure");
+            for(int i=0;i<410&&game.Progression.OpenWorldPilotTransit.Value.DistanceMm!=game.Progression.OpenWorldPilotTransit.Value.LengthMm;i++)
+                Walk(game,10000,0);
+            var land=new ResourceLandExpedition(data,true);
+            Check(OpenWorldPilotBridge.TryCompleteDeparture(game,land)&&land.AtReturn,"bind");
+            var path=Array.ConvertAll(route.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries),
+                row => Array.ConvertAll(row.Split('\t'), text => int.Parse(text, CultureInfo.InvariantCulture)));
+            Check(path[0][0]==land.Xmm&&path[0][1]==land.Zmm,"initial position");
+            long radius=ArenaSimulation.PlayerSpeedMmPerTick*game.Progression.MoveSpeedBp/20000+20;
+            bool active=false;
+            for(int i=1;i<path.Length&&!active;i++)
+            {
+                int stale=0;
+                long best=long.MaxValue;
+                for(int j=0;j<170;j++)
+                {
+                    long dx=path[i][0]-land.Xmm,dz=path[i][1]-land.Zmm,d2=dx*dx+dz*dz;
+                    if(d2<=radius*radius&&i<path.Length-1)break;
+                    if(d2<best){best=d2;stale=0;}else stale++;
+                    Check(stale<=30&&j<=160,$"waypoint {i} blocked {land.Xmm},{land.Zmm} encounter {land.ActiveEncounterIndex}");
+                    float length=MathF.Sqrt(d2);
+                    float x=dx/length,z=dz/length;
+                    if(stale>0)
+                    {
+                        float angle=(stale%2==0?-1:1)*((stale+1)/2)*8f*(MathF.PI/180f);
+                        float c=MathF.Cos(angle),q=MathF.Sin(angle);
+                        (x,z)=(x*c-z*q,x*q+z*c);
+                    }
+                    long ix=(long)MathF.Round(x*10000),iz=(long)MathF.Round(z*10000),oldX=land.Xmm;
+                    bool ordinary=land.ActiveEncounterIndex<0;
+                    land.AdvanceSkyTick();
+                    land.Step(ix,iz,game.Progression.MoveSpeedBp);
+                    if(ordinary && i==path.Length-1 && ix>=200 && land.Xmm>oldX &&
+                        land.Xmm<=OpenWorldPilotCliffPath.GateXmm && game.CanBeginPilotCliffVisit)
+                    {
+                        Check(game.TryBeginPilotCliffVisit(), "real cliff departure");
+                        active=true;
+                        break;
+                    }
+                }
+            }
+            Check(active,"missing cliff departure");
+            if (accepted)
+            {
+                foreach (var stage in new[] { SlateStage.Tracks, SlateStage.Vessel, SlateStage.Letter })
+                {
+                    for (int i = 0; i < 80 && game.SlateAction != stage; i++)
+                    {
+                        var dir = game.Progression.PilotCliffVisit.Value.Tangent;
+                        Walk(game, dir.X, dir.Z);
+                    }
+                    Check(game.SlateAction == stage && game.TrySlateAction(stage), "inspect " + stage);
+                    Check(!game.TrySlateAction(stage) && game.Progression.SlateTrail == stage, "single receipt " + stage);
+                }
+            }
+            for(int i=0;i<3000;i++)
+            {
+                var v=game.Progression.PilotCliffVisit.Value;
+                if(v.LengthMm-v.DistanceMm<=2200) break;
+                var t=v.Tangent;
+                Walk(game,t.X,t.Z);
+            }
+            var near=game.Progression.PilotCliffVisit.Value;
+            Check(near.LengthMm-near.DistanceMm<=2200 && !near.AtWaitingPad,"not on lower cliff");
+            // Wait using the existing Core's resource sky. Never set or replace the clock.
+            for(ulong i=0;i<WorldSkyClock.TicksPerLunarCycle && WorldSkyClock.CurrentLunarTicks(game)!=19199UL;i++)
+                Walk(game,0,0);
+            Check(WorldSkyClock.CurrentLunarTicks(game)==19199UL,"missing half-moon");
+            if(!outbound)
+            {
+                for(int i=0;i<8&&!game.Progression.PilotCliffVisit.Value.AtWaitingPad;i++) Walk(game,0,-10000);
+                Check(game.CanBeginPilotUpperCliffVisit && game.TryBeginPilotUpperCliffVisit(),"legal upper from ledge");
+                for(int i=0;i<5;i++) Walk(game,10000,0);
+                Check(game.Progression.PilotUpperCliffVisit.Value.DistanceMm>1500,"above ledge");
+                for(int i=0;i<600 && WorldSkyClock.CurrentLunarTicks(game)!=19735UL;i++) Walk(game,0,0);
+                Check(WorldSkyClock.CurrentLunarTicks(game)==19735UL,"window did not close");
+            }
+            game.SetMoveInput(0,0);
+            return game.SaveHealthCheckpoint();
+        }
+
+        [UnityTest, Timeout(420000)]
+        public IEnumerator Issue878HeldTouchTurnsOntoUpperCliffDuringTheHalfMoon() =>
+            HoldAcrossLedge878(true, true);
+
+        [UnityTest, Timeout(420000)]
+        public IEnumerator Issue878HeldTouchCannotSkipTheLetterDuringTheHalfMoon() =>
+            HoldAcrossLedge878(true, false);
+
+        [UnityTest, Timeout(420000)]
+        public IEnumerator Issue878HeldTouchReturnsDownTheCliffAfterTheLunarGateCloses() =>
+            HoldAcrossLedge878(false, true);
+
+        IEnumerator HoldAcrossLedge878(bool outbound, bool accepted)
+        {
+            Assert.AreEqual(100, ArenaSimulation.TickMs);
+            Assert.AreEqual(.1f, Time.captureDeltaTime, .0001f);
+            var maps = Read<JourneyMapCatalog>("_journeyMaps");
+            var seed = (ulong)typeof(ArenaSimulation).GetField("_runSeed", Hidden).GetValue(Game);
+            var catalog = (LootCatalog)typeof(ArenaSimulation).GetField("_lootCatalog", Hidden).GetValue(Game);
+            const string reported = "Assets/Tests/PlayMode/OpenWorldImmergruenFixture/actual-unlocked-village.txt";
+            var fixture = accepted ? AssetDatabase.LoadAssetAtPath<TextAsset>(reported) : EastFixture878("actual-unlocked-village");
+            Assert.IsNotNull(fixture);
+            Assert.IsTrue(CharacterProgression.TryLoad(fixture.text, maps, out var saved));
+            Assert.AreEqual(accepted, saved.Freight.Reported);
+            if (accepted)
+            {
+                // Same initial quest history as the #877 transport test. Never grant a clue,
+                // position, clock, admission or letter. Check the real save reader first.
+                saved.SetSection("transport-alchemist-lead.v1", "heard-at-curfew");
+                saved.SetSection("transport-alchemist-witness.v1", "escape-accepted");
+                saved.SetSection("transport-alchemist-escort.v1", "fissure-entered");
+                saved.SetSection("transport-alchemist-guest-right.v1", "crescent");
+                saved.SetSection("transport-slate-trail.v1", "accepted");
+                string checkpoint = saved.SaveString();
+                Assert.IsTrue(CharacterProgression.TryLoad(checkpoint, maps, out saved));
+                Assert.AreEqual(checkpoint, saved.SaveString());
+                Assert.IsTrue(saved.KnowsAlchemistCrescentMark);
+            }
+            saved.Social.EnableForge();
+            saved.UseCombatV2();
+            var source = new ArenaSimulation(saved.HealthCheckpointSeedOr(seed), saved, saved.UnlockedCryptDepth, catalog, maps);
+            Assert.IsTrue(source.ResumeHealthCheckpoint());
+            string near = PrepareLedge878(source, Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood").bytes,
+                EastFixture878("east-route").text, outbound, accepted);
+            PlayerPrefs.SetString(Key, near);
+            PlayerPrefs.Save();
+            yield return Reopen();
+            yield return Until(() => !Busy && Land != null, "Reopen the original cliff route", 180);
+            Assert.IsTrue(Forest.isLoaded && Game.IsVillage);
+            Assert.AreEqual(source.Progression.PilotCliffVisit, Game.Progression.PilotCliffVisit);
+            Assert.AreEqual(source.Progression.PilotUpperCliffVisit, Game.Progression.PilotUpperCliffVisit);
+            Assert.AreEqual(source.CurrentTick, Game.CurrentTick);
+            Assert.AreEqual(source.PlayerHealth, Game.PlayerHealth);
+            Assert.AreEqual(accepted ? (outbound ? SlateStage.Letter : SlateStage.Revealed) : SlateStage.None,
+                Game.Progression.SlateTrail);
+            var camera = Read<Camera>("_camera");
+            var previousTarget = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            try
+            {
+                camera.targetTexture = target;
+                CheckHubImage878("before ledge");
+                int crossed = 0, after = 0;
+                int finger = -1, denied = 0;
+                for (int i = 0; i < 32 && after < 4; i++)
+                {
+                    bool upper = Game.Progression.PilotUpperCliffVisit.HasValue;
+                    var lower = Game.Progression.PilotCliffVisit.Value;
+                    ulong beforeSky = Land.SkyTicks;
+                    ulong lunar = WorldSkyClock.CurrentLunarTicks(Game);
+                    if (outbound && !upper && lower.AtWaitingPad)
+                    {
+                        Assert.IsTrue(OpenWorldPilotGates.BlackCityTimeAllowsTravel(lunar, false), "The lunar window must be open");
+                        if (accepted)
+                            Assert.IsTrue(Game.CanBeginPilotUpperCliffVisit, "The real opening must be available");
+                        else
+                        {
+                            Assert.IsFalse(Game.CanBeginPilotUpperCliffVisit, "The window alone cannot replace the letter");
+                            Assert.IsFalse(Game.TryBeginPilotUpperCliffVisit());
+                            denied++;
+                        }
+                    }
+                    if (!outbound)
+                        Assert.IsFalse(OpenWorldPilotGates.BlackCityTimeAllowsTravel(lunar, false), "Return outside opening");
+                    var before = OpenWorldPilotProjection.Capture(Game);
+                    HubTouch878(outbound ? (lower.AtWaitingPad ? Vector2.right : Vector2.down) :
+                        (upper ? Vector2.left : Vector2.up));
+                    if (i == 0) finger = phone.GetTouch(0).fingerId;
+                    Assert.AreEqual(finger, phone.GetTouch(0).fingerId);
+                    yield return null;
+                    Assert.IsTrue(Forest.isLoaded && Land != null && !Busy && Game.Progression.PilotCliffVisit.HasValue);
+                    Assert.IsFalse(Read<bool>("_storageFault") || Game.GameOver);
+                    Assert.AreEqual(accepted, Game.Progression.Freight.Reported);
+                    Assert.IsFalse(Game.Progression.PilotBlackCityTechnicalVisit.HasValue, "No technical admission");
+                    Assert.IsTrue(camera.isActiveAndEnabled && camera.cullingMask != 0);
+                    var fade = Read<Image>("_hudFade");
+                    if (fade.isActiveAndEnabled && fade.canvas != null && fade.canvas.isActiveAndEnabled)
+                        Assert.LessOrEqual(fade.color.a, .001f);
+                    var now = OpenWorldPilotProjection.Capture(Game);
+                    Assert.IsTrue(before.HasWorldPose && now.HasWorldPose);
+                    long dx = now.WorldXmm - before.WorldXmm, dz = now.WorldZmm - before.WorldZmm;
+                    long budget = EastCliffDistanceBudget878(beforeSky);
+                    Assert.LessOrEqual(dx * dx + dz * dz, budget * budget, "Step budget at cliff turn");
+                    bool current = Game.Progression.PilotUpperCliffVisit.HasValue;
+                    if (!accepted)
+                    {
+                        Assert.IsFalse(current);
+                        Assert.AreEqual(SlateStage.None, Game.Progression.SlateTrail);
+                    }
+                    if (upper != current)
+                    {
+                        crossed++;
+                        Assert.AreEqual(outbound, current);
+                        TestContext.WriteLine($"ledge outbound={outbound} tick={Game.CurrentTick} sky={lunar} finger={finger} delta={dx},{dz}");
+                        CheckHubImage878("at ledge");
+                    }
+                    else if (crossed == 1 && (dx != 0 || dz != 0)) after++;
+                    AssertEastFinger878();
+                    Assert.AreEqual(source.CurrentTick, Game.CurrentTick, "Do not advance the parked village");
+                }
+                if (accepted)
+                {
+                    Assert.AreEqual(1, crossed);
+                    Assert.AreEqual(4, after, "Held touch must advance on the new section");
+                    Assert.AreEqual(SlateStage.Revealed, Game.Progression.SlateTrail);
+                }
+                else
+                {
+                    Assert.AreEqual(0, crossed);
+                    Assert.GreaterOrEqual(denied, 4, "Hold at the closed story gate inside the open lunar window");
+                    Assert.IsTrue(Game.Progression.PilotCliffVisit.Value.AtWaitingPad);
+                }
+                phone.LiftAll();
+                phone.Commit();
+                yield return null;
+                CheckHubImage878("after ledge");
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), maps, out var reread));
+                Assert.AreEqual(Game.Progression.PilotCliffVisit, reread.PilotCliffVisit);
+                Assert.AreEqual(Game.Progression.PilotUpperCliffVisit, reread.PilotUpperCliffVisit);
+                Assert.AreEqual(accepted && outbound, reread.PilotUpperCliffVisit.HasValue);
+                Assert.AreEqual(Game.Progression.SlateTrail, reread.SlateTrail);
+                Assert.AreEqual(accepted, reread.Freight.Reported);
+            }
+            finally
+            {
+                phone.LiftAll();
+                if (camera != null) camera.targetTexture = previousTarget;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         // Exercise the existing lower approach only. The upper lunar gate and
         // technical-city admission remain separate; this is not a city unlock test.
         [UnityTest, Timeout(1800000)]

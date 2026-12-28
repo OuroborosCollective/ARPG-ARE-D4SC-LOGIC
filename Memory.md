@@ -4452,6 +4452,8 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 
 - 2026-12-27 [#881 · Gerundete Distanzanzeige] Der Wächter verwendet den letzten Meldungstext weiter, wenn sich die gemessene Entfernung ändert und die Anzeige gleich bleibt. Beim Wechsel zwischen 2,91 und 2,92 m sank die Zahl der in Unity erfassten Allokationen von 2.401 auf eine wie im Kontrolllauf. [Messung und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#distanzanzeige-881-20261227).
 
+- 2026-12-27 [#878 · Oberer Klippenweg] Drei PlayMode-Fälle sichern den Aufstieg mit Brief, den Abstieg nach Torschluss und die Sperre ohne Brief. Die frühere Dorfvorlage kann den Aufstieg seit der Queständerung nicht mehr auslösen. In Unity bestanden alle drei Fälle mit gehaltener Eingabe und erneut gelesenem Spielstand. [Nachweis und Grenzen](docs/evidence/quality-sky-20261116/logbook-handoff.md#klippenbrief-878-20261227).
+
 - 2026-12-27 [#881 · Leistungsdiagnose] Der Neuro-Wächter formatiert nur auffällige Werte und verwendet gleichbleibende Meldungen erneut. In Unity verursachten 1.200 unauffällige Beobachtungspaare zuvor 8.400 zusätzliche Zuweisungen, danach keine. Vier PlayMode-Fälle und 37.776 Core-Prüfungen bestanden. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#watcher-881-20261227).
 
 - 2026-12-26 [#881 · Paketprüfung] Die Build-Prüfung liest zusätzlich AAB und Windows-ZIP und weist mehrdeutige Kennungen schon vor dem Build ab. Sieben kollidierende Eingaben wurden zuvor akzeptiert. Auf Basis `ee748d7c` je 114 Vorprüfungen unter Python 3.10–3.12 und 37.432 lokale Core-Prüfungen bestanden. [Prüfgrenzen und Übergabe](docs/evidence/quality-sky-20261116/logbook-handoff.md#player-receipts-881-20261226).
