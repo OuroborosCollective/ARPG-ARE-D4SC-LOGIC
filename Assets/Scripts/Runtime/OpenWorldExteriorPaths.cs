@@ -325,6 +325,55 @@ namespace AreArpg.UnityClient
             }
         }
 
+        private Transform _courtFloor;
+
+        // Keep the 2-D walk grid authoritative. Only the displayed feet
+        // follow an actual nearby triangle on the seated, fixed court meshes.
+        private float HeroFloor(float x, float z)
+        {
+            float baseY = GroundHeight(x, z) + WalkSurfaceHeight(x, z);
+            if (!_game.InCourt || _courtFloor == null || !_courtFloor.gameObject.activeInHierarchy) return baseY;
+            const float contact = .2f;
+            Vector3 from = _courtFloor.TransformPoint(new Vector3(x, baseY + contact, z));
+            if (Physics.Raycast(from, Vector3.down, out var hit, 2f * contact, 1 << 29, QueryTriggerInteraction.Ignore) &&
+                hit.transform.parent == _courtFloor && hit.normal.y > 0f)
+                return _courtFloor.InverseTransformPoint(hit.point).y;
+            return baseY;
+        }
+
+        // Only the rendered procession, stair and courtyard meshes. Use the
+        // seated transforms, not the prefab defaults. Keep the physics surface
+        // fixed in the exterior instead of moving it twice every frame with
+        // the local presentation. Movement still belongs to the Core grid.
+        private void BindCourtFloor(Transform art)
+        {
+            if (_courtFloor != null || art == null || _gateBuildings == null) return;
+            _courtFloor = new GameObject("Glockenhof ground").transform;
+            _courtFloor.SetParent(_gateBuildings, false);
+            _courtFloor.SetPositionAndRotation(CourtOrigin, Quaternion.Euler(0, 90, 0));
+            AddSurface("Boden", "Hofboden_");
+            AddSurface("Treppenabstieg", "Flachstufe");
+            AddSurface("Prozessionsweg", "Gehwegplatte_");
+
+            void AddSurface(string groupName, string prefix)
+            {
+                var group = art.Find(groupName);
+                if (group == null) return;
+                foreach (var filter in group.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (filter.sharedMesh == null || !filter.name.StartsWith(prefix, System.StringComparison.Ordinal) ||
+                        !filter.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff) continue;
+                    var piece = filter.transform;
+                    var surface = new GameObject("Ground " + piece.name) { layer = 29 };
+                    var t = surface.transform;
+                    t.SetParent(_courtFloor, false);
+                    t.SetLocalPositionAndRotation(piece.position, piece.rotation);
+                    t.localScale = piece.lossyScale;
+                    surface.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                }
+            }
+        }
+
         private void BuildExteriorApproaches()
         {
             // The outgoing area's scenery owns these roots and retires them before this rebuild.
@@ -343,6 +392,7 @@ namespace AreArpg.UnityClient
                 RegisterVillageDetails(_gateTown, fixedBuilding: true);
                 if (_gateBell != null) _gateBell.Project(_game.Progression.Bell);
             }
+            if (_courtFloor != null) _courtFloor.gameObject.SetActive(atGate && pose.Location == Exterior.Space.BellCourt);
             if (!exterior) return;
             switch (pose.Location)
             {
@@ -352,6 +402,7 @@ namespace AreArpg.UnityClient
                     {
                         var court = part == null ? null : part.Find("Art_EntryCourtWorld/Glockenhof");
                         if (court == null) continue;
+                        BindCourtFloor(court.parent);
                         RetireBuildingCopy(court.Find("Glockenturm"), _gateTower);
                         RetireBuildingCopy(court.Find("Chorkapelle"), _gateChoir);
                         break;

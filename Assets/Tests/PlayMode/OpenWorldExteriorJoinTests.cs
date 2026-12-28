@@ -136,6 +136,21 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.IsVillage && !Game.GameOver);
             Assert.IsNull(WorldRuntimeField("_scriptedMove"));
             yield return player.Settle();
+            // The first village arrival deliberately opens the story journal.
+            // Close it with the same visible HUD button a player uses, without
+            // bypassing the narrative or permitting movement through a modal.
+            int beforeHunger = Game.Progression.HungerStage;
+            var beforeSupply = Game.Progression.SupplyChoice;
+            if ((bool)WorldRuntimeField("_hungerJournalOpen"))
+            {
+                player.Phone.Tap(player.Layout, ArenaRuntime.HungerToggleRect(player.Layout).center);
+                yield return player.Frame();
+                yield return player.Frame();
+            }
+            Assert.IsFalse(Game.ArrivalScenePending || _runtime.SceneOpen ||
+                (bool)WorldRuntimeField("_hungerJournalOpen"), "The player must dismiss the village arrival journal before walking");
+            Assert.AreEqual(beforeHunger, Game.Progression.HungerStage, "Closing the journal must not advance the quest");
+            Assert.AreEqual(beforeSupply, Game.Progression.SupplyChoice, "Closing the journal must not make a quest decision");
             yield return player.PickUpAll();
             Assert.IsFalse(Game.LootOnGround);
             // The centre of the old approach (15000, 0) is inside the east house.
@@ -777,6 +792,264 @@ namespace AreArpg.PlayMode.Tests
                 Object.Destroy(pixels);
             }
         }
+        // Crypt exit, real initial input and camera. Keep the visual and physics
+        // samples separate. Neither an AABB nor a collider is a rendered triangle.
+        [UnityTest, Timeout(300000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878FirstCourtStepsMeetTheDrawnFloorAndCollision()
+        {
+            _runtime.enabled = false;
+            yield return ArriveAtCourt();
+            var camera = (Camera)WorldRuntimeField("_camera");
+            var hero = (Transform)WorldRuntimeField("_hero");
+            var player = new JourneyPlayer(() => _runtime, 8000);
+            var prior = PlayerDevice.Scripted;
+            var size = ArenaRuntime.HudScreenOverride;
+            var oldTarget = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            var scene = SceneManager.GetActiveScene();
+            var faults = new List<string>();
+            int samples = 0, missing = 0, unsupported = 0, last = -1;
+            var positions = new List<Vector3>();
+
+            void Observe(Camera submitted)
+            {
+                if (submitted != camera || submitted.targetTexture != target || last == Time.frameCount) return;
+                last = Time.frameCount;
+                try
+                {
+                    if ((float)WorldRuntimeField("_regionFade") > 0f) return;
+                    var foot = hero.position - Vector3.up * 1.05f;
+                    var plane = submitted.WorldToViewportPoint(foot);
+                    if (plane.z < submitted.nearClipPlane || plane.x < 0 || plane.x > 1 || plane.y < 0 || plane.y > 1)
+                        faults.Add("Landing outside gameplay camera " + plane);
+                    var crown = submitted.WorldToViewportPoint(hero.position + Vector3.up * 1.05f);
+                    if (crown.z <= submitted.nearClipPlane || crown.x < 0 || crown.x > 1 || crown.y < 0 || crown.y > .95f || plane.y < .05f)
+                        faults.Add("Landing lost head or foot margin " + crown + " / " + plane);
+                    positions.Add(foot);
+                    if (!Game.InCourt || SceneManager.GetActiveScene() != scene ||
+                        !ReferenceEquals(hero, WorldRuntimeField("_hero")))
+                        faults.Add("Court, hero or scene replaced");
+                    // Identical ray origin, mask and trigger policy to TraceCamera.
+                    bool hit = Physics.Raycast(hero.position + Vector3.up * .5f, Vector3.down, out var support,
+                        4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                    float ground = hit ? support.point.y : float.NaN;
+                    if (hit && (!(support.collider is MeshCollider) || support.collider.gameObject.layer != 29))
+                        faults.Add("Unexpected support " + support.collider);
+                    if (!hit || Mathf.Abs(ground - foot.y) > .003f) missing++;
+                    float top = float.NegativeInfinity;
+                    string surface = "";
+                    foreach (var root in scene.GetRootGameObjects())
+                    foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        if (!renderer.enabled || renderer.forceRenderingOff || !renderer.isVisible ||
+                            renderer.sharedMaterial == null || (submitted.cullingMask & (1 << renderer.gameObject.layer)) == 0)
+                            continue;
+                        var bounds = renderer.bounds;
+                        if (foot.x < bounds.min.x - .0001f || foot.x > bounds.max.x + .0001f ||
+                            foot.z < bounds.min.z - .0001f || foot.z > bounds.max.z + .0001f ||
+                            bounds.max.y < foot.y - .5f || bounds.min.y > foot.y + .5f) continue;
+                        var ancestor = renderer.transform;
+                        while (ancestor != null && ancestor.name != "Art_EntryCourtWorld") ancestor = ancestor.parent;
+                        if (ancestor == null || !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null) continue;
+                        float height = CourtLandingSurface878(filter, foot);
+                        if (height > top) { top = height; surface = renderer.name; }
+                    }
+                    if (float.IsNegativeInfinity(top) || Mathf.Abs(top - foot.y) > .075f) unsupported++;
+                    if (hit && Mathf.Abs(ground - top) > .003f)
+                        faults.Add($"Collision disagrees with visible triangles by {ground - top} m at {foot}");
+                    TestContext.WriteLine($"COURT878 frame={last} y={plane.y:F3}/{crown.y:F3} foot={foot:F4} physics={ground:F4} mesh={surface} top={top:F4}");
+                    samples++;
+                }
+                catch (Exception ex) { faults.Add(ex.ToString()); }
+            }
+            void Rendered(UnityEngine.Rendering.ScriptableRenderContext context, Camera actual) => Observe(actual);
+            try
+            {
+                PlayerDevice.Scripted = player.Phone;
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                UseFrameClock(PlayerRunFrame);
+                camera.targetTexture = target;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Rendered;
+                Camera.onPostRender += Observe;
+                _runtime.enabled = true;
+                yield return player.Frame();
+                for (int i = 0; i < 20 && (float)WorldRuntimeField("_regionFade") > 0f; i++)
+                    yield return player.Frame();
+                Assert.AreEqual(0f, (float)WorldRuntimeField("_regionFade"));
+                yield return player.Frame();
+                Assert.AreEqual(CourtLayout.SpawnXmm, Game.PlayerXmm);
+                Assert.AreEqual(CourtLayout.SpawnZmm, Game.PlayerZmm);
+                var rig = (ArenaCameraRig)WorldRuntimeField("_cameraRig");
+                for (int i = 0; i < 7; i++)
+                {
+                    float yaw = rig.Yaw * Mathf.Deg2Rad;
+                    player.Phone.Stick(player.Layout, new Vector2(-Mathf.Sin(yaw), Mathf.Cos(yaw)));
+                    player.Phone.Commit();
+                    Assert.AreEqual(1, player.Phone.TouchCount);
+                    yield return null;
+                }
+                player.Phone.LiftAll();
+                yield return player.Frame();
+                Assert.IsEmpty(faults, string.Join("\n", faults));
+                Assert.GreaterOrEqual(samples, 8, "Actual camera submissions");
+                Assert.Greater(Vector3.Distance(positions[0], positions[positions.Count - 1]), 2f, "Held stick must move the actor");
+                Assert.IsTrue(Game.InCourt);
+                Assert.AreEqual(0, player.Deaths);
+                Assert.IsTrue(unsupported == 0 && missing == 0,
+                    $"First court steps: {unsupported}/{samples} lacking visible support, {missing}/{samples} missing collision within 3 mm");
+            }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Rendered;
+                Camera.onPostRender -= Observe;
+                player.Phone.LiftAll();
+                _runtime.enabled = false;
+                camera.targetTexture = oldTarget;
+                RenderTexture.ReleaseTemporary(target);
+                PlayerDevice.Scripted = prior;
+                ArenaRuntime.HudScreenOverride = size;
+            }
+        }
+
+        static float CourtLandingSurface878(MeshFilter filter, Vector3 point)
+        {
+            var mesh = filter.sharedMesh;
+            using var all = UnityEditor.MeshUtility.AcquireReadOnlyMeshData(mesh);
+            var data = all[0];
+            using var vertices = new Unity.Collections.NativeArray<Vector3>(data.vertexCount, Unity.Collections.Allocator.Temp);
+            data.GetVertices(vertices);
+            var space = filter.transform.localToWorldMatrix;
+            float top = float.NegativeInfinity;
+            for (int sub = 0; sub < data.subMeshCount; sub++)
+            {
+                var desc = data.GetSubMesh(sub);
+                if (desc.topology != MeshTopology.Triangles) continue;
+                using var indices = new Unity.Collections.NativeArray<int>(desc.indexCount, Unity.Collections.Allocator.Temp);
+                data.GetIndices(indices, sub, true);
+                for (int i = 0; i + 2 < indices.Length; i += 3)
+                {
+                    var a = space.MultiplyPoint3x4(vertices[indices[i]]);
+                    var u = space.MultiplyPoint3x4(vertices[indices[i+1]]) - a;
+                    var v = space.MultiplyPoint3x4(vertices[indices[i+2]]) - a;
+                    var d = point - a;
+                    float det = u.x * v.z - u.z * v.x;
+                    if (det >= -1e-9f) continue;
+                    float x = (d.x * v.z - d.z * v.x) / det;
+                    float z = (u.x * d.z - u.z * d.x) / det;
+                    if (x < -1e-5f || z < -1e-5f || x + z > 1.00001f) continue;
+                    float y = a.y + x * u.y + z * v.y;
+                    if (y <= point.y + .5f) top = Mathf.Max(top, y);
+                }
+            }
+            return top;
+        }
+
+        // Reach the door through Core movement, then follow the real held
+        // stick through the trigger, turn and arrival in the same scene.
+        [UnityTest, Timeout(600000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878CourtGateDoesNotSkipADisplayedStride()
+        {
+            _runtime.enabled = false;
+            yield return ArriveAtCourt();
+            Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 4600));
+            Assert.IsFalse(Game.Progression.PilgrimWalk.HasValue);
+            var camera = (Camera)WorldRuntimeField("_camera");
+            var hero = (Transform)WorldRuntimeField("_hero");
+            var original = Game;
+            var input = PlayerDevice.Scripted;
+            var screen = ArenaRuntime.HudScreenOverride;
+            var oldTarget = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            var player = new JourneyPlayer(() => _runtime, 900);
+            int last = -1, before = 0, onPath = 0, after = 0, began = 0, held = 0;
+            Vector2 previous = default, authority = default;
+            bool walking = false;
+            float peak = 0f, maxGap = 0f;
+            var faults = new List<string>();
+
+            void Render(Camera actual)
+            {
+                if (actual != camera || actual.targetTexture != target || last == Time.frameCount) return;
+                try
+                {
+                    if (SceneManager.GetActiveScene() != _scene || !ReferenceEquals(hero, WorldRuntimeField("_hero")) ||
+                        (float)WorldRuntimeField("_regionFade") != 0f) faults.Add("Exterior identity, hero or fade changed");
+                    var pose = OpenWorldPilotProjection.Capture(Game);
+                    if (!pose.HasWorldPose) faults.Add("Missing exterior pose");
+                    var shown = new Vector2(hero.position.x, hero.position.z);
+                    var current = new Vector2(pose.WorldXmm, pose.WorldZmm) * .001f;
+                    var gap = Vector2.Distance(shown, current);
+                    bool path = Game.Progression.PilgrimWalk.HasValue;
+                    if (path)
+                    {
+                        if (!walking) began++;
+                        onPath++;
+                        if (player.Phone.TouchCount > 0) held++;
+                    }
+                    else if (ReferenceEquals(Game, original)) before++;
+                    else after++;
+                    if (last != -1)
+                    {
+                        float projected = Vector2.Distance(previous, shown);
+                        float step = Vector2.Distance(authority, current);
+                        float limit = ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000 * .001f;
+                        peak = Mathf.Max(peak, projected);
+                        maxGap = Mathf.Max(maxGap, gap);
+                        string record = $"PACE878 frame={Time.frameCount} walk={path} core={step:F4} shown={projected:F4} gap={gap:F4} limit={limit:F4}";
+                        if (path != walking || onPath <= 2 || projected > limit + .001f) TestContext.WriteLine(record);
+                        if (Time.frameCount != last + 1 || projected > limit + .001f ||
+                            step > limit + .001f || gap > limit + .001f) faults.Add(record);
+                    }
+                    previous = shown; authority = current; last = Time.frameCount; walking = path;
+                }
+                catch (Exception ex) { faults.Add(ex.ToString()); }
+            }
+            void Submitted(UnityEngine.Rendering.ScriptableRenderContext context, Camera actual) => Render(actual);
+            try
+            {
+                PlayerDevice.Scripted = player.Phone;
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                UseFrameClock(PlayerRunFrame);
+                camera.targetTexture = target;
+                _runtime.enabled = true;
+                for (int i = 0; i < 12; i++) yield return player.Frame();
+                Assert.AreEqual(0f, (float)WorldRuntimeField("_regionFade"));
+                Assert.AreEqual(100, ArenaSimulation.TickMs);
+                Assert.AreSame(original, Game);
+                Assert.IsTrue(Game.InCourt);
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
+                Camera.onPostRender += Render;
+                yield return player.Frame();
+                yield return player.Travel("Glockenhof to Aschengrenze", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
+                yield return player.Frame();
+                yield return player.Frame();
+                TestContext.WriteLine($"PACE878 before={before} path={onPath} after={after} held={held} peak={peak:F4} maxGap={maxGap:F4}");
+                Assert.AreEqual(1, began);
+                Assert.Greater(before, 2);
+                Assert.Greater(onPath, 20);
+                Assert.Greater(held, 20);
+                Assert.Greater(after, 0);
+                Assert.AreEqual(0, player.Deaths);
+                Assert.IsTrue(Game.IsVillage);
+                Assert.IsFalse((bool)WorldRuntimeField("_storageFault"));
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), NativeJourneyMaps, out var saved));
+                Assert.AreEqual(2, saved.EntryAct);
+                Assert.IsFalse(saved.PilgrimWalk.HasValue);
+                Assert.IsEmpty(faults, string.Join("\n", faults));
+            }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+                Camera.onPostRender -= Render;
+                _runtime.enabled = false;
+                player.Phone.LiftAll();
+                camera.targetTexture = oldTarget;
+                RenderTexture.ReleaseTemporary(target);
+                PlayerDevice.Scripted = input;
+                ArenaRuntime.HudScreenOverride = screen;
+            }
+        }
+
     }
 }
 #endif

@@ -380,6 +380,20 @@ namespace AreArpg.UnityClient
             float half = .3f * _lens.fieldOfView;
             float needed = Mathf.Atan2(-body.y, body.z) * Mathf.Rad2Deg - half;
             float room = half - Mathf.Atan2(head.y, head.z) * Mathf.Rad2Deg;
+            // In the exterior a wall can leave the pivot visible but crop
+            // the walking surface. Preserve six percent above and below the
+            // capsule where both ends fit. Do not move the eye or steer yaw.
+            if (_exterior != null)
+            {
+                Vector3 extent = view * (Vector3.up * 1.05f);
+                Vector3 foot = body - extent, crown = body + extent;
+                if (foot.z > _lens.nearClipPlane && crown.z > _lens.nearClipPlane)
+                {
+                    float edge = Mathf.Atan(.88f * Mathf.Tan(.5f * _lens.fieldOfView * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+                    needed = Mathf.Max(needed, Mathf.Atan2(-foot.y, foot.z) * Mathf.Rad2Deg - edge);
+                    room = Mathf.Min(room, edge - Mathf.Atan2(crown.y, crown.z) * Mathf.Rad2Deg);
+                }
+            }
             float tilt = Mathf.Min(needed, room);
             return tilt > 0f ? rotation * Quaternion.AngleAxis(tilt, Vector3.right) : rotation;
         }

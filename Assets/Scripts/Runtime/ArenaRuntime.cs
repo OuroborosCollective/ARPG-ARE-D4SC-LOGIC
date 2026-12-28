@@ -1633,11 +1633,19 @@ namespace AreArpg.UnityClient
                 WriteCharacterCheckpoint(next.Progression, next.SaveHealthCheckpoint());
             else SaveCharacter(next.Progression);
             if (_storageFault) return;
+            // Bring the start of the final walking step into the receiving
+            // district's axes too. Its saved position already owns the end.
+            Vector3? lastFoot = walking && OnPilgrimPath ? _pilgrimStepFrom : null;
             if (walking) RegisterArea(true);
             InstallChapter(next, message, walking);
+            if (lastFoot.HasValue)
+            {
+                _pilgrimStepFrom = Quaternion.Euler(0, turn, 0) * lastFoot.Value + shift;
+                _pilgrimLandingTick = next.CurrentTick;
+            }
             _regionFade = walking ? 0f : 1f;
             float heroX = next.PlayerXmm / 1000f, heroZ = next.PlayerZmm / 1000f;
-            _hero.position = new Vector3(heroX, 1.05f + GroundHeight(heroX, heroZ) + WalkSurfaceHeight(heroX, heroZ), heroZ);
+            _hero.position = new Vector3(heroX, 1.05f + HeroFloor(heroX, heroZ), heroZ);
             if (walking && turn != 0f)
                 _hero.rotation = Quaternion.Euler(0, turn, 0) * _hero.rotation;
             if (_cameraRig != null)
@@ -1660,6 +1668,8 @@ namespace AreArpg.UnityClient
         {
             ResetWorldInteractions();
             HidePilotEscort();
+            _pilgrimStepFrom = null;
+            _pilgrimLandingTick = null;
             _game = next;
             _actorAnimations.Clear();
             RegisterActorMotion(_hero);
@@ -2085,7 +2095,7 @@ namespace AreArpg.UnityClient
             }
             if (OnPilgrimPath && _hero != null)
             {
-                PresentPilgrim();
+                PresentPilgrim(alpha);
                 return;
             }
             // Departure already projected the hero onto the bridge this frame.
@@ -2094,10 +2104,18 @@ namespace AreArpg.UnityClient
             {
                 bool rebase = OpenWorldPilotRuntimeEnabled && _pilotVillageArrivalRebaseTick == _game.CurrentTick;
                 if (!rebase) _pilotVillageArrivalRebaseTick = null;
-                float heroAlpha = rebase ? 1f : alpha;
+                bool landing = _pilgrimLandingTick == _game.CurrentTick && _pilgrimStepFrom.HasValue;
+                if (!landing) _pilgrimLandingTick = null;
+                float heroAlpha = rebase || landing ? 1f : alpha;
                 float x = Mathf.Lerp(_game.PrevPlayerXmm, _game.PlayerXmm, heroAlpha) / 1000f;
                 float z = Mathf.Lerp(_game.PrevPlayerZmm, _game.PlayerZmm, heroAlpha) / 1000f;
-                _hero.position = new Vector3(x, 1.05f + GroundHeight(x,z) + WalkSurfaceHeight(x, z), z);
+                var foot = new Vector3(x, HeroFloor(x, z), z);
+                if (landing)
+                {
+                    if (SimulationPaused) _pilgrimStepFrom = foot;
+                    foot = Vector3.Lerp(_pilgrimStepFrom.Value, foot, alpha);
+                }
+                _hero.position = foot + Vector3.up * 1.05f;
                 AnimateActor(_hero, _sceneActive ? 0 : _game.PlayerXmm - _game.PrevPlayerXmm, _sceneActive ? 0 : _game.PlayerZmm - _game.PrevPlayerZmm);
                 HoldTargetFacing();
             }

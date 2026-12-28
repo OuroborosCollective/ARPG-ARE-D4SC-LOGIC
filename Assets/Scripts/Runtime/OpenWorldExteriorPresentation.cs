@@ -74,6 +74,17 @@ namespace AreArpg.UnityClient
         private bool _pilgrimMoved;
         private bool _pilgrimDirty;
 
+        // Only the two endpoints of the displayed step. The parked Core
+        // district retains its original tick and position throughout the walk.
+        private Vector3? _pilgrimStepFrom;
+        private ulong? _pilgrimLandingTick;
+
+        private Vector3 PilgrimFoot()
+        {
+            var pose = Exterior.Capture(_game);
+            return new Vector3(pose.LocalXmm, pose.LocalYmm, pose.LocalZmm) * .001f;
+        }
+
         private bool HandlePilgrimGate()
         {
             if (!OpenWorldPilotRuntimeEnabled || !_entryProfile) return false;
@@ -96,6 +107,11 @@ namespace AreArpg.UnityClient
                     "Folge dem Weg zwischen Turm und Dorf.");
                 return true;
             }
+            // The trigger was entered in a normal district step. Finish
+            // displaying that step instead of jumping to its far endpoint.
+            float x = _game.PrevPlayerXmm * .001f, z = _game.PrevPlayerZmm * .001f;
+            _pilgrimStepFrom = new Vector3(x, HeroFloor(x, z), z);
+            _pilgrimLandingTick = null;
             ResetWorldInteractions();
             _meleeChain.Clear();
             _pilgrimMoved = _pilgrimDirty = false;
@@ -107,6 +123,7 @@ namespace AreArpg.UnityClient
         // frame catch-up, touch cancellation and the camera's native basis.
         private bool StepPilgrimPath()
         {
+            _pilgrimStepFrom = PilgrimFoot();
             var before = _game.Progression.PilgrimWalk.Value;
             long start = BeginStepTiming();
             StepObservedSimulation();
@@ -125,6 +142,7 @@ namespace AreArpg.UnityClient
             }
             if (walk.DistanceMm == 0 && input > 200 && _game.TryCancelPilgrimWalk())
             {
+                _pilgrimLandingTick = _game.CurrentTick;
                 SaveCharacter();
                 _pilgrimMoved = _pilgrimDirty = false;
                 return true;
@@ -137,10 +155,10 @@ namespace AreArpg.UnityClient
             return _storageFault;
         }
 
-        private void PresentPilgrim()
+        private void PresentPilgrim(float alpha)
         {
-            var pose = Exterior.Capture(_game);
-            Vector3 foot = new Vector3(pose.LocalXmm, pose.LocalYmm, pose.LocalZmm) * .001f;
+            Vector3 end = PilgrimFoot();
+            Vector3 foot = Vector3.Lerp(_pilgrimStepFrom ?? end, end, alpha);
             Vector3 change = foot - _hero.position;
             _hero.position = foot + Vector3.up * 1.05f;
             AnimateActor(_hero, _pilgrimMoved ? Mathf.RoundToInt(change.x * 1000f) : 0,
@@ -180,7 +198,7 @@ namespace AreArpg.UnityClient
                 // In a cold save the visual and lens are initially at the
                 // prefab origin. Start on the verified checkpoint instead.
                 float x = pose.LocalXmm * .001f, z = pose.LocalZmm * .001f;
-                float ground = OnPilgrimPath ? pose.LocalYmm * .001f : GroundHeight(x, z) + WalkSurfaceHeight(x, z);
+                float ground = OnPilgrimPath ? pose.LocalYmm * .001f : HeroFloor(x, z);
                 _hero.position = new Vector3(x, 1.05f + ground, z);
                 if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             }
