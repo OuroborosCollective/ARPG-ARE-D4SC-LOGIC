@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Pallisade GitHub synchronization. Review exact Git blobs, never reset the editor tree."""
+import argparse
+import contextlib
+import difflib
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import uuid
+
+ORIGIN = "OuroborosCollective/ARPG-ARE-D4SC-LOGIC"
+SHA = re.compile(r"^[0-9a-f]{40}$")
+GUID = re.compile(rb"(?m)^guid: ([0-9a-f]{32})$")
+SAFE_ROOTS = ("Assets/Scripts/", "Assets/Editor/", "Assets/Tests/",
+              "Tests/", "Tools/Director/", "scripts/ci/", "docs/")
+SAFE_SUFFIXES = {".cs", ".py", ".mjs", ".js", ".md", ".txt", ".json",
+                 ".shader", ".hlsl", ".asmdef", ".meta"}
+MAX_SIZE = 512 * 1024
+MAX_PUBLISH = 30
+
+class SyncError(RuntimeError):
+    pass
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def command(args, root, env=None, data=None, check=True):
+    done = subprocess.run(args, cwd=root, env=env, input=data, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, timeout=180, check=False)
+    if check and done.returncode:
+        # Never echo credential-bearing subprocess URLs or authentication output.
+        raise SyncError("command failed: " + args[0] + " " + args[1] +
+                        " (exit " + str(done.returncode) + ")")
+    return done
+
+def git(root, *args, **kw):
+    return command(["git", "-C", str(root), *args], root, **kw)
+
+def text(root, *args):
+    return git(root, *args).stdout.decode("utf-8").strip()
+
+def checked_repo(root):
+    root = Path(root).resolve()
+    if Path(text(root, "rev-parse", "--show-toplevel")).resolve() != root:
+        raise SyncError("select the repository root")
+    remote = text(root, "remote", "get-url", "origin")
+    if remote not in ("https://github.com/" + ORIGIN, "https://github.com/" + ORIGIN + ".git",
+                      "git@github.com:" + ORIGIN + ".git", "ssh://git@github.com/" + ORIGIN + ".git"):
+        raise SyncError("unexpected origin; no writes performed")
+    return root
+
+def commit(root, rev):
+    if not SHA.fullmatch(rev):
+        raise SyncError("an exact commit SHA is required")
+    if text(root, "rev-parse", "--verify", rev + "^{commit}") != rev:
+        raise SyncError("commit identity mismatch")
+    return rev
+
+def main_head(root):
+    return commit(root, text(root, "rev-parse", "refs/remotes/origin/main"))
+
+def fetch(root):
+    # No pull, merge, checkout, force update or working-tree mutation.
+    git(root, "fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
+    return main_head(root)
+
+def safe_path(root, name):
+    rel = PurePosixPath(name)
+    if rel.is_absolute() or ".." in rel.parts or str(rel) != name or "\\" in name:
+        raise SyncError("unsafe path")
+    if not (name == "README.md" or name == "Assets/Resources/UiText.en.txt" or
+            name.startswith(SAFE_ROOTS)):
+        raise SyncError("protected or non-source path")
+    if rel.suffix not in SAFE_SUFFIXES:
+        raise SyncError("not a supported source file")
+    if any(part.startswith(".") or part.casefold() in
+           ("privateart", "secrets", "credentials", "library", "temp", "builds")
+           for part in rel.parts):
+        raise SyncError("protected path")
+    path = root.joinpath(*rel.parts)
+    for parent in (path, *path.parents):
+        if parent == root:
+            break
+        if parent.is_symlink():
+            raise SyncError("symlink is not eligible")
+    if not path.resolve().is_relative_to(root):
+        raise SyncError("path escapes project")
+    return path
+
+def source_bytes(data):
+    if len(data) > MAX_SIZE or b"\0" in data:
+        raise SyncError("binary or oversized source")
+    try:
+        data.decode("utf-8")
+    except UnicodeError as exc:
+        raise SyncError("non-UTF8 source") from exc
+    return data
+
+def git_file(root, rev, name):
+    # Allowlisted path + full commit only; no shell, external diff or executable filters.
+    ent = git(root, "ls-tree", "-z", rev, "--", name).stdout
+    if not ent:
+        raise SyncError("not tracked at the specified revision")
+    mode_type, path = ent.rstrip(b"\0").split(b"\t", 1)
+    mode, kind, object_sha = mode_type.decode("ascii").split()
+    if path.decode("utf-8") != name or kind != "blob" or mode != "100644":
+        raise SyncError("unsupported object type or mode")
+    return source_bytes(git(root, "cat-file", "blob", object_sha).stdout)
+
+def existing(path):
+    if not path.is_file():
+        raise SyncError("missing existing file; manual review required")
+    return source_bytes(path.read_bytes())
+
+def verify_meta(name, old, new):
+    if name.endswith(".meta"):
+        a, b = GUID.findall(old), GUID.findall(new)
+        if len(a) != 1 or a != b:
+            raise SyncError("Unity GUID cannot be changed automatically")
+
+def diff_preview(old,new,name):
+    lines=list(difflib.unified_diff(old.decode("utf-8").splitlines(),
+                                    new.decode("utf-8").splitlines(),
+                                    fromfile="base/"+name,tofile="candidate/"+name,n=2))
+    return {"added":sum(x.startswith("+") and not x.startswith("+++") for x in lines),
+            "removed":sum(x.startswith("-") and not x.startswith("---") for x in lines),
+            "preview":lines[:80],"truncated":len(lines)>80}
+
+def reject_private_content(data):
+    # Supplemental conservative check, not a guarantee of no secrets.
+    if re.search(rb"(?i)(-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,}|file:/)", data):
+        raise SyncError("potential credential or machine-local path")
+
+def changed_paths(root, base, target):
+    raw = git(root, "diff", "--name-status", "-z", "--no-renames", base, target).stdout
+    fields = raw.rstrip(b"\0").split(b"\0") if raw else []
+    if len(fields) % 2:
+        raise SyncError("unexpected diff structure")
+    return {fields[i+1].decode("utf-8"):fields[i].decode("ascii") for i in range(0,len(fields),2)}
+
+def incoming(root, base, target, paths=None):
+    base, target = commit(root, base), commit(root, target)
+    if git(root, "merge-base", "--is-ancestor", base, target, check=False).returncode:
+        raise SyncError("base is not an ancestor of target")
+    if git(root, "merge-base", "--is-ancestor", target, main_head(root), check=False).returncode:
+        raise SyncError("automatic import is restricted to merged origin/main history")
+    changes = changed_paths(root, base, target)
+    selected = sorted(set(paths or changes))
+    rows = []
+    for name in selected:
+        row = {"path":name,"change":changes.get(name,"-")}
+        try:
+            if row["change"] != "M":
+                raise SyncError("addition, deletion, rename or unchanged path needs manual review")
+            path = safe_path(root, name)
+            old, new, local = git_file(root,base,name),git_file(root,target,name),existing(path)
+            verify_meta(name,old,new)
+            row.update(before=digest(local),base=digest(old),target=digest(new),diff=diff_preview(old,new,name))
+            row["state"] = "CURRENT" if local == new else "READY" if local == old else "CONFLICT"
+        except SyncError as exc:
+            row.update(state="BLOCKED", reason=str(exc))
+        rows.append(row)
+    return {"schema":1,"operation":"incoming","repo":str(root),"base":base,
+            "target":target,"paths":selected,"files":rows}
+
+def outgoing(root, base, paths):
+    base = commit(root, base)
+    if base != main_head(root):
+        raise SyncError("publish base must be the current fetched origin/main")
+    names = sorted(set(paths))
+    if not names or len(names) > MAX_PUBLISH:
+        raise SyncError("explicit 1-30 source files required")
+    rows = []
+    for name in names:
+        row = {"path":name}
+        try:
+            # Never include untracked or protected binary/Unity asset changes automatically.
+            path = safe_path(root,name)
+            old, local = git_file(root,base,name),existing(path)
+            verify_meta(name,old,local);reject_private_content(local)
+            row.update(base=digest(old),local=digest(local),state="CURRENT" if old==local else "READY",diff=diff_preview(old,local,name))
+        except SyncError as exc:
+            row.update(state="BLOCKED",reason=str(exc))
+        rows.append(row)
+    return {"schema":1,"operation":"outgoing","repo":str(root),"base":base,
+            "paths":names,"files":rows}
+
+def gitdir(root):
+    return Path(text(root,"rev-parse","--absolute-git-dir")).resolve()
+
+@contextlib.contextmanager
+def lock(root):
+    folder=gitdir(root)/"pallisade-sync"
+    folder.mkdir(mode=0o700,exist_ok=True)
+    file=folder/"busy.lock"
+    try:
+        fd=os.open(file,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+    except FileExistsError as exc:
+        raise SyncError("another synchronization is running; inspect the lock") from exc
+    try:
+        os.write(fd,str(os.getpid()).encode());os.close(fd);yield folder
+    finally:
+        file.unlink(missing_ok=True)
+
+def require_no_editor():
+    # Server implementation deliberately fails closed on non-Linux hosts.
+    proc=Path("/proc")
+    if not proc.is_dir():
+        raise SyncError("automatic write requires Linux process visibility")
+    for item in proc.iterdir():
+        if not item.name.isdigit():continue
+        try:exe=os.readlink(item/"exe")
+        except OSError:continue
+        if "/Editor/Unity" in exe or "AssetImportWorker" in exe:
+            raise SyncError("Unity editor/worker is active; wait until it closes")
+
+def atomic(path,data):
+    fd,tmp=tempfile.mkstemp(prefix=".pallisade-sync-",dir=path.parent)
+    try:
+        with os.fdopen(fd,"wb") as stream:
+            stream.write(data);stream.flush();os.fsync(stream.fileno())
+        shutil.copymode(path,tmp)
+        os.replace(tmp,path)
+    finally:
+        if os.path.exists(tmp):os.unlink(tmp)
+
+def apply(root, ticket):
+    require_no_editor()
+    with lock(root) as folder:
+        fresh=incoming(root,ticket["base"],ticket["target"],ticket["paths"])
+        if fresh!=ticket:
+            raise SyncError("plan stale; analyze again")
+        if any(row["state"] not in ("READY","CURRENT") for row in fresh["files"]):
+            raise SyncError("plan contains blocked/conflicting files; select only safe changes")
+        ready=[row for row in fresh["files"] if row["state"]=="READY"]
+        backup=folder/"backups"/uuid.uuid4().hex;backup.mkdir(mode=0o700,parents=True)
+        for row in ready:
+            name=row["path"];path=safe_path(root,name);old=existing(path)
+            if digest(old)!=row["before"]:raise SyncError("local file changed")
+            dest=backup/name;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(old)
+            if digest(dest.read_bytes())!=row["before"]:raise SyncError("backup verification failed")
+        saved=[];require_no_editor()
+        try:
+            for row in ready:
+                name=row["path"];path=safe_path(root,name);old=existing(path)
+                new=git_file(root,ticket["target"],name)
+                if digest(old)!=row["before"] or digest(new)!=row["target"]:raise SyncError("stale plan")
+                atomic(path,new);saved.append(name)
+                if digest(path.read_bytes())!=row["target"]:raise SyncError("readback mismatch")
+        except BaseException:
+            for name in reversed(saved):atomic(safe_path(root,name),(backup/name).read_bytes())
+            raise
+        receipt={"status":"APPLIED","base":fresh["base"],"target":fresh["target"],
+                 "files":ready,"backup":str(backup)}
+        (backup/"receipt.json").write_text(json.dumps(receipt,indent=2),encoding="utf-8")
+        return receipt
+
+def publish(root,ticket,title):
+    # A user-confirmed, explicit allowlist only. No live index/HEAD/main mutation.
+    with lock(root) as folder:
+        fetch(root)
+        fresh=outgoing(root,ticket["base"],ticket["paths"])
+        if fresh!=ticket or any(row["state"] not in ("READY","CURRENT") for row in fresh["files"]):
+            raise SyncError("stale or blocked publication plan")
+        ready=[row for row in fresh["files"] if row["state"]=="READY"]
+        if not ready:raise SyncError("no selected changes")
+        if not 8<=len(title)<=120 or "\n" in title:raise SyncError("invalid PR title")
+        with tempfile.TemporaryDirectory(dir=folder) as temp:
+            env=os.environ.copy();env["GIT_INDEX_FILE"]=str(Path(temp)/"index")
+            git(root,"read-tree",fresh["base"],env=env)
+            for row in ready:
+                name=row["path"];data=existing(safe_path(root,name))
+                if digest(data)!=row["local"]:raise SyncError("local file changed")
+                reject_private_content(data)
+                sha=git(root,"hash-object","-w","--stdin",data=data).stdout.decode().strip()
+                git(root,"update-index","--add","--cacheinfo",f"100644,{sha},{name}",env=env)
+            tree=text_with_env(root,env,"write-tree")
+            if outgoing(root,ticket["base"],ticket["paths"])!=fresh:raise SyncError("publication plan changed")
+            new=text(root,"commit-tree",tree,"-p",fresh["base"],"-m",title)
+        branch="pallisade-sync/"+uuid.uuid4().hex[:16]
+        git(root,"push","origin",new+":refs/heads/"+branch)
+        # A failed PR creation must not push again. The existing remote ref is recorded.
+        try:
+            gh=shutil.which("gh") or str(Path.home()/".local/bin/gh")
+            done=command([gh,"pr","create","--repo",ORIGIN,"--base","main","--head",branch,
+                          "--draft","--title",title,"--body",
+                          "Explicit Pallisade synchronization source selection. CI, reviews and native evidence pending."],root)
+            return {"status":"DRAFT_PR_REQUESTED","commit":new,"branch":branch,
+                    "pr":done.stdout.decode("utf-8").strip()}
+        except (SyncError,OSError,subprocess.TimeoutExpired):
+            return {"status":"BRANCH_PUSHED_PR_UNCONFIRMED","commit":new,"branch":branch}
+
+def text_with_env(root,env,*args):
+    return git(root,*args,env=env).stdout.decode("utf-8").strip()
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo",required=True,type=Path)
+    parser.add_argument("--result",type=Path)
+    sub=parser.add_subparsers(dest="action",required=True)
+    a=sub.add_parser("analyze");a.add_argument("--base");a.add_argument("--fetch",action="store_true");a.add_argument("--path",action="append");a.add_argument("--out",type=Path,required=True)
+    a=sub.add_parser("apply");a.add_argument("--plan",type=Path,required=True);a.add_argument("--after-editor",type=int)
+    a=sub.add_parser("prepare-pr");a.add_argument("--path",action="append",required=True);a.add_argument("--fetch",action="store_true");a.add_argument("--out",type=Path,required=True)
+    a=sub.add_parser("publish-pr");a.add_argument("--plan",type=Path,required=True);a.add_argument("--title",required=True)
+    args=parser.parse_args()
+    try:
+        root=checked_repo(args.repo)
+        if args.action=="analyze":
+            target=fetch(root) if args.fetch else main_head(root)
+            value=incoming(root,args.base or text(root,"rev-parse","HEAD"),target,args.path)
+        elif args.action=="prepare-pr":
+            target=fetch(root) if args.fetch else main_head(root)
+            value=outgoing(root,target,args.path)
+        else:
+            ticket=json.loads(args.plan.read_text(encoding="utf-8"))
+            if ticket.get("repo")!=str(root):raise SyncError("wrong repository for plan")
+            if args.action=="apply":
+                if ticket.get("operation")!="incoming":raise SyncError("wrong operation")
+                if args.after_editor:
+                    until=time.monotonic()+1800
+                    while Path("/proc",str(args.after_editor)).exists() and time.monotonic()<until:
+                        time.sleep(2)
+                value=apply(root,ticket)
+            else:
+                if ticket.get("operation")!="outgoing":raise SyncError("wrong operation")
+                value=publish(root,ticket,args.title)
+        if args.action in ("analyze","prepare-pr"):
+            # Plan is kept outside Assets by the Editor window; never overwrite another receipt.
+            args.out.parent.mkdir(parents=True,exist_ok=True)
+            with args.out.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
+        if args.result:
+            args.result.parent.mkdir(parents=True,exist_ok=True)
+            with args.result.open("x",encoding="utf-8") as f:json.dump(value,f,indent=2)
+        print(json.dumps(value,indent=2))
+    except (SyncError,ValueError,KeyError,OSError,subprocess.TimeoutExpired) as exc:
+        message="SYNC BLOCKED: "+(str(exc) if isinstance(exc,SyncError) else type(exc).__name__)
+        if args.result and not args.result.exists():
+            with args.result.open("x",encoding="utf-8") as f:json.dump({"status":"BLOCKED","reason":message},f)
+        print(message,file=sys.stderr)
+        return 2
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())
