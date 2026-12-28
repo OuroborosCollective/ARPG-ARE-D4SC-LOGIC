@@ -1,7 +1,7 @@
 # Offizielle Unity-Werkzeuge im Director
 
 Die vom Besitzer genannten Unity-Repositories ergänzen den bestehenden Arbeitsablauf.
-Der Editor bleibt auf **6000.6.8f1**, Gameplay und die 100-ms-Simulation bleiben in
+Der aktuelle Ziel-Pin ist **6000.7.1f1** (bisheriger 6.6-Stand siehe historische Nachweise), Gameplay und die 100-ms-Simulation bleiben in
 `AreArpg.Core`. Neue Skills werden bei Bedarf geladen; ihre Verfügbarkeit aktiviert
 keine Cloud-Dienste, Werbung, Käufe oder Multiplayer-Funktionen.
 
@@ -14,8 +14,7 @@ keine Cloud-Dienste, Werbung, Käufe oder Multiplayer-Funktionen.
 | Unity-Technologies/com.unity.netcode.gameobjects | Kompatible Registry-Version 2.14.0 für isolierte Erprobung; kein Networking im Spiel |
 
 Seit 2026-12-16 veröffentlicht die Registry Logcat 1.5.0 (Stand 2026-11-13: 1.4.7).
-Netcode `develop` enthält 3.3.0 und verlangt Unity 6000.7. Diese Version wird nicht in
-das auf 6000.6.8f1 festgelegte Projekt übernommen. Netcode 2.14.0 verlangt Unity6000.0
+Netcode `develop` enthält 3.3.0 und verlangt Unity 6000.7. Diese Version wurde in der 6.6-Prüfung nicht übernommen; auch der 6.7-Wechsel autorisiert keine Networking-Integration. Netcode 2.14.0 verlangt Unity6000.0
 und deklariert Unity Transport2.6.0. Unity 6000.6.8f1 löst im Prüfprojekt tatsächlich
 das eingebaute Transportpaket6.6.0 auf; der reale Paket-Lock ist maßgeblich.
 Eine spätere Multiplayer-Entscheidung betrifft Spielregeln,
@@ -68,7 +67,7 @@ der installierten Version geprüft werden; Videoaufzeichnung wird nicht versproc
 
 ## Isolierte Netcode-Erprobung
 
-Das separate Projekt `AshenOfficialToolingProbe` verwendet denselben Editorpin,
+Das damalige separate Projekt `AshenOfficialToolingProbe` verwendete den Unity-6.6-Editorpin,
 Netcode2.14.0 und Test Framework1.8.0, ohne Cloud-Verknüpfung. Die beiden Dateien
 unter `Tools/Director/NetcodeProbe` werden nur dort nach `Assets/Tests/PlayMode`
 kopiert. Der PlayMode-Test `NetcodeLoopbackTests` startet einen Host an

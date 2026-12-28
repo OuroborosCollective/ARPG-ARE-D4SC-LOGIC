@@ -180,6 +180,51 @@ namespace AreArpg.PlayMode.Tests
             finally { flush.Invoke(audio,null); }
         }
 
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878ExteriorWorldSpaceCombatEffectsUseDisplayedChart()
+        {
+            VillageOnly();
+            yield return StickUntil(Vector2.down, () => Game.InCourt, "Walk into the bell court", 100);
+            phone.LiftAll(); phone.Commit(); yield return null;
+            var pose = OpenWorldPilotProjection.Capture(Game);
+            Assert.IsTrue(pose.HasWorldPose && Game.InCourt);
+            var expected = new Vector2(pose.WorldXmm, pose.WorldZmm) * .001f;
+            var native = new Vector2(Game.PlayerXmm, Game.PlayerZmm) * .001f;
+            Assert.Greater(Vector2.Distance(expected, native), 1f);
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic;
+            var begin=typeof(ArenaRuntime).GetMethod("BeginExteriorUpdate",flags);
+            var finish=typeof(ArenaRuntime).GetMethod("PresentExterior",flags);
+            var frame=typeof(ArenaRuntime).GetField("_nativeCombatEffectFrame",flags);
+            Assert.IsNotNull(begin); Assert.IsNotNull(finish); Assert.IsNotNull(frame);
+            // Exercise the runtime's real native-to-displayed projection at the explicit effect boundary.
+            // These accepted-result fixtures prove placement, not a fresh combat encounter.
+            begin.Invoke(runtime,null);
+            frame.SetValue(runtime,true);
+            try
+            {
+                typeof(ArenaRuntime).GetMethod("PresentHeal",flags).Invoke(runtime,
+                    new object[]{new HealResult{Target=HealTargetKind.Self,Amount=1}});
+                var heal=Read<ParticleSystem>("_guardShimmer");
+                Assert.IsNotNull(heal);
+                Assert.Less(Vector2.Distance(expected,new Vector2(heal.transform.position.x,heal.transform.position.z)),.15f);
+                typeof(ArenaRuntime).GetMethod("PresentImpact",flags).Invoke(runtime,new object[]{new SkillResult{Activated=true},3});
+                var ruin=Read<ParticleSystem>("_shockwave");
+                Assert.IsNotNull(ruin);
+                Assert.Less(Vector2.Distance(expected,new Vector2(ruin.transform.position.x,ruin.transform.position.z)),.15f);
+                typeof(ArenaRuntime).GetMethod("ShowContact",flags).Invoke(runtime,
+                    new object[]{Read<Transform>("_hero"),null,false,false});
+                var dust=runtime.GetComponentsInChildren<ParticleSystem>(true).FirstOrDefault(ps=>ps.name=="Ashen impact Dust");
+                Assert.IsNotNull(dust);
+                Assert.Less(Vector2.Distance(expected,new Vector2(dust.transform.position.x,dust.transform.position.z)),3f);
+            }
+            finally
+            {
+                frame.SetValue(runtime,false);
+                finish.Invoke(runtime,null);
+            }
+        }
+
         // Follow the submitted camera frame throughout both crossings. A replacement
         // floor at identical coordinates still loses the original renderer and fails.
         [UnityTest, Timeout(600000), Category("PlayerRun"), Category("PrivateArt")]

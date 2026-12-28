@@ -14,7 +14,7 @@ class SpecWorkflowTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         (self.root / 'ProjectSettings').mkdir()
-        (self.root / 'ProjectSettings/ProjectVersion.txt').write_text('m_EditorVersion: 6000.6.8f1\n')
+        (self.root / 'ProjectSettings/ProjectVersion.txt').write_text('m_EditorVersion: 6000.7.1f1\n')
         (self.root / 'Assets').mkdir()
         self.names = ['spec-driven-develop', 'review-spd', 'speckit-bug-assess',
                       'speckit-bug-fix', 'speckit-bug-test', 'speckit-specify',

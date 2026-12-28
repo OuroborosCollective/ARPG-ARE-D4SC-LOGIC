@@ -33,7 +33,13 @@ namespace AreArpg.UnityClient
             frame.SetPositionAndRotation(CourtOrigin, Quaternion.Euler(0, 90, 0));
             _gateTower = BorderPiece(frame, court, "Glockenhof/Glockenturm");
             _gateChoir = BorderPiece(frame, court, "Glockenhof/Chorkapelle");
-            if (_gateTower != null) _gateBell = CourtBellVisual.BindInCourt(_gateTower.GetChild(0), frame);
+            if (_gateTower != null)
+            {
+                _gateBell = CourtBellVisual.BindInCourt(_gateTower.GetChild(0), frame);
+                // Bridge startup constructs the same passive tower before either district owns the view.
+                // Its saved visual state must not depend on the court-only audio owner.
+                if (_gateBell != null) _gateBell.Project(_game.Progression.Bell);
+            }
         }
 
         private Bounds GateBuildingBounds(Bounds world)

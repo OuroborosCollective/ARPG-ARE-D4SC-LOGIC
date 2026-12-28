@@ -451,9 +451,9 @@ class UnityContractTests(unittest.TestCase):
 
     def test_preflight_requires_one_exact_editor_version_field(self):
         for version_text in (
-            'm_EditorVersion: 6000.6.8f10\n',
-            '# m_EditorVersion: 6000.6.8f1\nm_EditorVersion: 2099.0.1f1\n',
-            'm_EditorVersion: 6000.6.8f1\nm_EditorVersion: 2099.0.1f1\n',
+            'm_EditorVersion: 6000.7.1f10\n',
+            '# m_EditorVersion: 6000.7.1f1\nm_EditorVersion: 2099.0.1f1\n',
+            'm_EditorVersion: 6000.7.1f1\nm_EditorVersion: 2099.0.1f1\n',
         ):
             with self.subTest(version_text=version_text), tempfile.TemporaryDirectory() as folder:
                 target = Path(folder)
@@ -462,21 +462,21 @@ class UnityContractTests(unittest.TestCase):
                     version_text, encoding='utf-8',
                 )
                 self.assertEqual(inspect_project(target),
-                                 ['Pinned Unity version does not match 6000.6.8f1'])
+                                 ['Pinned Unity version does not match 6000.7.1f1'])
 
     def test_preflight_requires_one_exact_editor_revision_field(self):
         for revision_fields in (
             '',
-            'm_EditorVersionWithRevision: 6000.6.8f1 (000000000000)\n',
-            'm_EditorVersionWithRevision: 6000.6.8f10 (237b6593792b)\n',
-            '# m_EditorVersionWithRevision: 6000.6.8f1 (237b6593792b)\n',
-            'm_EditorVersionWithRevision: 6000.6.8f1 (237b6593792b)\n' * 2,
+            'm_EditorVersionWithRevision: 6000.7.1f1 (000000000000)\n',
+            'm_EditorVersionWithRevision: 6000.7.1f10 (d6f3d73be958)\n',
+            '# m_EditorVersionWithRevision: 6000.7.1f1 (d6f3d73be958)\n',
+            'm_EditorVersionWithRevision: 6000.7.1f1 (d6f3d73be958)\n' * 2,
         ):
             with self.subTest(revision_fields=revision_fields), tempfile.TemporaryDirectory() as folder:
                 target = Path(folder)
                 self._copy_contract_files(target)
                 (target / 'ProjectSettings/ProjectVersion.txt').write_text(
-                    'm_EditorVersion: 6000.6.8f1\n' + revision_fields, encoding='utf-8',
+                    'm_EditorVersion: 6000.7.1f1\n' + revision_fields, encoding='utf-8',
                 )
                 result = subprocess.run(
                     [sys.executable, 'scripts/ci/unity_contract.py', 'preflight',
@@ -486,7 +486,7 @@ class UnityContractTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1, result.stdout)
                 self.assertEqual(result.stdout.strip(),
                                  'PREFLIGHT ERROR: Pinned Unity revision does not match '
-                                 '6000.6.8f1 (237b6593792b)')
+                                 '6000.7.1f1 (d6f3d73be958)')
                 self.assertEqual(result.stderr, '')
 
     def test_preflight_accepts_the_pinned_editor_version_with_a_utf8_bom(self):
@@ -496,6 +496,31 @@ class UnityContractTests(unittest.TestCase):
             version = target / 'ProjectSettings/ProjectVersion.txt'
             version.write_text(version.read_text(encoding='utf-8'), encoding='utf-8-sig')
             self.assertEqual([], inspect_project(target))
+
+    def test_rejects_mixed_playmode_editor_pins(self):
+        from scripts.ci.unity_contract import VERSION
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            wf = target / '.github/workflows/unity-playmode-smoke.yml'
+            text = wf.read_text(encoding='utf-8')
+            self.assertEqual(2, text.count("unityVersion: '" + VERSION + "'"))
+            wf.write_text(text.replace("unityVersion: '" + VERSION + "'",
+                                       "unityVersion: '2099.0.1f1'", 1), encoding='utf-8')
+            self.assertIn('Unity workflow editor pin mismatch in .github/workflows/unity-playmode-smoke.yml',
+                          inspect_project(target))
+
+    def test_rejects_mismatched_android_receipt_pin(self):
+        from scripts.ci.unity_contract import VERSION
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder)
+            self._copy_contract_files(target)
+            wf = target / '.github/workflows/unity-android-build.yml'
+            text = wf.read_text(encoding='utf-8')
+            self.assertEqual(1, text.count('--unity-version ' + VERSION))
+            wf.write_text(text.replace('--unity-version ' + VERSION,
+                                       '--unity-version 2099.0.1f1'), encoding='utf-8')
+            self.assertIn('Android receipt editor pin mismatch', inspect_project(target))
 
     def test_rejects_unreachable_pr_test_workflow(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -809,7 +834,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                             archive.writestr(entry, b'fixture')
                         archive.writestr('padding.bin', bytes(1024))
                         archive.writestr('assets/content.bin', b'payload', compress_type=method)
-                    args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123')
+                    args = (apk, receipt, 'a' * 40, '6000.7.1f1', '123')
                     if method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
                         create_apk_receipt(*args)
                         self.assertTrue(receipt.is_file())
@@ -960,7 +985,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 archive.writestr('padding.bin', bytes(1024))
                 offset = archive.getinfo('classes.dex').header_offset
 
-            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            args = (apk, receipt, 'a' * 40, '6000.7.1f1', '123456')
             create_apk_receipt(*args)
             self.assertTrue(receipt.is_file())
             receipt.unlink()
@@ -987,7 +1012,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 local_flags = archive.getinfo('AndroidManifest.xml').header_offset + 6
                 central_flags = archive.start_dir + 8
 
-            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            args = (apk, receipt, 'a' * 40, '6000.7.1f1', '123456')
             create_apk_receipt(*args)
             receipt.unlink()
             original = apk.read_bytes()
@@ -1021,7 +1046,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                     archive.writestr('padding.bin', bytes(1024))
                     offset = archive.getinfo('classes.dex').header_offset
                 original = buffer.getvalue()
-                args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+                args = (apk, receipt, 'a' * 40, '6000.7.1f1', '123456')
 
                 with self.subTest(streamed=streamed, mutation='none'):
                     apk.write_bytes(original)
@@ -1055,7 +1080,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             apk = Path(folder) / 'game.apk'
             receipt = Path(folder) / 'receipt.json'
-            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            args = (apk, receipt, 'a' * 40, '6000.7.1f1', '123456')
             name = 'classes.dex'
             for zip64 in (False, True):
                 buffer = NonSeekableBuffer()
@@ -1120,7 +1145,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 zip64_offset = archive.getinfo('zip64.bin').header_offset
                 zip64_extra = zip64_offset + 30 + len('zip64.bin')
 
-            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123456')
+            args = (apk, receipt, 'a' * 40, '6000.7.1f1', '123456')
             original = apk.read_bytes()
             create_apk_receipt(*args)
             self.assertTrue(receipt.is_file())
@@ -1150,7 +1175,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 archive.writestr('classes.dex', b'fixture' + bytes(1))
                 offset = archive.getinfo('classes.dex').header_offset
 
-            args = (apk, report, 'a' * 40, '6000.6.8f1', '123456')
+            args = (apk, report, 'a' * 40, '6000.7.1f1', '123456')
             create_apk_receipt(*args)
             report.unlink()
             data = bytearray(apk.read_bytes())
@@ -1191,7 +1216,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
             compressor = zlib.compressobj(wbits=-zlib.MAX_WBITS)
             partial = compressor.compress(dex) + compressor.flush(zlib.Z_SYNC_FLUSH)
             complete = partial + compressor.flush(zlib.Z_FINISH)
-            args = (apk, receipt, 'a' * 40, '6000.6.8f1', '123')
+            args = (apk, receipt, 'a' * 40, '6000.7.1f1', '123')
             for stream, valid in ((complete, True), (partial, False), (complete + b'extra', False)):
                 with self.subTest(compressed_size=len(stream)):
                     data = bytearray(original[:data_start] + stream + original[directory:])
@@ -1236,7 +1261,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
             apk.write_bytes(data)
 
             with self.assertRaisesRegex(ValueError, 'APK ZIP entry size mismatch: classes.dex'):
-                create_apk_receipt(apk, receipt, 'a' * 40, '6000.6.8f1', '123')
+                create_apk_receipt(apk, receipt, 'a' * 40, '6000.7.1f1', '123')
             self.assertFalse(receipt.exists())
 
     def test_rejects_non_apk_file(self):
@@ -1294,7 +1319,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
             for run_id in ('', '0', '01', '-1', '123\n', '١', '²'):
                 with self.subTest(run_id=run_id):
                     with self.assertRaisesRegex(ValueError, 'GitHub Actions run ID'):
-                        create_apk_receipt(root / 'missing.apk', report, 'a' * 40, '6000.6.8f1', run_id)
+                        create_apk_receipt(root / 'missing.apk', report, 'a' * 40, '6000.7.1f1', run_id)
                     self.assertFalse(report.exists())
 
     def test_rejects_empty_required_apk_entries_without_writing_receipt(self):
@@ -1315,7 +1340,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                             fake.writestr(entry, b'' if entry == empty_entry else b'fixture')
                         fake.writestr('padding.bin', b'0' * 1024)
                     with self.assertRaisesRegex(ValueError, diagnostic):
-                        create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                        create_apk_receipt(fixture, report, 'a' * 40, '6000.7.1f1', '123456')
                     self.assertFalse(report.exists())
 
     def test_multidex_receipt_requires_nonempty_primary_dex(self):
@@ -1333,7 +1358,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                         apk.writestr('lib/arm64-v8a/libil2cpp.so', b'fixture')
                         apk.writestr('lib/arm64-v8a/libunity.so', b'fixture')
                         apk.writestr('padding.bin', b'0' * 1024)
-                    args = (fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                    args = (fixture, report, 'a' * 40, '6000.7.1f1', '123456')
                     if not primary:
                         report.unlink(missing_ok=True)
                         with self.assertRaisesRegex(ValueError, r'primary DEX.*classes[.]dex'):
@@ -1356,7 +1381,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 fake.writestr('lib/arm64-v8a/libunity.so', b'test-fixture-not-runtime')
                 fake.writestr('padding.bin', b'0' * 1024 * 1024)
             report = root / 'receipt.json'
-            info = create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+            info = create_apk_receipt(fixture, report, 'a' * 40, '6000.7.1f1', '123456')
             self.assertEqual(64, len(info['apk_sha256']))
             self.assertEqual('a' * 40, info['source_commit_sha'])
             self.assertEqual('123456', info['github_actions_run_id'])
@@ -1385,7 +1410,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
 
             with patch.object(zipfile.ZipFile, '__exit__', replace_after_validation):
                 with self.assertRaisesRegex(ValueError, 'APK changed during inspection'):
-                    create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                    create_apk_receipt(fixture, report, 'a' * 40, '6000.7.1f1', '123456')
             self.assertFalse(report.exists())
 
     def test_large_apk_receipt_does_not_buffer_the_entire_artifact(self):
@@ -1402,7 +1427,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
             expected_digest = hashlib.sha256(fixture.read_bytes()).hexdigest()
             tracemalloc.start()
             try:
-                info = create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                info = create_apk_receipt(fixture, report, 'a' * 40, '6000.7.1f1', '123456')
                 _, peak = tracemalloc.get_traced_memory()
             finally:
                 tracemalloc.stop()
@@ -1429,7 +1454,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 with self.subTest(target=target.name):
                     fixture.write_bytes(original)
                     try:
-                        create_apk_receipt(fixture, target, 'a' * 40, '6000.6.8f1', '123456')
+                        create_apk_receipt(fixture, target, 'a' * 40, '6000.7.1f1', '123456')
                     except ValueError as error:
                         self.assertIn('receipt path points to the input APK', str(error))
                     else:
@@ -1455,7 +1480,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 return result
 
             with patch('scripts.ci.unity_contract.inspect_apk', side_effect=inspect_then_link):
-                receipt = create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                receipt = create_apk_receipt(fixture, report, 'a' * 40, '6000.7.1f1', '123456')
 
             self.assertTrue(fixture.read_bytes() == original, 'receipt overwrote the APK')
             self.assertFalse(report.is_symlink())
@@ -1477,7 +1502,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
             fixture.write_bytes(fixture.read_bytes().replace(b'classes.dex-hidden', b'classes.dex\x00hidden'))
 
             with self.assertRaisesRegex(ValueError, 'APK ZIP entry name contains a NUL byte'):
-                create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                create_apk_receipt(fixture, report, 'a' * 40, '6000.7.1f1', '123456')
             self.assertFalse(report.exists())
 
     def test_rejects_apk_with_conflicting_zip_compression_methods(self):
@@ -1493,7 +1518,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 apk.writestr('padding.bin', b'0' * 1024, compress_type=zipfile.ZIP_STORED)
                 offset = apk.getinfo('classes.dex').header_offset
 
-            args = (fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+            args = (fixture, report, 'a' * 40, '6000.7.1f1', '123456')
             create_apk_receipt(*args)
             report.unlink()
             # The central directory and deflated payload remain unchanged.
@@ -1519,7 +1544,7 @@ class ApkReceiptUnitTests(unittest.TestCase):
                 fake.writestr('lib/arm64-v8a/libunity.so', b'fixture')
                 fake.writestr('padding.bin', b'0' * 1024)
             with self.assertRaisesRegex(ValueError, 'duplicate ZIP entry: AndroidManifest.xml'):
-                create_apk_receipt(fixture, report, 'a' * 40, '6000.6.8f1', '123456')
+                create_apk_receipt(fixture, report, 'a' * 40, '6000.7.1f1', '123456')
             self.assertFalse(report.exists())
 
 

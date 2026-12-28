@@ -62,6 +62,7 @@ internal static class NpcForgeIntegrationTests
         VillageHeadingAfterReload(check);
         PilgrimAfterVillageMotion(check);
         VillageHealingAndPilgrimRelicCheckpoint(check);
+        PilgrimFieldPauldronCheckpoint(check);
     }
 
     // Explicit deterministic contact fixtures; heal, travel, equip and saves use actual Core entry points.
@@ -128,6 +129,40 @@ internal static class NpcForgeIntegrationTests
         walk.SetMoveInput(0,0);
         check(walk.TryCancelPilgrimWalk() && !walk.Progression.PilgrimWalk.HasValue,"pilgrim-armoured-can-cancel");
         check(walk.TrySetRegionalRelicEquipped(RegionalRelic.N_Kuerass,false)&&CharacterProgression.TryLoad(walk.SaveHealthCheckpoint(),out _),"pilgrim-relic-removal-works-after-cancel");
+    }
+
+    private static void PilgrimFieldPauldronCheckpoint(Action<bool,string> check)
+    {
+        // Obtain the actual field pauldron with the same knight encounter/loot API as the equipment regression.
+        var p = CharacterProgression.CreateEntryProfile();
+        p.Equipment.Enable(p);
+        var crypt = new ArenaSimulation(77,p,1,LootCatalog.Version1);
+        var enemy = crypt.Monsters.Find(m=>m.Id==2);
+        HunterEncounterTests.Move(crypt,enemy.Xmm,enemy.Zmm);
+        for(int i=0;i<300&&!enemy.IsDead;i++)
+        {
+            crypt.ActivateSkill(0); crypt.ActivateSkill(3); crypt.ActivateSkill(1); crypt.Step();
+        }
+        check(enemy.IsDead,"pilgrim-pauldron-real-knight-defeated");
+        HunterEncounterTests.Move(crypt,enemy.Xmm,enemy.Zmm);
+        for(int i=0;i<10&&!p.Equipment.FieldPauldronOwned;i++)crypt.TryCollectLoot();
+        check(p.Equipment.FieldPauldronOwned&&p.EnterVillage(),"pilgrim-pauldron-legitimate-owned-receipt");
+        p.Social.EnableForge();p.UseCombatV2();
+        foreach(var id in NachtvesperSet.Pieces)
+        { p.Equipment.ClaimRegionalRelic(p,id);p.Equipment.SetRegionalRelicEquipped(id,true); }
+        var walk=new ArenaSimulation(77,p,p.UnlockedCryptDepth,LootCatalog.Version4);
+        walk.CompleteArrivalScene();
+        walk.SetMoveInput(0,-10000);
+        for(int i=0;i<10&&!walk.AtVillageCourtGate;i++)walk.Step();
+        walk.SetMoveInput(0,0);walk.Step();
+        check(walk.AtVillageCourtGate&&walk.TryBeginPilgrimWalk(),"pilgrim-pauldron-walk-start");
+        string before=walk.SaveHealthCheckpoint();
+        check(CharacterProgression.TryLoad(before,out _),"pilgrim-pauldron-before-canonical");
+        check(!walk.TrySetFieldPauldronEquipped(true),"pilgrim-pauldron-block-equip");
+        check(walk.SaveHealthCheckpoint()==before&&CharacterProgression.TryLoad(before,out _),"pilgrim-pauldron-preserve-checkpoint");
+        if(walk.Progression.PilgrimWalk.HasValue && walk.Progression.PilgrimWalk.Value.DistanceMm==0)
+            check(walk.TryCancelPilgrimWalk(),"pilgrim-pauldron-cancel");
+        check(walk.TrySetFieldPauldronEquipped(true)&&CharacterProgression.TryLoad(walk.SaveHealthCheckpoint(),out _),"pilgrim-pauldron-allowed-after-cancel");
     }
 
     // #878. A client without a pilgrim reader keeps the opaque path while

@@ -51,7 +51,7 @@ def load_catalog(path):
         raise ValueError('INVALID_CATALOG_JSON') from exc
     if not isinstance(data, dict) or set(data) != {'schema', 'unity', 'departments'}:
         raise ValueError('INVALID_CATALOG')
-    if data['schema'] != SCHEMA or data['unity'] != '6000.6.8f1':
+    if data['schema'] != SCHEMA or data['unity'] != '6000.7.1f1':
         raise ValueError('INVALID_CATALOG_VERSION')
     departments = data['departments']
     if not isinstance(departments, list) or not 1 <= len(departments) <= MAX_DEPARTMENTS:

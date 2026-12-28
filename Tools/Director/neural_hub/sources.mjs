@@ -58,11 +58,11 @@ export function loadSourceRegistry(raw,catalog){
   try{obj=JSON.parse(raw);}catch{throw Error('INVALID_SOURCE_REGISTRY_JSON');}
   if(!sameKeys(obj,['schema','unityVersion','purpose','sources'])||
      obj.schema!=='ashen.director.upstream-source-registry.v1'||
-     obj.unityVersion!=='6000.6.8f1'||
+     obj.unityVersion!=='6000.7.1f1'||
      typeof obj.purpose!=='string'||
      !Array.isArray(obj.sources)||obj.sources.length!==13)throw Error('INVALID_SOURCE_COUNT');
   if(!isObject(catalog)||catalog.schema!=='ashen.director.neural-catalog.v1'||
-     catalog.unity!=='6000.6.8f1'||
+     catalog.unity!=='6000.7.1f1'||
      !Array.isArray(catalog.departments)||catalog.departments.length!==EXPECTED_DEPARTMENTS)
     throw Error('INVALID_DEPARTMENT_CATALOG');
   const allowedDepartments=new Set(catalog.departments.map(x=>x.id));
@@ -146,7 +146,7 @@ export function discoverSources(registry,department,{limit=8}={}){
     }));
   return {
     schema:'ashen.director.source-discovery.v1',
-    unityVersion:'6000.6.8f1',
+    unityVersion:'6000.7.1f1',
     registrySha256:registry.registrySha256,
     department,
     candidates,

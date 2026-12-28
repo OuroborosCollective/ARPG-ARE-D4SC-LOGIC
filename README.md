@@ -48,7 +48,7 @@ dotnet run --project Tests/CoreVerification/CoreVerification.csproj --configurat
 
 ## Open in Unity
 
-1. Open the repository root in **Unity 6000.6.8f1**.
+1. Open the repository root in **Unity 6000.7.1f1**.
 2. Use **ARE ARPG > 1. Prepare Demo Scene** to create the demo scene.
 3. Press **Play**. Move with **WASD / arrow keys**, use skills **1–4**, pick up loot with **E**, and restart with **R**.
 

@@ -10,6 +10,7 @@ namespace AreArpg.UnityClient
         // area, including both sides of each adjoining path. Neither actors
         // nor the camera use the chart derivative as a ground velocity.
         private Transform _exteriorOrigin;
+        private bool _nativeCombatEffectFrame;
         private WorldHorizon _exteriorHorizon;
         private bool _refreshExteriorSite;
 
@@ -41,6 +42,14 @@ namespace AreArpg.UnityClient
             Quaternion bearing = Quaternion.Euler(0, ExteriorBearing(pose.Location), 0);
             return bearing * native + ExteriorTranslation(pose, bearing);
         }
+
+        private Vector3 CombatFxPoint(Vector3 native) =>
+            _nativeCombatEffectFrame && _resourceLand == null ? DisplayExteriorImpactPoint(_game, native) : native;
+
+        private Vector3 CombatFxDirection(Vector3 native) =>
+            _nativeCombatEffectFrame && _resourceLand == null
+                ? DisplayExteriorImpactPoint(_game, native) - DisplayExteriorImpactPoint(_game, Vector3.zero)
+                : native;
 
         private bool ExteriorJoin(ArenaSimulation next, out float turn, out Vector3 shift)
         {
