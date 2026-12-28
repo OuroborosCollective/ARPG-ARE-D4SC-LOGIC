@@ -339,7 +339,8 @@ namespace AreArpg.Core
         public bool TrySetRegionalRelicEquipped(RegionalRelic id, bool equipped)
         {
             var equipment = Progression.Equipment;
-            if (GameOver || !equipment.OwnsRegionalRelic(id)) return false;
+            // The parked pilgrim origin binds health and equipment until arrival or cancellation.
+            if (GameOver || Progression.PilgrimWalk.HasValue || !equipment.OwnsRegionalRelic(id)) return false;
             var slot = RegionalRelics.Slot(id);
             var weapon = equipment.Weapon;
             var shield = equipment.Shield;

@@ -108,6 +108,78 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(0, beforeLoad + afterLoad, "A world-aligned pilgrim was compared with the parked local actor.");
         }
 
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878PilgrimAnimationRetainsMotionBetweenCoreTicks()
+        {
+            VillageOnly();
+            yield return StickUntil(Vector2.down, () => Game.Progression.PilgrimWalk?.DistanceMm >= 1000,
+                "Hold south along the pilgrim path", 40);
+            var hero = Read<Transform>("_hero");
+            var animators = hero.GetComponentsInChildren<Animator>(true)
+                .Where(a => a.parameters.Any(p => p.name == "MoveMagnitude" &&
+                    p.type == AnimatorControllerParameterType.Float)).ToArray();
+            Assert.IsNotEmpty(animators, "Actual hero must have a movement animator");
+            float oldCapture = Time.captureDeltaTime;
+            int noTickFrames = 0;
+            try
+            {
+                Time.captureDeltaTime = 1f / 60f;
+                long prior = Game.Progression.PilgrimWalk.Value.DistanceMm;
+                for (int i = 0; i < 12; i++)
+                {
+                    Assert.IsTrue(phone.StickDown);
+                    phone.Commit();
+                    yield return null;
+                    Assert.IsTrue(Game.Progression.PilgrimWalk.HasValue);
+                    long now = Game.Progression.PilgrimWalk.Value.DistanceMm;
+                    if (now == prior) noTickFrames++;
+                    foreach (var animator in animators)
+                        Assert.Greater(animator.GetFloat("MoveMagnitude"), .9f, "Held walk must animate every frame");
+                    prior = now;
+                }
+                Assert.Greater(noTickFrames, 0, "Test must render without a fresh Core step");
+                phone.LiftAll();
+                for (int i = 0; i < 12; i++) { phone.Commit(); yield return null; }
+                foreach (var animator in animators)
+                    Assert.Less(animator.GetFloat("MoveMagnitude"), .1f, "Idle returns after releasing the stick");
+            }
+            finally { phone.LiftAll(); Time.captureDeltaTime = oldCapture; }
+        }
+
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878ExteriorContactMotesDeferToDisplayedChart()
+        {
+            VillageOnly();
+            yield return StickUntil(Vector2.down, () => Game.InCourt, "Walk into the bell court", 100);
+            phone.LiftAll(); phone.Commit(); yield return null;
+            var pose = OpenWorldPilotProjection.Capture(Game);
+            Assert.IsTrue(pose.HasWorldPose && Game.InCourt);
+            var expected = new Vector2(pose.WorldXmm, pose.WorldZmm) * .001f;
+            var native = new Vector2(Game.PlayerXmm, Game.PlayerZmm) * .001f;
+            Assert.Greater(Vector2.Distance(expected, native), 1f, "Exercise a non-identity exterior chart.");
+            var audio = runtime.GetComponentInChildren<AshenAtmosphere>();
+            Assert.IsNotNull(audio);
+            var sparks = audio.transform.Find("Confirmed hit motes").GetComponent<ParticleSystem>();
+            sparks.Clear();
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic;
+            var begin=typeof(AshenAtmosphere).GetMethod("BeginExteriorHitFrame", flags);
+            var flush=typeof(AshenAtmosphere).GetMethod("FlushExteriorHitFrame", flags);
+            Assert.IsNotNull(begin); Assert.IsNotNull(flush);
+            // Explicit confirmed-contact presentation fixture, not a claim about a new combat encounter.
+            begin.Invoke(audio, new object[]{true});
+            try
+            {
+                audio.Impact(new SkillResult{Activated=true,Hits=1}, Game);
+                Assert.AreEqual(0, sparks.particleCount, "Do not emit early in native coordinates.");
+                flush.Invoke(audio, null);
+                Assert.Greater(sparks.particleCount,0);
+                Assert.Less(Vector2.Distance(expected,new Vector2(sparks.transform.position.x,
+                    sparks.transform.position.z)),.01f);
+            }
+            finally { flush.Invoke(audio,null); }
+        }
+
         // Follow the submitted camera frame throughout both crossings. A replacement
         // floor at identical coordinates still loses the original renderer and fails.
         [UnityTest, Timeout(600000), Category("PlayerRun"), Category("PrivateArt")]

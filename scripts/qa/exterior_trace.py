@@ -73,7 +73,10 @@ def read_trace(stream, out):
             row["scene"] = values[0]
             row.update(zip(COLUMNS[11:], values[1:]))
         writer.writerow(row)
-        paused = kind == 10
+        if kind == 10:
+            paused = True
+        elif kind == 11:
+            paused = False
         if kind in (7, 8, 9):
             if stream.read(1):
                 raise ValueError("bytes after final record")

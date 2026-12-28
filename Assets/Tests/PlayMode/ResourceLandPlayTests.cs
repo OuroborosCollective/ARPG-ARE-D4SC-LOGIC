@@ -298,7 +298,13 @@ namespace AreArpg.PlayMode.Tests
         [UnityTest, Timeout(600000)]
         public IEnumerator AResumedExpeditionThatCannotEnterLeavesTheVillagePlayable() => ReopenWithSavedExpedition(true);
 
-        private IEnumerator ReopenWithSavedExpedition(bool faultOnResume)
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AResumedExpeditionThatCannotLoadResidentLandmarksLeavesTheVillagePlayable() =>
+            ReopenWithSavedExpedition(true, true);
+#endif
+
+        private IEnumerator ReopenWithSavedExpedition(bool faultOnResume, bool beforeResidentLoad = false)
         {
             var previous = SceneManager.GetActiveScene();
             var roots = previous.GetRootGameObjects().Where(root =>
@@ -354,7 +360,7 @@ namespace AreArpg.PlayMode.Tests
                 SceneManager.SetActiveScene(village);
 
                 // The app opens again on the same save.
-                var probe = typeof(ArenaRuntime).GetField("_resourceEntryFaultForTests", BindingFlags.Static | BindingFlags.NonPublic);
+                var probe = typeof(ArenaRuntime).GetField(beforeResidentLoad ? "_resourceBeforeOutdoorLoadFaultForTests" : "_resourceEntryFaultForTests", BindingFlags.Static | BindingFlags.NonPublic);
                 if (faultOnResume)
                 {
                     probe.SetValue(null, (System.Action)(() => throw new System.InvalidOperationException("QA fault while resuming Wildwood")));
@@ -392,6 +398,7 @@ namespace AreArpg.PlayMode.Tests
             finally
             {
                 typeof(ArenaRuntime).GetField("_resourceEntryFaultForTests", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, null);
+                typeof(ArenaRuntime).GetField("_resourceBeforeOutdoorLoadFaultForTests", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, null);
                 _restoreVillageFixture = () =>
                 {
                     if (previous.IsValid() && previous.isLoaded) SceneManager.SetActiveScene(previous);
