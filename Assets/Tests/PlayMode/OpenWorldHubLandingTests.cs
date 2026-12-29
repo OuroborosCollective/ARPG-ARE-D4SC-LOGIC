@@ -124,6 +124,25 @@ namespace AreArpg.PlayMode.Tests
             var destination = spoke == Spoke.North ? OpenWorldPilotProjection.Space.AschenzollStation :
                 OpenWorldPilotProjection.Space.RotwellenHarbour;
             Camera firstCamera = null;
+            Camera reopened = null;
+            RenderTexture screen = null, previous = null;
+            Rect viewport = default;
+            float aspect = 0f;
+            void BindView(Camera live)
+            {
+                Assert.IsTrue(live != null && live.isActiveAndEnabled, "No gameplay camera after cold reopen");
+                reopened = live;
+                // A graphical batch player has no Game view. Route the actual
+                // newly opened camera before its first normal render submission.
+                if (!Application.isBatchMode) return;
+                previous = live.targetTexture;
+                viewport = live.rect;
+                aspect = live.aspect;
+                screen = RenderTexture.GetTemporary(1280, 800, 24);
+                live.targetTexture = screen;
+                live.rect = new Rect(0, 0, 1, 1);
+                live.aspect = 1280f / 800f;
+            }
             Transform firstHero = null;
             UnityEngine.SceneManagement.Scene firstScene = default;
             int events = 0, changed = 0, gaps = 0, frames = 0, arrivals = 0, last = -1;
@@ -149,6 +168,9 @@ namespace AreArpg.PlayMode.Tests
                     firstScene = camera.gameObject.scene;
                     observing = true;
                 }
+                if (camera != reopened || !camera.isActiveAndEnabled || camera.cullingMask == 0 ||
+                    (Application.isBatchMode && (screen == null || camera.targetTexture != screen ||
+                        camera.pixelWidth != 1280 || camera.pixelHeight != 800))) changed++;
                 if (!pose.HasWorldPose || hero == null || hero != firstHero || camera != firstCamera ||
                     camera.gameObject.scene != firstScene || hero.gameObject.scene != village ||
                     UnityEngine.SceneManagement.SceneManager.GetActiveScene() != village) changed++;
@@ -180,7 +202,7 @@ namespace AreArpg.PlayMode.Tests
                 UnityEngine.SceneManagement.SceneManager.activeSceneChanged += Active;
                 UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
                 Camera.onPostRender += Observe;
-                yield return HoldAcrossLanding878(spoke, true);
+                yield return HoldAcrossLanding878(spoke, true, BindView);
                 TestContext.WriteLine($"ORIGIN878 {spoke} frames={frames} landed={arrivals} events={events} " +
                     $"changed={changed} gaps={gaps} peakMm={peak:F3} offsetMm={error:F3} " +
                     $"firstMm={initialError:F3} firstFrame={firstFrame} worstFrame={worstFrame}");
@@ -214,10 +236,20 @@ namespace AreArpg.PlayMode.Tests
                 UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= Active;
                 UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= Unloaded;
                 UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Loaded;
+                if (screen != null)
+                {
+                    if (reopened != null)
+                    {
+                        reopened.targetTexture = previous;
+                        reopened.rect = viewport;
+                        reopened.aspect = aspect;
+                    }
+                    RenderTexture.ReleaseTemporary(screen);
+                }
             }
         }
 
-        IEnumerator HoldAcrossLanding878(Spoke spoke, bool measureStride = false)
+        IEnumerator HoldAcrossLanding878(Spoke spoke, bool measureStride = false, Action<Camera> onOpen = null)
         {
             Assert.AreEqual(100, ArenaSimulation.TickMs);
             Assert.AreEqual(.1f, Time.captureDeltaTime, .0001f);
@@ -240,7 +272,7 @@ namespace AreArpg.PlayMode.Tests
             string near = ApproachLanding878(source, spoke, measureStride ? 24 : 6);
             PlayerPrefs.SetString(Key, near);
             PlayerPrefs.Save();
-            yield return Reopen();
+            yield return ReopenWithView(onOpen);
             yield return Until(() => !Busy && Land != null, "Reopen the original connector", 180);
             Assert.AreEqual(source.Progression.PilotNorthTransit, Game.Progression.PilotNorthTransit);
             Assert.IsTrue(ResidentForest);
