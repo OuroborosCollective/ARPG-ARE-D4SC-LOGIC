@@ -130,6 +130,10 @@ namespace AreArpg.PlayMode.Tests
                 var hp=Game.PlayerHealth;
                 var source=Game.Progression.StableHash;
                 UnityEngine.Object.DestroyImmediate(_runtime.gameObject);
+                Assert.IsTrue(owned.Where(t=>t!=null).All(t=>!t.gameObject.activeInHierarchy),
+                    "Registered scenery must be hidden as soon as the runtime is destroyed");
+                Assert.IsTrue(independent!=null && independent.activeInHierarchy && renderer.enabled,
+                    "Destroying the runtime must not hide independent same-name scenery");
                 yield return null;
                 yield return null;
                 Assert.AreEqual(_scene,UnityEngine.SceneManagement.SceneManager.GetActiveScene());
