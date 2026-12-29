@@ -21,6 +21,20 @@ namespace AreArpg.UnityClient
         private const string FjordHuntressLine = "Ich habe Spuren vom Nordtor bis zur Torbrücke verfolgt. Bleib auf dem Klippenweg durch die Kehre. Hinter der Brücke liegt die Vorburg.";
         private readonly List<Light> _fjordLamps = new List<Light>();
 
+        // FjordBaukunst batches the pier under its material, separately
+        // from the village and the castle. Stage only that reviewed mesh.
+        private const string BakedPier = "Hafenweg-Wing10";
+        private static void StageFjordPier(Transform approach)
+        {
+            var route = Resources.Load<GameObject>("ARE/Visuals/FjordCastleRoute");
+            var pier = route != null ? route.transform.Find(FjordExteriorName + "/" + BakedPier) : null;
+            if (pier == null) return;
+            var host = new GameObject(BakedPier).transform;
+            host.SetParent(approach, false);
+            host.SetLocalPositionAndRotation(pier.localPosition, pier.localRotation);
+            if (!PassiveArtVisuals.TryBindPrefab(host, pier.gameObject)) Destroy(host.gameObject);
+        }
+
         private void BuildFjordScenery()
         {
             _fjordLamps.Clear();
@@ -136,6 +150,19 @@ namespace AreArpg.UnityClient
             _fjordGorge = new GameObject("Felsmassiv am Fährsteg").transform; _fjordGorge.SetParent(root, false);
             var rock = new Color(.26f, .3f, .29f) * .8f; // WetStone
             InstallStationLandmarks(true, _fjordGorge);
+            var stagedPier = _fjordGorge.Find(BakedPier);
+            var freshPier = _fjordExterior.Find(BakedPier);
+            if (stagedPier != null && freshPier != null)
+            {
+                // Only one deck may enter the first station render. If a new
+                // bake differs, retain the full station's own version.
+                var staged = stagedPier.GetComponentInChildren<MeshFilter>();
+                bool same = staged != null && staged.sharedMesh != null &&
+                    freshPier.TryGetComponent(out MeshFilter fresh) && fresh.sharedMesh == staged.sharedMesh;
+                var unused = same ? freshPier : stagedPier;
+                unused.gameObject.SetActive(false);
+                Destroy(unused.gameObject);
+            }
             if(_game.FjordBarrierSide.HasValue)
             {
                 // Match the source gorge's side rock masses; no invented gate, quest or physics owner.
