@@ -42,6 +42,7 @@ namespace AreArpg.UnityClient
             _gateVillage = anchor;
             var art = anchor.GetChild(0);
             OpenVillageSouthGate(art.Find("VillagePalisadeRimPass1/SouthWall"));
+            OpenVillageEastGate(art.Find("VillagePalisadeRimPass1/EastWall"));
             var floor = art.Find("Ground");
             if (floor != null) WorldSurfacePresentation.DressVillageSoil(floor.GetComponent<MeshRenderer>());
             FitVillageGround(floor);
@@ -72,6 +73,14 @@ namespace AreArpg.UnityClient
                         _villageSouthShrubs.Add(part.gameObject);
                         continue;
                     default:
+                        // These two props marked the edge of the old village. Both
+                        // stand beyond the last Core lot. Keep them on the same soil
+                        // north of the through road, with their existing visibility.
+                        Vector3 at = part.localPosition;
+                        if (part.name == "tree" && (at - new Vector3(30.86f, .36f, 2.92f)).sqrMagnitude < .0004f)
+                            part.localPosition += Vector3.forward * 6.5f;
+                        else if (part.name == "building" && (at - new Vector3(33.87f, 1.5f, -.68f)).sqrMagnitude < .0004f)
+                            part.localPosition += new Vector3(5f, 0f, 7f);
                         _villageLocalOnly.Add(part.gameObject);
                         break;
                 }
@@ -211,6 +220,36 @@ namespace AreArpg.UnityClient
 
         private static Transform BorderPiece(Transform parent, GameObject prefab, string path) =>
             prefab == null ? null : BorderPiece(parent, prefab.transform.Find(path));
+
+        // The original eleven panels formed a solid rim at x = 28 m. Fold
+        // three outwards once, on the shared runtime copy. The valid bridge
+        // anchors range from -2.6 to +2.6 m, plus the player radius on each side.
+        private static void OpenVillageEastGate(Transform wall)
+        {
+            if (wall == null) return;
+            var south = wall.Find("EastWallPanel_4");
+            var middle = wall.Find("EastWallPanel_5");
+            var north = wall.Find("EastWallPanel_6");
+            if (south == null || middle == null || north == null) return;
+
+            // The imported pivots are offset from the ends of the timbers.
+            // Hinge around the actual ends to keep both flanks joined.
+            const float width = 4.5f;
+            const float opening = 70f;
+            var left = new Vector3(28f, 0f, -1.5f * width);
+            var right = new Vector3(28f, 0f, 1.5f * width);
+            var turn = Quaternion.Euler(0f, opening, 0f);
+            Fold(south, left, left, turn);
+            Fold(north, right, right, Quaternion.Inverse(turn));
+            var step = Vector3.forward * width;
+            Fold(middle, left + step, left + turn * step, Quaternion.Euler(0f, 90f, 0f));
+
+            static void Fold(Transform panel, Vector3 from, Vector3 to, Quaternion rotation)
+            {
+                panel.localPosition = to + rotation * (panel.localPosition - from);
+                panel.localRotation = rotation * panel.localRotation;
+            }
+        }
 
         // Apply the same opening to the live village and its passive southern
         // strip. Swing the centre leaf out along the western side. Preserve
