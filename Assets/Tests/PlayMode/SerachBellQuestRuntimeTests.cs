@@ -69,18 +69,53 @@ namespace AreArpg.PlayMode.Tests
         {
             var art=Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
             if(art==null) return null; // Public CI has no purchased art. The state and effect assertions still execute.
-            // Travel schedules outgoing objects for destruction at the frame boundary. Select the current
-            // chapter's published scenery, not a global search that can return a deferred old tower.
-            var roots=(System.Collections.Generic.List<Transform>)WorldRuntimeField("_chapterScenery");
-            var tower=roots.Where(r=>r!=null).Select(r=>r.Find("Art_EntryCourtWorld/Glockenhof/Glockenturm")).Single(t=>t!=null);
-            var visual=tower.GetComponent<CourtBellVisual>();
-            Assert.IsNotNull(visual,"The private bake must bind to the current placed tower");
-            Assert.AreSame(visual,typeof(AshenAtmosphere).GetField("_courtBellVisual",Flags).GetValue(BellAtmosphere),
-                "The current tower is the same projection receiving the observed bell state");
+            // The joined outdoor world gives the tower one fixed owner across the
+            // court/village/bridge. Never select its retired chapter-local copy.
+            var fixedView=(CourtBellVisual)WorldRuntimeField("_gateBell");
+            var fixedTower=(Transform)WorldRuntimeField("_gateTower");
+            CourtBellVisual visual;
+            bool joined=(bool)typeof(ArenaRuntime).GetProperty("OpenWorldPilotRuntimeEnabled",
+                System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static).GetValue(null) &&
+                (bool)WorldRuntimeField("_entryProfile");
+            if(joined)
+            {
+                Assert.IsNotNull(fixedTower,"Joined exterior must have its actual fixed tower; legacy art is not a fallback");
+                Assert.IsTrue(fixedTower.gameObject.activeInHierarchy);
+                Assert.IsNotNull(fixedView,"The actual fixed tower must bind the private bake");
+                Assert.IsTrue(fixedView.isActiveAndEnabled && fixedView.transform.IsChildOf(fixedTower));
+                Assert.AreEqual(_scene,fixedView.gameObject.scene);
+                visual=fixedView;
+                var visible=VisibleTowerGeometry(art,_scene);
+                Assert.AreEqual(0,visible.Count(f=>f.sharedMesh==art.SourceMesh),"No intact duplicate survives the fixed bell");
+                Assert.AreEqual(1,visible.Count(f=>f.sharedMesh==art.TowerWithoutBell && f.transform.IsChildOf(fixedTower)));
+                Assert.AreEqual(1,visible.Length,"One authored visible tower is allowed in the joined exterior");
+            }
+            else
+            {
+                // The non-pilot court owns the chapter-local art as before.
+                var roots=(System.Collections.Generic.List<Transform>)WorldRuntimeField("_chapterScenery");
+                var tower=roots.Where(r=>r!=null).Select(r=>r.Find("Art_EntryCourtWorld/Glockenhof/Glockenturm")).Single(t=>t!=null);
+                visual=tower.GetComponent<CourtBellVisual>();
+                Assert.IsNotNull(visual,"The private bake must bind to the current placed tower");
+                Assert.IsTrue(visual.isActiveAndEnabled && visual.gameObject.scene==_scene);
+            }
+            var owner=(CourtBellVisual)typeof(AshenAtmosphere).GetField("_courtBellVisual",Flags).GetValue(BellAtmosphere);
+            Assert.IsNotNull(owner);
+            Assert.IsTrue(visual==owner,"The current tower is the same projection receiving the observed bell state");
+            Assert.AreEqual(visual.GetEntityId(),owner.GetEntityId());
             Assert.AreEqual(CourtBellArt.BellTriangles*3,art.Bell.GetIndexCount(0));
             Assert.AreEqual(CourtBellArt.OtherBronzeTriangles*3,art.TowerWithoutBell.GetIndexCount(CourtBellArt.BronzeSlot));
             Assert.AreEqual((long)CourtBellArt.BellTriangles*3,art.Fragments.Sum(m=>(long)m.GetIndexCount(0)));
             return visual;
+        }
+
+        // The fixed tower is not a child of either disposable verge. Count all
+        // actually enabled authored source/stripped renderers in this scene.
+        private static MeshFilter[] VisibleTowerGeometry(CourtBellArt art,Scene scene)
+        {
+            return UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude)
+                .Where(f=>f.gameObject.scene==scene && (f.sharedMesh==art.SourceMesh || f.sharedMesh==art.TowerWithoutBell))
+                .Where(f=>{var r=f.GetComponent<MeshRenderer>();return r!=null && r.enabled && !r.forceRenderingOff;}).ToArray();
         }
 
         [UnityTest, Timeout(600000)]
@@ -181,9 +216,10 @@ namespace AreArpg.PlayMode.Tests
                 Transform CourtFrame()
                 {
 #if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
-                    var frame=(Transform)WorldRuntimeField("_exteriorOrigin");
-                    Assert.IsNotNull(frame);
-                    return frame;
+                    var fixedTower=(Transform)WorldRuntimeField("_gateTower");
+                    Assert.IsNotNull(fixedTower,"Joined exterior must retain the actual fixed tower");
+                    Assert.IsTrue(fixedTower.gameObject.activeInHierarchy && fixedTower.parent!=null);
+                    return fixedTower.parent; // actual CourtBellVisual.BindInCourt frame
 #else
                     return null;
 #endif
@@ -237,17 +273,24 @@ namespace AreArpg.PlayMode.Tests
                 FollowPilgrimPassage(true);
                 Assert.IsTrue(Game.IsVillage && !Game.ArrivalScenePending);
                 Assert.AreEqual(BellState.Broken,Game.Progression.Bell);
-                var scenery=(System.Collections.Generic.List<Transform>)WorldRuntimeField("_chapterScenery");
-                var yard=scenery.Single(t=>t!=null && t.name=="Bell courtyard verge");
-                var filters=yard.GetComponentsInChildren<MeshFilter>();
+                var fixedTower=(Transform)WorldRuntimeField("_gateTower");
+                var fixedView=(CourtBellVisual)WorldRuntimeField("_gateBell");
+                Assert.IsNotNull(fixedTower);Assert.IsNotNull(fixedView);
+                Assert.IsTrue(fixedTower.gameObject.activeInHierarchy && fixedView.isActiveAndEnabled && fixedView.transform.IsChildOf(fixedTower));
+                Assert.IsTrue(reloaded==fixedView,"Walking out must preserve the one actual tower owner");
+                Assert.AreEqual(reloaded.GetEntityId(),fixedView.GetEntityId());
+                var filters=VisibleTowerGeometry(art,_scene);
                 var intact=filters.Count(f=>f.sharedMesh==art.SourceMesh);
-                var bare=filters.Count(f=>f.sharedMesh==art.TowerWithoutBell);
-                var views=yard.GetComponentsInChildren<CourtBellVisual>();
-                TestContext.WriteLine("BELL878 broken village source="+intact+" bare="+bare+" views="+views.Length);
+                var bare=filters.Count(f=>f.sharedMesh==art.TowerWithoutBell && f.transform.IsChildOf(fixedTower));
+                var views=UnityEngine.Object.FindObjectsByType<CourtBellVisual>(FindObjectsInactive.Exclude)
+                    .Where(v=>v.isActiveAndEnabled && v.gameObject.scene==_scene).ToArray();
+                TestContext.WriteLine("BELL878 broken village source="+intact+" bare="+bare+" views="+views.Length+" fixed="+fixedView.GetEntityId());
                 Assert.AreEqual(0,intact,"The unbroken bell reappeared at the village end of the walk");
                 Assert.AreEqual(1,bare,"A single stripped tower must remain in the approach");
+                Assert.AreEqual(1,filters.Length,"No extra authored tower rendered in another scene branch");
                 Assert.AreEqual(1,views.Length);
-                var projected=Shards(views.Single(),yard);
+                Assert.IsTrue(views.Single()==fixedView);
+                var projected=Shards(fixedView,CourtFrame());
                 for(int i=0;i<actual.Length;i++)
                     Assert.Less(Vector3.Distance(projected[i],actual[i]),.01f,"Bronze changed position beside the tower "+i);
                 Assert.IsFalse(BellAtmosphere.RequestedEffects.Contains("court_bell"));
@@ -268,7 +311,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(OpenWorldPilotBridge.TryBeginDeparture(Game), "Canonical bridge departure");
                 Assert.IsTrue(OpenWorldPilotBridge.Advance(Game,10000));
                 Assert.IsTrue(Game.Progression.OpenWorldPilotTransit.HasValue);
-                CallWorldInteraction("SaveCharacter");
+                typeof(ArenaRuntime).GetMethod("SaveCharacter",Flags,null,System.Type.EmptyTypes,null).Invoke(_runtime,null);
                 Assert.IsTrue(SceneManager.SetActiveScene(_previous));
                 yield return SceneManager.UnloadSceneAsync(_scene);
                 yield return SceneManager.LoadSceneAsync("AshenEntry",LoadSceneMode.Additive);
