@@ -409,6 +409,59 @@ namespace AreArpg.UnityClient
             return tilt > 0f ? rotation * Quaternion.AngleAxis(tilt, Vector3.right) : rotation;
         }
 
+        // A close wall can shorten the boom to less than the lag of the follow
+        // point. At that distance no tilt can show both the feet and head.
+        // Try an elevated, clear sight line in the same navigation heading.
+        private void KeepWalkerInView(ref Vector3 eye, ref Quaternion shot)
+        {
+            if (!_entryProfile || _manual || _pitchOffset != 0f || _followHold > 0f ||
+                _exterior == null || _scenicTerrain != null || Framing != HeroFraming.Travel ||
+                _speaking || _cinematic || !_moving) return;
+
+            var body = NativeTarget;
+            float vertical = .92f * Mathf.Tan(.5f * _lens.fieldOfView * Mathf.Deg2Rad);
+            float horizontal = vertical * _lens.aspect;
+            float near = _lens.nearClipPlane;
+            bool Inside(Vector3 p) => p.z > near && Mathf.Abs(p.x) < horizontal * p.z && Mathf.Abs(p.y) < vertical * p.z;
+            bool Fits(Vector3 from, Quaternion orientation)
+            {
+                var inverse = Quaternion.Inverse(orientation);
+                Vector3 centre = inverse * (body - from);
+                Vector3 up = inverse * Vector3.up;
+                return Inside(centre - 1.05f * up) && Inside(centre + HeadHeight * up);
+            }
+            if (Fits(eye, shot)) return;
+
+            // Test the full, untrimmed lens bounds. Keep the same exception
+            // as LensBlocked for a doorway surrounding the focus.
+            var start = body + HeadHeight * Vector3.up;
+            float radius = Mathf.Min(3f, _framingDistance);
+            for (int i = 0; i <= 10; i++)
+            {
+                float angle = Mathf.Min(88f, 14f + i * 8f);
+                var elevation = Quaternion.Euler(angle, _yaw, 0f);
+                var candidate = body + (elevation * Vector3.back) * radius;
+                if (!Fits(candidate, elevation)) continue;
+                var towardEye = candidate - start;
+                var ray = new Ray(start, towardEye);
+                float reach = towardEye.magnitude + .12f;
+                bool blocked = false;
+                foreach (var box in _lensBounds)
+                {
+                    if (box.Contains(_focus)) continue;
+                    if (box.Contains(candidate) || box.IntersectRay(ray, out float hit) && hit <= reach)
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+                if (blocked) continue;
+                eye = candidate;
+                shot = elevation;
+                return;
+            }
+        }
+
         private void PlaceCamera()
         {
             var rotation = Quaternion.Euler(_pitch, _yaw, 0);
@@ -427,6 +480,7 @@ namespace AreArpg.UnityClient
             // when the lens is clear. Preserve manual framing and the eye.
             var shot = blocked || _pullIn > 0f || FrameWalkingSurface
                 ? FrameAfterPullIn(eye, rotation) : rotation;
+            KeepWalkerInView(ref eye, ref shot);
             transform.SetPositionAndRotation(DisplayPoint(eye), DisplayRotation(shot));
             float left = _shakeUntil - Time.unscaledTime;
             if (left > 0f && _shakeSeconds > 0f)
