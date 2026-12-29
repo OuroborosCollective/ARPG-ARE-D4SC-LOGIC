@@ -50,6 +50,31 @@ namespace AreArpg.PlayMode.Tests
             string evidence = Environment.GetEnvironmentVariable("ARE_878_EVIDENCE_DIR");
             string marker = null;
             System.IO.BinaryWriter trace = null;
+            // Check the final camera submission, after the exterior transform. Do
+            // not rely on a recorder being present on a particular test machine.
+            int lastGroundFrame = -1, groundFrames = 0, missingGround = 0, highGround = 0;
+            float worstGround = 0f;
+            var stride = new ExteriorStride878();
+            void ObserveGround(Camera actual)
+            {
+                if (actual != camera || lastGroundFrame == Time.frameCount) return;
+                lastGroundFrame = Time.frameCount;
+                groundFrames++;
+                if (hero != null)
+                    stride.Observe(lastGroundFrame, hero.position.x, hero.position.z,
+                        ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000L);
+                if (hero == null || !Physics.Raycast(hero.position + Vector3.up * .5f, Vector3.down,
+                        out var hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    if (missingGround++ == 0) faults.Add($"Missing ground at frame {lastGroundFrame}");
+                    return;
+                }
+                float error = Mathf.Abs(hero.position.y - 1.05f - hit.point.y);
+                worstGround = Mathf.Max(worstGround, error);
+                if (!(error <= .075f) && highGround++ == 0)
+                    faults.Add($"Foot gap {error} m at frame {lastGroundFrame}, {hit.collider.name}");
+            }
+            void SubmittedGround(UnityEngine.Rendering.ScriptableRenderContext context, Camera actual) => ObserveGround(actual);
             var bell = Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
             Assert.IsNotNull(bell);
             Assert.IsNotNull(bell.TowerWithoutBell);
@@ -94,6 +119,8 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsNotNull(trace, "The real runtime recorder must be open before the first crossing");
                     TestContext.WriteLine("EXTERIOR_TRACE " + ((System.IO.FileStream)trace.BaseStream).Name);
                 }
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += SubmittedGround;
+                Camera.onPostRender += ObserveGround;
                 var start = Tower();
                 yield return Cross878(player, faults, "out-court-village", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
                 yield return player.Settle();
@@ -109,12 +136,20 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(_scene, SceneManager.GetActiveScene());
                 Assert.IsTrue(Game.InCourt);
                 Assert.AreEqual(0, player.Deaths);
+                TestContext.WriteLine($"ROUNDTRIP_GROUND frames={groundFrames} missing={missingGround} above75mm={highGround} maxMetres={worstGround}");
+                Assert.Greater(groundFrames, 0, "No submitted frames on the exterior round trip");
+                TestContext.WriteLine($"ROUNDTRIP_STRIDE {stride}");
+                Assert.AreEqual(groundFrames, stride.Samples, "Missing player on the submitted exterior frame");
+                Assert.Zero(stride.Gaps, "Missing submitted frame on the exterior round trip");
+                if (stride.Overshoots > 0) faults.Add("Exterior movement skipped a step. " + stride);
                 if (marker != null)
                     Assert.AreSame(trace, WorldRuntimeField("_exteriorTrace"), "The recorder must span all four legs");
                 Assert.IsEmpty(faults, string.Join("\n", faults));
             }
             finally
             {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= SubmittedGround;
+                Camera.onPostRender -= ObserveGround;
                 if (trace != null) CallWorldInteraction("CloseExteriorTrace", (byte)7);
                 if (marker != null) System.IO.File.Delete(marker);
                 SceneManager.activeSceneChanged -= ActiveChanged;
@@ -294,6 +329,15 @@ namespace AreArpg.PlayMode.Tests
             var walk = RenderTexture.GetTemporary(320, 200, 24);
             var faults = new List<string>();
             var player = new JourneyPlayer(() => _runtime, newJourney ? 12000 : 9000);
+            string marker = null;
+            System.IO.BinaryWriter trace = null;
+            var sceneEvents = new List<string>();
+            void Loaded(Scene scene, LoadSceneMode mode) =>
+                sceneEvents.Add($"loaded {mode} {(ulong)scene.handle.GetRawData()} {scene.path}");
+            void Unloaded(Scene scene) =>
+                sceneEvents.Add($"unloaded {(ulong)scene.handle.GetRawData()} {scene.path}");
+            void Changed(Scene from, Scene to) =>
+                sceneEvents.Add($"changed {(ulong)from.handle.GetRawData()} {(ulong)to.handle.GetRawData()} {to.path}");
             try
             {
                 if (!newJourney)
@@ -323,6 +367,31 @@ namespace AreArpg.PlayMode.Tests
                 }
                 for (int i = 0; i < 10; i++) yield return player.Frame();
 
+                // After the legitimate instance arrival, observe every outdoor frame.
+                // Keep the existing gameplay coroutines and all seven checkpoints intact.
+                var initial = SceneManager.GetActiveScene();
+                var hero = (Transform)WorldRuntimeField("_hero");
+                Assert.AreEqual(_scene, initial);
+                Assert.IsTrue(Game.InCourt);
+                Assert.IsNotNull(hero);
+                Assert.IsTrue(hero.gameObject.activeInHierarchy);
+                Assert.AreEqual(0f, (float)WorldRuntimeField("_regionFade"), "Interior arrival must have settled");
+                string root878 = Environment.GetEnvironmentVariable("ARE_878_EVIDENCE_DIR");
+                Assert.IsFalse(string.IsNullOrEmpty(root878), "Missing isolated QA evidence folder");
+                string dir878 = System.IO.Path.Combine(root878, newJourney ? "from-crypt" : "from-court");
+                System.IO.Directory.CreateDirectory(dir878);
+                Assert.IsNull(WorldRuntimeField("_exteriorTrace"));
+                var trigger = System.IO.Path.Combine(dir878, "exterior-trace.on");
+                using (System.IO.File.Open(trigger, System.IO.FileMode.CreateNew)) { }
+                marker = trigger;
+                SceneManager.sceneLoaded += Loaded;
+                SceneManager.sceneUnloaded += Unloaded;
+                SceneManager.activeSceneChanged += Changed;
+                CallWorldInteraction("OpenExteriorTrace", dir878);
+                trace = (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
+                Assert.IsNotNull(trace);
+                TestContext.WriteLine($"ROUTE878 BEGIN fresh={newJourney} handle={(ulong)initial.handle.GetRawData()} " +
+                    $"path='{initial.path}' name='{initial.name}' frame={Time.frameCount} tick={Game.CurrentTick}");
                 yield return Cross878(player, faults, "01-court-village", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
                 Assert.IsTrue(Game.IsVillage);
                 yield return player.Settle();
@@ -353,6 +422,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.IsVillage && Game.Progression.Road.FavorClaimed);
                 Assert.AreEqual(3, Game.Progression.HungerStage);
                 if (newJourney) yield return ContinueToWildwood878(player, faults);
+                Assert.AreSame(trace, WorldRuntimeField("_exteriorTrace"));
+                Assert.AreSame(hero, WorldRuntimeField("_hero"));
+                Assert.AreSame(camera, WorldRuntimeField("_camera"));
+                Assert.AreEqual(initial, SceneManager.GetActiveScene());
+                Assert.AreEqual(initial.path, SceneManager.GetActiveScene().path);
+                Assert.IsEmpty(sceneEvents, string.Join("\n", sceneEvents));
+                Assert.IsFalse((bool)WorldRuntimeField("_storageFault"));
+                TestContext.WriteLine($"ROUTE878 END handle={(ulong)initial.handle.GetRawData()} events={sceneEvents.Count} frame={Time.frameCount} tick={Game.CurrentTick}");
                 var watcher = (NeuroWaechter)WorldRuntimeField("_neuro");
                 Assert.IsNotNull(watcher);
                 foreach (var e in watcher.Events)
@@ -362,6 +439,12 @@ namespace AreArpg.PlayMode.Tests
             }
             finally
             {
+                SceneManager.sceneLoaded -= Loaded;
+                SceneManager.sceneUnloaded -= Unloaded;
+                SceneManager.activeSceneChanged -= Changed;
+                if (trace != null) CallWorldInteraction("CloseExteriorTrace", (byte)7);
+                if (marker != null) System.IO.File.Delete(marker);
+                foreach (string observed in sceneEvents) TestContext.WriteLine("ROUTE878 EVENT " + observed);
                 if (camera != null) camera.targetTexture = previous;
                 RenderTexture.ReleaseTemporary(walk);
                 PlayerDevice.Scripted = device;
@@ -909,6 +992,127 @@ namespace AreArpg.PlayMode.Tests
                 PlayerDevice.Scripted = prior;
                 ArenaRuntime.HudScreenOverride = size;
             }
+        }
+
+        // Samples from the first failed graphics run of the through journey.
+        // Query the actual art at both sides without moving any gameplay object.
+        [UnityTest, Timeout(300000), Category("PrivateArt")]
+        public IEnumerator Issue878CourtWalkingFacesAreReadyBeforeTheGate()
+        {
+            _runtime.enabled = false;
+            yield return ArriveAtCourt();
+            Assert.IsTrue(Game.InCourt);
+            _runtime.enabled = true;
+            yield return null;
+            yield return null;
+            CheckRouteFaces878(true);
+        }
+
+        [UnityTest, Timeout(300000), Category("PrivateArt")]
+        public IEnumerator Issue878VillageWalkingFacesAreReadyOnTheEastRoad()
+        {
+            _runtime.enabled = false;
+            ArrangeCryptKill();
+            CollectCryptLoot();
+            MoveStory(0, 24000);
+            TravelStoryWithArrivalScene();
+            Assert.IsTrue(Game.IsVillage);
+            _runtime.enabled = true;
+            yield return null;
+            yield return null;
+            CheckRouteFaces878(false);
+        }
+
+        void CheckRouteFaces878(bool court)
+        {
+            // Historical Y only identifies the failing ray. Compare the actual
+            // current projection too, since the old Y includes the error itself.
+            var project = typeof(ArenaRuntime).GetMethod("HeroFloor",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(project);
+            var points = new (int frame, float x, float y, float z)[]
+            {
+                (177, -12.328f, 0.1832f, -48.736f),
+                (178, -11.723f, 0.203f, -48.867f),
+                (179, -11.125f, 0.203f, -49.028f),
+                (181, -9.919f, 0.203f, -49.308f),
+                (183, -8.713f, 0.203f, -49.588f),
+                (184, -8.11f, 0.201f, -49.727f),
+                (190, -8.09f, 0.198f, -49.671f),
+                (191, -7.481f, 0.203f, -49.782f),
+                (192, -6.862f, 0.0807f, -49.792f),
+                (243, 0f, 0.178f, -26.4f),
+                (244, 0f, 0.178f, -25.78f),
+                (246, 0f, 0.178f, -24.54f),
+                (248, 0f, 0.178f, -23.3f),
+                (321, 0f, 0.1782f, -23f),
+                (331, 0.825f, 0.1782f, -21.336f),
+                (341, 2.538f, 0.1577f, -15.392f),
+                (351, 3.126f, 0.1577f, -12.984f),
+                (371, 4.148f, 0f, -12.142f),
+                (381, 7.748f, 0f, -7.108f),
+                (391, 10.143f, 0f, -1.397f),
+                (401, 10.6f, 0f, -0.246f),
+                (411, 10.911f, 0f, 0.876f),
+                (421, 15.192f, 0f, 1.492f),
+                (425, 17.672f, 0f, 1.492f),
+                (1020, 18.292f, 0f, 1.492f),
+                (1032, 18.37f, 0f, -0.984f),
+                (1040, 18.475f, 0f, -5.936f),
+                (1052, 12.829f, 0f, -10.305f),
+                (1062, 10.625f, 0f, -11.436f),
+                (1071, 8.843f, 0f, -11.768f),
+                (1080, 4.965f, 0f, -15.644f),
+                (1091, 1.332f, 0.1782f, -21.372f),
+                (1101, 0f, 0.178f, -25.442f),
+                (1102, 0f, 0.178f, -26.062f),
+                (1103, 0f, 0.178f, -26.4f)
+            };
+            var camera = (Camera)WorldRuntimeField("_camera");
+            var floors = new List<MeshRenderer>();
+            foreach (var root in _scene.GetRootGameObjects())
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
+                if (r.enabled && !r.forceRenderingOff && r.sharedMaterial != null &&
+                    (camera.cullingMask & (1 << r.gameObject.layer)) != 0) floors.Add(r);
+            int bad = 0, count = 0, historicalGaps = 0;
+            foreach (var p in points)
+            {
+                if ((p.frame < 200) != court) continue;
+                count++;
+                var point = new Vector3(p.x, p.y, p.z);
+                bool hit = Physics.Raycast(point + Vector3.up * 1.55f, Vector3.down,
+                    out var ground, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                string collision = hit ? ground.collider.name : "missing";
+                float surface = hit ? ground.point.y : float.NaN;
+                float top = float.NegativeInfinity;
+                string summary = "";
+                foreach (var renderer in floors)
+                {
+                    var b = renderer.bounds;
+                    if (p.x < b.min.x - .0001f || p.x > b.max.x + .0001f ||
+                        p.z < b.min.z - .0001f || p.z > b.max.z + .0001f ||
+                        b.max.y < p.y - .65f || b.min.y > p.y + .5f ||
+                        !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null) continue;
+                    float height = CourtLandingSurface878(filter, point);
+                    if (float.IsNegativeInfinity(height)) continue;
+                    top = Mathf.Max(top, height);
+                    var parent = renderer.transform.parent;
+                    summary += $" {parent?.name}/{renderer.name}@{height:F4}";
+                }
+                float x = court ? OpenWorldPilotPilgrimWalk.CourtOriginZmm * .001f - p.z : p.x;
+                float z = court ? p.x - OpenWorldPilotPilgrimWalk.CourtOriginXmm * .001f : p.z;
+                float foot = (float)project.Invoke(_runtime, new object[] { x, z });
+                if (court) foot += OpenWorldPilotProjection.CourtOffsetYmm * .001f;
+                TestContext.WriteLine($"FLOOR878 {p.frame} y={p.y:F4} foot={foot:F4} hit={collision}@{surface:F4} top={top:F4}{summary}");
+                if (!hit || float.IsNegativeInfinity(top) || Mathf.Abs(surface - top) > .075f ||
+                    Mathf.Abs(surface - p.y) > .075f) historicalGaps++;
+                if (!hit || !(Mathf.Abs(surface - top) <= .075f) ||
+                    !(Mathf.Abs(foot - surface) <= .075f) || !(Mathf.Abs(foot - top) <= .075f)) bad++;
+            }
+            TestContext.WriteLine($"SAMPLES878 court={court} originalGaps={historicalGaps} currentGaps={bad}");
+            Assert.AreEqual(court ? 9 : 26, count);
+            Assert.Greater(count, 0);
+            Assert.Zero(bad, "Missing contact, wrong height or no drawn ground along the captured route");
         }
 
         static float CourtLandingSurface878(MeshFilter filter, Vector3 point)
