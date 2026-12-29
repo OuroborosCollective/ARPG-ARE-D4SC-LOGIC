@@ -82,6 +82,27 @@ namespace AreArpg.PlayMode.Tests
                 foreach (float height in new[] { -1.05f, 1.05f })
                     Assert.That(lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height).y,
                         Is.InRange(.059f, .941f));
+
+                // The station is translated and faces across the world axes.
+                // Occluders still use local coordinates, the hero and lens do not.
+                origin.transform.SetPositionAndRotation(new Vector3(456f, 12f, 530f), Quaternion.Euler(0f, 90f, 0f));
+                _hero.transform.position = origin.transform.position;
+                wall.center = new Vector3(0, 1, -2f);
+                _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+                var localEye = origin.transform.InverseTransformPoint(lens.transform.position);
+                Assert.That(localEye.z, Is.InRange(wall.max.z, -1.5f));
+                CheckTorso();
+                foreach (float height in new[] { 0f, ArenaCameraRig.HeadHeight })
+                {
+                    var point = lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height);
+                    Assert.AreEqual(.5f, point.x, .001f);
+                }
+                // Here the crown fits but the feet do not. Losing the upper
+                // limit would send the crown above the viewport.
+                var top = lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * 1.05f);
+                Assert.Greater(top.z, lens.nearClipPlane);
+                Assert.AreEqual(.94f, top.y, .001f);
             }
             finally { Object.DestroyImmediate(origin); }
         }
