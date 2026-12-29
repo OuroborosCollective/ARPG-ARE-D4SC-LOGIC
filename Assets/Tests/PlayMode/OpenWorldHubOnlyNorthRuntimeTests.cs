@@ -50,7 +50,14 @@ namespace AreArpg.PlayMode.Tests
         void Pose(OpenWorldPilotProjection.Space expected,bool localStation=false)
         {
             var p=OpenWorldPilotProjection.Capture(Game(runtime));Assert.AreEqual(expected,p.Location);Assert.IsTrue(p.HasWorldPose);
-            var q=Hero(runtime).position+(localStation?OpenWorldPilotNorthSurface.StationOrigin:Vector3.zero);
+            var actor=Hero(runtime);
+            var q=actor.position;
+            if(localStation)
+            {
+                var native=actor.localPosition;
+                var world=native+OpenWorldPilotNorthSurface.StationOrigin;
+                Assert.LessOrEqual(Vector3.Distance(q,world),.00025f,"Original local chart must agree with the submitted pose");
+            }
             Assert.AreEqual(p.WorldXmm*.001f,q.x,.15f,"actual global hero X");Assert.AreEqual(p.WorldZmm*.001f,q.z,.15f,"actual global hero Z");
         }
         IEnumerator ColdRestart()
