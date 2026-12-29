@@ -4479,3 +4479,5 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 - 2026-12-29 · [#878] Im Glockenhof hält auch ein fast gerader Schritt die 620 mm ein. 8 mm seitwärts ließen vorher 620 mm vorwärts zu. Der neue Test scheiterte zweimal und bestand nach der Korrektur mit beiden Lenkrichtungen in je zwei Core-Läufen mit und ohne private Karten.
 
 - 2026-12-29 · [#878] Die Brücke zeigt den letzten Uferschritt und prüft die aktuelle Richtung beim Übergang. Beide gehaltenen Wege sprangen in Unity erst 1,24 m und blieben im ersten Korrekturlauf unter 620,011 mm. Umkehren zum Wald scheiterte im Core an der Rückwegmarkierung. Alle acht Fälle bestanden nach der Korrektur zweimal.
+
+- 2026-12-29 · [#878] Android prüft vor der Szenenvorbereitung, ob die privaten Weltdateien, das kompilierte Profil und die Zieleinstellungen zusammenpassen. Ohne Open-World-Schalter geriet der Wald als dritte Szene in die Liste. Der identische Testfall wird jetzt abgewiesen. Auf c878b3fe bestanden 4/4 native EditMode-Tests sowie je zwei Core-Läufe mit und ohne private Karten. Kein Geräte- oder Releasebeleg.

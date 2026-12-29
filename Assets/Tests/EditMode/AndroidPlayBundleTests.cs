@@ -45,6 +45,65 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void Issue878AuthoringForestNeverBecomesAPlayableAndroidScene()
+        {
+            const string forest = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
+            const string layout = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
+            MethodInfo scenes = Tools().GetMethod("EntryBuildScenes", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(scenes);
+            bool art = File.Exists(forest);
+            bool ready = art == File.Exists(layout);
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            ready &= art;
+#else
+            // The source-only CI sample has neither asset. Adding the private
+            // pair without recompiling must never select additive travel.
+            ready &= !art;
+#endif
+            if (!ready)
+            {
+                var refusal = Assert.Throws<TargetInvocationException>(() => scenes.Invoke(null, null));
+                Assert.IsInstanceOf<InvalidDataException>(refusal.InnerException);
+                return;
+            }
+
+            CollectionAssert.AreEqual(new[] { "Assets/Scenes/AshenEntry.unity", "Assets/Scenes/Arena.unity" },
+                (string[])scenes.Invoke(null, null));
+        }
+
+        [Test]
+        public void Issue878AndroidBuildRejectsStalePrivateAndMixedOutdoorProfiles()
+        {
+            var guard = Tools().GetMethod("RequireAndroidWorldProfile", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(guard);
+            const string live = "ASHEN_OPEN_WORLD_PALLISADE";
+            const string pilot = "ASHEN_OPEN_WORLD_PILOT";
+            void Check(string symbols, bool compiled, bool assets, bool bundle, bool allowed)
+            {
+                var args = new object[] { symbols, compiled, assets, bundle };
+                if (allowed) Assert.DoesNotThrow(() => guard.Invoke(null, args));
+                else
+                {
+                    var error = Assert.Throws<TargetInvocationException>(() => guard.Invoke(null, args));
+                    Assert.IsInstanceOf<InvalidOperationException>(error.InnerException);
+                }
+            }
+
+            Check("", false, false, false, true); // checkout without licensed art
+            Check("", false, false, true, false);
+            Check("", false, true, false, false);
+            Check("", true, true, true, false);
+            Check(live, false, true, false, false);
+            Check(live, true, false, true, false);
+            Check(pilot, false, true, false, false);
+            Check(live + ";" + pilot, true, true, true, false);
+            Check(live + "_DISABLED", true, true, true, false);
+            Check(live + ";ASHEN_APPROVED_TEST_RESET_1_0_21", true, true, false, false);
+            Check("OTHER; " + live + " ;MORE", true, true, true, true);
+            Check(live, true, true, false, true);
+        }
+
+        [Test]
         public void GooglePlayBuildRefusesTheHistoricalCheckpointDeletionSymbol()
         {
             var guard = Tools().GetMethod("RequireSavePreservingAndroidSymbols", BindingFlags.NonPublic | BindingFlags.Static);
