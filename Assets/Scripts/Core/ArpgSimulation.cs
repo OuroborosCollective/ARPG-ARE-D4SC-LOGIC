@@ -1029,7 +1029,8 @@ namespace AreArpg.Core
             // actions (including the deliberately faster dodge) keep their own rules.
             const long limit = PlayerSpeedMmPerTick * PlayerSpeedMmPerTick;
             if (dx * dx + dz * dz > limit && ActionKind == CombatActionKind.None &&
-                (Progression.EntryAct == 2 && IsVillage && DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
+                (InCourt ||
+                 Progression.EntryAct == 2 && IsVillage && DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
                  Progression.EntryAct == 3 && DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)))
             {
                 if (Math.Abs(dx) >= Math.Abs(dz))

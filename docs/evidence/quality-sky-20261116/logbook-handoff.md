@@ -6697,3 +6697,11 @@ Am 29. Dezember 2026 schlug der Materialtest auf dem Stand `7d23290616b9ef4cd525
 Die Prüfung verlangt für jedes Material die aktuelle SHA-256-Prüfsumme und genau ein Versionsfeld. Ersetzt sie im Arbeitsspeicher die 11 wieder durch die 10, muss auch die frühere Prüfsumme stimmen. Normalentextur und Importdaten behalten ihre bisherigen Prüfsummen.
 
 Auf dem abgeglichenen Projekt bestanden zweimal beide Tests ohne Auslassung. Acht Gegenproben mit verändertem Inhalt, alter Version, fehlender Datei oder angehängten Daten wurden abgelehnt. Der Prüfbericht der Wiederholung hat die SHA-256-Prüfsumme `4a6f80aa8b5b838c31e9b9b51d444fd5520dea69bf4f1da8469df5737bf2b68a`. Ein Checkout ohne lizenzierte Dateien kann nur die Zuordnung der Prüfsummen kontrollieren. Die Spielweg- und Sichtprüfung aus #280 und #878 bleibt offen.
+
+## #878 · Schrittlänge im Glockenhof am 29. Dezember 2026
+
+Der aufgezeichnete Hin- und Rückweg (ACW1, SHA-256 `6deb968c00f3aff7d62e0271ee1291f478b48a370e56c3a3c439b6e25fb71a38`) enthielt 24 horizontale Schritte über 620 mm. Die Eingabe (±134, 10000) ergab 8 mm seitwärts und 620 mm längs. Die bestehenden Korrekturen für das Dorf und den Nordweg galten im Hof noch nicht.
+
+Der Test in CourtTests prüft beide Vorzeichen, den projizierten Abstand, den folgenden geraden Schritt, genau einen 100-ms-Tick und den unveränderten Ausgangsspielstand samt Rücklesen. Der reguläre Schritt nutzt im Hof nun dieselbe Begrenzung. Ausweichaktionen, Speicherformat und Takt bleiben unverändert.
+
+Zwei Läufe mit dem Test allein brachen bei `court-stair-preserves-side-step--1` ab. Auf dem gemeinsamen Prüfstand `deca98240792077360fa779880d4616ba72a99cd` bestanden anschließend zweimal 37.977 und mit den privaten Karten zweimal 38.555 Core-Prüfungen (SHA-256 des Belegverzeichnisses `e499a7805c7e0437132bb2299f3e4cb5910628999723000a86a82f82f15ffa3c`). Die Korrektur ist hier auf den Hof und seinen Test begrenzt. Der neue vollständige Grafiklauf, die Brückenübergänge und die Abnahme auf dem Lenovo bleiben getrennte Prüfungen.
