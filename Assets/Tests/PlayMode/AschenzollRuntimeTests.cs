@@ -88,6 +88,82 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        [UnityTest, Timeout(600000)]
+        public IEnumerator Issue878StationChapterSceneryShutdownRespectsOwnershipOnSameSceneColdStart()
+        {
+            // Existing public station setup arranges prior story. Here the scenery,
+            // persistence and lifetime operations are all the production runtime.
+            InstallJourneyStationFixture();
+            Game.Progression.UseCombatV2();
+            yield return null;
+            yield return null;
+            Assert.IsTrue(Game.InAschenzoll);
+            var owned=((System.Collections.Generic.List<Transform>)WorldRuntimeField("_chapterScenery")).Where(t=>t!=null).ToArray();
+            Assert.Greater(owned.Length,0);
+            const string label="Aschenzoll_Arrival_Ground";
+            var representative=owned.Single(t=>t.name==label);
+            Assert.AreEqual(_scene,representative.gameObject.scene);
+            Assert.IsFalse(representative.IsChildOf(_runtime.transform),"Expected independent lifetime of actual station scenery root");
+            Assert.IsTrue(representative.gameObject.activeInHierarchy);
+            var oldRenderer=representative.GetComponent<MeshRenderer>();
+            var oldMesh=representative.GetComponent<MeshFilter>();
+            Assert.IsTrue(oldRenderer!=null && oldRenderer.enabled && !oldRenderer.forceRenderingOff && oldRenderer.sharedMaterial!=null);
+            Assert.IsTrue(oldMesh!=null && oldMesh.sharedMesh!=null);
+            var oldId=representative.gameObject.GetEntityId();
+            var mesh=UnityEngine.Object.Instantiate(oldMesh.sharedMesh);
+            var material=new Material(oldRenderer.sharedMaterial);
+            var independent=new GameObject(label);
+            independent.transform.position=representative.position+Vector3.right*1000f;
+            independent.AddComponent<MeshFilter>().sharedMesh=mesh;
+            var renderer=independent.AddComponent<MeshRenderer>();renderer.sharedMaterial=material;
+            try {
+                var independentId=independent.GetEntityId();
+                Assert.AreNotEqual(oldId,independentId);
+                Assert.AreEqual(_scene,independent.scene);
+                Assert.IsFalse(owned.Contains(independent.transform));
+                var beforeRuntime=_runtime.gameObject.GetEntityId();
+                typeof(ArenaRuntime).GetMethod("SaveCharacter", Flags, null, System.Type.EmptyTypes, null).Invoke(_runtime, null);
+                Assert.IsFalse((bool)WorldRuntimeField("_storageFault"));
+                string checkpoint=PlayerPrefs.GetString(_keys[0]);
+                Assert.IsTrue(CharacterProgression.TryLoad(checkpoint,NativeJourneyMaps,out var verified));
+                Assert.AreEqual(Game.Progression.StableHash,verified.StableHash);
+                var hp=Game.PlayerHealth;
+                var source=Game.Progression.StableHash;
+                UnityEngine.Object.DestroyImmediate(_runtime.gameObject);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(_scene,UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+                _runtime=StartEntryInFixtureSlot("Entry_Station_SameScene_Cold_Checkpoint");
+                _runtime.enabled=false;yield return null;
+                Assert.AreEqual(_scene,UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+                Assert.IsTrue(Game.InAschenzoll);
+                Assert.AreEqual(hp,Game.PlayerHealth);
+                Assert.AreEqual(source,Game.Progression.StableHash);
+                Assert.AreNotEqual(beforeRuntime,_runtime.gameObject.GetEntityId());
+                TestContext.WriteLine($"CHAPTER_OWNER_STATION_RESTART old={oldId} priorCount={owned.Length} remaining={owned.Count(t=>t!=null)} scene={_scene.handle}");
+                Assert.IsTrue(owned.All(t=>t==null),"Old registered objects must be destroyed, not leak across cold start");
+                Assert.IsTrue(independent!=null && independent.activeInHierarchy && renderer.enabled,
+                    "Unregistered, identically named scene root belongs to another lifetime");
+                Assert.AreEqual(independentId,independent.GetEntityId());
+                Assert.AreEqual(_scene,independent.scene);
+                Assert.AreEqual(mesh,independent.GetComponent<MeshFilter>().sharedMesh);
+                Assert.AreEqual(material,renderer.sharedMaterial);
+                var next=(System.Collections.Generic.List<Transform>)WorldRuntimeField("_chapterScenery");
+                Assert.IsFalse(next.Contains(independent.transform));
+                var rebuilt=next.Single(t=>t!=null && t.name==label);
+                Assert.AreEqual(_scene,rebuilt.gameObject.scene);
+                Assert.IsTrue(rebuilt.gameObject.activeInHierarchy && rebuilt.GetComponent<MeshRenderer>().enabled);
+                Assert.AreNotEqual(oldId,rebuilt.gameObject.GetEntityId());
+                Assert.AreNotEqual(independentId,rebuilt.gameObject.GetEntityId());
+                TestContext.WriteLine($"CHAPTER_OWNER_CONTROL label={label} owned={owned.Length} old={oldId} new={rebuilt.gameObject.GetEntityId()} foreign={independentId} scene={_scene.handle}");
+            }
+            finally {
+                if(independent!=null) UnityEngine.Object.DestroyImmediate(independent);
+                if(mesh!=null) UnityEngine.Object.DestroyImmediate(mesh);
+                if(material!=null) UnityEngine.Object.DestroyImmediate(material);
+            }
+        }
+
         [UnityTest]
         public IEnumerator NordwechselCommitsChapterTwoBeforeSwitchAndRestoresItInAshenEntry()
         {

@@ -82,7 +82,19 @@ namespace AreArpg.UnityClient
             return host;
         }
 
-        private void OnDestroy() { CloseExteriorTrace(7); Application.lowMemory -= OnLowMemory; DisposeResourceLand(); if (_worldRing != null) Destroy(_worldRing); UnhookBuildLive(); DisposeWorldSky(); ClearRoadVisuals(); ClearCompanionVisuals(); ClearRattlerVisuals(); ClearPortraitVisuals(); ClearBossWarning(); }
+        private void ReleaseOwnedChapterSceneryOnShutdown()
+        {
+            // ChapterShape creates root objects in the scene. The dying runtime owns the
+            // precise entries in this list; do not enumerate another runtime's scene.
+            foreach (Transform part in _chapterScenery)
+                if (part != null)
+                {
+                    part.gameObject.SetActive(false);
+                    Destroy(part.gameObject);
+                }
+            _chapterScenery.Clear();
+        }
+        private void OnDestroy() { ReleaseOwnedChapterSceneryOnShutdown(); CloseExteriorTrace(7); Application.lowMemory -= OnLowMemory; DisposeResourceLand(); if (_worldRing != null) Destroy(_worldRing); UnhookBuildLive(); DisposeWorldSky(); ClearRoadVisuals(); ClearCompanionVisuals(); ClearRattlerVisuals(); ClearPortraitVisuals(); ClearBossWarning(); }
 
         private void ClearRoadVisuals()
         {
