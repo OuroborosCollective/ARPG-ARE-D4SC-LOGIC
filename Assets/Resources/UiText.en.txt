@@ -1790,6 +1790,7 @@ Der begehbare Zugang zum Stadttor ist derzeit nicht verfügbar.	The walkable acc
 Der gespeicherte Nordweg kann nicht dargestellt werden.	The saved northern route cannot be displayed.
 Der gespeicherte Open-World-Weg ist nicht verfügbar.	The saved open-world route is unavailable.
 Der gespeicherte Reiseweg ist nicht verfügbar.	The saved travel route is unavailable.
+Der gespeicherte Weg ist nicht verfügbar.	The saved route is unavailable.
 Der ursprüngliche Aschenzoll-Zugang ist nicht verfügbar.	The original Aschenzoll access is unavailable.
 Der ursprüngliche Reisezugang ist nicht verfügbar.	The original travel access is unavailable.
 Nach Aschenzoll	To Aschenzoll
