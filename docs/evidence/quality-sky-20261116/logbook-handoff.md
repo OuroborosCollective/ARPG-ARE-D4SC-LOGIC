@@ -6722,4 +6722,6 @@ Der neue Umkehrtest scheiterte auf dem bisherigen Produktivcode zweimal nach ein
 
 Bei einem Fehler vor der erneuten Bindung soll der Rückweg auf der Brücke begehbar bleiben. Der Test vergleicht Oberfläche, Meldung und letzten gesicherten Brückenanker. Er verlangt einen neuen Anlauf ohne automatischen Wiederholungsversuch. Beim Loslassen und Umkehren muss die Kamera bis zum letzten Schritt Bilder liefern. Beide Testprofile kompilieren. Die native Prüfung der Fehlerbehandlung steht aus.
 
+Wird die Walddarstellung vor dem letzten ausstehenden Schritt abgebaut, verwirft die Eingabe diesen Schritt. Der nächste normale Durchlauf kann den gespeicherten Rückweg neu binden. Ein fehlender Wurzelknoten für die Wachen darf die Wiederaufnahme ebenso wenig blockieren wie entladene Geländedaten. Neue Tests lösen beide Fälle mit den vorhandenen Abbaumethoden aus und prüfen den ersten unveränderten Frame, den gespeicherten Anker, den erneuten Aufbau und einen frischen Schritt Richtung Dorf. Beide Varianten kompiliert, native Ergebnisse offen.
+
 Die Kameramessungen oben gelten für den ersten Stand. Die erweiterten nativen Fälle werden getrennt protokolliert. Gesamtrunde, grafisches Zeitbudget, Unterbrechung am Gerät und Lenovo-Abnahme stehen weiter aus.

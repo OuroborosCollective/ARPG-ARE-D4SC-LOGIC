@@ -393,6 +393,83 @@ namespace AreArpg.PlayMode.Tests
             runtime.CloseMenu();
         }
 
+        [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878PendingForestStepSurvivesOutdoorContentLoss() =>
+            RestorePendingForestStep878("ReleaseOutdoorWildwood");
+
+        [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878PendingForestStepSurvivesGuardViewLoss() =>
+            RestorePendingForestStep878("ReleaseWildwoodViews");
+
+        IEnumerator RestorePendingForestStep878(string release)
+        {
+            yield return ReopenWildwoodLanding878();
+            yield return StickUntil(Vector2.right, () => !Land.AtReturn, "Leave the forest landing", 30);
+            yield return StickUntil(Vector2.left, () => Bridge.HasValue || (Land != null && Land.AtBridgeAnchor),
+                "Last live Wildwood step", 30);
+            var before = Land;
+            Assert.IsTrue(before != null && before.AtBridgeAnchor && Busy && !Bridge.HasValue);
+            Assert.AreSame(before, Read<ResourceLandExpedition>("_forestBridgeStep"));
+            var hero = Read<Transform>("_hero");
+            var camera = Read<Camera>("_camera");
+            var from = hero.position;
+            var core = Game;
+            var anchored = OpenWorldPilotProjection.Capture(core);
+            long x = before.Xmm, z = before.Zmm;
+            ulong sky = before.SkyTicks, tick = core.CurrentTick;
+            var hp = core.PlayerHealth;
+            var checkpoint = PlayerPrefs.GetString(Key);
+            var method = typeof(ArenaRuntime).GetMethod(release, Hidden);
+            Assert.IsNotNull(method);
+            // Exercise the real disposal path, with no fabricated scene, route or tick.
+            method.Invoke(runtime, null);
+            phone.LiftAll();
+            phone.Commit();
+            yield return null;
+            Assert.AreSame(before, Land);
+            Assert.IsTrue(!Busy && !Bridge.HasValue && !Read<bool>("_storageFault"));
+            Assert.IsNull(Read<ResourceLandExpedition>("_forestBridgeStep"));
+            Assert.IsFalse(Read<bool>("_pilotReturnRequested"));
+            Assert.AreEqual(sky, before.SkyTicks);
+            Assert.IsTrue(checkpoint == PlayerPrefs.GetString(Key), "No save on an invalid presentation frame");
+            Assert.LessOrEqual(Vector3.Distance(from, hero.position), .00025f, "Do not present a stale step");
+            if (release == "ReleaseOutdoorWildwood") Assert.IsNull(Read<object>("_outdoorWildwood"));
+            else Assert.IsNull(Read<Transform>("_wildwoodActorRoot"));
+            // Let the ordinary recovery owner suspend the real expedition on the next poll.
+            yield return null;
+            Assert.IsNull(Land, "Lost views must not leave the return permanently busy");
+            Assert.IsTrue(Read<bool>("_resourceRequested") && !Busy && !Bridge.HasValue);
+            Assert.LessOrEqual(Vector3.Distance(from, hero.position), .00025f, "No village flash during recovery");
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key),
+                Read<JourneyMapCatalog>("_journeyMaps"), out var saved));
+            Assert.IsTrue(saved.ResourceLandRoute.HasValue && !saved.OpenWorldPilotTransit.HasValue);
+            Assert.AreEqual(x, saved.ResourceLandRoute.Value.Xmm);
+            Assert.AreEqual(z, saved.ResourceLandRoute.Value.Zmm);
+            for (int frame = 0; frame < 90 && (Busy || Land == null); frame++)
+            {
+                yield return null;
+                Assert.IsFalse(Read<bool>("_storageFault"));
+                Assert.AreEqual(village, UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+                Assert.AreSame(hero, Read<Transform>("_hero"));
+                Assert.AreSame(camera, Read<Camera>("_camera"));
+                Assert.LessOrEqual(Vector3.Distance(from, hero.position), .7f, "No excursion to the parked village");
+            }
+            Assert.IsTrue(!Busy && Land != null && Land.AtBridgeAnchor && ResidentForest);
+            Assert.AreNotSame(before, Land);
+            Assert.AreSame(core, Game);
+            Assert.IsNotNull(Read<Transform>("_wildwoodActorRoot"));
+            Assert.AreEqual(sky, Land.SkyTicks);
+            Assert.AreEqual(tick, Game.CurrentTick);
+            Assert.AreEqual(hp, Game.PlayerHealth);
+            var restored = OpenWorldPilotProjection.Capture(Game);
+            Assert.IsTrue(anchored.HasWorldPose && restored.HasWorldPose && restored.Location == anchored.Location);
+            Assert.AreEqual(anchored.WorldXmm, restored.WorldXmm);
+            Assert.AreEqual(anchored.WorldZmm, restored.WorldZmm);
+            CheckPose(OpenWorldPilotProjection.Space.WildwoodExterior);
+            yield return StickUntil(Vector2.left, () => Bridge.HasValue, "Fresh west input after reload", 12);
+            Assert.IsTrue(Bridge.Value.Returning);
+        }
+
         // The village already settled this outing. A failure BEFORE a new
         // binding must preserve the return bridge, including its visible deck.
         [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]

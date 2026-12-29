@@ -272,6 +272,16 @@ namespace AreArpg.UnityClient
             if(_pilotCityCancelled&&!_game.IsPilotRoadCityPassage)_pilotCityCancelled=false;
             if(PilotRoadActive)return PollPilotRoad();
             if(_pilotRoadCancelled&&!_game.IsPilotStationRoadPassage)_pilotRoadCancelled=false;
+            // A pending return owns the busy flag for just one frame. If its
+            // views vanished, hand control to the normal recovery poll without
+            // stepping, saving or drawing through the missing presentation.
+            if (_forestBridgeStep != null && !LiveWildwoodScene)
+            {
+                _forestBridgeStep = null;
+                _resourceBusy = _pilotReturnRequested = false;
+                _resourceTouch.Reset();
+                return true;
+            }
             if (WaitForWildwoodScene()) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
