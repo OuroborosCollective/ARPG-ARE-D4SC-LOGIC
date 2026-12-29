@@ -6718,4 +6718,8 @@ Zweiter Prüfstand für Loslassen, Umkehr und Inventar. Der nächste Eingabedurc
 
 Derselbe kompilierte Prüfer (SHA-256 58cd3be270c5746d184dca57b149e867ff7dab83791ead274c2d0aedcacb39e2) lief zweimal je Variante mit der ursprünglichen Wildwaldkarte. Nach 1, 7, 140 oder 270 Schritten nach Westen, jeweils mit und ohne Speichern und Laden, erreichten erst 0/8 und mit dem neuen Stand 8/8 den Wald. Der Prüfer kontrolliert dreimaliges Umkehren, den letzten Heimweg, die gespeicherte Position, die Gesundheit und die Dorfzeit.
 
+Der neue Umkehrtest scheiterte auf dem bisherigen Produktivcode zweimal nach einem Schritt. Auf feb2a8b8b1fcc487231c9001804e8e5d426af2d9 bestanden zweimal 37.983 Prüfungen im Repository und zweimal 38.637 mit den Originalkarten. Manifest SHA-256 1b0955ca77cf2b3bb6941f7c2b07ca001ae23b484507855e4b16ea40e7f4e82d.
+
+Bei einem Fehler vor der erneuten Bindung soll der Rückweg auf der Brücke begehbar bleiben. Der Test vergleicht Oberfläche, Meldung und letzten gesicherten Brückenanker. Er verlangt einen neuen Anlauf ohne automatischen Wiederholungsversuch. Beim Loslassen und Umkehren muss die Kamera bis zum letzten Schritt Bilder liefern. Beide Testprofile kompilieren. Die native Prüfung der Fehlerbehandlung steht aus.
+
 Die Kameramessungen oben gelten für den ersten Stand. Die erweiterten nativen Fälle werden getrennt protokolliert. Gesamtrunde, grafisches Zeitbudget, Unterbrechung am Gerät und Lenovo-Abnahme stehen weiter aus.

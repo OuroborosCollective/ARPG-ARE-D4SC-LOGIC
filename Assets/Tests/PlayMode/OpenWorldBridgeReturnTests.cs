@@ -393,6 +393,72 @@ namespace AreArpg.PlayMode.Tests
             runtime.CloseMenu();
         }
 
+        // The village already settled this outing. A failure BEFORE a new
+        // binding must preserve the return bridge, including its visible deck.
+        [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878FailedReentryKeepsTheReturnBridgeWalkable()
+        {
+            yield return ReopenWildwoodLanding878();
+            yield return StickUntil(Vector2.right, () => !Land.AtReturn, "Leave the forest anchor", 30);
+            yield return StickUntil(Vector2.left, () => !Busy && Bridge.HasValue &&
+                Bridge.Value.LengthMm - Bridge.Value.DistanceMm >= 3200, "Walk onto the return deck", 40);
+            Assert.IsTrue(Bridge.Value.Returning);
+            var deck = Read<OpenWorldPilotBridgeSurface>("_pilotBridgeSurface");
+            Assert.IsTrue(deck != null && deck.Active);
+            var hero = Read<Transform>("_hero");
+            var camera = Read<Camera>("_camera");
+            ulong tick = Game.CurrentTick, sky = WorldSkyClock.CurrentLunarTicks(Game);
+            var health = Game.PlayerHealth;
+            var probe = typeof(ArenaRuntime).GetField("_resourceBeforeBindFaultForTests",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.IsNotNull(probe);
+            Assert.IsNull(probe.GetValue(null));
+            const string label = "QA interrupted returning bridge before second binding";
+            int attempts = 0;
+            try
+            {
+                probe.SetValue(null, (System.Action)(() => { attempts++; throw new System.InvalidOperationException(label); }));
+                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
+                yield return StickUntil(Vector2.right, () => attempts != 0 && !Busy, "Failed forest re-entry", 40);
+                Assert.AreEqual(1, attempts);
+                Assert.IsNull(Land);
+                Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+                Assert.AreEqual(Bridge.Value.LengthMm, Bridge.Value.DistanceMm);
+                Assert.AreSame(deck, Read<OpenWorldPilotBridgeSurface>("_pilotBridgeSurface"));
+                Assert.IsTrue(deck.Active);
+                CheckPose(OpenWorldPilotProjection.Space.BridgeTransit);
+                Assert.IsTrue(ResidentForest);
+                Assert.AreSame(hero, Read<Transform>("_hero"));
+                Assert.AreSame(camera, Read<Camera>("_camera"));
+                Assert.AreEqual(tick, Game.CurrentTick);
+                Assert.AreEqual(health, Game.PlayerHealth);
+                Assert.AreEqual(sky, WorldSkyClock.CurrentLunarTicks(Game));
+                var message = Read<string>("_message");
+                StringAssert.Contains("InvalidOperationException", message);
+                StringAssert.DoesNotContain("Aschengrenze", message);
+                Assert.IsTrue(message.Contains("Brücke") || message.Contains("bridge"), message);
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key),
+                    Read<JourneyMapCatalog>("_journeyMaps"), out var saved));
+                Assert.AreEqual(Bridge, saved.OpenWorldPilotTransit);
+                Assert.IsFalse(saved.ResourceLandRoute.HasValue);
+                for (int frame = 0; frame < 3; frame++)
+                {
+                    HubTouch878(Vector2.right);
+                    yield return null;
+                    Assert.AreEqual(1, attempts, "A held contact must not retry every frame");
+                    Assert.IsTrue(!Busy && Bridge.HasValue && deck.Active);
+                }
+            }
+            finally { probe.SetValue(null, null); }
+            yield return StickUntil(Vector2.left, () => Bridge.HasValue &&
+                Bridge.Value.LengthMm - Bridge.Value.DistanceMm >= 1240, "Step back after failed entry", 20);
+            yield return StickUntil(Vector2.right, () => !Busy && Land != null, "Re-enter after a fresh approach", 30);
+            Assert.IsTrue(!Bridge.HasValue && Land.AtBridgeAnchor && ResidentForest);
+            Assert.AreEqual(tick, Game.CurrentTick);
+            Assert.AreEqual(health, Game.PlayerHealth);
+            Assert.AreEqual(sky, WorldSkyClock.CurrentLunarTicks(Game));
+        }
+
         [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
         public IEnumerator Issue878ReversingOnReturnBridgeWalksBackIntoWildwood()
         {
@@ -527,6 +593,7 @@ namespace AreArpg.PlayMode.Tests
                 UnityEngine.Rendering.RenderPipelineManager.endCameraRendering+=Submitted;
                 Camera.onPostRender+=Observe;
                 phone.LiftAll();phone.Commit();
+                int firstReleaseFrame = Time.frameCount;
                 for(int i=0;i<3;i++)
                 {
                     yield return null;
@@ -553,9 +620,13 @@ namespace AreArpg.PlayMode.Tests
                     if(System.Math.Abs(p.WorldXmm-baseline.WorldXmm)>=2*speed)break;
                 }
                 Assert.GreaterOrEqual(System.Math.Abs(prev.WorldXmm-baseline.WorldXmm),2*speed,"Must be able to walk freely away from the seam");
+                int lastReverseFrame = Time.frameCount;
+                phone.LiftAll();phone.Commit();yield return null;
+                SameOwner("Last reversal submitted");
+                Assert.LessOrEqual(stride.FirstFrame, firstReleaseFrame);
+                Assert.GreaterOrEqual(stride.LastFrame, lastReverseFrame, "Camera stopped during reversal");
                 TestContext.WriteLine($"SHOREREVERSAL878 {shore} start={baseline.WorldXmm},{baseline.WorldZmm} end={prev.WorldXmm},{prev.WorldZmm} {stride}");
                 Assert.GreaterOrEqual(stride.Samples,4);Assert.Zero(stride.Gaps);Assert.Zero(stride.Overshoots);
-                phone.LiftAll();phone.Commit();yield return null;
                 typeof(ArenaRuntime).GetMethod("SaveCharacter",Hidden,null,System.Type.EmptyTypes,null).Invoke(runtime,null);
                 Assert.IsFalse(Read<bool>("_storageFault"));Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key),Read<JourneyMapCatalog>("_journeyMaps"),out var saved));
                 Assert.IsFalse(saved.OpenWorldPilotTransit.HasValue);

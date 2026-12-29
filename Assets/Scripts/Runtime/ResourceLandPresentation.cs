@@ -774,6 +774,24 @@ namespace AreArpg.UnityClient
         /// </summary>
         private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout, Exception fault)
         {
+            // A failed return-to-forest attempt is still a valid return bridge.
+            // No new expedition owns the player yet. Keep the deck, its touch
+            // owner and the already saved anchor until the player steps away.
+            if (PilotBridgeActive && _game.Progression.OpenWorldPilotTransit.Value.Returning &&
+                _game.ActiveResourceLand == null && !_game.Progression.ResourceLandRoute.HasValue)
+            {
+                ClearMansionBindings();
+                _resourceScene = default;
+                _pilotBridgeLoadAttempted = true;
+                _pilotBridgeAccumulator = 0f;
+                _game.SetMoveInput(0, 0);
+                string reason = fault == null ? string.Empty : " (" + fault.GetType().Name + ")";
+                FailResourceLand(() => (UiText.English
+                    ? "Wildwood unavailable. You are still on the bridge. Step back to try again."
+                    : "Der Wildwald ist gesperrt. Du bist noch auf der Brücke. Geh für einen neuen Versuch kurz zurück.") + reason);
+                UpdateHud();
+                yield break;
+            }
             // Until TryCompleteDeparture binds the expedition the Core still owns
             // the village. The most recent frame, however, shows the far end of the bridge.
             bool releasedBridge = PilotBridgeActive && OpenWorldPilotBridge.TryAbortFailedDeparture(_game);
