@@ -68,6 +68,69 @@ namespace AreArpg.PlayMode.Tests
             finally { Object.DestroyImmediate(chart); }
         }
 
+        [TestCase(.15f, 0f)]
+        [TestCase(.9f, 90f)]
+        [TestCase(1.7f, 180f)]
+        public void ReleasingTravelInputAtAWallKeepsTheWalkerVisibleThroughIdle(float clearance, float turn)
+        {
+            var lens = _camera.GetComponent<Camera>();
+            lens.fieldOfView = 48f;
+            lens.nearClipPlane = .12f;
+            lens.aspect = 1.6f;
+            var frame = new GameObject("Exterior stop");
+            try
+            {
+                var origin = frame.transform;
+                origin.SetPositionAndRotation(new Vector3(45, 5, -32), Quaternion.Euler(0, turn, 0));
+                _hero.transform.SetPositionAndRotation(origin.position, origin.rotation);
+                var setFrame = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.IsNotNull(setFrame);
+                setFrame.Invoke(_rig, new object[] { origin });
+                var wall = new Bounds(new Vector3(0, 1, -clearance - .5f), new Vector3(5, 9, 1));
+                _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+
+                void CheckView(int step)
+                {
+                    var eye = origin.InverseTransformPoint(lens.transform.position);
+                    Assert.Greater(eye.z, wall.max.z, "Lens crossed the wall");
+                    Assert.Less(Mathf.Abs(Mathf.DeltaAngle(0, _rig.ViewYaw)), .01f, "Navigation turned");
+                    foreach (float height in new[] { -1.05f, 0f, ArenaCameraRig.HeadHeight })
+                    {
+                        var point = lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height);
+                        string detail = $"Step {step}, height {height}, clearance {clearance}, framing {_rig.Framing}";
+                        Assert.Greater(point.z, lens.nearClipPlane, detail);
+                        Assert.That(point.x, Is.InRange(.039f, .961f), detail);
+                        Assert.That(point.y, Is.InRange(.039f, .961f), detail);
+                    }
+                }
+
+                _rig.SetContext(true, false, false, Vector3.zero);
+                _hero.transform.position = origin.TransformPoint(Vector3.right * .12f);
+                _rig.AdvancePresentation(.1f);
+                CheckView(0);
+                _rig.SetContext(false, false, false, Vector3.zero);
+                for (int step = 1; step <= 20; step++)
+                {
+                    _rig.AdvancePresentation(.1f);
+                    CheckView(step);
+                }
+                Assert.AreEqual(HeroFraming.Idle, _rig.Framing);
+                _rig.SetContext(true, false, false, Vector3.zero);
+                _hero.transform.position = origin.position;
+                _rig.AdvancePresentation(.1f);
+                CheckView(21);
+                Assert.AreEqual(HeroFraming.Travel, _rig.Framing);
+
+                _rig.SetOccluders(null);
+                for (int i = 0; i < 30; i++) _rig.AdvancePresentation(.1f);
+                Assert.Less(origin.InverseTransformPoint(lens.transform.position).z, -3.5f,
+                    "A cleared wall must release the close view");
+            }
+            finally { Object.DestroyImmediate(frame); }
+        }
+
         [Test] public void NearbyWallCannotPushCameraPastItsFirstIntersection()
         {
             var wall = new Bounds(new Vector3(0, 1, -.6f), new Vector3(2, 6, .1f));
