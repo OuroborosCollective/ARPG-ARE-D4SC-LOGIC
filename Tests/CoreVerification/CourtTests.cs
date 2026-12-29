@@ -34,6 +34,35 @@ internal static class CourtTests
             "serach-outside-reach-at-crypt-portal");
         check(!court.RecordSerachMeeting(), "serach-meeting-cannot-be-recorded-from-afar");
 
+        // A near-axial stick input on the crypt stairs used to spend 620 mm
+        // longitudinally as well as 8 mm sideways in a single ordinary step.
+        foreach (int side in new[] { -1, 1 })
+        {
+            string snapshot = court.Progression.SaveString();
+            var walk = new ArenaSimulation(91, LoadOrThrow(snapshot), BigInteger.One, LootCatalog.Version1);
+            long startX = walk.PlayerXmm, startZ = walk.PlayerZmm;
+            var prior = OpenWorldPilotProjection.Capture(walk);
+            ulong tick = walk.CurrentTick;
+            walk.SetMoveInput(side * 134, 10000);
+            walk.Step();
+            var after = OpenWorldPilotProjection.Capture(walk);
+            long along = walk.PlayerZmm - startZ, across = walk.PlayerXmm - startX;
+            check(walk.CurrentTick == tick + 1 && ArenaSimulation.TickMs == 100 &&
+                across == side * 8 && along == 619, "court-stair-preserves-side-step-" + side);
+            check(after.Location == OpenWorldPilotProjection.Space.BellCourt &&
+                after.WorldXmm - prior.WorldXmm == along && after.WorldZmm - prior.WorldZmm == -across &&
+                DistanceSquared(prior.WorldXmm, prior.WorldZmm, after.WorldXmm, after.WorldZmm) <=
+                    ArenaSimulation.PlayerSpeedMmPerTick * ArenaSimulation.PlayerSpeedMmPerTick,
+                "court-stair-ordinary-step-budget-" + side);
+            walk.SetMoveInput(0, 10000);
+            long previous = walk.PlayerZmm;
+            walk.Step();
+            check(walk.PlayerZmm - previous == ArenaSimulation.PlayerSpeedMmPerTick &&
+                walk.PlayerXmm == startX + across, "court-stair-full-straight-step-" + side);
+            check(court.Progression.SaveString() == snapshot && LoadOrThrow(snapshot).SaveString() == snapshot,
+                "court-stair-save-input-unchanged-" + side);
+        }
+
         // Save and load in the court: a token of its own, read back exactly; older entry tokens stay as they were.
         string save = court.Progression.SaveString();
         check(save.Contains("|1,1,c"), "court-save-names-the-court");
