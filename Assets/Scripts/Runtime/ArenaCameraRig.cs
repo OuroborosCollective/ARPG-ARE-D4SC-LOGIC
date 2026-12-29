@@ -390,8 +390,18 @@ namespace AreArpg.UnityClient
                 if (foot.z > _lens.nearClipPlane && crown.z > _lens.nearClipPlane)
                 {
                     float edge = Mathf.Atan(.88f * Mathf.Tan(.5f * _lens.fieldOfView * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+                    // An arm's length from a wall, the whole capsule may be taller
+                    // than the view. Never sacrifice the torso to make room for the
+                    // space above the head. Keep the existing full-body solution
+                    // whenever it also fits the head and pivot.
+                    // If those two points alone span more than the central band,
+                    // split the excess between them. At very short distances
+                    // the crown can be cropped to keep the head and pivot in view.
+                    float torsoTilt = needed <= room ? needed :
+                        Mathf.Min((needed + room) * .5f, room + (edge - half));
                     needed = Mathf.Max(needed, Mathf.Atan2(-foot.y, foot.z) * Mathf.Rad2Deg - edge);
-                    room = Mathf.Min(room, edge - Mathf.Atan2(crown.y, crown.z) * Mathf.Rad2Deg);
+                    float crownLimit = edge - Mathf.Atan2(crown.y, crown.z) * Mathf.Rad2Deg;
+                    room = Mathf.Max(torsoTilt, Mathf.Min(room, crownLimit));
                 }
             }
             float tilt = Mathf.Min(needed, room);
