@@ -54,25 +54,88 @@ namespace AreArpg.PlayMode.Tests
             // not rely on a recorder being present on a particular test machine.
             int lastGroundFrame = -1, groundFrames = 0, missingGround = 0, highGround = 0;
             float worstGround = 0f;
+            int submissions = 0, supported = 0, unseen = 0, firstGroundFrame = -1;
+            var proof = new ExteriorGround878();
+            var followLens = (ArenaCameraRig)WorldRuntimeField("_cameraRig");
+            Assert.IsNotNull(followLens);
+            System.IO.StreamWriter views = null;
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            int submittedStory = 0, submittedWalking = 0, otherView = 0;
+            int offStory = 0, offWalking = 0;
+            var arrival = new ArrivalCoverage878();
+            void BeginSample(Camera actual)
+            {
+                if (actual == camera && views != null)
+                    views.WriteLine($"{Time.frameCount},{timer.ElapsedMilliseconds},start,{(camera.targetTexture == target ? 1 : 0)}");
+            }
+            void BeginScriptable(UnityEngine.Rendering.ScriptableRenderContext context, Camera actual) => BeginSample(actual);
             var stride = new ExteriorStride878();
             void ObserveGround(Camera actual)
             {
-                if (actual != camera || lastGroundFrame == Time.frameCount) return;
-                lastGroundFrame = Time.frameCount;
-                groundFrames++;
-                if (hero != null)
-                    stride.Observe(lastGroundFrame, hero.position.x, hero.position.z,
-                        ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000L);
+                if (actual != camera) return;
+                submissions++;
+                // InspectJoin renders extra views into another target. Observe
+                // those too, but only the gameplay view advances the stride.
+                int frame = Time.frameCount;
+                if (actual.targetTexture == target)
+                {
+                    if (frame == lastGroundFrame) faults.Add($"Duplicate gameplay submission at frame {frame}");
+                    else
+                    {
+                        lastGroundFrame = frame;
+                        groundFrames++;
+                        if (hero != null)
+                            stride.Observe(frame, hero.position.x, hero.position.z,
+                                ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000L);
+                    }
+                }
                 if (hero == null || !Physics.Raycast(hero.position + Vector3.up * .5f, Vector3.down,
                         out var hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 {
-                    if (missingGround++ == 0) faults.Add($"Missing ground at frame {lastGroundFrame}");
+                    if (missingGround++ == 0) faults.Add($"Missing ground at frame {frame}");
                     return;
                 }
                 float error = Mathf.Abs(hero.position.y - 1.05f - hit.point.y);
                 worstGround = Mathf.Max(worstGround, error);
                 if (!(error <= .075f) && highGround++ == 0)
-                    faults.Add($"Foot gap {error} m at frame {lastGroundFrame}, {hit.collider.name}");
+                    faults.Add($"Foot gap {error} m at frame {frame}, {hit.collider.name}");
+                try
+                {
+                    var feet = hero.position - Vector3.up * 1.05f;
+                    Vector3 vp = actual.WorldToViewportPoint(feet);
+                    Vector3 head = actual.WorldToViewportPoint(hero.position + Vector3.up * ArenaCameraRig.HeadHeight);
+                    bool inside = vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f &&
+                        vp.z >= actual.nearClipPlane && vp.z <= actual.farClipPlane;
+                    bool story = _runtime.SceneOpen && followLens.Cinematic;
+                    if (actual.targetTexture != target) otherView++;
+                    else if (story) { submittedStory++; if (!inside) offStory++; }
+                    else { submittedWalking++; if (!inside) offWalking++; }
+                    bool matches = proof.Supports(actual, hit, feet, out var face);
+                    if (actual.targetTexture == target && (story || arrival.AwaitingReturn))
+                    {
+                        // A cut to the speaker must never masquerade as drawn ground.
+                        // Require actual geometry at the paused hero on every submission
+                        // and the same surface in the first returning gameplay image.
+                        bool anchored = matches || (story && vp.z < 0f &&
+                            proof.HasSurface(actual, hit, feet, out face));
+                        if (!anchored || !arrival.Observe(this, actual, story, hit.collider, face, feet))
+                            faults.Add($"Unverified arrival pose at frame {frame} line {_runtime.SceneLineIndex}");
+                        if (anchored && story && !matches) arrival.BehindCamera++;
+                    }
+                    if (views != null)
+                    {
+                        int line = _runtime.SceneLineIndex;
+                        var sceneId = SceneManager.GetActiveScene().handle;
+                        views.WriteLine(FormattableString.Invariant($"{frame},{timer.ElapsedMilliseconds},end,{(actual.targetTexture == target ? 1 : 0)},{sceneId},{_runtime.SceneOpen},{followLens.Cinematic},{line},{followLens.Framing},{feet.x:F5},{feet.y:F5},{feet.z:F5},{vp.x:F6},{vp.y:F6},{vp.z:F6},{head.x:F6},{head.y:F6},{head.z:F6},{inside},{matches},{error:F6},{hit.collider.GetType().Name},{actual.fieldOfView:F4},{actual.cullingMask}"));
+                    }
+                    if (matches) supported++;
+                    else if (!(actual.targetTexture == target && story && vp.z < 0f) && unseen++ < 8)
+                        faults.Add($"No matching drawn triangle at frame {frame}, {hit.collider.name} at {hit.point:F4}");
+                }
+                catch (Exception ex)
+                {
+                    if (unseen++ == 0) faults.Add($"Ground observation {frame}: {ex}");
+                }
             }
             void SubmittedGround(UnityEngine.Rendering.ScriptableRenderContext context, Camera actual) => ObserveGround(actual);
             var bell = Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
@@ -112,6 +175,8 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsNull(WorldRuntimeField("_exteriorTrace"), "Route capture requires an isolated QA profile");
                     string directory = System.IO.Path.Combine(evidence, "roundtrip-" + Guid.NewGuid().ToString("N"));
                     System.IO.Directory.CreateDirectory(directory);
+                    views = new System.IO.StreamWriter(System.IO.File.Open(System.IO.Path.Combine(directory, "live-views.csv"), System.IO.FileMode.CreateNew));
+                    views.AutoFlush = true;
                     marker = System.IO.Path.Combine(directory, "exterior-trace.on");
                     using (System.IO.File.Open(marker, System.IO.FileMode.CreateNew)) { }
                     CallWorldInteraction("OpenExteriorTrace", directory);
@@ -119,6 +184,9 @@ namespace AreArpg.PlayMode.Tests
                     Assert.IsNotNull(trace, "The real runtime recorder must be open before the first crossing");
                     TestContext.WriteLine("EXTERIOR_TRACE " + ((System.IO.FileStream)trace.BaseStream).Name);
                 }
+                firstGroundFrame = Time.frameCount;
+                UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += BeginScriptable;
+                Camera.onPreRender += BeginSample;
                 UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += SubmittedGround;
                 Camera.onPostRender += ObserveGround;
                 var start = Tower();
@@ -137,7 +205,21 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.InCourt);
                 Assert.AreEqual(0, player.Deaths);
                 TestContext.WriteLine($"ROUNDTRIP_GROUND frames={groundFrames} missing={missingGround} above75mm={highGround} maxMetres={worstGround}");
+                TestContext.WriteLine($"VIEW878 walking={submittedWalking} story={submittedStory} additional={otherView} walkingOff={offWalking} storyOff={offStory}");
+                Assert.AreEqual(submissions, submittedWalking + submittedStory + otherView);
                 Assert.Greater(groundFrames, 0, "No submitted frames on the exterior round trip");
+                TestContext.WriteLine($"ROUNDTRIP_VISIBLE total={submissions} gameplay={groundFrames} supported={supported} absent={unseen}");
+                Assert.AreEqual(Time.frameCount - firstGroundFrame, groundFrames, "One regular surface observation per frame");
+                Assert.Greater(submissions, groundFrames, "The additional camera inspections were not observed");
+                TestContext.WriteLine($"ROUNDTRIP_ARRIVAL anchoredBehindCamera={arrival.BehindCamera} " +
+                    $"lines={arrival.Lines} returned={arrival.Returned}");
+                Assert.IsTrue(arrival.Returned && !arrival.AwaitingReturn, "Missing first visible frame after arrival");
+                Assert.AreEqual(ArrivalScene.Lines.Length, arrival.Lines, "Every arrival line must be visible");
+                Assert.AreEqual(offStory, arrival.BehindCamera, "Only the paused, off-camera arrival anchor may be unseen");
+                Assert.Zero(offWalking, "The walking hero must remain visible");
+                Assert.Greater(supported, 0);
+                if (supported + arrival.BehindCamera != submissions)
+                    faults.Add($"Drawn {supported}, paused anchor {arrival.BehindCamera}, total {submissions}");
                 TestContext.WriteLine($"ROUNDTRIP_STRIDE {stride}");
                 Assert.AreEqual(groundFrames, stride.Samples, "Missing player on the submitted exterior frame");
                 Assert.Zero(stride.Gaps, "Missing submitted frame on the exterior round trip");
@@ -148,8 +230,11 @@ namespace AreArpg.PlayMode.Tests
             }
             finally
             {
+                UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= BeginScriptable;
+                Camera.onPreRender -= BeginSample;
                 UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= SubmittedGround;
                 Camera.onPostRender -= ObserveGround;
+                views?.Dispose();
                 if (trace != null) CallWorldInteraction("CloseExteriorTrace", (byte)7);
                 if (marker != null) System.IO.File.Delete(marker);
                 SceneManager.activeSceneChanged -= ActiveChanged;
@@ -161,6 +246,59 @@ namespace AreArpg.PlayMode.Tests
                 RenderTexture.ReleaseTemporary(target);
                 PlayerDevice.Scripted = input;
                 ArenaRuntime.HudScreenOverride = screen;
+            }
+        }
+
+        // The coroutine resumes after Update but before the rig's LateUpdate.
+        // Render the checkpoint in that same frame, after the normal camera
+        // solution. Do not add a tick, move the camera or let the finger go.
+        sealed class CrossingCapture878 : IDisposable
+        {
+            readonly ChapelCameraWitness878 witness;
+            readonly EntryJourneyRuntimeTests owner;
+            readonly List<string> faults;
+            int pending = -1;
+            public int Observed { get; private set; }
+
+            public CrossingCapture878(EntryJourneyRuntimeTests owner, List<string> faults)
+            {
+                this.owner = owner;
+                this.faults = faults;
+                witness = owner._runtime.gameObject.AddComponent<ChapelCameraWitness878>();
+            }
+
+            public void Schedule(string label)
+            {
+                Assert.AreEqual(-1, pending, "A crossing inspection was still pending");
+                var hero = (Transform)owner.WorldRuntimeField("_hero");
+                var position = hero.position;
+                var tick = owner.Game.CurrentTick;
+                pending = Time.frameCount;
+                witness.Observe = () =>
+                {
+                    witness.Observe = null;
+                    Assert.AreEqual(pending, Time.frameCount, label + " delayed capture");
+                    Assert.AreEqual(tick, owner.Game.CurrentTick, label + " extra tick");
+                    Assert.AreSame(hero, owner.WorldRuntimeField("_hero"));
+                    Assert.LessOrEqual(Vector3.Distance(position, hero.position), .001f, label + " moved before capture");
+                    owner.InspectJoin878(label, faults);
+                    Observed++;
+                    pending = -1;
+                };
+            }
+
+            public void Verify()
+            {
+                Assert.IsTrue(witness != null, "Lost the checkpoint observer");
+                if (witness.Failure != null) throw new InvalidOperationException("Crossing capture failed", witness.Failure);
+                Assert.AreEqual(-1, pending, "No camera inspection in the crossing frame");
+            }
+
+            public void Dispose()
+            {
+                if (witness == null) return;
+                witness.Observe = null;
+                Object.Destroy(witness);
             }
         }
 
@@ -220,7 +358,8 @@ namespace AreArpg.PlayMode.Tests
                 Place878.BridgeTransit, Place878.Village };
             int index = 0, east = 1, eastSteps = 0;
             OpenWorldPilotTransitState? departure = null;
-            InspectJoin878("08-east-road", faults);
+            using var crossing = new CrossingCapture878(this, faults);
+            crossing.Schedule("08-east-road");
             for (int i = 0; i < 1400 && index < order.Length - 1; i++)
             {
                 float yaw = rig.ViewYaw * Mathf.Deg2Rad;
@@ -233,6 +372,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(i == 0 ? TouchPhase.Began : TouchPhase.Moved, touch.phase);
                 Assert.AreEqual(taps, phone.TapCount);
                 yield return null;
+                crossing.Verify();
                 Assert.AreSame(sameVillage, Game);
                 Assert.IsFalse(Game.GameOver || (bool)WorldRuntimeField("_storageFault"));
                 var now = OpenWorldPilotProjection.Capture(Game);
@@ -293,7 +433,7 @@ namespace AreArpg.PlayMode.Tests
                         Assert.AreEqual(departure.Value.AnchorXmm, Game.PlayerXmm);
                         Assert.AreEqual(departure.Value.AnchorZmm, Game.PlayerZmm);
                     }
-                    InspectJoin878((7 + index).ToString("00") + "-" + now.Location, faults);
+                    crossing.Schedule((7 + index).ToString("00") + "-" + now.Location);
                 }
                 if (index == 2 && east > 0 && !((bool)WorldRuntimeField("_resourceBusy")))
                 {
@@ -301,7 +441,7 @@ namespace AreArpg.PlayMode.Tests
                     if (++eastSteps > 30) Assert.Fail("Held touch stalled on the Wildwood landing");
                     if (!land.AtReturn && land.Xmm - land.ReturnXmm >= 7 * limit)
                     {
-                        InspectJoin878("09-wildwood-interior-path", faults);
+                        crossing.Schedule("09-wildwood-interior-path");
                         east = -1;
                     }
                 }
@@ -313,10 +453,12 @@ namespace AreArpg.PlayMode.Tests
             {
                 phone.Commit();
                 yield return null;
+                crossing.Verify();
                 Assert.AreEqual(Place878.Village, OpenWorldPilotProjection.Capture(Game).Location, "Idle bounce");
             }
             Assert.AreEqual(taps, phone.TapCount);
             Assert.IsFalse(Game.GameOver || (bool)WorldRuntimeField("_storageFault"));
+            Assert.AreEqual(6, crossing.Observed, "The road, four transitions and the forest must all be inspected");
             TestContext.WriteLine("JOIN878 Village, bridge, Wildwood, bridge, village. One gate finger.");
         }
 
@@ -936,6 +1078,243 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        // The arrival close-ups show the speaker. Keep the contact and the
+        // paused tick throughout, then recheck that exact contact in view.
+        // The separate speaker pixel test also checks for wall occlusion.
+        sealed class ArrivalCoverage878
+        {
+            Collider support;
+            MeshRenderer floor;
+            Vector3 position;
+            ulong paused;
+            int lastLine = -1;
+            public int Lines => lastLine + 1;
+            public int BehindCamera;
+            public bool AwaitingReturn { get; private set; }
+            public bool Returned { get; private set; }
+
+            public bool Observe(EntryJourneyRuntimeTests owner, Camera camera, bool story,
+                Collider collider, MeshRenderer face, Vector3 feet)
+            {
+                if (Returned) return false;
+                if (!AwaitingReturn)
+                {
+                    if (!story || collider == null || face == null) return false;
+                    support = collider;
+                    floor = face;
+                    position = feet;
+                    paused = owner.Game.CurrentTick;
+                    AwaitingReturn = true;
+                }
+                if (support == null || floor == null || support != collider || floor != face ||
+                    (position - feet).sqrMagnitude > .000001f) return false;
+
+                var runtime = owner._runtime;
+                if (!story)
+                {
+                    if (runtime.SceneOpen || owner.Game.ArrivalScenePending ||
+                        Lines != ArrivalScene.Lines.Length) return false;
+                    Returned = true;
+                    AwaitingReturn = false;
+                    return true;
+                }
+                int index = runtime.SceneLineIndex;
+                if (!owner.Game.IsVillage || !owner.Game.ArrivalScenePending ||
+                    owner.Game.CurrentTick != paused || index < 0 || index >= ArrivalScene.Lines.Length ||
+                    index < lastLine || index > lastLine + 1) return false;
+
+                int speaker = ArrivalScene.Lines[index].SpeakerId;
+                var actors = (Dictionary<int, Transform>)owner.WorldRuntimeField("_npcVisuals");
+                if (!actors.TryGetValue(speaker, out var actor) || actor == null ||
+                    !actor.gameObject.activeInHierarchy || actor.gameObject.scene != camera.gameObject.scene)
+                    return false;
+                var label = (Text)owner.WorldRuntimeField("_sceneSpeaker");
+                string expected = speaker == 0 ? "Ilyan" : speaker == 1 ? "Mara" : "Dorn";
+                if (label == null || !label.isActiveAndEnabled || label.text != expected) return false;
+                var rig = actor.GetComponentsInChildren<Animator>()
+                    .FirstOrDefault(a => a.avatar != null && a.avatar.isValid && a.isHuman);
+                var head = rig != null ? rig.GetBoneTransform(HumanBodyBones.Head) : null;
+                var view = camera.WorldToViewportPoint(head != null ? head.position : actor.position + Vector3.up * .55f);
+                if (!(view.z > camera.nearClipPlane && view.z <= camera.farClipPlane &&
+                    view.x >= .1f && view.x <= .9f && view.y >= .32f && view.y <= .83f)) return false;
+                if (!actor.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.enabled && r.isVisible &&
+                    !r.forceRenderingOff && r.sharedMesh != null && r.sharedMaterial != null &&
+                    r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly &&
+                    (camera.cullingMask & (1 << r.gameObject.layer)) != 0)) return false;
+                lastLine = index;
+                return true;
+            }
+        }
+
+        // A separate collider is not proof that its source was drawn. Cache
+        // the possible owners, never the result of a submission or a surface height.
+        sealed class ExteriorGround878
+        {
+            readonly Dictionary<Collider, MeshFilter[]> owners = new Dictionary<Collider, MeshFilter[]>();
+
+            static bool Aligned(Transform visual, Transform collider)
+            {
+                var a = visual.localToWorldMatrix;
+                var b = collider.localToWorldMatrix;
+                for (int i = 0; i < 16; i++)
+                    if (!(Mathf.Abs(a[i] - b[i]) <= .0001f)) return false;
+                return true;
+            }
+
+            MeshFilter[] Sources(Collider collider)
+            {
+                if (owners.TryGetValue(collider, out var found)) return found;
+                if (collider is MeshCollider mesh && mesh.sharedMesh != null)
+                {
+                    if (collider.TryGetComponent(out MeshFilter direct))
+                        found = new[] { direct };
+                    else
+                        found = collider.gameObject.scene.GetRootGameObjects()
+                            .SelectMany(root => root.GetComponentsInChildren<MeshFilter>())
+                            .Where(f => f.sharedMesh == mesh.sharedMesh && Aligned(f.transform, collider.transform))
+                            .ToArray();
+                }
+                else if (collider is BoxCollider && collider.name == "Pilgerweg_Unterbau" &&
+                         collider.transform.parent != null && collider.transform.parent.name == "Pilgerweg_Schiefer")
+                {
+                    // The box supports the rough stone above it. The box's own
+                    // rendered sides and the hidden foundation cannot certify the slate.
+                    found = collider.transform.parent.GetComponentsInChildren<MeshFilter>()
+                        .Where(f => !f.transform.IsChildOf(collider.transform)).ToArray();
+                }
+                else found = Array.Empty<MeshFilter>();
+                owners.Add(collider, found);
+                return found;
+            }
+
+            public bool Supports(Camera camera, RaycastHit hit, Vector3 feet, out MeshRenderer face)
+            {
+                face = null;
+                var screen = camera.WorldToViewportPoint(feet);
+                if (!(screen.z >= camera.nearClipPlane && screen.z <= camera.farClipPlane &&
+                    screen.x >= 0f && screen.x <= 1f && screen.y >= 0f && screen.y <= 1f)) return false;
+                return Match(camera, hit, feet, true, out face);
+            }
+
+            public bool HasSurface(Camera camera, RaycastHit hit, Vector3 feet, out MeshRenderer face)
+                => Match(camera, hit, feet, false, out face);
+
+            bool Match(Camera camera, RaycastHit hit, Vector3 feet, bool requireVisible, out MeshRenderer face)
+            {
+                face = null;
+                var collider = hit.collider;
+                if (collider == null || collider.gameObject.scene != camera.gameObject.scene ||
+                    !(hit.normal.y > 0f) || !(Mathf.Abs(hit.point.y - feet.y) <= .075f)) return false;
+                if (collider is TerrainCollider terrainHit)
+                {
+                    if (!terrainHit.TryGetComponent(out Terrain t) || !t.isActiveAndEnabled || !t.drawHeightmap ||
+                        t.terrainData == null || t.terrainData != terrainHit.terrainData ||
+                        (camera.cullingMask & (1 << t.gameObject.layer)) == 0) return false;
+                    var local = t.transform.InverseTransformPoint(feet);
+                    var data = t.terrainData;
+                    float u = local.x / data.size.x, v = local.z / data.size.z;
+                    if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) return false;
+                    int n = data.holesResolution;
+                    if (n < 1 || data.IsHole(Math.Min((int)(u * n), n - 1), Math.Min((int)(v * n), n - 1)) ||
+                        !(data.GetInterpolatedNormal(u, v).y > 0f)) return false;
+                    float top = t.SampleHeight(feet) + t.transform.position.y;
+                    return Mathf.Abs(feet.y - top) <= .075f && Mathf.Abs(hit.point.y - top) <= .075f;
+                }
+                foreach (var f in Sources(collider))
+                {
+                    if (f == null || f.sharedMesh == null || !f.TryGetComponent(out MeshRenderer r) ||
+                        !r.gameObject.activeInHierarchy || !r.enabled || r.forceRenderingOff ||
+                        (requireVisible && !r.isVisible) || r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly ||
+                        (camera.cullingMask & (1 << r.gameObject.layer)) == 0) continue;
+                    if (collider is MeshCollider mc && (f.sharedMesh != mc.sharedMesh ||
+                        !Aligned(f.transform, mc.transform))) continue;
+                    if (collider is BoxCollider && (!f.transform.IsChildOf(collider.transform.parent) ||
+                        f.transform.IsChildOf(collider.transform))) continue;
+                    int forced = r.forceMeshLod, count = Math.Max(1, f.sharedMesh.lodCount);
+                    // For automatic selection require coverage at every possible
+                    // level. Do not assume LOD0 was selected by the renderer.
+                    int first = forced < 0 ? 0 : forced;
+                    int last = forced < 0 ? count - 1 : forced;
+                    if (last >= count) continue;
+                    bool covered = true;
+                    for (int level = first; level <= last; level++)
+                    {
+                        float top = CourtLandingSurface878(f, feet, level, r.sharedMaterials);
+                        if (!(Mathf.Abs(feet.y - top) <= .075f && Mathf.Abs(hit.point.y - top) <= .075f))
+                        {
+                            covered = false;
+                            break;
+                        }
+                    }
+                    if (!covered) continue;
+                    face = r;
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        [UnityTest, Timeout(300000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878HiddenCourtSurfaceCannotCertifyContact()
+        {
+            _runtime.enabled = false;
+            yield return ArriveAtCourt();
+            var camera = (Camera)WorldRuntimeField("_camera");
+            var hero = (Transform)WorldRuntimeField("_hero");
+            var prior = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            var proof = new ExteriorGround878();
+            var player = new JourneyPlayer(() => _runtime, 120);
+            var input = PlayerDevice.Scripted;
+            var size = ArenaRuntime.HudScreenOverride;
+            try
+            {
+                PlayerDevice.Scripted = player.Phone;
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                UseFrameClock(PlayerRunFrame);
+                camera.targetTexture = target;
+                _runtime.enabled = true;
+                yield return player.Frame();
+                for (int i = 0; i < 20 && (float)WorldRuntimeField("_regionFade") > 0f; i++)
+                    yield return player.Frame();
+                Assert.AreEqual(0f, (float)WorldRuntimeField("_regionFade"));
+                yield return player.Frame();
+                Assert.AreSame(hero, WorldRuntimeField("_hero"));
+                Assert.AreEqual(CourtLayout.SpawnXmm, Game.PlayerXmm);
+                Assert.AreEqual(CourtLayout.SpawnZmm, Game.PlayerZmm);
+                var feet = hero.position - Vector3.up * 1.05f;
+                var ray = new Ray(hero.position + Vector3.up * .5f, Vector3.down);
+                camera.Render();
+                Assert.IsTrue(Physics.Raycast(ray, out var hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore));
+                TestContext.WriteLine($"CHECK878 foot={feet:F4} hit={hit.collider.name} pos={hit.point:F4} normal={hit.normal:F3}");
+                Assert.IsTrue(proof.Supports(camera, hit, feet, out var face), $"No visible court surface at {feet}");
+                Assert.IsNotNull(face);
+                try
+                {
+                    face.enabled = false;
+                    camera.Render();
+                    Assert.IsTrue(Physics.Raycast(ray, out var hidden, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore));
+                    Assert.AreSame(hit.collider, hidden.collider);
+                    Assert.IsFalse(proof.Supports(camera, hidden, feet, out _), "A collider alone certified hidden art");
+                    Assert.IsFalse(proof.HasSurface(camera, hidden, feet, out _), "A hidden renderer cannot anchor dialogue");
+                }
+                finally { face.enabled = true; }
+                camera.Render();
+                Assert.IsTrue(proof.Supports(camera, hit, feet, out var restored));
+                Assert.AreSame(face, restored);
+                TestContext.WriteLine($"CHECK878 verified {face.name}, hidden with collider intact, restored");
+            }
+            finally
+            {
+                _runtime.enabled = false;
+                player.Phone.LiftAll();
+                PlayerDevice.Scripted = input;
+                ArenaRuntime.HudScreenOverride = size;
+                camera.targetTexture = prior;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         // Crypt exit, real initial input and camera. Keep the visual and physics
         // samples separate. Neither an AABB nor a collider is a rendered triangle.
         [UnityTest, Timeout(300000), Category("PlayerRun"), Category("PrivateArt")]
@@ -1176,7 +1555,8 @@ namespace AreArpg.PlayMode.Tests
             Assert.Zero(bad, "Missing contact, wrong height or no drawn ground along the captured route");
         }
 
-        static float CourtLandingSurface878(MeshFilter filter, Vector3 point)
+        static float CourtLandingSurface878(MeshFilter filter, Vector3 point,
+            int level = -1, Material[] materials = null)
         {
             var mesh = filter.sharedMesh;
             using var all = UnityEditor.MeshUtility.AcquireReadOnlyMeshData(mesh);
@@ -1189,8 +1569,13 @@ namespace AreArpg.PlayMode.Tests
             {
                 var desc = data.GetSubMesh(sub);
                 if (desc.topology != MeshTopology.Triangles) continue;
-                using var indices = new Unity.Collections.NativeArray<int>(desc.indexCount, Unity.Collections.Allocator.Temp);
-                data.GetIndices(indices, sub, true);
+                if (materials != null && (sub >= materials.Length || materials[sub] == null ||
+                    materials[sub].shader == null || !materials[sub].shader.isSupported)) continue;
+                bool explicitLevel = level >= 0 && mesh.lodCount > 1;
+                int count = explicitLevel ? checked((int)mesh.GetIndexCount(sub, level)) : desc.indexCount;
+                using var indices = new Unity.Collections.NativeArray<int>(count, Unity.Collections.Allocator.Temp);
+                if (explicitLevel) data.GetIndices(indices, sub, level, true);
+                else data.GetIndices(indices, sub, true);
                 for (int i = 0; i + 2 < indices.Length; i += 3)
                 {
                     var a = space.MultiplyPoint3x4(vertices[indices[i]]);
