@@ -224,11 +224,13 @@ namespace AreArpg.UnityClient
             if(_scriptedMove.HasValue){x=_scriptedMove.Value.x;z=_scriptedMove.Value.z;}else CameraRelativeMove(ref x,ref z);
             if(SimulationPaused){x=z=0;_pilotBridgeAccumulator=0;}
             else _pilotBridgeAccumulator+=Mathf.Min(Time.deltaTime,.25f);
+            bool stepped = false;
             for(int i=0;i<CatchUpLimit&&_pilotBridgeAccumulator>=TickSeconds;i++)
             {
                 _pilotBridgeAccumulator-=TickSeconds;
                 var before=_game.Progression.OpenWorldPilotTransit.Value.DistanceMm;
                 _game.SetMoveInput(x,z);StepObservedSimulation();
+                stepped = true;
                 _pilotBridgeMoved|=before!=_game.Progression.OpenWorldPilotTransit.Value.DistanceMm;
             }
             if(_pilotBridgeMoved&&x==0&&z==0){_pilotBridgeMoved=false;SaveCharacter();}
@@ -253,7 +255,9 @@ namespace AreArpg.UnityClient
             RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();UpdateHud();UpdateMenu();
             // The final step still belongs to the bridge. Publish it before
             // EnterResourceLand can yield and leave this frame visible.
-            if (!state.Returning && state.DistanceMm == state.LengthMm &&
+            // A saved return at the landing may stand still. Only an actual
+            // eastward bridge tick can turn it into a new Wildwood visit.
+            if ((!state.Returning || stepped) && _game.AtWildwoodBridgeEntry &&
                 (!_pilotBridgeLoadAttempted || Input.GetKeyDown(KeyCode.J)))
             {
                 _pilotBridgeLoadAttempted = true;

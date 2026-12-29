@@ -90,6 +90,21 @@ namespace AreArpg.Core
         }
     }
 
+    public sealed partial class ArenaSimulation
+    {
+        // Returning records which side closed the last outing. Reaching the same
+        // shore again needs live forward input, never an idle return checkpoint.
+        public bool AtWildwoodBridgeEntry
+        {
+            get
+            {
+                if (!Progression.OpenWorldPilotTransit.HasValue) return false;
+                var bridge = Progression.OpenWorldPilotTransit.Value;
+                return bridge.DistanceMm == bridge.LengthMm && (!bridge.Returning || _directionXbp >= 200);
+            }
+        }
+    }
+
     public static class OpenWorldPilotBridge
     {
         public static bool AnchorMatches(ArenaSimulation game,OpenWorldPilotTransitState s) =>
@@ -147,7 +162,7 @@ namespace AreArpg.Core
         {
             if(game==null||land==null||!game.Progression.OpenWorldPilotTransit.HasValue)return false;
             var s=game.Progression.OpenWorldPilotTransit.Value;
-            if(s.Returning||s.DistanceMm!=s.LengthMm||!TryRestore(game))return false;
+            if (!game.AtWildwoodBridgeEntry || !land.AtBridgeAnchor || !TryRestore(game)) return false;
             game.SetMoveInput(0,0);
             game.Progression.SetOpenWorldPilotTransit(null);
             if(land.TryBind(game))return true;

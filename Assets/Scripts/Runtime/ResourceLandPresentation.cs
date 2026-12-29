@@ -20,6 +20,9 @@ namespace AreArpg.UnityClient
         private Vector3 _resourceDeparturePosition;
         private Quaternion _resourceDepartureRotation;
         private bool _pilotReturnRequested;
+        // Presentation only. Neither a loaded checkpoint nor an idle hero arms a crossing.
+        private (ArenaSimulation source, ulong tick)? _villageBridgeStep;
+        private ResourceLandExpedition _forestBridgeStep;
         private bool CanWalkToBridge => OpenWorldPilotRuntimeEnabled && !_storageFault && !_resourceBusy &&
             !SimulationPaused && _resourceLand != null && LiveWildwoodScene && _resourceLand.AtReturn &&
             !_resourceLand.InMansion && _resourceLand.ActiveEncounterIndex < 0 && !_game.GameOver &&
@@ -251,6 +254,16 @@ namespace AreArpg.UnityClient
             return true;
         }
 
+        private void PublishBridgeLanding()
+        {
+            _pilotBridgeLandingPending = false;
+            _resourceBusy = false;
+            FollowHeroLight();
+            UpdateWorldCamera();
+            UpdateHud();
+            UpdateMenu();
+        }
+
         private bool PollResourceLand()
         {
             if(PilotHiddenFjordActive)return PollPilotHiddenFjord();
@@ -259,10 +272,31 @@ namespace AreArpg.UnityClient
             if(_pilotCityCancelled&&!_game.IsPilotRoadCityPassage)_pilotCityCancelled=false;
             if(PilotRoadActive)return PollPilotRoad();
             if(_pilotRoadCancelled&&!_game.IsPilotStationRoadPassage)_pilotRoadCancelled=false;
+            // A pending return owns the busy flag for just one frame. If its
+            // views vanished, hand control to the normal recovery poll without
+            // stepping, saving or drawing through the missing presentation.
+            if (_forestBridgeStep != null && !LiveWildwoodScene)
+            {
+                _forestBridgeStep = null;
+                _resourceBusy = _pilotReturnRequested = false;
+                _resourceTouch.Reset();
+                return true;
+            }
             if (WaitForWildwoodScene()) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
             if (PilotBridgeActive && !_resourceBusy) return PollPilotBridge();
+            // Give the inventory the same priority as on the bridge itself.
+            // OpenMenu releases the pending step. Keep polling the modal until
+            // it closes, without accumulating movement or spending a sky tick.
+            if ((_forestBridgeStep != null || (_resourceLand != null && MenuOpen)) && PollMenuInput())
+            {
+                _pilotReturnRequested = false;
+                _resourceTouch.Reset();
+                _resourceAccumulator = 0f;
+                UpdateMenu();
+                return true;
+            }
             if (Input.GetKeyDown(KeyCode.J) && QueueResourceLand() && PilotBridgeActive) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
@@ -279,7 +313,7 @@ namespace AreArpg.UnityClient
                 { _resourceBusy = true; StartCoroutine(EnterResourceLand()); }
                 return true;
             }
-            if (_resourceBusy)
+            if (_resourceBusy && _forestBridgeStep == null)
             {
                 if (!PilotNorthActive && _resourceHudCanvas != null) _resourceHudCanvas.enabled = false;
                 if (_resourceTouch.IsCaptured)
@@ -293,18 +327,9 @@ namespace AreArpg.UnityClient
                     }
                     if (!held) _resourceTouch.Reset();
                 }
-                // A scene unload can resume before the regular input poll. Publish
-                // the saved westbound landing in this final busy frame, after
-                // checking contact ownership. The next poll can walk from it.
-                if (_pilotBridgeLandingPending)
-                {
-                    _pilotBridgeLandingPending = false;
-                    _resourceBusy = false;
-                    FollowHeroLight();
-                    UpdateWorldCamera();
-                    UpdateHud();
-                    UpdateMenu();
-                }
+                // Publish the saved landing after checking contact ownership.
+                // The next poll can walk from it.
+                if (_pilotBridgeLandingPending) PublishBridgeLanding();
                 return true;
             }
             if (_resourceLand == null) { ReleaseResourceHud(); return false; }
@@ -348,6 +373,21 @@ namespace AreArpg.UnityClient
             if (_cameraRig != null) _cameraRig.EndTouchFrame();
             if (_scriptedMove.HasValue) { x = _scriptedMove.Value.x; z = _scriptedMove.Value.z; }
             else CameraRelativeMove(ref x, ref z);
+            if (_forestBridgeStep != null)
+            {
+                var step = _forestBridgeStep;
+                _forestBridgeStep = null;
+                _resourceBusy = false;
+                bool west = _pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z));
+                _pilotReturnRequested = false;
+                if (west && _resourceLand == step && CanWalkToBridge && step.AtBridgeAnchor)
+                {
+                    _resourceBusy = true;
+                    StartCoroutine(ReturnFromResourceLand());
+                    if (_pilotBridgeLandingPending) PublishBridgeLanding();
+                    return true;
+                }
+            }
             _resourceAccumulator += Mathf.Min(Time.deltaTime, .25f);
             for (int i = 0; i < CatchUpLimit && _resourceAccumulator >= TickSeconds; i++)
             {
@@ -360,10 +400,22 @@ namespace AreArpg.UnityClient
                 if (_storageFault) break;
                 if (align && CanWalkToBridge && _resourceLand.AtBridgeAnchor)
                 {
-                    _pilotReturnRequested = false;
                     _resourceBusy = true;
                     ShowResourceLandHero();
-                    StartCoroutine(ReturnFromResourceLand());
+                    // The synchronous return would replace the last interpolated
+                    // step in this same frame. An idle arrival needs no delay.
+                    if (_resourcePreviousXmm != _resourceLand.Xmm || _resourcePreviousZmm != _resourceLand.Zmm)
+                    {
+                        _forestBridgeStep = _resourceLand;
+                        UpdateWildwoodCameraContext();
+                        FollowHeroLight();
+                        UpdateWorldCamera();
+                    }
+                    else
+                    {
+                        _pilotReturnRequested = false;
+                        StartCoroutine(ReturnFromResourceLand());
+                    }
                     return true;
                 }
                 // A normal outward step into the authored hub gate owns the next frame.
@@ -523,8 +575,9 @@ namespace AreArpg.UnityClient
             _resourceDepartureScene = SceneManager.GetActiveScene();
             _resourceDepartureRotation = _hero.rotation;
             _resourceScene = default;
-            // Capture the village before loading: a resident-content failure can happen before binding.
-            if (_hero != null) _resourceDeparturePosition = _hero.position;
+            // During recovery the visible hero is still in the forest. Only
+            // the parked village pose is a valid fallback before binding.
+            _resourceDeparturePosition = OpenWorldPilotRuntimeEnabled ? ResourceVillageGatePose() : _hero.position;
             if (_sun != null) _resourceSunWasEnabled = _sun.enabled;
             if (_hudCanvas != null) _resourceHudWasEnabled = _hudCanvas.enabled;
             _resourceFarPlane = _camera.farClipPlane;
@@ -743,6 +796,24 @@ namespace AreArpg.UnityClient
         /// </summary>
         private IEnumerator AbandonWildwoodEntry(ResourceLandExpedition layout, Exception fault)
         {
+            // A failed return-to-forest attempt is still a valid return bridge.
+            // No new expedition owns the player yet. Keep the deck, its touch
+            // owner and the already saved anchor until the player steps away.
+            if (PilotBridgeActive && _game.Progression.OpenWorldPilotTransit.Value.Returning &&
+                _game.ActiveResourceLand == null && !_game.Progression.ResourceLandRoute.HasValue)
+            {
+                ClearMansionBindings();
+                _resourceScene = default;
+                _pilotBridgeLoadAttempted = true;
+                _pilotBridgeAccumulator = 0f;
+                _game.SetMoveInput(0, 0);
+                string reason = fault == null ? string.Empty : " (" + fault.GetType().Name + ")";
+                FailResourceLand(() => (UiText.English
+                    ? "Wildwood unavailable. You are still on the bridge. Step back to try again."
+                    : "Der Wildwald ist gesperrt. Du bist noch auf der Brücke. Geh für einen neuen Versuch kurz zurück.") + reason);
+                UpdateHud();
+                yield break;
+            }
             // Until TryCompleteDeparture binds the expedition the Core still owns
             // the village. The most recent frame, however, shows the far end of the bridge.
             bool releasedBridge = PilotBridgeActive && OpenWorldPilotBridge.TryAbortFailedDeparture(_game);
@@ -766,12 +837,14 @@ namespace AreArpg.UnityClient
             if (_camera != null) _camera.farClipPlane = _resourceFarPlane;
             if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
-            if (releasedBridge)
+            // The camera must see the village on the first rollback frame,
+            // including a failed recovery with no bridge transit left.
+            if ((releasedBridge || OpenWorldPilotRuntimeEnabled) && _cameraRig != null)
             {
-                // Both the camera and checkpoint must agree before the first unload yield.
-                if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
-                SaveCharacter();
+                RefreshCameraOccluders();
+                _cameraRig.SnapToTarget();
             }
+            if (releasedBridge) SaveCharacter();
             yield return ReleaseWildwoodContent();
             if (OpenWorldPilotRuntimeEnabled) ReleaseOutdoorWildwood();
             // #337: the exception above is kept with its stack; the player can send it from OPTIONEN.

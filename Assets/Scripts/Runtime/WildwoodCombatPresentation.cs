@@ -28,7 +28,8 @@ namespace AreArpg.UnityClient
             if (_resourceLand == null || _resourceBusy || LiveWildwoodScene) return false;
             // Another scene may temporarily own the camera. Never tick or save against its unloaded objects.
             if (_resourceScene.IsValid() && _resourceScene.isLoaded &&
-                (!OpenWorldPilotRuntimeEnabled || _outdoorWildwood?.IsPresent == true)) return true;
+                (!OpenWorldPilotRuntimeEnabled || (_outdoorWildwood?.IsPresent == true && _wildwoodActorRoot != null)))
+                return true;
             if (!_resourceDepartureScene.IsValid() || !_resourceDepartureScene.isLoaded || SceneManager.GetActiveScene() != _resourceDepartureScene) return true;
             // The village owner survived an external unload. Stream the same real checkpoint through the normal entry again.
             if (!_resourceLand.SuspendForSceneReload(_game)) return true;
@@ -42,7 +43,10 @@ namespace AreArpg.UnityClient
             if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
             if (_camera != null) _camera.farClipPlane = _resourceFarPlane;
-            if (_hero != null) _hero.SetPositionAndRotation(_resourceDeparturePosition, _resourceDepartureRotation);
+            // The single exterior scene still owns the last visible pose.
+            // Only the legacy scene path returns to the parked village.
+            if (!OpenWorldPilotRuntimeEnabled && _hero != null)
+                _hero.SetPositionAndRotation(_resourceDeparturePosition, _resourceDepartureRotation);
             // The unloaded scene's mansion props and exterior geometry are gone; the re-entry binds them afresh.
             ClearMansionBindings();
             _resourceExteriorRenderers.Clear();
