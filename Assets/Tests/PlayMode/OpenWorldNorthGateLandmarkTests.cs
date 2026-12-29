@@ -416,6 +416,14 @@ namespace AreArpg.PlayMode.Tests
                         offset + h.TravelerZ * .001f));
                 }
 
+                var fixedScenery = new VillageScenery878(camera);
+                var originalGate = GameObject.Find("Hölzernes Nordtor");
+                Assert.IsNotNull(originalGate);
+                var basis = originalGate.transform.localToWorldMatrix;
+                var lintel = originalGate.transform.Find("Geschnitzter Torbalken");
+                Assert.IsNotNull(lintel);
+                var beam = lintel.GetComponent<MeshRenderer>();
+                Assert.IsNotNull(beam);
                 Vector2? Offset(string phase)
                 {
                     if (Game != village || Game.PlayerZmm > 21500)
@@ -436,6 +444,11 @@ namespace AreArpg.PlayMode.Tests
                         errors.Add(phase + " missing visible north gate geometry");
                         return null;
                     }
+                    fixedScenery.Check(phase, camera);
+                    Assert.AreSame(originalGate, gate, phase + " replaced the northern gate");
+                    Assert.AreEqual(basis, gate.transform.localToWorldMatrix, phase + " moved the northern gate");
+                    Assert.IsTrue(beam != null && beam.enabled && beam.gameObject.activeInHierarchy &&
+                        !beam.forceRenderingOff && beam.transform.IsChildOf(gate.transform), phase + " lost the gate beam");
                     GateLights(gate.transform, phase);
                     var delta = gate.transform.position - hero.position;
                     TestContext.WriteLine(phase + " frame=" + Time.frameCount + " tick=" + Game.CurrentTick +
