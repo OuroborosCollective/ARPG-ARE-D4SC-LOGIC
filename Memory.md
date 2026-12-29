@@ -4477,3 +4477,5 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 - 2026-12-29 · [#280 und #878] Der Herrenhaus-Test prüft nach dem Wechsel auf Unity 6.7 beide Ziegelwände gegen die neuen und die bisherigen Prüfsummen. Nur die URP-Materialversion änderte sich. Mit lizenzierten Dateien bestanden zweimal beide Tests. [Nachweis](docs/evidence/quality-sky-20261116/logbook-handoff.md#herrenhaus-nach-dem-wechsel-auf-unity-67).
 
 - 2026-12-29 · [#878] Im Glockenhof hält auch ein fast gerader Schritt die 620 mm ein. 8 mm seitwärts ließen vorher 620 mm vorwärts zu. Der neue Test scheiterte zweimal und bestand nach der Korrektur mit beiden Lenkrichtungen in je zwei Core-Läufen mit und ohne private Karten.
+
+- 2026-12-29 · [#878] Die Brücke zeigt jetzt den letzten Schritt beider Ufer vor dem Wechsel. Bei gehaltenem Finger übersprang die Figur vorher ein Bild ihrer Bewegung. Dieselben beiden Unity-Tests scheiterten bei 1,24 m und bestanden anschließend mit höchstens 620,011 mm pro sichtbarem Schritt.

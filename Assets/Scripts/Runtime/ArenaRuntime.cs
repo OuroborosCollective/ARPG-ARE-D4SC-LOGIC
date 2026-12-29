@@ -369,6 +369,12 @@ namespace AreArpg.UnityClient
         private void ReleasePresentationTouches()
         {
             _meleeChain.Clear();
+            _villageBridgeStep = null;
+            if (_forestBridgeStep != null)
+            {
+                _forestBridgeStep = null;
+                _resourceBusy = false;
+            }
             _movementTouch.Reset();
             _orbitMouseHeld = false;
             if (_cameraRig != null) _cameraRig.ClearTouches();
@@ -2002,7 +2008,12 @@ namespace AreArpg.UnityClient
                 {
                     if (_game.LootOnGround)
                         SetMessage(() => UiText.English ? "Collect the loot before leaving." : "Vor dem Aufbruch die Beute einsammeln.");
-                    else if (ResourceLandExpedition.CanDepart(_game) && QueueResourceLand()) break;
+                    else if (ResourceLandExpedition.CanDepart(_game))
+                    {
+                        // Finish drawing this village step before the bridge takes the stick.
+                        _villageBridgeStep = (_game, _game.CurrentTick);
+                        break;
+                    }
                 }
                 // A gate must be entered by walking; never treat an idle frame or a cold load as a return request.
                 if (ordinaryHubStep && _game.ActionKind == CombatActionKind.None &&

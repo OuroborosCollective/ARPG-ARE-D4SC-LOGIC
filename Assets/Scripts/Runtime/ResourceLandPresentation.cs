@@ -20,6 +20,9 @@ namespace AreArpg.UnityClient
         private Vector3 _resourceDeparturePosition;
         private Quaternion _resourceDepartureRotation;
         private bool _pilotReturnRequested;
+        // Presentation only. Neither a loaded checkpoint nor an idle hero arms a crossing.
+        private (ArenaSimulation source, ulong tick)? _villageBridgeStep;
+        private ResourceLandExpedition _forestBridgeStep;
         private bool CanWalkToBridge => OpenWorldPilotRuntimeEnabled && !_storageFault && !_resourceBusy &&
             !SimulationPaused && _resourceLand != null && LiveWildwoodScene && _resourceLand.AtReturn &&
             !_resourceLand.InMansion && _resourceLand.ActiveEncounterIndex < 0 && !_game.GameOver &&
@@ -262,6 +265,21 @@ namespace AreArpg.UnityClient
             if (WaitForWildwoodScene()) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
+            if (_villageBridgeStep.HasValue)
+            {
+                var step = _villageBridgeStep.Value;
+                _villageBridgeStep = null;
+                if (_game == step.source && _game.CurrentTick == step.tick && !SimulationPaused &&
+                    _resourceLand == null && ResourceLandExpedition.CanDepart(_game) && QueueResourceLand())
+                {
+                    // Submit the anchor on its own, before a held finger spends the first bridge tick.
+                    FollowHeroLight();
+                    UpdateWorldCamera();
+                    UpdateHud();
+                    UpdateMenu();
+                    return true;
+                }
+            }
             if (PilotBridgeActive && !_resourceBusy) return PollPilotBridge();
             if (Input.GetKeyDown(KeyCode.J) && QueueResourceLand() && PilotBridgeActive) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
@@ -281,6 +299,15 @@ namespace AreArpg.UnityClient
             }
             if (_resourceBusy)
             {
+                if (_forestBridgeStep != null)
+                {
+                    var step = _forestBridgeStep;
+                    _forestBridgeStep = null;
+                    _resourceBusy = false;
+                    if (_resourceLand != step || !CanWalkToBridge || !step.AtBridgeAnchor) return true;
+                    _resourceBusy = true;
+                    StartCoroutine(ReturnFromResourceLand());
+                }
                 if (!PilotNorthActive && _resourceHudCanvas != null) _resourceHudCanvas.enabled = false;
                 if (_resourceTouch.IsCaptured)
                 {
@@ -293,9 +320,8 @@ namespace AreArpg.UnityClient
                     }
                     if (!held) _resourceTouch.Reset();
                 }
-                // A scene unload can resume before the regular input poll. Publish
-                // the saved westbound landing in this final busy frame, after
-                // checking contact ownership. The next poll can walk from it.
+                // Publish the saved landing after checking contact ownership.
+                // The next poll can walk from it.
                 if (_pilotBridgeLandingPending)
                 {
                     _pilotBridgeLandingPending = false;
@@ -363,7 +389,16 @@ namespace AreArpg.UnityClient
                     _pilotReturnRequested = false;
                     _resourceBusy = true;
                     ShowResourceLandHero();
-                    StartCoroutine(ReturnFromResourceLand());
+                    // The synchronous return would replace the last interpolated
+                    // step in this same frame. An idle arrival needs no delay.
+                    if (_resourcePreviousXmm != _resourceLand.Xmm || _resourcePreviousZmm != _resourceLand.Zmm)
+                    {
+                        _forestBridgeStep = _resourceLand;
+                        UpdateWildwoodCameraContext();
+                        FollowHeroLight();
+                        UpdateWorldCamera();
+                    }
+                    else StartCoroutine(ReturnFromResourceLand());
                     return true;
                 }
                 // A normal outward step into the authored hub gate owns the next frame.

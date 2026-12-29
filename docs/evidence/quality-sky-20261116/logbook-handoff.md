@@ -6705,3 +6705,13 @@ Der aufgezeichnete Hin- und Rückweg (ACW1, SHA-256 `6deb968c00f3aff7d62e0271ee1
 Der Test in CourtTests prüft beide Vorzeichen, den projizierten Abstand, den folgenden geraden Schritt, genau einen 100-ms-Tick und den unveränderten Ausgangsspielstand samt Rücklesen. Der reguläre Schritt nutzt im Hof nun dieselbe Begrenzung. Ausweichaktionen, Speicherformat und Takt bleiben unverändert.
 
 Zwei Läufe mit dem Test allein brachen bei `court-stair-preserves-side-step--1` ab. Auf dem gemeinsamen Prüfstand `deca98240792077360fa779880d4616ba72a99cd` bestanden anschließend zweimal 37.977 und mit den privaten Karten zweimal 38.555 Core-Prüfungen (SHA-256 des Belegverzeichnisses `e499a7805c7e0437132bb2299f3e4cb5910628999723000a86a82f82f15ffa3c`). Die Korrektur ist hier auf den Hof und seinen Test begrenzt. Der neue vollständige Grafiklauf, die Brückenübergänge und die Abnahme auf dem Lenovo bleiben getrennte Prüfungen.
+
+## #878 · Letzter Schritt an den Brückenufern am 29. Dezember 2026
+
+Bei durchgehendem Fingerkontakt erreichte der Core den Zugang mit einem regulären Schritt. Die Darstellung löste bereits im selben Bild die Übergabe aus. Am Dorf merkt sie sich jetzt die bestätigte Simulation und deren Tick. Im Ressourcenland erhält der letzte interpolierte Schritt sein Bild vor der Übergabe. Unterbrechungen geben die vorgemerkte Bewegung frei. Eingabe, Spielfortschritt und Speicherdaten bleiben in den bisherigen Zuständigkeiten.
+
+Unity 6000.7.1f1 auf Pallisade, Software-OpenGL, unveränderte Tests mit echter Kamera und 100 ms je Testbild. Vorher zweimal ein sichtbarer Doppelschritt (1239,9998 und 1240,0055 mm), danach 13 und 21 Kamerabilder ohne Lücke mit maximal 620,0008 und 620,0104 mm. Das Abweichungslimit von 0,062 mm berücksichtigt vier Float-Schritte bei 197 m. Die Rückkehr bestätigte 176901 mm im Spiel und im gespeicherten Anker.
+
+Eingangsstand 4a3ffc13ba2aac40fc19ea661fc5de13facf9ddf mit den privaten Pallisade-Eingängen. Die beiden nativen Sätze unterscheiden sich nur in ArenaRuntime und ResourceLandPresentation. XML SHA-256 vor der Korrektur a8631d843794ed3192c6c6c22a96b3c3d94dda4ffb1e5c0b6a574e495cd28d97 und danach 0637bd348db444f97fa8b5023ce0db065961becae76b1e384be9371ceab2bd00. Separater Git-Prüfbaum 955a69e23bcaf68f3b0203e40f7a51c132493ce0 mit genau den drei Code- und Testdateien. Zweimal 37.977 Core-Prüfungen und zweimal 38.555 mit den privaten Karten. Auf dem nachfolgenden Hauptstand c7dcf25863a65e312a00f1d38dead2071a2439df kam nur die unabhängige Glockenprüfung hinzu.
+
+Diese zwei gezielten Wiederaufnahmen prüfen den Übergang auf die Brücke. Gesamtrunde, grafisches Zeitbudget, Unterbrechung am Gerät und Lenovo-Abnahme stehen weiter aus.

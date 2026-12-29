@@ -8,6 +8,41 @@ using UnityEngine.TestTools;
 
 namespace AreArpg.PlayMode.Tests
 {
+    // Watch positions submitted to the gameplay camera at the one-tick test cadence.
+    // Comparing only Core poses misses a dropped interpolation sample on either shore.
+    internal sealed class ExteriorStride878
+    {
+        // Four binary32 ULPs at the far landing (197 m), in millimetres.
+        const double RoundingMm = .062;
+        double _x, _z;
+        int _previous = -1;
+        public int Samples { get; private set; }
+        public int Gaps { get; private set; }
+        public int Overshoots { get; private set; }
+        public int PeakFrame { get; private set; } = -1;
+        public double PeakMm { get; private set; }
+
+        public void Observe(int frame, float x, float z, long limitMm)
+        {
+            if (frame == _previous) return; // SRP and the legacy callback may report the same submission.
+            if (Samples > 0)
+            {
+                if (frame != _previous + 1) Gaps++;
+                double dx = x - _x, dz = z - _z;
+                double mm = System.Math.Sqrt(dx * dx + dz * dz) * 1000;
+                if (!(mm <= limitMm + RoundingMm)) Overshoots++;
+                if (mm > PeakMm) { PeakMm = mm; PeakFrame = frame; }
+            }
+            _previous = frame;
+            _x = x;
+            _z = z;
+            Samples++;
+        }
+
+        public override string ToString() =>
+            $"samples={Samples} gaps={Gaps} over={Overshoots} worstFrame={PeakFrame} maxXZmm={PeakMm:F4}";
+    }
+
     public sealed partial class OpenWorldWalkThroughGateTests
     {
         // Use the original save on the Reisewald side. The first idle frame
@@ -241,6 +276,137 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(1, node.Evidenz);
             yield return null;
             Assert.AreEqual(0, node.Evidenz, "The bridge must keep reporting live frames");
+        }
+
+        // Stage a real checkpoint by walking around the house, then reopen.
+        // The final approach and the crossing use only the normal touch loop.
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878HeldDepartureRendersTheLastVillageStepBeforeTheBridge()
+        {
+            Assert.IsTrue(CharacterProgression.TryLoad(Game.Progression.SaveString(), out var profile));
+            var source = new ArenaSimulation(9863, profile);
+            void Walk(long x, long z) { source.SetMoveInput(x, z); source.Step(); }
+            for (int i = 0; i < 50 && source.PlayerXmm < 19500; i++) Walk(10000, 0);
+            for (int i = 0; i < 50 && source.PlayerZmm < 1400; i++) Walk(0, 10000);
+            for (int i = 0; i < 16 && source.PlayerXmm > 15000; i++) Walk(-10000, 0);
+            Walk(0, 0);
+            Walk(0, 0);
+            Assert.That(source.PlayerZmm, Is.InRange(1400L, 2200L));
+            Assert.That(source.PlayerXmm, Is.InRange(14300L, 15000L));
+            PlayerPrefs.SetString(Key, source.SaveHealthCheckpoint());
+            PlayerPrefs.Save();
+            yield return Reopen();
+            VillageOnly();
+            Assert.AreEqual(source.PlayerXmm, Game.PlayerXmm);
+            Assert.AreEqual(source.PlayerZmm, Game.PlayerZmm);
+            Assert.IsFalse(ResourceLandExpedition.CanDepart(Game));
+            yield return ObserveBridgeEntry(fromForest: false);
+        }
+
+        // Start from a genuine cold checkpoint. The full route separately
+        // covers the outward trip, this test isolates a single held reversal.
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878HeldReturnRendersTheLastWildwoodStepBeforeTheBridge()
+        {
+            Assert.IsTrue(CharacterProgression.TryLoad(Game.Progression.SaveString(), out var profile));
+            var source = new ArenaSimulation(9863, profile);
+            void Walk(long x, long z) { source.SetMoveInput(x, z); source.Step(); }
+            for (int i = 0; i < 50 && source.PlayerXmm < 19500; i++) Walk(10000, 0);
+            for (int i = 0; i < 50 && !ResourceLandExpedition.CanDepart(source); i++) Walk(0, 10000);
+            Assert.IsTrue(OpenWorldPilotBridge.TryBeginDeparture(source), "Reach the real east passage");
+            for (int i = 0; i < 410; i++)
+            {
+                var state = source.Progression.OpenWorldPilotTransit.Value;
+                if (state.DistanceMm == state.LengthMm) break;
+                Walk(10000, 0);
+            }
+            var landing = new ResourceLandExpedition(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood").bytes, true);
+            Assert.IsTrue(OpenWorldPilotBridge.TryCompleteDeparture(source, landing) && landing.AtBridgeAnchor);
+            PlayerPrefs.SetString(Key, source.SaveHealthCheckpoint());
+            PlayerPrefs.Save();
+            yield return Reopen();
+            yield return Until(() => !Busy && Land != null, "Reopen the Wildwood landing", 180);
+            Assert.IsTrue(ResidentForest && Land.AtBridgeAnchor && !Bridge.HasValue);
+            yield return ObserveBridgeEntry(fromForest: true);
+        }
+
+        IEnumerator ObserveBridgeEntry(bool fromForest)
+        {
+            Assert.AreEqual(.1f, Time.captureDeltaTime, .0001f);
+            var camera = Read<Camera>("_camera");
+            var hero = Read<Transform>("_hero");
+            var prior = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            long speed = ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000L;
+            var stride = new ExteriorStride878();
+            void Observe(Camera actual)
+            {
+                if (actual == camera) stride.Observe(Time.frameCount, hero.position.x, hero.position.z, speed);
+            }
+            void Submitted(UnityEngine.Rendering.ScriptableRenderContext context, Camera actual) => Observe(actual);
+            try
+            {
+                camera.targetTexture = target;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
+                Camera.onPostRender += Observe;
+                yield return null;
+                long start = fromForest ? Land.ReturnXmm : Game.PlayerXmm;
+                bool west = false, landed = false;
+                int finger = -1;
+                for (int frame = 0; frame < 60; frame++)
+                {
+                    HubTouch878(west ? Vector2.left : Vector2.right);
+                    if (frame == 0) finger = phone.GetTouch(0).fingerId;
+                    Assert.AreEqual(finger, phone.GetTouch(0).fingerId);
+                    var before = OpenWorldPilotProjection.Capture(Game);
+                    yield return null;
+                    Assert.AreSame(hero, Read<Transform>("_hero"));
+                    Assert.AreSame(camera, Read<Camera>("_camera"));
+                    Assert.AreEqual(village, UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+                    Assert.IsFalse(Game.GameOver || Read<bool>("_storageFault") || Forest.isLoaded);
+                    var after = OpenWorldPilotProjection.Capture(Game);
+                    long dx = after.WorldXmm - before.WorldXmm, dz = after.WorldZmm - before.WorldZmm;
+                    Assert.IsTrue(before.HasWorldPose && after.HasWorldPose);
+                    Assert.LessOrEqual(checked(dx * dx + dz * dz), speed * speed);
+                    if (fromForest && !west && Land != null && !Land.AtReturn && Land.Xmm - start >= 7 * speed)
+                        west = true;
+                    if (!Bridge.HasValue) continue;
+                    CheckPose(OpenWorldPilotProjection.Space.BridgeTransit);
+                    if (!landed)
+                    {
+                        Assert.AreEqual(fromForest, west);
+                        Assert.AreEqual(fromForest, Bridge.Value.Returning);
+                        Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var saved));
+                        if (fromForest) AssertReturnLanding(Bridge.Value, saved);
+                        else
+                        {
+                            Assert.AreEqual(0L, Bridge.Value.DistanceMm, "First bridge frame must display the landing");
+                            Assert.AreEqual(Bridge, saved.OpenWorldPilotTransit);
+                            Assert.GreaterOrEqual(Bridge.Value.AnchorXmm - start, 3 * speed);
+                        }
+                        landed = true;
+                    }
+                    long distance = fromForest ? Bridge.Value.LengthMm - Bridge.Value.DistanceMm : Bridge.Value.DistanceMm;
+                    if (!Busy && distance >= 3 * speed) break;
+                }
+                Assert.IsTrue(landed && !Busy && Bridge.HasValue);
+                Assert.AreEqual(fromForest, Bridge.Value.Returning);
+                Assert.GreaterOrEqual(fromForest ? Bridge.Value.LengthMm - Bridge.Value.DistanceMm : Bridge.Value.DistanceMm, 3 * speed);
+                string direction = fromForest ? "WEST" : "EAST";
+                TestContext.WriteLine($"{direction}878 {stride}");
+                Assert.GreaterOrEqual(stride.Samples, fromForest ? 14 : 8);
+                Assert.Zero(stride.Gaps, "Unobserved render during held touch");
+                Assert.Zero(stride.Overshoots, "Two visible steps collapsed into one bridge frame. " + stride);
+            }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+                Camera.onPostRender -= Observe;
+                phone.LiftAll();
+                phone.Commit();
+                if (camera != null) camera.targetTexture = prior;
+                RenderTexture.ReleaseTemporary(target);
+            }
         }
 
         [UnityTest, Timeout(600000)]
