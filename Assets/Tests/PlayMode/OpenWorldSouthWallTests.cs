@@ -190,6 +190,8 @@ namespace AreArpg.PlayMode.Tests
             int stride = (int)(ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000);
             var observer = runtime.gameObject.AddComponent<ChapelCameraWitness878>();
             var last = new Vector2(front.x, front.z);
+            var previous = initial;
+            int priorFrame = -1;
             float worst = 0f, side = 0f, fade = 0f;
             int samples = 0;
             try
@@ -199,19 +201,52 @@ namespace AreArpg.PlayMode.Tests
                     var current = new Vector2(hero.position.x, hero.position.z);
                     var projected = OpenWorldPilotProjection.Capture(Game);
                     Assert.IsTrue(projected.HasWorldPose);
-                    Assert.AreEqual(projected.WorldZmm * .001f, current.y, .12f);
+                    // This fixture submits one input tick per frame. Like the
+                    // two-way pilgrim test, measure the displayed tick start
+                    // independently of the simulation endpoint.
+                    if (priorFrame >= 0) Assert.AreEqual(priorFrame + 1, Time.frameCount);
+                    priorFrame = Time.frameCount;
+                    Assert.AreEqual(.1f, Time.captureDeltaTime, .00001f);
+                    Assert.AreEqual(100, ArenaSimulation.TickMs);
+                    Assert.AreEqual(0f, Read<float>("_accumulator"), .0001f);
+                    long dx = projected.WorldXmm - previous.WorldXmm;
+                    long dz = projected.WorldZmm - previous.WorldZmm;
+                    Assert.LessOrEqual(dx * dx + dz * dz, (long)stride * stride);
+                    var start = new Vector2(previous.WorldXmm, previous.WorldZmm) * .001f;
+                    var end = new Vector2(projected.WorldXmm, projected.WorldZmm) * .001f;
+                    Assert.LessOrEqual(Vector2.Distance(start, current), .003f, "Displayed tick start");
+                    Assert.LessOrEqual(Vector2.Distance(end, current), stride * .001f + .001f);
+                    previous = projected;
                     worst = Mathf.Max(worst, (current - last).magnitude);
                     side = Mathf.Max(side, Mathf.Abs(current.x));
                     fade = Mathf.Max(fade, Read<UnityEngine.UI.Image>("_hudFade").color.a);
                     last = current;
                     samples++;
                 };
-                yield return StickUntil(Vector2.down, () => last.y <= far || Game.InCourt,
+                yield return StickUntil(Vector2.down, () => observer.Failure != null || last.y <= far || Game.InCourt,
                     "Walk down the actual return road", 30);
-                phone.LiftAll();
-                phone.Commit();
-                yield return null;
                 if (observer.Failure != null) throw observer.Failure;
+                // The test coroutine resumes before LateUpdate. Keep observing
+                // through release and two complete idle camera submissions.
+                var released = OpenWorldPilotProjection.Capture(Game);
+                int atRelease = samples;
+                phone.LiftAll();
+                for (int i = 0; i < 3; i++)
+                {
+                    phone.Commit();
+                    yield return null;
+                    if (observer.Failure != null) throw observer.Failure;
+                    Assert.IsFalse(phone.StickDown);
+                    var idle = OpenWorldPilotProjection.Capture(Game);
+                    Assert.IsTrue(idle.HasWorldPose);
+                    Assert.AreEqual(released.WorldXmm, idle.WorldXmm);
+                    Assert.AreEqual(released.WorldZmm, idle.WorldZmm, "Moved after release");
+                }
+                Assert.AreEqual(atRelease + 3, samples, "Observed every release frame");
+                var stopped = OpenWorldPilotProjection.Capture(Game);
+                Assert.IsTrue(stopped.HasWorldPose);
+                Assert.Greater(samples, 1);
+                Assert.AreEqual(stopped.WorldZmm * .001f, last.y, .12f, "Released stick");
             }
             finally
             {

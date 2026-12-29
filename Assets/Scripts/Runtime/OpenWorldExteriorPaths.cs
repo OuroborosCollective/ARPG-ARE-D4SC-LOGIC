@@ -576,6 +576,11 @@ namespace AreArpg.UnityClient
                     !piece.name.StartsWith("Pilgerweg_", System.StringComparison.Ordinal)) continue;
                 var part = BorderPiece(_gateBend, piece);
                 if (part == null) continue;
+                // The terrain bevel projects past the court edge and covers
+                // the end of the slate. Seat it 6 cm back into the court
+                // before binding collision to the same rendered triangles.
+                if (piece.name == "Gelaende_Glockenhof")
+                    part.position += Vector3.back * .06f;
                 foreach (var filter in part.GetComponentsInChildren<MeshFilter>(true))
                 {
                     if (filter.sharedMesh == null || !filter.TryGetComponent(out MeshRenderer r) ||
