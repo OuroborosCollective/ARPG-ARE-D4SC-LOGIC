@@ -159,6 +159,13 @@ namespace AreArpg.UnityClient
                 var world = new Vector3(pose.WorldXmm, pose.WorldYmm, pose.WorldZmm) * .001f;
                 foot.y += CourtFootOffset(world);
             }
+            else if (pose.WorldZmm >= OpenWorldPilotPilgrimWalk.VillageEdgeZmm &&
+                VillageFootHeight(pose.WorldXmm * .001f, pose.WorldZmm * .001f, out float villageY))
+            {
+                // The parked district can still be the court. Apply only the
+                // measured displacement, in the same frame as the current foot.
+                foot.y += villageY - pose.WorldYmm * .001f;
+            }
             return foot;
         }
 
