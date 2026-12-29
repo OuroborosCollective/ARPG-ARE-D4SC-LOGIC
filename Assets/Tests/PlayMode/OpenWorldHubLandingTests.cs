@@ -163,6 +163,60 @@ namespace AreArpg.PlayMode.Tests
             var positions = new Vector3[2];
             int approachSamples = 0, missing = 0, replaced = 0, duplicates = 0;
             bool committed = false;
+            // The harbour bake batches the pier by material. It is not named
+            // after its Core zone. Use the real baked mesh as the reference.
+            var pier = harbour ? Resources.Load<GameObject>("ARE/Visuals/FjordCastleRoute")
+                ?.transform.Find("Fjord und Außenburg/Hafenweg-Wing10") : null;
+            Mesh pierMesh = null;
+            if (harbour)
+            {
+                Assert.IsNotNull(pier, "The authored harbour floor is required");
+                pierMesh = pier.GetComponent<MeshFilter>().sharedMesh;
+                Assert.IsNotNull(pierMesh);
+            }
+            long arrivalX = Geometry.LocalArrivalX(spoke), arrivalZ = Geometry.LocalArrivalZ(spoke);
+            var atGate = new Vector3(Geometry.WorldX(spoke, arrivalX, arrivalZ) * .001f,
+                harbour ? 27.769f : 14.804f, Geometry.WorldZ(spoke, arrivalX, arrivalZ) * .001f);
+            MeshRenderer deck = null;
+            Mesh deckMesh = null;
+            Vector3 deckCenter = default;
+            int floors = 0, floorGaps = 0, strayPads = 0, lostMarker = 0;
+            void CheckDeck(Camera camera, Transform[] candidates, bool arrival)
+            {
+                int count = 0;
+                foreach (var part in candidates)
+                {
+                    if (part.gameObject.scene != village) continue;
+                    if (!part.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff ||
+                        (camera.cullingMask & (1 << part.gameObject.layer)) == 0) continue;
+                    if (part.name == "Woodland_Passage_Ressourcenland") strayPads++;
+                    if (face.sharedMaterial == null || !part.TryGetComponent(out MeshFilter filter) ||
+                        filter.sharedMesh == null) continue;
+                    if (harbour ? filter.sharedMesh != pierMesh : part.name != "Aschenzoll_Arrival_Ground") continue;
+                    count++;
+                    var bounds = face.bounds;
+                    // The baked pier sits 9 cm below the Core centre line.
+                    if (Mathf.Abs(bounds.max.y - atGate.y) > .11f ||
+                        Mathf.Abs(bounds.center.x - atGate.x) > bounds.extents.x + .002f ||
+                        Mathf.Abs(bounds.center.z - atGate.z) > bounds.extents.z + .002f) floorGaps++;
+                    if (floors++ == 0)
+                    {
+                        deck = face;
+                        deckMesh = filter.sharedMesh;
+                        deckCenter = bounds.center;
+                    }
+                    else if (deck != face || deckMesh != filter.sharedMesh ||
+                        Vector3.Distance(deckCenter, bounds.center) > .002f) floorGaps++;
+                }
+                if (count != 1) floorGaps++;
+                if (!arrival) return;
+                int markers = 0;
+                foreach (var t in Read<System.Collections.Generic.List<Transform>>("_woodlandPortals"))
+                    if (t != null && t.gameObject.activeInHierarchy &&
+                        Mathf.Abs(t.position.x - atGate.x) < .002f && Mathf.Abs(t.position.z - atGate.z) < .002f)
+                        markers++;
+                if (markers != 1) lostMarker++;
+            }
             void CheckApproach(Camera view, OpenWorldPilotProjection.Pose pose)
             {
                 bool arrival = pose.Location == destination;
@@ -180,6 +234,7 @@ namespace AreArpg.PlayMode.Tests
                 }
 
                 var candidates = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+                CheckDeck(view, candidates, arrival);
                 for (int i = 0; i < names.Length; i++)
                 {
                     Transform match = null;
@@ -299,6 +354,12 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Zero(missing, "The destination landmarks must be rendered on both sides");
                 Assert.Zero(duplicates, "A second copy of the landing is visible");
                 Assert.Zero(replaced, "The landmark or its renderer changed at the hand-off");
+                TestContext.WriteLine($"DECK878 {spoke} floors={floors} gaps={floorGaps} pads={strayPads} " +
+                    $"mapErrors={lostMarker} at={atGate:F3} centre={deckCenter:F3}");
+                Assert.AreEqual(3, floors, "The original floor must be present on approach and at the station");
+                Assert.Zero(floorGaps, "The original dock or station floor moved, disappeared or changed");
+                Assert.Zero(strayPads, "A walkable exterior path must not look like a teleport");
+                Assert.Zero(lostMarker, "Retain the route on the minimap at its real position");
             }
             finally
             {
