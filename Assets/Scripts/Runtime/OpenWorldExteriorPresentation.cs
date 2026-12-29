@@ -4,6 +4,52 @@ using Exterior = AreArpg.Core.OpenWorldPilotProjection;
 
 namespace AreArpg.UnityClient
 {
+    // Core movement stays on the original map. Resolve the fixed frame from
+    // that map or from the end that owns a connector, including cold returns.
+    internal static class RegionalExteriorFrame
+    {
+        internal static bool TryGet(ArenaSimulation game, Exterior.Space location,
+            out Vector3 origin, out Quaternion rotation)
+        {
+            origin = Vector3.zero;
+            rotation = Quaternion.identity;
+            switch (location)
+            {
+                case Exterior.Space.NorthTransit:
+                    // On the way out the connector already uses absolute positions.
+                    var visit = game.Progression.PilotNorthVisit;
+                    if (!visit.HasValue || !visit.Value.Returning) return false;
+                    if (visit.Value.Spoke == OpenWorldPilotSpoke.South) goto case Exterior.Space.RotwellenHarbour;
+                    goto case Exterior.Space.AschenzollStation;
+                case Exterior.Space.RoadTransit:
+                    if (game.Progression.PilotRoadTransit?.Returning == true) goto case Exterior.Space.Reisewald;
+                    goto case Exterior.Space.AschenzollStation;
+                case Exterior.Space.CityTransit:
+                case Exterior.Space.AlchemistHut:
+                    if (game.Progression.PilotCityTransit?.Returning == true) goto case Exterior.Space.ImmergruenTown;
+                    goto case Exterior.Space.Reisewald;
+                case Exterior.Space.AschenzollStation:
+                    origin = OpenWorldPilotNorthSurface.StationOrigin;
+                    return true;
+                case Exterior.Space.RotwellenHarbour:
+                    origin = OpenWorldPilotNorthSurface.FjordOrigin;
+                    // The authored axes map (x, z) to (-z, x).
+                    const float halfRoot = .7071067811865475f;
+                    rotation = new Quaternion(0, -halfRoot, 0, halfRoot);
+                    return true;
+                case Exterior.Space.Reisewald:
+                    origin = OpenWorldPilotRoadSurface.RoadOrigin;
+                    return true;
+                case Exterior.Space.ImmergruenTown:
+                    origin = OpenWorldPilotCitySurface.CityOrigin;
+                    rotation = new Quaternion(0, 1, 0, 0);
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
+
     public sealed partial class ArenaRuntime
     {
         // A single, unit-scale origin for all visible parts of the current
@@ -36,6 +82,8 @@ namespace AreArpg.UnityClient
         {
             if (game == null) return native;
             var pose = Exterior.Capture(game);
+            if (pose.HasWorldPose && RegionalExteriorFrame.TryGet(game, pose.Location, out var origin, out var rotation))
+                return origin + rotation * native;
             if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&
                 pose.Location != Exterior.Space.Village && pose.Location != Exterior.Space.AshRoad &&
                 pose.Location != Exterior.Space.OldMill)) return native;
@@ -205,7 +253,8 @@ namespace AreArpg.UnityClient
                 _gateBuildings.gameObject.SetActive(showGateBuildings);
             if (_pilgrimPaving != null && _pilgrimPaving.gameObject.activeSelf != atGate)
                 _pilgrimPaving.gameObject.SetActive(atGate);
-            if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&
+            bool regional = RegionalExteriorFrame.TryGet(_game, pose.Location, out var origin, out var rotation);
+            if (!pose.HasWorldPose || (!regional && pose.Location != Exterior.Space.BellCourt &&
                 pose.Location != Exterior.Space.Village && pose.Location != Exterior.Space.AshRoad &&
                 pose.Location != Exterior.Space.OldMill))
             {
@@ -220,7 +269,20 @@ namespace AreArpg.UnityClient
                 _exteriorOrigin.SetParent(transform, true);
                 _exteriorHorizon = GetComponentInChildren<WorldHorizon>();
             }
-            if (startup)
+            if (startup && regional && (PilotNorthActive || PilotRoadActive || PilotCityActive))
+            {
+                // A saved connector owns a world point distinct from the parked
+                // station. Resolve its collision and actor before the first draw.
+                bool present = PilotNorthActive ? ShowPilotNorthHero() :
+                    PilotRoadActive ? ShowPilotRoadHero() : ShowPilotCityHero();
+                if (!present)
+                {
+                    FailResourceLand(() => UiText.T("Der gespeicherte Weg ist nicht verfügbar."));
+                    _storageFault = true;
+                    return;
+                }
+            }
+            else if (startup)
             {
                 // In a cold save the visual and lens are initially at the
                 // prefab origin. Start on the verified checkpoint instead.
@@ -229,7 +291,7 @@ namespace AreArpg.UnityClient
                 _hero.position = new Vector3(x, 1.05f + ground, z);
                 if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             }
-            UpdateVillageDetail(_hero.position);
+            if (!regional) UpdateVillageDetail(_hero.position);
             RegisterArea(false);
             RegisterExterior(_hero);
             RegisterExterior(_companionVisual);
@@ -237,8 +299,12 @@ namespace AreArpg.UnityClient
             if (_heroLight != null) RegisterExterior(_heroLight.transform);
             if (_levelLight != null) RegisterExterior(_levelLight.transform);
             if (_bossWarning != null) RegisterExterior(_bossWarning.transform);
-            var bearing = Quaternion.Euler(0, ExteriorBearing(pose.Location), 0);
-            _exteriorOrigin.SetPositionAndRotation(ExteriorTranslation(pose, bearing), bearing);
+            if (!regional)
+            {
+                rotation = Quaternion.Euler(0, ExteriorBearing(pose.Location), 0);
+                origin = ExteriorTranslation(pose, rotation);
+            }
+            _exteriorOrigin.SetPositionAndRotation(origin, rotation);
             if (pose.Location == Exterior.Space.OldMill)
             {
                 var mill = _exteriorOrigin.localToWorldMatrix;

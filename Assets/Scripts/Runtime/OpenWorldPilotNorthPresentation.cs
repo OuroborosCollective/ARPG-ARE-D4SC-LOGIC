@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace AreArpg.UnityClient
 {
     // The pilot crosses the actual source corridor at the original 100 ms tick.
-    // Station uses its native local origin; the incoming render coordinates rebase together.
+    // Input stays in its original axes. The submitted camera uses the continuous exterior.
     public sealed partial class ArenaRuntime
     {
         private OpenWorldPilotNorthSurface _pilotNorthSurface;
@@ -179,8 +179,8 @@ namespace AreArpg.UnityClient
             InstallNewRunPresented(next,()=>UiText.T(next.Progression.PilotNorthVisit?.Spoke==OpenWorldPilotSpoke.South?"Rotwellen":"Aschenzoll"));
             // The harbour's local frame is +90 degrees relative to the exterior. Keep the same physical look and stick.
             if(south)_cameraRig?.RebaseHeading(90f);
-            // Native station coordinates are the local floating origin of the global station;
-            // hero and camera rebase together, with unchanged Core checkpoint coordinates.
+            // The local checkpoint remains canonical. PresentExterior places the
+            // actor and the camera in the same frame as the incoming path.
             float hx=next.PlayerXmm*.001f,hz=next.PlayerZmm*.001f;
             _hero.position=new Vector3(hx,1.05f+GroundHeight(hx,hz)+WalkSurfaceHeight(hx,hz),hz);
             if(south)_hero.rotation=Quaternion.Euler(0,90,0)*heading;

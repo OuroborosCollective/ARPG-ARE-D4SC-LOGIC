@@ -36,7 +36,9 @@ namespace AreArpg.UnityClient
                 byte[] bytes=asset.bytes;using(var sha=SHA256.Create())
                     if(BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant()!=(south?SouthSha:SourceSha))throw new InvalidDataException("north terrain hash");
                 s._root=new GameObject("ARE OpenWorld Pilot north connector");s._root.transform.SetParent(parent,true);
-                s._root.transform.SetPositionAndRotation(s.WorldToLocal*(-s.Origin),s.WorldToLocal);
+                // The baked vertices already use exterior metres. Keep the collider
+                // fixed on both approaches, independent of the source of the stick.
+                s._root.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
                 using(var r=new BinaryReader(new MemoryStream(bytes)))
                 {
                     if(System.Text.Encoding.ASCII.GetString(r.ReadBytes(4))!=(south?"OWS1":"OWN1")||r.ReadInt32()!=3)throw new InvalidDataException("north terrain header");
@@ -66,9 +68,9 @@ namespace AreArpg.UnityClient
         public bool TryGround(float worldX,float worldZ,out float y)
         {
             y=float.NegativeInfinity;
-            var at=LocalFromWorld(new Vector3(worldX,Origin.y,worldZ));at.y=1000;
+            var at=new Vector3(worldX,1000,worldZ);
             foreach(var c in _colliders)
-                if(c!=null&&c.Raycast(new Ray(at,Vector3.down),out var hit,2200f))y=Mathf.Max(y,hit.point.y);
+                if(c!=null&&c.Raycast(new Ray(at,Vector3.down),out var hit,2200f))y=Mathf.Max(y,hit.point.y-Origin.y);
             return !float.IsNegativeInfinity(y);
         }
         public void Dispose()

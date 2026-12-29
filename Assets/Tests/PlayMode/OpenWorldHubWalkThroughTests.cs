@@ -191,9 +191,13 @@ namespace AreArpg.PlayMode.Tests
             }
             var pose = OpenWorldPilotProjection.Capture(Game);
             var hero = Read<Transform>("_hero").position;
-            if (place == Space.AschenzollStation) hero += OpenWorldPilotNorthSurface.StationOrigin;
-            if (place == Space.RotwellenHarbour)
-                hero = new Vector3(558f - hero.z, 27.769254f + hero.y, -433f + hero.x);
+            if (place == Space.AschenzollStation || place == Space.RotwellenHarbour)
+            {
+                var native = Read<Transform>("_hero").localPosition;
+                var projected = place == Space.AschenzollStation ? native + OpenWorldPilotNorthSurface.StationOrigin :
+                    new Vector3(558f - native.z, 27.769254f + native.y, -433f + native.x);
+                Assert.LessOrEqual(Vector3.Distance(projected, hero), .00025f, "The local actor must be drawn in the exterior");
+            }
             Assert.AreEqual(pose.WorldXmm * .001f, hero.x, .15f);
             Assert.AreEqual(pose.WorldZmm * .001f, hero.z, .15f);
             CheckHubImage878($"{spoke} {place}");
@@ -291,7 +295,9 @@ namespace AreArpg.PlayMode.Tests
                 {
                     var p = OpenWorldPilotProjection.Capture(Game);
                     var surface = Read<OpenWorldPilotNorthSurface>("_pilotNorthSurface");
-                    var point = surface.WorldFromLocal(Read<Transform>("_hero").position);
+                    var actor = Read<Transform>("_hero");
+                    var point = actor.position;
+                    Assert.LessOrEqual(Vector3.Distance(point, surface.WorldFromLocal(actor.localPosition)), .00025f);
                     Assert.AreEqual(p.WorldXmm * .001f, point.x, .15f);
                     Assert.AreEqual(p.WorldZmm * .001f, point.z, .15f);
                     CheckHubImage878($"{spoke} transit reverse={reverse}");

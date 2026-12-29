@@ -109,6 +109,114 @@ namespace AreArpg.PlayMode.Tests
         public IEnumerator Issue878EveryHeldStepOntoTheStationRespectsWorldDistance() =>
             HoldAcrossLanding878(Spoke.North, true);
 
+        [UnityTest, Timeout(480000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878AschenzollLandingKeepsTheRenderedWorldOrigin() =>
+            ObserveSpokeLanding878(Spoke.North);
+
+        [UnityTest, Timeout(480000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878RotwellenLandingKeepsTheRenderedWorldOrigin() =>
+            ObserveSpokeLanding878(Spoke.South);
+
+        IEnumerator ObserveSpokeLanding878(Spoke spoke)
+        {
+            // Reuse the ordinary held-stick and checkpoint checks. Start watching
+            // only after the fixture's cold reopen has reached the actual path.
+            var destination = spoke == Spoke.North ? OpenWorldPilotProjection.Space.AschenzollStation :
+                OpenWorldPilotProjection.Space.RotwellenHarbour;
+            Camera firstCamera = null;
+            Transform firstHero = null;
+            UnityEngine.SceneManagement.Scene firstScene = default;
+            int events = 0, changed = 0, gaps = 0, frames = 0, arrivals = 0, last = -1;
+            Vector3 prior = default;
+            double peak = 0, error = 0, initialError = double.PositiveInfinity;
+            int firstFrame = -1, worstFrame = -1;
+            bool observing = false;
+            void Loaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
+            { if (observing) events++; }
+            void Unloaded(UnityEngine.SceneManagement.Scene s) { if (observing) events++; }
+            void Active(UnityEngine.SceneManagement.Scene a, UnityEngine.SceneManagement.Scene b)
+            { if (observing) events++; }
+            void Observe(Camera camera)
+            {
+                if (runtime == null || Game == null || camera != Read<Camera>("_camera") || last == Time.frameCount) return;
+                var pose = OpenWorldPilotProjection.Capture(Game);
+                var hero = Read<Transform>("_hero");
+                if (!observing)
+                {
+                    if (Busy || !pose.HasWorldPose || pose.Location != OpenWorldPilotProjection.Space.NorthTransit) return;
+                    firstHero = hero;
+                    firstCamera = camera;
+                    firstScene = camera.gameObject.scene;
+                    observing = true;
+                }
+                if (!pose.HasWorldPose || hero == null || hero != firstHero || camera != firstCamera ||
+                    camera.gameObject.scene != firstScene || hero.gameObject.scene != village ||
+                    UnityEngine.SceneManagement.SceneManager.GetActiveScene() != village) changed++;
+                if (hero == null) return;
+                if (pose.Location == destination) arrivals++;
+                // Raw Transform coordinates at render submission. Never remap the
+                // hero here. A local-origin reset can otherwise look like a walk.
+                var at = hero.position;
+                if (last >= 0)
+                {
+                    if (Time.frameCount != last + 1) gaps++;
+                    double dx = (double)at.x - prior.x, dz = (double)at.z - prior.z;
+                    peak = Math.Max(peak, Math.Sqrt(dx * dx + dz * dz) * 1000);
+                }
+                double x = at.x * 1000.0 - pose.WorldXmm, z = at.z * 1000.0 - pose.WorldZmm;
+                double offset = Math.Sqrt(x * x + z * z);
+                if (frames == 0) { initialError = offset; firstFrame = Time.frameCount; }
+                if (offset > error) worstFrame = Time.frameCount;
+                error = Math.Max(error, offset);
+                prior = at;
+                last = Time.frameCount;
+                frames++;
+            }
+            void Submitted(UnityEngine.Rendering.ScriptableRenderContext context, Camera camera) => Observe(camera);
+            try
+            {
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded += Loaded;
+                UnityEngine.SceneManagement.SceneManager.sceneUnloaded += Unloaded;
+                UnityEngine.SceneManagement.SceneManager.activeSceneChanged += Active;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
+                Camera.onPostRender += Observe;
+                yield return HoldAcrossLanding878(spoke, true);
+                TestContext.WriteLine($"ORIGIN878 {spoke} frames={frames} landed={arrivals} events={events} " +
+                    $"changed={changed} gaps={gaps} peakMm={peak:F3} offsetMm={error:F3} " +
+                    $"firstMm={initialError:F3} firstFrame={firstFrame} worstFrame={worstFrame}");
+                // Hit effects must occupy the same space as the arriving actor.
+                // Exercise the origin and a point off the travel axis on both spokes.
+                foreach (int dx in new[] { 0, 1100 })
+                {
+                    long x = Game.PlayerXmm + dx, z = Game.PlayerZmm - dx;
+                    var project = typeof(ArenaRuntime).GetMethod("DisplayExteriorImpactPoint",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                    Assert.IsNotNull(project);
+                    var hit = (Vector3)project.Invoke(null, new object[] { Game, new Vector3(x * .001f, 1.05f, z * .001f) });
+                    Assert.AreEqual(Geometry.WorldX(spoke, x, z) * .001f, hit.x, .00025f, "Impact X");
+                    Assert.AreEqual(Geometry.WorldZ(spoke, x, z) * .001f, hit.z, .00025f, "Impact Z");
+                }
+                Assert.GreaterOrEqual(frames, 20);
+                Assert.LessOrEqual(initialError, .25, "First ready camera frame must show the saved connector");
+                Assert.GreaterOrEqual(arrivals, 1);
+                Assert.Zero(events);
+                Assert.Zero(changed);
+                Assert.Zero(gaps);
+                // Four float ULPs near 562 m. The visible hero may trail the Core
+                // by one ordinary step for interpolation, never by a regional offset.
+                Assert.LessOrEqual(peak, ArenaSimulation.PlayerSpeedMmPerTick + .25);
+                Assert.LessOrEqual(error, ArenaSimulation.PlayerSpeedMmPerTick + .25);
+            }
+            finally
+            {
+                Camera.onPostRender -= Observe;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+                UnityEngine.SceneManagement.SceneManager.activeSceneChanged -= Active;
+                UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= Unloaded;
+                UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Loaded;
+            }
+        }
+
         IEnumerator HoldAcrossLanding878(Spoke spoke, bool measureStride = false)
         {
             Assert.AreEqual(100, ArenaSimulation.TickMs);

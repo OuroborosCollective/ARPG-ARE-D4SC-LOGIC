@@ -167,8 +167,10 @@ namespace AreArpg.PlayMode.Tests
             var hero = Read<Transform>("_hero");
             var surface = Read<OpenWorldPilotCitySurface>("_pilotCitySurface");
             var expected = surface.LocalFromWorld(new Vector3(pose.WorldXmm * .001f, surface.Origin.y, pose.WorldZmm * .001f));
-            Assert.AreEqual(expected.x, hero.position.x, .002f);
-            Assert.AreEqual(expected.z, hero.position.z, .002f);
+            Assert.AreEqual(expected.x, hero.localPosition.x, .002f);
+            Assert.AreEqual(expected.z, hero.localPosition.z, .002f);
+            Assert.AreEqual(pose.WorldXmm * .001f, hero.position.x, .002f);
+            Assert.AreEqual(pose.WorldZmm * .001f, hero.position.z, .002f);
             var node = Read<NeuroWaechter>("_neuro").Node(NeuroWaechter.Anzeige);
             var observe = typeof(ArenaRuntime).GetMethod("UpdateNeuroWaechter", Hidden);
             for (int i = 0; i < NeuroWaechter.FailEvidence; i++) observe.Invoke(runtime, null);

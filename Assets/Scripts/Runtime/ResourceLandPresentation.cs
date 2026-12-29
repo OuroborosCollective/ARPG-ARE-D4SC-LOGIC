@@ -779,6 +779,21 @@ namespace AreArpg.UnityClient
                 if(!ShowPilotCliffHero())
                     throw new InvalidOperationException("Saved cliff route cannot be displayed.");
             }
+            else if (coldEntry && PilotNorthActive && !PilotNorthReverse)
+            {
+                // The expedition is parked at the woodland edge while the
+                // saved traveller is partway across the connector. The lens
+                // must never acquire that parked pose, even for one frame.
+                PlaceOutdoorWildwood(ResourceLandOffset +
+                    new Vector3(layout.Xmm, layout.Ymm, layout.Zmm) * .001f);
+                if (!ShowPilotNorthHero())
+                {
+                    // A missing surface must leave the saved journey intact.
+                    FailResourceLand(() => UiText.T("Der gespeicherte Nordweg kann nicht dargestellt werden."));
+                    UpdateHud();
+                    return;
+                }
+            }
             else ShowResourceLandHero();
             _hero.rotation = liveHubHeading ?? (OpenWorldPilotRuntimeEnabled && !resuming ? _resourceDepartureRotation : Quaternion.Euler(0, 90, 0));
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); if (!OpenWorldPilotRuntimeEnabled || coldEntry) _cameraRig.SnapToTarget(); }
