@@ -150,6 +150,69 @@ namespace AreArpg.PlayMode.Tests
             double peak = 0, error = 0, initialError = double.PositiveInfinity;
             int firstFrame = -1, worstFrame = -1;
             bool observing = false;
+            // Check the actual roadside objects before the hand-off, on the last
+            // connector frames and at the station. A new copy at the same position
+            // still produces a pop when a player turns back at the entrance.
+            bool harbour = spoke == Spoke.South;
+            var names = harbour ? new[] { "Felsmassiv", "Felsmassiv" }
+                : new[] { "Aschenzoll_NoticeBoard", "Aschenzoll_FreightShelter" };
+            var anchors = harbour ? new[] { new Vector2(571.5f, -452.25f), new Vector2(551f, -452.25f) }
+                : new[] { new Vector2(451f, 518f), new Vector2(448f, 536f) };
+            var props = new Transform[2];
+            var surfaces = new MeshRenderer[2];
+            var positions = new Vector3[2];
+            int approachSamples = 0, missing = 0, replaced = 0, duplicates = 0;
+            bool committed = false;
+            void CheckApproach(Camera view, OpenWorldPilotProjection.Pose pose)
+            {
+                bool arrival = pose.Location == destination;
+                long left = Math.Abs(pose.WorldZmm - (harbour ? -448000L : 515000L));
+                if (arrival)
+                {
+                    if (committed) return;
+                    committed = true;
+                }
+                else
+                {
+                    if (pose.Location != OpenWorldPilotProjection.Space.NorthTransit ||
+                        approachSamples >= 2 || left > (approachSamples == 0 ? 11000 : 1400)) return;
+                    approachSamples++;
+                }
+
+                var candidates = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None);
+                for (int i = 0; i < names.Length; i++)
+                {
+                    Transform match = null;
+                    foreach (var candidate in candidates)
+                    {
+                        if (candidate.gameObject.scene != village) continue;
+                        Vector3 p = candidate.position;
+                        if (Mathf.Abs(p.x - anchors[i].x) > .002f || Mathf.Abs(p.z - anchors[i].y) > .002f ||
+                            candidate.name != names[i]) continue;
+                        if (match != null) duplicates++;
+                        match = candidate;
+                    }
+                    if (match == null) { missing++; continue; }
+                    MeshRenderer face = null;
+                    foreach (var renderer in match.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        if (!renderer.enabled || renderer.forceRenderingOff || renderer.sharedMaterial == null ||
+                            (view.cullingMask & (1 << renderer.gameObject.layer)) == 0 ||
+                            !renderer.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null) continue;
+                        face = renderer;
+                        break;
+                    }
+                    if (face == null) { missing++; continue; }
+                    if (!arrival && approachSamples == 1)
+                    {
+                        props[i] = match;
+                        surfaces[i] = face;
+                        positions[i] = match.position;
+                    }
+                    else if (props[i] == null || props[i] != match || surfaces[i] != face ||
+                        Vector3.Distance(positions[i], match.position) > .002f) replaced++;
+                }
+            }
             void Loaded(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
             { if (observing) events++; }
             void Unloaded(UnityEngine.SceneManagement.Scene s) { if (observing) events++; }
@@ -176,6 +239,7 @@ namespace AreArpg.PlayMode.Tests
                     UnityEngine.SceneManagement.SceneManager.GetActiveScene() != village) changed++;
                 if (hero == null) return;
                 if (pose.Location == destination) arrivals++;
+                CheckApproach(camera, pose);
                 // Raw Transform coordinates at render submission. Never remap the
                 // hero here. A local-origin reset can otherwise look like a walk.
                 var at = hero.position;
@@ -228,6 +292,13 @@ namespace AreArpg.PlayMode.Tests
                 // by one ordinary step for interpolation, never by a regional offset.
                 Assert.LessOrEqual(peak, ArenaSimulation.PlayerSpeedMmPerTick + .25);
                 Assert.LessOrEqual(error, ArenaSimulation.PlayerSpeedMmPerTick + .25);
+                TestContext.WriteLine($"APPROACH878 {spoke} sampled={approachSamples} arrived={committed} " +
+                    $"missing={missing} replaced={replaced} duplicates={duplicates}");
+                Assert.AreEqual(2, approachSamples, "Need both the approach and the last stride");
+                Assert.IsTrue(committed);
+                Assert.Zero(missing, "The destination landmarks must be rendered on both sides");
+                Assert.Zero(duplicates, "A second copy of the landing is visible");
+                Assert.Zero(replaced, "The landmark or its renderer changed at the hand-off");
             }
             finally
             {
