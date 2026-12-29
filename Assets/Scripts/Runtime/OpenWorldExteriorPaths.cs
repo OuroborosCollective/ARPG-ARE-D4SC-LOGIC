@@ -45,6 +45,7 @@ namespace AreArpg.UnityClient
             var floor = art.Find("Ground");
             if (floor != null) WorldSurfacePresentation.DressVillageSoil(floor.GetComponent<MeshRenderer>());
             FitVillageGround(floor);
+            BindVillageFloor(art, floor);
             SetVillageBackdrop(art.Find("VillageRollingHorizonPass1"), art.Find("Abtei am Aschengrat"));
             MarketGoodsPresentation.Dress(art);
 
@@ -77,9 +78,58 @@ namespace AreArpg.UnityClient
             }
         }
 
+        private Transform _villageFloor, _villageFeather;
+
+        // Use the dressed street, not its bounding box. Its highest vertex can
+        // be 15 cm above the ground at the foot of a player near the edge.
+        // The colliders are siblings of the passive art in the fixed frame.
+        private void BindVillageFloor(Transform art, Transform earth)
+        {
+            if (_villageFloor != null) return;
+            _villageFloor = new GameObject("Aschengrenze ground").transform;
+            _villageFloor.SetParent(_gateBuildings, false);
+            AddSurface(earth);
+            AddSurface(art.Find(VillagePath));
+            var paving = art.Find("AschengrenzeDorfumbau/Pflaster und Ascheboden");
+            if (paving != null)
+            {
+                AddSurface(paving.Find("Verlaufene Asche zwischen den Häusern"));
+                AddSurface(paving.Find("Gepflasterter Markthof"));
+            }
+            _villageFeather = AddSurface(art.Find("VillageApproachPass1/EarthStoneFeather"));
+
+            Transform AddSurface(Transform piece)
+            {
+                if (piece == null || !piece.gameObject.activeSelf ||
+                    !piece.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null ||
+                    !piece.TryGetComponent(out MeshRenderer face) || !face.enabled ||
+                    face.forceRenderingOff || face.sharedMaterial == null) return null;
+                var surface = new GameObject("Ground " + piece.name) { layer = 29 };
+                var t = surface.transform;
+                t.SetPositionAndRotation(piece.position, piece.rotation);
+                t.localScale = piece.lossyScale;
+                t.SetParent(_villageFloor, true);
+                surface.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                return t;
+            }
+        }
+
+        private bool VillageFootHeight(float x, float z, out float y)
+        {
+            y = 0f;
+            if (_villageFloor == null || !_villageFloor.gameObject.activeInHierarchy ||
+                !Physics.Raycast(new Vector3(x, .5f, z), Vector3.down, out var hit, .6f,
+                    1 << 29, QueryTriggerInteraction.Ignore) || hit.normal.y <= 0f ||
+                hit.transform.parent != _villageFloor) return false;
+            y = hit.point.y;
+            return true;
+        }
+
         private void SetVillageView(bool near, bool south)
         {
             if (_gateVillage == null) return;
+            if (_villageFeather != null && _villageFeather.gameObject.activeSelf != near)
+                _villageFeather.gameObject.SetActive(near);
             foreach (var part in _villageLocalOnly)
                 if (part.activeSelf != near) part.SetActive(near);
             foreach (var part in _villageSouthShrubs)
@@ -518,6 +568,7 @@ namespace AreArpg.UnityClient
         // follow an actual nearby triangle on the seated, fixed court meshes.
         private float HeroFloor(float x, float z)
         {
+            if (_game.IsVillage && VillageFootHeight(x, z, out float villageY)) return villageY;
             float baseY = GroundHeight(x, z) + WalkSurfaceHeight(x, z);
             if (!_game.InCourt || _courtFloor == null || !_courtFloor.gameObject.activeInHierarchy) return baseY;
             return baseY + CourtFootOffset(_courtFloor.TransformPoint(new Vector3(x, baseY, z)));
@@ -536,6 +587,7 @@ namespace AreArpg.UnityClient
             AddSurface("Boden", "Hofboden_");
             AddSurface("Treppenabstieg", "Flachstufe");
             AddSurface("Prozessionsweg", "Gehwegplatte_");
+            AddSurface("Anschluss", "Anschluss_Glockenhof");
 
             void AddSurface(string groupName, string prefix)
             {
