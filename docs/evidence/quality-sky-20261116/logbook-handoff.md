@@ -6689,3 +6689,11 @@ Auf Pallisade wurden die Änderungen im isolierten Android-PlayMode mit realen H
 Die automatische Kamera korrigiert nur die Neigung beim Heranrücken. Der dargestellte Fuß folgt der eingepassten Hofgeometrie innerhalb von 20 cm zur Höhenkarte. Eingabe und Bewegung bleiben beim Core. Am Tor interpoliert die Darstellung auch den ersten und letzten Schritt. Die Ankunftsprüfung schließt das Tagebuch per Tipp und prüft, dass Hunger und Vorratswahl gleich bleiben.
 
 Offen bleiben Hindernisse ab Wegpunkt 200 bis zum Nordbogen, die Editor-Ausnahme beim Verlassen des PlayMode, der vollständige Außenweg mit allen Abzweigungen und der Gerätevergleich. Der Android-Testneustart aus #921 ist eine separate Auslieferungsentscheidung. Dieser Entwurf ist kein freigegebener Build.
+
+## Herrenhaus nach dem Wechsel auf Unity 6.7
+
+Am 29. Dezember 2026 schlug der Materialtest auf dem Stand `7d23290616b9ef4cd5253cdba8859dc295716d67` mit den lizenzierten Dateien fehl. Der Vergleich mit der Sicherung vor dem Upgrade zeigte bei beiden Ziegelwänden genau eine geänderte Zeile. URP 17.7 setzt `AssetVersion` von 10 auf 11.
+
+Die Prüfung verlangt für jedes Material die aktuelle SHA-256-Prüfsumme und genau ein Versionsfeld. Ersetzt sie im Arbeitsspeicher die 11 wieder durch die 10, muss auch die frühere Prüfsumme stimmen. Normalentextur und Importdaten behalten ihre bisherigen Prüfsummen.
+
+Auf dem abgeglichenen Projekt bestanden zweimal beide Tests ohne Auslassung. Acht Gegenproben mit verändertem Inhalt, alter Version, fehlender Datei oder angehängten Daten wurden abgelehnt. Der Prüfbericht der Wiederholung hat die SHA-256-Prüfsumme `4a6f80aa8b5b838c31e9b9b51d444fd5520dea69bf4f1da8469df5737bf2b68a`. Ein Checkout ohne lizenzierte Dateien kann nur die Zuordnung der Prüfsummen kontrollieren. Die Spielweg- und Sichtprüfung aus #280 und #878 bleibt offen.
