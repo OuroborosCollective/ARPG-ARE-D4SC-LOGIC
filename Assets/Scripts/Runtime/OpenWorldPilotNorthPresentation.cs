@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace AreArpg.UnityClient
 {
     // The pilot crosses the actual source corridor at the original 100 ms tick.
-    // Station uses its native local origin; the incoming render coordinates rebase together.
+    // Input stays in its original axes. The submitted camera uses the continuous exterior.
     public sealed partial class ArenaRuntime
     {
         private OpenWorldPilotNorthSurface _pilotNorthSurface;
@@ -62,7 +62,109 @@ namespace AreArpg.UnityClient
             }
             catch(Exception e){Debug.LogError("Pilot north connector rejected: "+e.Message);ReleasePilotNorthSurface();return false;}
         }
-        private void ReleasePilotNorthSurface(){_pilotNorthSurface?.Dispose();_pilotNorthSurface=null;_pilotNorthAccumulator=0;_pilotNorthMoved=false;_pilotNorthSnap=false;}
+
+        // Only scenery belongs on the approach. Portals, signs with quest state,
+        // workers and walkable surfaces stay with their existing owners.
+        private Transform _stationApproach;
+        private bool _approachIsHarbour;
+
+        private void ClearStationApproach()
+        {
+            if (_stationApproach == null) return;
+            _stationApproach.gameObject.SetActive(false);
+            Destroy(_stationApproach.gameObject);
+            _stationApproach = null;
+        }
+
+        private void ShowStationApproach()
+        {
+            var transit = _game.Progression.PilotNorthTransit;
+            if (!transit.HasValue) return; // The return path still has its live station.
+            long remaining = transit.Value.LengthMm - transit.Value.DistanceMm;
+            bool harbour = transit.Value.Spoke == OpenWorldPilotSpoke.South;
+            // A turn near the streaming distance must not recreate the art every tick.
+            if (_stationApproach != null && (remaining > 80000 || harbour != _approachIsHarbour))
+                ClearStationApproach();
+            if (_stationApproach != null || remaining > 64000) return;
+
+            var station = harbour ? OpenWorldPilotProjection.Space.RotwellenHarbour
+                                  : OpenWorldPilotProjection.Space.AschenzollStation;
+            if (!RegionalExteriorFrame.TryGet(_game, station, out var origin, out var rotation)) return;
+            _approachIsHarbour = harbour;
+            _stationApproach = new GameObject("Station approach").transform;
+            _stationApproach.SetParent(transform, true);
+            try
+            {
+                BuildStationLandmarks(harbour, _stationApproach);
+                _stationApproach.SetPositionAndRotation(origin, rotation);
+            }
+            catch
+            {
+                ClearStationApproach();
+                throw;
+            }
+        }
+
+        private void InstallStationLandmarks(bool harbour, Transform parent = null)
+        {
+            if (_stationApproach == null || harbour != _approachIsHarbour)
+            {
+                BuildStationLandmarks(harbour, null, parent);
+                return;
+            }
+            // Keep each host, renderer and authored local transform. Before the
+            // next camera submission PresentExterior applies this same frame.
+            for (int count = _stationApproach.childCount; count > 0; count--)
+            {
+                var part = _stationApproach.GetChild(0);
+                part.SetParent(parent, false);
+                _chapterScenery.Add(part);
+            }
+            ClearStationApproach();
+        }
+
+        private void BuildStationLandmarks(bool harbour, Transform approach, Transform parent = null)
+        {
+            void Place(string name, Vector3 at, Vector3 size, Color color, string visual = null)
+            {
+                if (approach == null)
+                {
+                    var installed = ChapterShape(PrimitiveType.Cube, name, at, size, color, visual);
+                    if (parent != null) installed.SetParent(parent, true);
+                    return;
+                }
+                var part = Shape(PrimitiveType.Cube, name, at, size, color);
+                part.SetParent(approach, false);
+                if (_lastShapeMaterial != null)
+                    part.gameObject.AddComponent<WoodlandMeshOwner>().Material = _lastShapeMaterial;
+                if (visual != null) FitHungerArt(part, visual);
+            }
+
+            if (harbour)
+            {
+                var rock = new Color(.26f, .3f, .29f) * .8f;
+                foreach (var (south, north, height) in new[] { (-20f, -7f, 8.5f), (-1f, 15f, 9.5f) })
+                    Place("Felsmassiv", new Vector3(-19.25f, height * .5f - .4f, (south + north) * .5f),
+                        new Vector3(9.5f, height, north - south), rock);
+                return;
+            }
+            Place("Aschenzoll_FreightShelter", new Vector3(-8, 2, 6), new Vector3(6, 4, 9),
+                new Color(.34f, .27f, .19f), "AshRuin");
+            for (int i = 0; i < 6; i++)
+                Place("Aschenzoll_FreightCrate_" + i, new Vector3(5 + (i % 2) * 2, .55f, 2 + (i / 2) * 3),
+                    new Vector3(1.5f, 1.1f, 1.5f), new Color(.43f, .3f, .17f), "AshCrate");
+            Place("Aschenzoll_NoticeBoard", new Vector3(-5, 1.3f, -12), new Vector3(2, 2.6f, .2f),
+                new Color(.41f, .3f, .21f));
+        }
+
+        private void ReleasePilotNorthSurface()
+        {
+            ClearStationApproach();
+            _pilotNorthSurface?.Dispose();
+            _pilotNorthSurface = null;
+            _pilotNorthAccumulator = 0;
+            _pilotNorthMoved = _pilotNorthSnap = false;
+        }
         private bool StartPilotNorth(bool reverse,bool south=false)
         {
             if(reverse)south=_game.Progression.PilotNorthVisit?.Spoke==OpenWorldPilotSpoke.South;
@@ -82,6 +184,7 @@ namespace AreArpg.UnityClient
             if(!p.HasWorldPose||p.Location!=OpenWorldPilotProjection.Space.NorthTransit)return false;
             float x=p.WorldXmm*.001f,z=p.WorldZmm*.001f;
             if(!_pilotNorthSurface.TryGround(x,z,out float y))return false;
+            ShowStationApproach();
             var at=_pilotNorthSurface.LocalFromWorld(new Vector3(x,_pilotNorthSurface.Origin.y,z));at.y=y+1.05f;
             if(_hero!=null)_hero.position=at;
             if(_pilotNorthSnap){_pilotNorthSnap=false;_pilotNorthLastX=p.WorldXmm;_pilotNorthLastZ=p.WorldZmm;_cameraRig?.SetOccluders(null);_cameraRig?.SnapToTarget();}
@@ -168,19 +271,23 @@ namespace AreArpg.UnityClient
             // The old expedition and its last save remain valid until this verified checkpoint.
             WriteCharacterCheckpoint(next.Progression,next.SaveHealthCheckpoint());
             if(_storageFault){_resourceBusy=false;yield break;}
-            ReleaseWildwoodViews();_resourceLand=null;_resourceScene=default;_resourceRequested=false;
-            _resourceExteriorRenderers.Clear();_resourceExteriorTerrains.Clear();ClearMansionBindings();ReleaseResourceHud();
-            ReleaseOutdoorWildwood();
             bool south=PilotSouth;
             var heading=_hero.rotation;
-            ReleasePilotBridgeSurface();ReleasePilotNorthSurface();
-            if(_hudCanvas!=null)_hudCanvas.enabled=_resourceHudWasEnabled;
-            _camera.farClipPlane=_resourceFarPlane;if(_sun!=null)_sun.enabled=_resourceSunWasEnabled;
-            InstallNewRunPresented(next,()=>UiText.T(next.Progression.PilotNorthVisit?.Spoke==OpenWorldPilotSpoke.South?"Rotwellen":"Aschenzoll"));
+            try
+            {
+                ReleaseWildwoodViews();_resourceLand=null;_resourceScene=default;_resourceRequested=false;
+                _resourceExteriorRenderers.Clear();_resourceExteriorTerrains.Clear();ClearMansionBindings();ReleaseResourceHud();
+                ReleaseOutdoorWildwood();
+                ReleasePilotBridgeSurface();
+                if(_hudCanvas!=null)_hudCanvas.enabled=_resourceHudWasEnabled;
+                _camera.farClipPlane=_resourceFarPlane;if(_sun!=null)_sun.enabled=_resourceSunWasEnabled;
+                InstallNewRunPresented(next,()=>UiText.T(next.Progression.PilotNorthVisit?.Spoke==OpenWorldPilotSpoke.South?"Rotwellen":"Aschenzoll"));
+            }
+            finally { ReleasePilotNorthSurface(); }
             // The harbour's local frame is +90 degrees relative to the exterior. Keep the same physical look and stick.
             if(south)_cameraRig?.RebaseHeading(90f);
-            // Native station coordinates are the local floating origin of the global station;
-            // hero and camera rebase together, with unchanged Core checkpoint coordinates.
+            // The local checkpoint remains canonical. PresentExterior places the
+            // actor and the camera in the same frame as the incoming path.
             float hx=next.PlayerXmm*.001f,hz=next.PlayerZmm*.001f;
             _hero.position=new Vector3(hx,1.05f+GroundHeight(hx,hz)+WalkSurfaceHeight(hx,hz),hz);
             if(south)_hero.rotation=Quaternion.Euler(0,90,0)*heading;
