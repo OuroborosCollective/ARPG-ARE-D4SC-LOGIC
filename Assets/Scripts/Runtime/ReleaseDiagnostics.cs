@@ -41,7 +41,8 @@ namespace AreArpg.UnityClient
     {
         internal const int Capacity = 1024;
         internal const string Header = "frames,over33_3ms,over50ms,over100ms,p50Ms,p95Ms,p99Ms," +
-            "cpuMs,gpuMs,triangles,drawCalls,cpuSamples,gpuSamples,triangleSamples,drawSamples";
+            "cpuMs,gpuMs,triangles,drawCalls,cpuSamples,gpuSamples,triangleSamples,drawSamples," +
+            "systemPeakMB,gcPeakMB,gfxPeakMB,systemSamples,gcSamples,gfxSamples";
 
         private readonly double[] _times = new double[Capacity];
         internal int Count { get; private set; }
@@ -51,7 +52,27 @@ namespace AreArpg.UnityClient
         private int _over33, _over50, _over100, _cpuCount, _gpuCount, _triCount, _drawCount;
         private long _triangles, _draws;
 
-        internal void Add(double frameMs, double cpuMs, double gpuMs, long triangles, long draws)
+        private struct MemoryPeak
+        {
+            internal long Bytes;
+            internal int Samples;
+
+            internal void Observe(long bytes)
+            {
+                if (bytes <= 0) return;
+                Bytes = Math.Max(Bytes, bytes);
+                Samples++;
+            }
+        }
+
+        private MemoryPeak _system, _gc, _gfx;
+
+        // Like the existing MB columns, these use MiB and leave missing values blank.
+        internal static string Mb(long bytes) =>
+            bytes > 0 ? (bytes / (1024d * 1024)).ToString("0.0", CultureInfo.InvariantCulture) : "";
+
+        internal void Add(double frameMs, double cpuMs, double gpuMs, long triangles, long draws,
+            long systemBytes, long gcBytes, long gfxBytes)
         {
             _times[Count++] = frameMs;
             _sum += frameMs;
@@ -63,6 +84,9 @@ namespace AreArpg.UnityClient
             if (gpuMs > 0 && !double.IsInfinity(gpuMs)) { _gpuTotal += gpuMs; _gpuCount++; }
             if (triangles > 0) { _triangles = Math.Max(_triangles, triangles); _triCount++; }
             if (draws > 0) { _draws = Math.Max(_draws, draws); _drawCount++; }
+            _system.Observe(systemBytes);
+            _gc.Observe(gcBytes);
+            _gfx.Observe(gfxBytes);
         }
 
         // Nearest rank over this exact interval. Timing averages use only
@@ -86,6 +110,8 @@ namespace AreArpg.UnityClient
             row.Append(',');
             if (_drawCount > 0) row.Append(_draws.ToString(c));
             row.Append(',').Append(_cpuCount).Append(',').Append(_gpuCount).Append(',').Append(_triCount).Append(',').Append(_drawCount);
+            row.Append(',').Append(Mb(_system.Bytes)).Append(',').Append(Mb(_gc.Bytes)).Append(',').Append(Mb(_gfx.Bytes));
+            row.Append(',').Append(_system.Samples).Append(',').Append(_gc.Samples).Append(',').Append(_gfx.Samples);
         }
 
         private static readonly int[] Percentiles = { 50, 95, 99 };
@@ -95,6 +121,7 @@ namespace AreArpg.UnityClient
             Count = _over33 = _over50 = _over100 = _cpuCount = _gpuCount = _triCount = _drawCount = 0;
             _sum = Worst = _cpuTotal = _gpuTotal = 0;
             _triangles = _draws = 0;
+            _system = _gc = _gfx = default;
         }
     }
 }

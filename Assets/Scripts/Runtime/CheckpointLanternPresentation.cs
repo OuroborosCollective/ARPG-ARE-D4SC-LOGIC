@@ -25,28 +25,42 @@ namespace AreArpg.UnityClient
             // The plain arena (chapter 2) has no rest point; the Nordwechsel rift shares chapter 2 but is checkpoint area 16.
             if (_game == null || (_game.ChapterId == 2 && !_game.InNordwechselRift) || _game.InsidePlace != VillagePlace.None) return;
             if (!_game.TryGetCheckpointLanternAnchor(out long ax, out long az)) return;
+            _checkpointLantern = PlaceLanternArt(ax, az, 0, Vector3.zero, out _checkpointLanternLight);
+            RefreshCheckpointLantern();
+        }
+
+        // A neighbouring checkpoint is scenery until its Core region owns input.
+        // Never install a second interaction, rest state or respawn delegate.
+        private void PlaceStreetLantern(int area, Vector3 origin)
+        {
+            PlaceLanternArt(0, ArenaSimulation.DefaultCheckpointLanternZmm, area, origin, out var glow);
+            glow.intensity = _game.Progression.IsCheckpointLanternLit(area)
+                ? CheckpointLanternLitIntensity : CheckpointLanternUnlitIntensity;
+        }
+
+        private Transform PlaceLanternArt(long ax, long az, int neighbour, Vector3 origin, out Light glow)
+        {
             long x = ax, z = az;
             foreach (var (dx, dz) in new[] { (CheckpointLanternOffsetMm, 0L), (-CheckpointLanternOffsetMm, 0L), (0L, CheckpointLanternOffsetMm), (0L, -CheckpointLanternOffsetMm) })
-                if (_game.CanStand(ax + dx, az + dz)) { x = ax + dx; z = az + dz; break; }
+                if (neighbour == 0 ? _game.CanStand(ax + dx, az + dz)
+                    : ArenaSimulation.CanStandInHungerRegion(neighbour, ax + dx, az + dz)) { x = ax + dx; z = az + dz; break; }
             float fx = x * .001f, fz = z * .001f;
-            var root = new GameObject("ARE_Glockenlaterne").transform;
-            root.position = new Vector3(fx, GroundHeight(fx, fz), fz);
+            var root = new GameObject(neighbour == 0 ? "ARE_Glockenlaterne" : "Street lantern approach").transform;
+            root.position = origin + new Vector3(fx, neighbour == 0 ? GroundHeight(fx, fz) : 0f, fz);
             var towardsRest = new Vector3((ax - x) * .001f, 0f, (az - z) * .001f);
             if (towardsRest.sqrMagnitude > .01f) root.rotation = Quaternion.LookRotation(towardsRest);
             _chapterScenery.Add(root);
             if (!PassiveArtVisuals.TryBind(root, CheckpointLanternKey)) BuildCheckpointLanternFallback(root);
 
-            var glow = new GameObject("Glockenlaterne_Licht").AddComponent<Light>();
+            glow = new GameObject("Glockenlaterne_Licht").AddComponent<Light>();
             glow.transform.SetParent(root, false);
             glow.transform.localPosition = new Vector3(0f, 1.45f, 0f);
             glow.type = LightType.Point; glow.shadows = LightShadows.None;
             glow.color = new Color(1f, .62f, .3f); glow.range = 9f;
-            _checkpointLanternLight = glow;
             var ember = Resources.Load<Material>(KilnKit + "Glutflug");
             bool reduced = _atmosphere != null && _atmosphere.ReducedEffects;
             if (ember != null) KilnParticles(root, Vector3.zero, ember, reduced ? 2f : 5f, new Color(1f, .58f, .22f), .025f, .06f, .3f, .55f, 2.2f);
-            _checkpointLantern = root;
-            RefreshCheckpointLantern();
+            return root;
         }
 
         /// <summary>The lit state comes from the Core; called after placing and after every rest at the lantern.</summary>

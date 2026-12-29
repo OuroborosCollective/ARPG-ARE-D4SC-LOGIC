@@ -68,9 +68,9 @@ namespace AreArpg.UnityClient
             if (_cameraRig == null) return;
             _occluderBoxes.Clear();
             _lensOccluderBoxes.Clear();
-            foreach (Transform part in _chapterScenery)
+            void Scan(Transform part, bool fixedBuilding)
             {
-                if (part == null || !part.gameObject.activeInHierarchy) continue;
+                if (part == null || !part.gameObject.activeInHierarchy) return;
                 bool northGate = _nordbogenArch != null && _nordbogenArch.parent == part;
                 if (northGate)
                 {
@@ -82,7 +82,7 @@ namespace AreArpg.UnityClient
                 {
                     if (!renderer.enabled || !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer)) continue;
                     if (northGate && renderer.transform.IsChildOf(_nordbogenArch)) continue;
-                    Bounds box = renderer.bounds;
+                    Bounds box = fixedBuilding ? GateBuildingBounds(renderer.bounds) : renderer.bounds;
                     if (box.max.y < 1.5f || box.size.y < 1f) continue;
                     if (box.size.x > 30f || box.size.z > 30f)
                     {
@@ -97,6 +97,8 @@ namespace AreArpg.UnityClient
                     _occluderBoxes.Add(box);
                 }
             }
+            foreach (Transform part in _chapterScenery) Scan(part, false);
+            Scan(_gateBuildings, true);
             _occluderScan.Clear();
             if (_game != null && _game.InImmergruen) AddImmergruenOccluders(_occluderBoxes);
             for (int i = _lensOccluderBoxes.Count; i < _occluderBoxes.Count; i++)

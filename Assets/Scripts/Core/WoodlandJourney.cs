@@ -121,7 +121,7 @@ namespace AreArpg.Core
         /// <summary>Drink the highest available potion of a type; a heal potion raises the actual player health.</summary>
         public bool DrinkPotion(PotionType type)
         {
-            if (GameOver) return false;
+            if (Progression.PilgrimWalk.HasValue || GameOver) return false;
             // Combat v2: lifting the flask takes five ticks; the potion works and is used up only on the effect tick.
             if (CombatV2) return StartDrink(type);
             return DrinkNow(type);

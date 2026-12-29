@@ -189,7 +189,7 @@ namespace AreArpg.UnityClient
             for(int i=0;i<CatchUpLimit&&_pilotCliffAccumulator>=TickSeconds;i++)
             {
                 _pilotCliffAccumulator-=TickSeconds;
-                var before=_game.Progression.PilotCliffVisit.Value;var upperBefore=_game.Progression.PilotUpperCliffVisit;var cityBefore=_game.Progression.PilotBlackCityTechnicalVisit;_game.SetMoveInput(x,z);_game.Step();
+                var before=_game.Progression.PilotCliffVisit.Value;var upperBefore=_game.Progression.PilotUpperCliffVisit;var cityBefore=_game.Progression.PilotBlackCityTechnicalVisit;_game.SetMoveInput(x,z);StepObservedSimulation();
                 var after=_game.Progression.PilotCliffVisit.Value;var upperAfter=_game.Progression.PilotUpperCliffVisit;var cityAfter=_game.Progression.PilotBlackCityTechnicalVisit;
                 _pilotCliffMoved|=before.DistanceMm!=after.DistanceMm||before.OffsetMm!=after.OffsetMm||
                     upperBefore?.DistanceMm!=upperAfter?.DistanceMm||upperBefore?.OffsetMm!=upperAfter?.OffsetMm||cityBefore?.Xmm!=cityAfter?.Xmm||cityBefore?.Zmm!=cityAfter?.Zmm;

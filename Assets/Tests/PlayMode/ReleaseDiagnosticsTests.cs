@@ -67,6 +67,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(File.Exists(file));
                 var observed = new System.Collections.Generic.List<double>();
                 int frames = 0, slow33 = 0, slow50 = 0, slow100 = 0;
+                // Read the same completed frames as the logger, independently of
+                // its aggregation. A missing platform counter has no measured peak.
+                var counters = new[] { "system", "gc", "gfx" };
+                var memory = counters.Select(name => (ProfilerRecorder)typeof(PerformanceLog)
+                    .GetField("_" + name + "Memory", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetValue(log)).ToArray();
+                var peaks = new long[counters.Length];
+                var samples = new int[counters.Length];
                 float deadline = Time.realtimeSinceStartup + 10f;
                 while (log.Lines == 0 && Time.realtimeSinceStartup < deadline)
                 {
@@ -77,6 +85,14 @@ namespace AreArpg.PlayMode.Tests
                     if (ms > 33.3) slow33++;
                     if (ms > 50) slow50++;
                     if (ms > 100) slow100++;
+                    for (int i = 0; i < memory.Length; i++)
+                    {
+                        if (!memory[i].Valid || memory[i].Count == 0) continue;
+                        long bytes = memory[i].LastValue;
+                        if (bytes <= 0) continue;
+                        peaks[i] = Math.Max(peaks[i], bytes);
+                        samples[i]++;
+                    }
                     log.Sample(Game.ChapterName, 0, Game.Monsters.Count(m => !m.IsDead), Game.GroundLoot.Count);
                 }
                 Assert.Greater(frames, 0);
@@ -105,6 +121,15 @@ namespace AreArpg.PlayMode.Tests
                 StringAssert.Contains("build=" + _runtime.CurrentFehlerKontext().Build, lines[0]);
                 StringAssert.Contains("quality=", lines[0]);
                 StringAssert.Contains("profile=", lines[0]);
+                for (int i = 0; i < memory.Length; i++)
+                {
+                    string key = counters[i];
+                    string expected = samples[i] == 0 ? "" :
+                        (peaks[i] / (1024d * 1024)).ToString("0.0", CultureInfo.InvariantCulture);
+                    TestContext.WriteLine($"MEM881 {key} {samples[i]}/{frames} peakMiB={expected}");
+                    Assert.AreEqual(expected, Value(key + "PeakMB"), key + " peak over all measured frames");
+                    Assert.AreEqual(samples[i], Count(key + "Samples"), key + " supported samples");
+                }
             }
             finally
             {

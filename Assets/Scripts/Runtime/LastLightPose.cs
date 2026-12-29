@@ -14,10 +14,15 @@ namespace AreArpg.UnityClient
             return bound;
         }
 
-        private void BindHuntsman(Transform host)
+        private static void BindHunterModel(Transform host)
         {
             if (!PassiveArtVisuals.TryBindGrounded(host, "LightsHunter", 0))
                 PassiveArtVisuals.TryBindGrounded(host, "RoadHunter", 0);
+        }
+
+        private void BindHuntsman(Transform host)
+        {
+            BindHunterModel(host);
             host.gameObject.AddComponent<LastLightPose>().Bind(this, null);
             RegisterFace(host);
         }

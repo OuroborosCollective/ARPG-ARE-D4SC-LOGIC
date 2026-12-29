@@ -101,12 +101,12 @@ namespace AreArpg.UnityClient
             if (slot == 3 && _shockwave != null)
             {
                 var shape = _shockwave.shape; shape.radius = Mathf.Max(.5f, _game.AttackRange(3) / 1000f * .8f);
-                _shockwave.transform.position = _hero.position + Vector3.up * .15f;
+                _shockwave.transform.position = CombatFxPoint(_hero.position + Vector3.up * .15f);
                 _shockwave.Emit(reduced ? 24 : 80);
             }
             if (slot == 2 && _guardShimmer != null)
             {
-                _guardShimmer.transform.position = _hero.position + Vector3.up * .9f;
+                _guardShimmer.transform.position = CombatFxPoint(_hero.position + Vector3.up * .9f);
                 _guardShimmer.Emit(reduced ? 12 : 40);
             }
         }
@@ -313,7 +313,7 @@ namespace AreArpg.UnityClient
             _levelLightStart = Time.unscaledTime;
             _levelBannerText = "STUFE " + level + " ERREICHT";
             _levelBannerUntil = Time.unscaledTime + LevelBannerSeconds;
-            if (_atmosphere != null && _hero != null) _atmosphere.Effect("spell", _hero.position, 1f);
+            if (_atmosphere != null && _hero != null) _atmosphere.Effect("spell", CombatFxPoint(_hero.position), 1f);
         }
 
         private void EnsureCombatEffects()

@@ -163,7 +163,8 @@ namespace AreArpg.PlayMode.Tests
 
         /// <summary>
         /// Close the app and open it again: the save alone must bring the player back. Right after a passage the player
-        /// stands on the new checkpoint; in the middle of an area the game resumes at that area's checkpoint.
+        /// stands at the passage. At the beds the regional combat-v2 run has a
+        /// movement checkpoint. Older non-regional runs resume at the entrance.
         /// </summary>
         private IEnumerator ReopenApp(JourneyPlayer player, string passage, bool atPassage = true)
         {
@@ -181,6 +182,25 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), NativeJourneyMaps, out var saved),
                 passage + ": the checkpoint written at the passage reads back");
             Assert.AreEqual(act, saved.EntryAct, passage + ": the save holds the new area");
+            // Determine the contract from the live route, never from whether
+            // the writer happened to emit the expected section.
+            bool millStep = !atPassage && before.CombatV2 && before.RegionalMap != null;
+            if (millStep)
+            {
+                Assert.AreEqual(4, act);
+                Assert.AreEqual(4, stage);
+                Assert.IsTrue(x != player.ArrivalX || z != player.ArrivalZ, "The beds are not the arrival point");
+                Assert.IsTrue(saved.TryGetSection("street.step", out _), "Missing mill movement checkpoint");
+                var catalog = (LootCatalog)typeof(ArenaSimulation).GetField("_lootCatalog", Flags).GetValue(before);
+                var cold = new ArenaSimulation(saved.HealthCheckpointSeedOr(0), saved,
+                    saved.UnlockedCryptDepth, catalog, NativeJourneyMaps);
+                Assert.IsTrue(cold.ResumeHealthCheckpoint(), "Invalid mill health checkpoint");
+                Assert.AreEqual(x, cold.PlayerXmm, "Primary did not record the last step (x)");
+                Assert.AreEqual(z, cold.PlayerZmm, "Primary did not record the last step (z)");
+                Assert.AreEqual(before.PlayerHealth, cold.PlayerHealth, "Health changed in the primary");
+                TestContext.WriteLine($"MILL878 arrival=({player.ArrivalX},{player.ArrivalZ}) live=({x},{z}) " +
+                    $"primary=({cold.PlayerXmm},{cold.PlayerZmm})");
+            }
             foreach (var root in _scene.GetRootGameObjects()) Object.Destroy(root);
             yield return null;
             _runtime = new GameObject("Player_Run_Runtime").AddComponent<ArenaRuntime>();
@@ -197,8 +217,15 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(provisions, q.Social.Provisions, passage + ": the rations survive");
             Assert.AreEqual(rescued, q.Road.Rescued, passage + ": the hunter's fate survives");
             Assert.AreEqual(thanked, q.Road.FavorClaimed, passage + ": the hunter's thanks survive");
-            if (!atPassage) { x = player.ArrivalX; z = player.ArrivalZ; }
-            string where = atPassage ? "where the passage left them" : "at the area's checkpoint, where its passage put them";
+            if (millStep)
+            {
+                Assert.AreEqual(before.PlayerHealth, after.PlayerHealth, "Health changed after reopening at the beds");
+                Assert.IsTrue(q.Village.OrselTeachesUnlocked, "Orsel's lesson survives reopening");
+                TestContext.WriteLine($"MILL878 reopened=({after.PlayerXmm},{after.PlayerZmm})");
+            }
+            else if (!atPassage) { x = player.ArrivalX; z = player.ArrivalZ; }
+            string where = atPassage ? "where the passage left them" : millStep ?
+                "at the last step by the beds" : "at the area's checkpoint, where its passage put them";
             Assert.AreEqual(x, after.PlayerXmm, passage + ": the player stands " + where + " (x)");
             Assert.AreEqual(z, after.PlayerZmm, passage + ": the player stands " + where + " (z)");
             player.Note("app closed and reopened after " + passage);

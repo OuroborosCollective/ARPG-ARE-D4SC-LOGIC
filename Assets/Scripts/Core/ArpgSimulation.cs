@@ -252,6 +252,11 @@ namespace AreArpg.Core
         public const long PassageXmm = 0L;
         public const long PassageZmm = 24000L;
         public const long PassageRadiusMm = 1800L;
+        // The first Rift's canonical arrival (also the authored rest anchor).
+        internal const long RiftArrivalXmm = 0L, RiftArrivalZmm = -23000L;
+        internal const long RiftArrivalFacingXbp = 0L, RiftArrivalFacingZbp = 10000L;
+        // The north trigger starts exactly one road arrival offset from the neighbouring origin.
+        public const long NorthGateRoadOffsetMm = PassageZmm - PassageRadiusMm + 21000L;
         public const long EmberPulseRadiusMm = 4000L;
         public const long CampXmm = -4500L;
         public const long CampZmm = -6000L;
@@ -277,6 +282,7 @@ namespace AreArpg.Core
         /// <summary>Use the existing passage gate and carry surviving player resources into the next approved world.</summary>
         public ArenaSimulation TryTraversePassage()
         {
+            if (Progression.PilgrimWalk.HasValue && !_preparingPilgrim) return null;
             if(InPilotRedCryptTechnical||Progression.PilotHiddenFjordVisit.HasValue||Progression.PilotAlchemistHutVisit.HasValue)return null;
             if((Progression.PilotRoadTransit.HasValue&&!_pilotRoadPreparing)||(Progression.PilotCityTransit.HasValue&&!_pilotCityPreparing))return null;
             if (AtJourneyPassage) return TraverseJourney();
@@ -324,8 +330,37 @@ namespace AreArpg.Core
                 next.PlayerXmm = next.PrevPlayerXmm = 0;
                 next.PlayerZmm = next.PrevPlayerZmm = -22000;
             }
+            else if (IsVillage && Progression.EntryAct == 2 && next.Progression.EntryAct == 3 ||
+                     Progression.EntryAct == 3 && next.IsVillage && next.Progression.EntryAct == 2 ||
+                     CombatV2 && (Progression.EntryAct == 3 && next.Progression.EntryAct == 4 ||
+                                  Progression.EntryAct == 4 && next.Progression.EntryAct == 3))
+            {
+                // Both charts describe the same road. Keep the actual stride, including
+                // its previous sample for interpolation. Do not spend a second tick.
+                // AC8/AC9 predate movement checkpoints at the mill and retain
+                // the legacy spawn. Combat V2 owns the active street samples.
+                long shift = Progression.EntryAct < next.Progression.EntryAct ?
+                    -NorthGateRoadOffsetMm : NorthGateRoadOffsetMm;
+                if (!next.CanStand(PlayerXmm, PlayerZmm + shift) ||
+                    !next.CanStand(PrevPlayerXmm, PrevPlayerZmm + shift)) return null;
+                next.PlayerXmm = PlayerXmm;
+                next.PlayerZmm = PlayerZmm + shift;
+                next.PrevPlayerXmm = PrevPlayerXmm;
+                next.PrevPlayerZmm = PrevPlayerZmm + shift;
+                next.FacingXbp = FacingXbp;
+                next.FacingZbp = FacingZbp;
+                next._directionXbp = _directionXbp;
+                next._directionZbp = _directionZbp;
+                // SaveRoadPlayer takes ownership below. A save between arrival and
+                // the next tick must already contain the previous movement sample.
+                if (next.CombatV2 && !next.Progression.BorderlandUsed &&
+                    (next.Progression.OnRoadApproach || next.RegionalMap != null &&
+                     (next.Progression.EntryAct == 3 || next.Progression.EntryAct == 4)))
+                    next.Progression.CaptureRoadApproach = next.CaptureStreetStep;
+            }
             else if (!(IsVillage && next.InCourt))
-                next.PlayerZmm = next.PrevPlayerZmm = next.InCourt ? CourtLayout.SpawnZmm : next.Progression.HungerStage > 0 && !next.InNordwechselRift ?
+                next.PlayerZmm = next.PrevPlayerZmm = next.InCourt ? CourtLayout.SpawnZmm :
+                    next.InNordwechselRift ? RiftArrivalZmm : next.Progression.HungerStage > 0 ?
                     (next.Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
             next.BindCompanion(true);
             next.SaveRoadPlayer(); next.SaveInvestigationPlayer(); next.SaveDungeonPlayer();
@@ -422,6 +457,7 @@ namespace AreArpg.Core
                 InitializeRoadEncounter();
                 InitializeInvestigation();
                 InitializeBorderlandVisit();
+                RestorePilgrimSource();
                 AddWaysideGroups();
                 if (InDungeon)
                 {
@@ -466,13 +502,22 @@ namespace AreArpg.Core
                     PlayerXmm = PrevPlayerXmm = CourtRevisitXmm;
                     PlayerZmm = PrevPlayerZmm = CourtRevisitZmm;
                 }
-                PlaceAschbeter();
-                PlaceTotenhainWatch(); // owner 2026-12-17: the undead of the Totenhain, beside the crypt's creatures
+                RestorePilgrimSource();
+                if (!Progression.PilgrimWalk.HasValue)
+                {
+                    PlaceAschbeter();
+                    PlaceTotenhainWatch();
+                } // owner 2026-12-17: the undead of the Totenhain, beside the crypt's creatures
                 BindForge();
                 CaptureRestSpawns();
                 return;
             }
-            if (InNordwechselRift) PlayerZmm = PrevPlayerZmm = -23000L;
+            if (InNordwechselRift)
+            {
+                PlayerXmm = PrevPlayerXmm = RiftArrivalXmm;
+                PlayerZmm = PrevPlayerZmm = RiftArrivalZmm;
+                FacingXbp = RiftArrivalFacingXbp; FacingZbp = RiftArrivalFacingZbp;
+            }
             AddJourneyRoster(Monsters, cryptDepth, Progression);
             BindForge();
             CaptureRestSpawns();
@@ -501,7 +546,9 @@ namespace AreArpg.Core
         // Pass it to the fresh progression when a passage reloads that checkpoint.
         private bool TryCopyProgressionForTravel(out CharacterProgression next)
         {
+            if (Progression.PilgrimWalk.HasValue && !_preparingPilgrim) { next = null; return false; }
             if (!CharacterProgression.TryLoad(Progression.SaveString(), _journeyMaps, out next)) return false;
+            if (_preparingPilgrim) next.SetPilgrimWalk(null);
             if (Progression.JewelryDropsEnabled) next.EnableJewelryDrops();
             return true;
         }
@@ -554,6 +601,12 @@ namespace AreArpg.Core
             xbp = FixedMath.Clamp(xbp, -10000, 10000);
             zbp = FixedMath.Clamp(zbp, -10000, 10000);
             long squared = xbp * xbp + zbp * zbp;
+            if (Progression.PilgrimWalk.HasValue)
+            {
+                long axis = Progression.PilgrimWalk.Value.FromCourt ? xbp : zbp;
+                _pilgrimInput = squared < 40000 ? 0 : -axis * 10000 / FixedMath.IntegerSqrt(squared);
+                return;
+            }
             if (squared < 40000) { _directionXbp = 0; _directionZbp = 0; return; }
             long magnitude = FixedMath.IntegerSqrt(squared);
             _directionXbp = xbp * 10000 / magnitude;
@@ -885,6 +938,14 @@ namespace AreArpg.Core
             if (Progression.EntryAct == 2) return EntryWorldLayout.CanStand(x, z);
             if (!InNordwechselRift && Progression.EntryAct >= 5) return CanStandInInvestigation(Progression.EntryAct, Progression.Investigation.Approach, x, z, Progression.Rattler.Active);
             if (!InNordwechselRift && Progression.EntryAct >= 3) return CanStandInHungerRegion(Progression.EntryAct, x, z);
+            return CanStandStaticArena(x, z);
+        }
+
+        // The Rift surface uses these same bounds and pillar obstacles on both the
+        // live movement path and the cold checkpoint reader.
+        internal static bool CanStandStaticArena(long x, long z)
+        {
+            if (x < -ArenaLimitMm || x > ArenaLimitMm || z < -ArenaLimitMm || z > ArenaLimitMm) return false;
             long[] coordinates = { -7000, 7000 };
             foreach (long px in coordinates)
                 foreach (long pz in coordinates)
@@ -962,6 +1023,20 @@ namespace AreArpg.Core
         /// </summary>
         private void SlidePlayer(long dx, long dz)
         {
+            // The input length is an integer square root. A near-axial walk can
+            // otherwise spend 620 mm plus a transverse correction in the same tick.
+            // Retain the lane correction and trim only the larger component. Combat
+            // actions (including the deliberately faster dodge) keep their own rules.
+            const long limit = PlayerSpeedMmPerTick * PlayerSpeedMmPerTick;
+            if (dx * dx + dz * dz > limit && ActionKind == CombatActionKind.None &&
+                (Progression.EntryAct == 2 && IsVillage && DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
+                 Progression.EntryAct == 3 && DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)))
+            {
+                if (Math.Abs(dx) >= Math.Abs(dz))
+                    dx = Math.Sign(dx) * FixedMath.IntegerSqrt(limit - dz * dz);
+                else
+                    dz = Math.Sign(dz) * FixedMath.IntegerSqrt(limit - dx * dx);
+            }
             int parts = InImmergruen ? 4 : 1;
             for (int i = 0; i < parts; i++)
             {
@@ -977,6 +1052,12 @@ namespace AreArpg.Core
 
         public void Step()
         {
+            if (Progression.PilgrimWalk.HasValue)
+            {
+                Impacts.Clear(); Heals.Clear();
+                StepPilgrimWalk();
+                return;
+            }
             if(Progression.PilotHiddenFjordVisit.HasValue)
             {
                 Impacts.Clear();Heals.Clear();StepPilotHiddenFjordTechnicalVisit(_directionXbp,_directionZbp);return;
@@ -1022,6 +1103,9 @@ namespace AreArpg.Core
                 return;
             }
             CurrentTick++;
+            if (CombatV2 && !Progression.BorderlandUsed && Progression.CaptureRoadApproach == null &&
+                (Progression.EntryAct == 3 || Progression.EntryAct == 4) && RegionalMap != null)
+                Progression.CaptureRoadApproach = CaptureStreetStep;
             // What one tick decided is read by the presentation after it; a tick after defeat must not repeat it.
             Impacts.Clear();
             Heals.Clear();
@@ -1352,6 +1436,7 @@ namespace AreArpg.Core
         public SkillResult ActivateSkill(int slot)
         {
             var result = new SkillResult();
+            if (Progression.PilgrimWalk.HasValue) { result.Message = "Noch mitten in einer Bewegung"; return result; }
             if (GameOver) { result.Message = "Defeated - restart (R)"; return result; }
             if (slot < 0 || slot >= SkillCatalog.Count) { result.Message = "Unknown ability"; return result; }
             // Combat v2 starts a windup here; the hit lands on the action's impact tick inside Step.

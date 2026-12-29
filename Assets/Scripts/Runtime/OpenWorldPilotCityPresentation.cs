@@ -179,7 +179,7 @@ namespace AreArpg.UnityClient
                 bool returning=_game.Progression.PilotCityTransit.Value.Returning;
                 long worldZ=returning?-z:z,worldX=returning?-x:x;
                 var side=_game.Progression.PilotAlchemistHutVisit;
-                _game.SetMoveInput(side.HasValue?worldX:0,side.HasValue?0:worldZ);_game.Step();
+                _game.SetMoveInput(side.HasValue?worldX:0,side.HasValue?0:worldZ);StepObservedSimulation();
                 if(side.HasValue)
                 {
                     var current=_game.Progression.PilotAlchemistHutVisit.Value;

@@ -245,6 +245,22 @@ internal static class ResourceLandVestibuleTests
         require(!OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
             CharacterProgression.TryLoad(progress.SaveString(), out var saved) && saved.SaveString() == gate &&
             !saved.OpenWorldPilotTransit.HasValue, "bridge-abort-878-no-retry-on-reopen");
+
+        require(!OpenWorldPilotBridge.TryAbortUnavailableExterior(game) && progress.SaveString()==gate,
+            "bridge-preload-failure-refuse-no-transit");
+        require(OpenWorldPilotBridge.TryBeginDeparture(game), "bridge-preload-failure-start");
+        game.SetMoveInput(10000,0);
+        game.Step();
+        require(progress.OpenWorldPilotTransit.Value.DistanceMm>0 &&
+            progress.OpenWorldPilotTransit.Value.DistanceMm<progress.OpenWorldPilotTransit.Value.LengthMm,
+            "bridge-preload-failure-midway");
+        require(OpenWorldPilotBridge.TryAbortUnavailableExterior(game) && !progress.OpenWorldPilotTransit.HasValue &&
+            !progress.ResourceLandRoute.HasValue && game.ActiveResourceLand==null,
+            "bridge-preload-failure-recover-original-anchor");
+        require(game.CurrentTick==tick && game.PlayerXmm==x && game.PlayerZmm==z &&
+            progress.SaveString()==gate && CharacterProgression.TryLoad(progress.SaveString(),out _),
+            "bridge-preload-failure-canonical-home");
+
     }
 
 
@@ -303,6 +319,56 @@ internal static class ResourceLandVestibuleTests
     }
 
     // The projected foot position includes the rotating lateral offset.
+    private static void CliffStepContract878(Action<bool, string> require)
+    {
+        const int x = OpenWorldPilotCliffPath.GateXmm, z = OpenWorldPilotCliffPath.GateZmm;
+        const long speed = ArenaSimulation.PlayerSpeedMmPerTick;
+        var bend = new OpenWorldPilotCliffVisit(x, z, 224500, -750);
+        var step = bend.AdvanceCliff(null, 9489, 3156, speed);
+        bool Within((long X, long Y, long Z) a, (long X, long Y, long Z) b, long cap)
+        {
+            long dx = a.X - b.X, dz = a.Z - b.Z;
+            return dx * dx + dz * dz <= cap * cap;
+        }
+        require(ArenaSimulation.TickMs == 100 && speed == 620 && bend.WorldPose.X == 1044057 &&
+            bend.WorldPose.Z == -15481 && step.Distance > bend.DistanceMm &&
+            Within(bend.WorldPose, bend.With(step.Distance, step.Offset).WorldPose, speed), "cliff-step-878-bend");
+        require(bend.AdvanceCliff(null, 0, 0, speed) == (bend.DistanceMm, bend.OffsetMm) &&
+            bend.AdvanceCliff(null, 9489, 3156, 0) == (bend.DistanceMm, bend.OffsetMm), "cliff-step-878-idle");
+
+        foreach (bool upper in new[] { false, true })
+        foreach (int side in new[] { -1, 0, 1 })
+        foreach (int dir in new[] { 1, -1 })
+        {
+            var lower = new OpenWorldPilotCliffVisit(x, z - 350, 0, 0);
+            if (upper) lower = lower.With(lower.LengthMm, 0);
+            long length = upper ? OpenWorldPilotUpperCliffPath.LengthMm : lower.LengthMm;
+            long d = dir == 1 ? 0 : length, l = 0, target = length - d;
+            bool valid = true;
+            int samples = 0;
+            for (; d != target && samples < 5000; samples++)
+            {
+                OpenWorldPilotUpperCliffVisit? top = upper ? new OpenWorldPilotUpperCliffVisit(d, l) : null;
+                if (!upper) lower = lower.With(d, l);
+                var t = top?.Tangent ?? lower.Tangent;
+                long lateral = Math.Abs(l) < 690 ? side * 3600 : 0;
+                long along = dir * (lateral == 0 ? 10000 : 9329);
+                long cap = samples % 5 == 0 ? 465 : speed;
+                var next = lower.AdvanceCliff(top, (along * t.X - lateral * t.Z) / 10000,
+                    (along * t.Z + lateral * t.X) / 10000, cap);
+                var point = upper ? OpenWorldPilotUpperCliffPath.Pose(next.Distance, next.Offset)
+                    : lower.With(next.Distance, next.Offset).WorldPose;
+                long limit = upper ? OpenWorldPilotUpperCliffPath.MaxOffset(next.Distance) : lower.With(next.Distance, 0).MaxOffsetMm;
+                valid &= dir * (next.Distance - d) > 0 && Math.Abs(next.Offset) <= limit &&
+                    Within(top?.WorldPose ?? lower.WorldPose, point, cap);
+                (d, l) = next;
+            }
+            require(valid && samples > 0 && d == target && l == 0,
+                $"cliff-step-878-upper-{upper}-side-{side}-direction-{dir}");
+        }
+    }
+
+
     private static void CliffStepContract879(Action<bool, string> require)
     {
         const long speed = ArenaSimulation.PlayerSpeedMmPerTick;
@@ -406,6 +472,7 @@ internal static class ResourceLandVestibuleTests
         BridgeStepContract878(require);
         FailedBridgeLanding878(require);
         SpokeStepContract878(require);
+        CliffStepContract878(require);
         OpenWorldHubTests.Run(require);
         CliffStepContract879(require);
         WildwoodRecovery879(require);
@@ -422,6 +489,7 @@ internal static class ResourceLandVestibuleTests
             AuthoredGatherCheckpoint878(require);
             AuthoredPlayModeRoute(require);
             AuthoredBridgeReturn(require);
+            PilotSkyReturn878(require);
             AuthoredSkullBearerApproach(require);
             LeaveOnlyFromThePorch(require);
         }
@@ -991,6 +1059,68 @@ internal static class ResourceLandVestibuleTests
             "skull-ford-new-expedition-cannot-reward-again");
     }
 
+    private static void PilotSkyReturn878(Action<bool, string> require)
+    {
+        const string section = "openworld-pilot-moon.v1";
+        var progress = CharacterProgression.CreateEntryProfile();
+        require(progress.EnterVillage(), "bridge-sky-878-enter");
+        progress.Social.EnableForge();
+        var game = new ArenaSimulation(9863, progress);
+        require(game.CompleteArrivalScene(), "bridge-sky-878-arrival");
+        game.SetMoveInput(10000, 0);
+        for (int i = 0; i < 52 && game.PlayerXmm < 19500; i++) game.Step();
+        game.SetMoveInput(0, 10000);
+        for (int i = 0; i < 52 && game.PlayerZmm < -350; i++) game.Step();
+        game.SetMoveInput(0, 0);
+        ulong parked = game.CurrentTick, forge = progress.Social.Forge.ProcessedTicks;
+        ulong start = WorldSkyClock.CurrentLunarTicks(game);
+        byte[] bytes = File.ReadAllBytes(WildwoodLayoutPath);
+        require(!progress.TryGetSection(section, out _), "bridge-sky-878-no-extension-before-return");
+        ulong cityDay = game.SkyDay;
+        bool cityNight = game.ImmergruenNight, cityGate = game.CityGateOpen;
+        ulong expected = start;
+        foreach (ulong phase in new[] { 19199UL, 19200UL, 19734UL, 19735UL, 37865UL, 37866UL, 38399UL, 38400UL, start })
+        {
+            string tag = "bridge-sky-878-" + phase + "-";
+            require(OpenWorldPilotBridge.TryBeginDeparture(game), tag + "out");
+            game.SetMoveInput(10000, 0);
+            for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm <
+                progress.OpenWorldPilotTransit.Value.LengthMm; i++) game.Step();
+            var land = new ResourceLandExpedition(bytes, true);
+            require(OpenWorldPilotBridge.TryCompleteDeparture(game, land) && land.AtBridgeAnchor &&
+                WorldSkyClock.CurrentLunarTicks(game) == expected, tag + "no-second-credit");
+            ulong delta = WorldSkyClock.LunarTicks(phase + WorldSkyClock.TicksPerLunarCycle - expected);
+            for (ulong i = 0; i < delta; i++) land.AdvanceSkyTick();
+            ulong live = WorldSkyClock.CurrentLunarTicks(game);
+            require(game.SkyDay == cityDay && game.ImmergruenNight == cityNight &&
+                game.CityGateOpen == cityGate && progress.Social.Forge.ProcessedTicks == forge,
+                tag + "paused-city");
+            bool inward = phase == 19200UL || phase == 19734UL || phase == 37866UL || phase == 38399UL;
+            require(live == phase && OpenWorldPilotGates.BlackCityTimeAllowsTravel(live, false) == inward &&
+                OpenWorldPilotGates.BlackCityTimeAllowsTravel(live, true), tag + "gate-window");
+            require(OpenWorldPilotBridge.TryBeginReturn(game) && WorldSkyClock.CurrentLunarTicks(game) == phase,
+                tag + "return");
+            string checkpoint = progress.SaveString();
+            require(!OpenWorldPilotBridge.TryBeginReturn(game) && checkpoint == progress.SaveString(),
+                tag + "one-handoff");
+            require(CharacterProgression.TryLoad(checkpoint, out var loaded) && checkpoint == loaded.SaveString() &&
+                loaded.StableHash == progress.StableHash, tag + "identical");
+            if (loaded == null) return;
+            progress = loaded;
+            game = new ArenaSimulation(9863, progress);
+            require(OpenWorldPilotBridge.TryRestore(game) && WorldSkyClock.CurrentLunarTicks(game) == phase &&
+                progress.OpenWorldPilotTransit.Value.Returning, tag + "restore");
+            game.SetMoveInput(-10000, 0);
+            for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm > 0; i++) game.Step();
+            require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.CurrentTick == parked &&
+                progress.Social.Forge.ProcessedTicks == forge && WorldSkyClock.CurrentLunarTicks(game) == phase &&
+                progress.TryGetSection(section, out _) == (phase != start), tag + "home");
+            require(game.SkyDay == cityDay && game.ImmergruenNight == cityNight &&
+                game.CityGateOpen == cityGate, tag + "resumed-city");
+            expected = phase;
+        }
+    }
+
     private static void AuthoredBridgeReturn(Action<bool, string> require)
     {
         byte[] bytes = File.ReadAllBytes(WildwoodLayoutPath);
@@ -1049,6 +1179,23 @@ internal static class ResourceLandVestibuleTests
             for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm > 0; i++) game.Step();
             require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.PlayerXmm == homeX && game.PlayerZmm == homeZ,
                 label + "-home");
+
+            // The transit is gone and a healthy hero has no separate health token.
+            // Reopen with the player's default seed, without feeding it the parked seed.
+            string homeSave = game.SaveHealthCheckpoint();
+            require(CharacterProgression.TryLoad(homeSave, out var homeProfile) &&
+                homeProfile.SaveString() == homeSave && !homeProfile.OpenWorldPilotTransit.HasValue &&
+                !homeProfile.ResourceLandRoute.HasValue, label + "-home-cold-record");
+            if (homeProfile == null) return;
+            homeProfile.Social.EnableForge();
+            homeProfile.UseCombatV2();
+            ulong homeSeed = homeProfile.HealthCheckpointSeedOr(0xA11CE2026UL);
+            var cold = new ArenaSimulation(homeSeed, homeProfile);
+            require(cold.ResumeHealthCheckpoint() && homeSeed == departure.Seed &&
+                cold.CurrentTick == departure.ParkedTick && cold.PlayerXmm == homeX && cold.PlayerZmm == homeZ &&
+                cold.PlayerHealth == game.PlayerHealth && ResourceLandExpedition.CanDepart(cold) &&
+                WorldSkyClock.CurrentLunarTicks(cold) == moon && homeProfile.Social.Forge.ProcessedTicks == calendar,
+                label + "-home-cold-anchor");
         }
     }
 

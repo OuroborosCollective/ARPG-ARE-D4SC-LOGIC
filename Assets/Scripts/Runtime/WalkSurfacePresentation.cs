@@ -15,9 +15,9 @@ namespace AreArpg.UnityClient
 
         /// <summary>Thin, wide pieces close to the ground (paving, laid earth) are walkable; roofs, walls and props are
         /// not. Uses renderer bounds only, so it also works for meshes without read access in a player build.</summary>
-        private void CollectWalkSurfaces(Transform art)
+        private void CollectWalkSurfaces(Transform art, bool clear = true)
         {
-            _walkSurfaces.Clear();
+            if (clear) _walkSurfaces.Clear();
             if (art == null) return;
             foreach (var renderer in art.GetComponentsInChildren<MeshRenderer>())
             {

@@ -82,7 +82,7 @@ namespace AreArpg.UnityClient
             return host;
         }
 
-        private void OnDestroy() { Application.lowMemory -= OnLowMemory; DisposeResourceLand(); if (_worldRing != null) Destroy(_worldRing); UnhookBuildLive(); DisposeWorldSky(); ClearRoadVisuals(); ClearCompanionVisuals(); ClearRattlerVisuals(); ClearPortraitVisuals(); ClearBossWarning(); }
+        private void OnDestroy() { CloseExteriorTrace(7); Application.lowMemory -= OnLowMemory; DisposeResourceLand(); if (_worldRing != null) Destroy(_worldRing); UnhookBuildLive(); DisposeWorldSky(); ClearRoadVisuals(); ClearCompanionVisuals(); ClearRattlerVisuals(); ClearPortraitVisuals(); ClearBossWarning(); }
 
         private void ClearRoadVisuals()
         {
@@ -127,10 +127,79 @@ namespace AreArpg.UnityClient
             _roadHunterAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             if (_roadHunterBowController == null) _roadHunterBowController = NewBowFightController();
             if (_roadHunterBowController != null) _roadHunterAnimator.runtimeAnimatorController = _roadHunterBowController;
+            BindRoadBow(_roadHunterAnimator);
+        }
+
+        private void BindRoadBow(Animator rig)
+        {
             WeaponDefinition bow = _game.CompanionWeaponDefinition;
-            Transform hand = _roadHunterAnimator.GetBoneTransform(HumanBodyBones.LeftHand);
+            Transform hand = rig.GetBoneTransform(HumanBodyBones.LeftHand);
             if (bow.Family == WeaponFamily.Bow && hand != null)
-                HumanoidBowGrip.Bind(_roadHunterAnimator, EquipmentVisual(bow.VisualKey, hand, "RoadHunterBow"));
+                HumanoidBowGrip.Bind(rig, EquipmentVisual(bow.VisualKey, hand, "RoadHunterBow"));
+        }
+
+        private static Transform CreateRoadHunter() =>
+            Shape(PrimitiveType.Capsule, "ARE_Road_Hunter",
+                new Vector3(HunterEncounter.HunterX * .001f, 1, HunterEncounter.HunterZ * .001f),
+                new Vector3(.8f, 1, .8f), new Color(.27f, .45f, .25f));
+
+        private Transform _approachHunter, _approachWitness;
+        private Animator _approachHunterRig;
+
+        // The village can see down the road. These models belong to its passive scenery
+        // and have no speech targets, encounter controller or claim on the active actors.
+        private void PlaceRoadPeople(Vector3 centre)
+        {
+            var root = Approach("People on the ash road", Vector3.zero);
+            var worker = CreateRegionalWorker(true, approach: true);
+            if (worker != null) worker.SetParent(root, true);
+            var h = _game.Progression.Road;
+            if (!_game.Progression.Companion.HasJoined)
+            {
+                _approachHunter = CreateRoadHunter();
+                BindHunterModel(_approachHunter);
+                _approachHunterRig = _approachHunter.GetComponentInChildren<Animator>();
+                if (_approachHunterRig != null && _approachHunterRig.isHuman)
+                {
+                    _approachHunterRig.applyRootMotion = false;
+                    _approachHunterRig.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+                    BindRoadBow(_approachHunterRig);
+                }
+                _approachHunter.SetParent(root, true);
+            }
+            if (h.TravelerRegion == 3)
+            {
+                _approachWitness = CreateRoadWitness(new Vector3(h.TravelerX * .001f, 1f, h.TravelerZ * .001f));
+                _approachWitness.SetParent(root, true);
+            }
+            foreach (var collider in root.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+            root.position = centre;
+            RefreshRoadPeople(h);
+        }
+
+        // After the encounter starts, the witness can run back to the village.
+        // Follow the saved road state even while the player stands on this side.
+        private void RefreshRoadPeople(HunterEncounter h)
+        {
+            if (_approachWitness != null)
+            {
+                bool onRoad = h.TravelerRegion == 3;
+                if (_approachWitness.gameObject.activeSelf != onRoad) _approachWitness.gameObject.SetActive(onRoad);
+                if (onRoad && h.Started)
+                    _approachWitness.localPosition = new Vector3(h.TravelerX * .001f, 1f, h.TravelerZ * .001f);
+            }
+            if (_approachHunter == null) return;
+            bool present = !_game.Progression.Companion.HasJoined;
+            if (_approachHunter.gameObject.activeSelf != present) _approachHunter.gameObject.SetActive(present);
+            if (!present || !h.Started) return;
+            bool alive = h.HunterHealth > 0;
+            if (_approachHunterRig != null && _approachHunterRig.enabled != alive) _approachHunterRig.enabled = alive;
+            _approachHunter.localPosition = new Vector3(HunterEncounter.HunterX * .001f,
+                alive ? 1f : .3f, HunterEncounter.HunterZ * .001f);
+            var threat = new Vector3((h.Bear.Xmm - HunterEncounter.HunterX) * .001f, 0,
+                (h.Bear.Zmm - HunterEncounter.HunterZ) * .001f);
+            _approachHunter.localRotation = !alive ? Quaternion.Euler(90, 0, 0) :
+                !h.Bear.IsDead && threat.sqrMagnitude > .01f ? Quaternion.LookRotation(threat) : Quaternion.identity;
         }
 
         private void UpdateRoadPresentation()
@@ -147,7 +216,7 @@ namespace AreArpg.UnityClient
                     _roadBearAnimator = _roadBear.GetComponentInChildren<Animator>();
                     // This single encounter must project the current pose before its first camera render.
                     if (_roadBearAnimator != null) _roadBearAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                    _roadHunter = Shape(PrimitiveType.Capsule, "ARE_Road_Hunter", new Vector3(2, 1, 9), new Vector3(.8f, 1, .8f), new Color(.27f, .45f, .25f));
+                    _roadHunter = CreateRoadHunter();
                     BindHuntsman(_roadHunter);
                     ArmRoadHunter();
                     _roadHunterArrowCooldown = h.ArrowCooldown;
@@ -202,6 +271,7 @@ namespace AreArpg.UnityClient
                 }
                 if (h.Started && !_roadCallShown) { _roadCallShown = true; SetMessage(() => UiText.T("Jaeger: Hilfe! Halt ihn von mir fern, dann kann ich schiessen!")); }
             }
+            if (act == 2 && (_approachHunter != null || _approachWitness != null)) RefreshRoadPeople(h);
             bool showTraveler = act == h.TravelerRegion && (act == 3 || h.Started);
             if (showTraveler && _roadTraveler == null)
             {

@@ -20,6 +20,7 @@ namespace AreArpg.UnityClient
             public Light Light;
             public MeshRenderer Flame;
             public MaterialPropertyBlock Block;
+            public int Slot;
             public float Seed;
         }
 
@@ -46,6 +47,10 @@ namespace AreArpg.UnityClient
         private void BuildVillageLights()
         {
             _villageTorches.Clear();
+            bool gateOnly = OpenWorldPilotRuntimeEnabled && _entryProfile &&
+                _game.Progression.EntryAct == 3 && _game.ChapterId == 1;
+            bool southOnly = OpenWorldPilotRuntimeEnabled && _entryProfile && _game.InCourt;
+            if (!_game.IsVillage && !gateOnly && !southOnly) return;
             var shader = Resources.Load<Shader>("AshenFlame");
             if (shader == null || !shader.isSupported) return;
             if (_villageFlameMaterial == null) _villageFlameMaterial = new Material(shader) { name = "ARE torch flame (presentation only)" };
@@ -59,7 +64,8 @@ namespace AreArpg.UnityClient
             if (_villageFlameMesh == null) _villageFlameMesh = FlameQuad();
             var root = new GameObject(VillageLightRootName).transform;
             _chapterScenery.Add(root);
-            for (int i = 0; i < VillageTorchPosts.Length; i++)
+            int count = gateOnly ? VillageLightReducedBudget : VillageTorchPosts.Length;
+            for (int i = southOnly ? VillageLightReducedBudget : 0; i < count; i++)
             {
                 var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 post.name = "Torch post " + i;
@@ -102,8 +108,12 @@ namespace AreArpg.UnityClient
                 block.SetFloat("_Seed", i * 2.37f); block.SetFloat("_Intensity", 0f);
                 renderer.SetPropertyBlock(block);
                 renderer.enabled = false;
-                _villageTorches.Add(new VillageTorch { Light = light, Flame = renderer, Block = block, Seed = i * 2.37f });
+                _villageTorches.Add(new VillageTorch { Slot = i, Light = light, Flame = renderer, Block = block, Seed = i * 2.37f });
             }
+            // Keep the original gate pair on the road side. The same sky and reduced
+            // effects rules still control light intensity, flames and flicker.
+            if (gateOnly) root.position = new Vector3(0f, -RoadRise, -RoadOffset);
+            if (southOnly) root.SetPositionAndRotation(Quaternion.Euler(0, -90, 0) * -CourtOrigin, Quaternion.Euler(0, -90, 0));
             _villageLightGlow = -1f;
         }
 
@@ -144,7 +154,8 @@ namespace AreArpg.UnityClient
                 torch.Flame.enabled = lit;
                 torch.Block.SetFloat("_Intensity", glow);
                 torch.Flame.SetPropertyBlock(torch.Block);
-                torch.Light.enabled = lit && i < budget;
+                // Southern lamps keep slots 2 and 3 even when only their side is loaded.
+                torch.Light.enabled = lit && torch.Slot < budget;
                 torch.Light.intensity = TorchIntensity * glow;
             }
         }
@@ -165,7 +176,7 @@ namespace AreArpg.UnityClient
         }
 
         // House positions and dimensions also drive the imported village. Unfinished lots stay dark.
-        private void BuildWarmVillageWindows()
+        private void BuildWarmVillageWindows(Transform southApproach = null)
         {
             var shader = Resources.Load<Shader>("AmberCasement");
             if (shader == null || !shader.isSupported) return;
@@ -175,6 +186,7 @@ namespace AreArpg.UnityClient
             {
                 var house = AreArpg.Core.EntryWorldLayout.Building(i);
                 if (!house.Id.StartsWith("home-",System.StringComparison.Ordinal)) continue;
+                if (southApproach != null && house.Id != "home-east-south") continue;
                 bool built = true;
                 for (int j=1; j<=AreArpg.Core.VillagePlaceLayout.PlaceCount; j++)
                 {
@@ -189,9 +201,12 @@ namespace AreArpg.UnityClient
                 {
                     float z=house.Z*.001f + k*1.35f;
                     var pane = new GameObject("Amber window " + house.Id + " " + k);
-                    pane.transform.SetParent(_villageWork,false);
-                    pane.transform.position=OnGround(new Vector2(x,z),1.37f);
-                    pane.transform.rotation=Quaternion.LookRotation(Vector3.right*towardRoad);
+                    // Keep the sill in village space on the rotated approach.
+                    // GroundHeight there would query the bell court beneath it.
+                    pane.transform.SetParent(southApproach != null ? southApproach : _villageWork, false);
+                    pane.transform.localPosition = southApproach != null
+                        ? new Vector3(x, 1.37f, z) : OnGround(new Vector2(x, z), 1.37f);
+                    pane.transform.localRotation = Quaternion.LookRotation(Vector3.right * towardRoad);
                     pane.transform.localScale=new Vector3(.66f,.88f,1f);
                     pane.AddComponent<MeshFilter>().sharedMesh=_villageFlameMesh;
                     var renderer=pane.AddComponent<MeshRenderer>();

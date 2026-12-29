@@ -206,7 +206,7 @@ namespace AreArpg.Core
         /// <summary>Cast the learned healing spell; heals the player and starts the cooldown.</summary>
         public bool CastHealSpell()
         {
-            if (GameOver || !Progression.Village.LearnedHealSpell || Progression.Village.HealSpellCooldownTicks > 0) return false;
+            if (Progression.PilgrimWalk.HasValue || GameOver || !Progression.Village.LearnedHealSpell || Progression.Village.HealSpellCooldownTicks > 0) return false;
             PlayerHealth = Math.Min(MaxPlayerHealth, PlayerHealth + VillageServicesState.HealSpellAmount);
             Progression.Village.SetHealSpellCooldown();
             return true;
@@ -215,7 +215,7 @@ namespace AreArpg.Core
         /// <summary>Eat the learned buffet; a short attack-and-defence buff.</summary>
         public bool EatBuffet()
         {
-            if (GameOver || !Progression.Village.LearnedBuffet || Progression.Village.BuffetTicks > 0) return false;
+            if (Progression.PilgrimWalk.HasValue || GameOver || !Progression.Village.LearnedBuffet || Progression.Village.BuffetTicks > 0) return false;
             Progression.Village.StartBuffet();
             return true;
         }

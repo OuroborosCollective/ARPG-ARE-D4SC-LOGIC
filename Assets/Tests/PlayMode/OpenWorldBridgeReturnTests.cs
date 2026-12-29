@@ -77,7 +77,7 @@ namespace AreArpg.PlayMode.Tests
             yield return Until(() => !Busy, "Commit Wildwood return", 180f);
             Assert.IsFalse(Read<bool>("_storageFault"));
             Assert.IsNotNull(Land, "The end of the return path must rebind the original Wildwood");
-            Assert.IsTrue(Forest.isLoaded && !Game.Progression.PilotNorthVisit.HasValue);
+            Assert.IsTrue(ResidentForest && !Game.Progression.PilotNorthVisit.HasValue);
             Assert.AreEqual(source.VillageSeed, Game.Progression.ResourceLandRoute.Value.VillageSeed);
             Assert.AreEqual(source.ParkedTick, Game.CurrentTick);
             Assert.AreEqual(source.Xmm, Land.Xmm);

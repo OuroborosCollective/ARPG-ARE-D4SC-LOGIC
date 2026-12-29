@@ -173,7 +173,8 @@ namespace AreArpg.UnityClient
             if (_file == null) return;
             double frameMs = Time.unscaledDeltaTime * 1000.0;
             Timings(out double cpu, out double gpu);
-            _window.Add(frameMs, cpu, gpu, ReadCount(_triangles), ReadCount(_drawCalls));
+            long system = ReadCount(_systemMemory), gc = ReadCount(_gcMemory), gfx = ReadCount(_gfxMemory);
+            _window.Add(frameMs, cpu, gpu, ReadCount(_triangles), ReadCount(_drawCalls), system, gc, gfx);
             // An unmeasured route frame makes the whole step average unavailable.
             _stepSum += coreStepMs;
             double now = Time.realtimeSinceStartupAsDouble;
@@ -201,7 +202,9 @@ namespace AreArpg.UnityClient
             if (coreStepMs.HasValue) line.Append(enemies);
             line.Append(',');
             if (coreStepMs.HasValue) line.Append(groundLoot);
-            line.Append(',').Append(Mb(_systemMemory)).Append(',').Append(Mb(_gcMemory)).Append(',').Append(Mb(_gfxMemory));
+            // Keep the original three columns as the final sample of this interval.
+            line.Append(',').Append(FrameWindow.Mb(system)).Append(',').Append(FrameWindow.Mb(gc))
+                .Append(',').Append(FrameWindow.Mb(gfx));
             foreach (var (_, recorder) in _gpu)
             {
                 long value = ReadCount(recorder);
@@ -221,12 +224,6 @@ namespace AreArpg.UnityClient
             _windowStart = now;
             _window.Reset();
             _stepSum = 0;
-        }
-
-        private static string Mb(ProfilerRecorder recorder)
-        {
-            long bytes = ReadCount(recorder);
-            return bytes > 0 ? (bytes / (1024d * 1024)).ToString("0.0", CultureInfo.InvariantCulture) : "";
         }
 
         private void OnDisable()

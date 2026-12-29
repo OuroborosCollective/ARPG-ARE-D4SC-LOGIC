@@ -79,7 +79,7 @@ namespace AreArpg.PlayMode.Tests
                 Scene zone = Field<Scene>("_resourceScene");
                 Object.Destroy(_runtime.gameObject);
                 yield return null;
-                while (zone.IsValid() && zone.isLoaded) yield return null;
+                while (zone != _village && zone.IsValid() && zone.isLoaded) yield return null;
             }
             if (!_village.IsValid() || !_village.isLoaded) yield break;
             if (_previous.IsValid() && _previous.isLoaded) SceneManager.SetActiveScene(_previous);
@@ -114,9 +114,13 @@ namespace AreArpg.PlayMode.Tests
 
         private IEnumerator WaitForZone()
         {
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            if (_runtime.Simulation.Progression.OpenWorldPilotTransit.HasValue)
+                yield return ResourceLandPlayTests.CrossToWildwood(_runtime);
+#endif
             for (int i = 0; i < 900 && (Land == null || Field<bool>("_resourceBusy")); i++) yield return null;
             Assert.IsNotNull(Land, "The active checkpoint must rehydrate during ordinary ArenaRuntime startup.");
-            Assert.AreEqual(Zone, SceneManager.GetActiveScene().path);
+            Assert.IsTrue(ResourceLandPlayTests.ForestRoots(_runtime).Any(o => o.name == "Wildwood"));
         }
 
         private string Token()
@@ -436,7 +440,7 @@ namespace AreArpg.PlayMode.Tests
 
         private void CheckHallFloor(bool capture)
         {
-            var roots = SceneManager.GetSceneByPath(Zone).GetRootGameObjects();
+            var roots = ResourceLandPlayTests.ForestRoots(_runtime);
             var buildings = roots.Single(r => r.name == "Bauwerke").transform;
             var house = buildings.Find("HauntedMansion_Seitenpfad/Mansion_Hivemind");
             Assert.IsNotNull(house, "The new house stands on the Mansion route.");
@@ -463,8 +467,7 @@ namespace AreArpg.PlayMode.Tests
 
         private void CheckReadingPlace(bool capture)
         {
-            var zone = SceneManager.GetSceneByPath(Zone);
-            var buildings = zone.GetRootGameObjects().Single(r => r.name == "Bauwerke").transform;
+            var buildings = ResourceLandPlayTests.ForestRoots(_runtime).Single(r => r.name == "Bauwerke").transform;
             var room = buildings.Find("HauntedMansion_Seitenpfad/Mansion_WestbibliothekLesezimmer");
             var furniture = room.Find("Mansion_Leseplatz");
             Assert.IsTrue(furniture && furniture.gameObject.activeInHierarchy);
@@ -545,7 +548,7 @@ namespace AreArpg.PlayMode.Tests
 
         private void CheckClearedMansionFloor(string module, string floorName, float x, float z, string label)
         {
-            var roots = SceneManager.GetSceneByPath(Zone).GetRootGameObjects();
+            var roots = ResourceLandPlayTests.ForestRoots(_runtime);
             var buildings = roots.Single(r => r.name == "Bauwerke").transform;
             var floor = buildings.Find("HauntedMansion_Seitenpfad/" + module + "/" + floorName);
             Assert.IsNotNull(floor);
@@ -625,8 +628,7 @@ namespace AreArpg.PlayMode.Tests
 
         private void CheckMansionView()
         {
-            var zone = SceneManager.GetSceneByPath(Zone);
-            var entrance = zone.GetRootGameObjects().Single(r => r.name == "Bauwerke").transform.Find("HauntedMansion_Seitenpfad/Mansion_Eingang");
+            var entrance = ResourceLandPlayTests.ForestRoots(_runtime).Single(r => r.name == "Bauwerke").transform.Find("HauntedMansion_Seitenpfad/Mansion_Eingang");
             Assert.IsNotNull(entrance);
             var renderer = entrance.GetComponent<MeshRenderer>();
             var mesh = entrance.GetComponent<MeshFilter>().sharedMesh;
@@ -823,7 +825,7 @@ namespace AreArpg.PlayMode.Tests
             ulong pausedSky = Land.SkyTicks;
             try
             {
-                Assert.IsTrue(SceneManager.SetActiveScene(_village));
+                Assert.IsTrue(SceneManager.SetActiveScene(zone == _village ? _previous : _village));
                 StepLand(0, 0);
                 Assert.AreEqual(pausedSky, Land.SkyTicks);
                 Assert.AreEqual(savedBefore, PlayerPrefs.GetString(Slot));
@@ -1058,7 +1060,7 @@ namespace AreArpg.PlayMode.Tests
             yield return Rest();
             Assert.That(Land.UnderMansionRoof, Is.False);
             Assert.AreSame(Field<Material>("_worldSkyMaterial"), RenderSettings.skybox, "The porch lies under the open sky");
-            int exteriorHiddenOutside = SceneManager.GetActiveScene().GetRootGameObjects().Single(r => r.name == "Wildwood")
+            int exteriorHiddenOutside = ResourceLandPlayTests.ForestRoots(_runtime).Single(r => r.name == "Wildwood")
                 .GetComponentsInChildren<MeshRenderer>(true).Count(renderer => renderer.forceRenderingOff);
             Assert.IsTrue(Gate());
             Assert.IsFalse(Gate());
@@ -1074,7 +1076,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreSame(Field<Light>("_sun"), RenderSettings.sun, "Rooms keep their authored light, not the moon (owner 2026-12-05)");
             Assert.IsFalse(RenderSettings.fog, "The mansion hall has no outdoor fog");
             Assert.AreEqual(CameraClearFlags.SolidColor, Camera.main.clearFlags);
-            var exterior = SceneManager.GetActiveScene().GetRootGameObjects().Single(r => r.name == "Wildwood");
+            var exterior = ResourceLandPlayTests.ForestRoots(_runtime).Single(r => r.name == "Wildwood");
             Assert.That(exteriorHiddenOutside, Is.LessThan(exterior.GetComponentsInChildren<MeshRenderer>(true).Length));
             Assert.IsTrue(exterior.GetComponentsInChildren<MeshRenderer>(true).All(renderer => renderer.forceRenderingOff),
                 "Wildwood terrain and its distance geometry are suppressed behind the hall");
@@ -1127,7 +1129,14 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(parkedTick, _runtime.Simulation.CurrentTick, "Rebuilding the parked village must restore its 100-ms clock.");
             Assert.AreEqual(x, Land.Xmm); Assert.AreEqual(y, Land.Ymm); Assert.AreEqual(z, Land.Zmm);
             Assert.That(Vector3.Distance(hero, Field<Transform>("_hero").position), Is.LessThan(.004f));
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            Assert.AreEqual(0, Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).path == Zone),
+                "Resident Wildwood does not load an additive scene.");
+            Assert.AreEqual(_runtime.gameObject.scene, Field<Scene>("_resourceScene"));
+            Assert.IsTrue(ResourceLandPlayTests.ForestRoots(_runtime).Any(o => o.name == "Wildwood"));
+#else
             Assert.AreEqual(1, Enumerable.Range(0, SceneManager.sceneCount).Count(i => SceneManager.GetSceneAt(i).path == Zone));
+#endif
             Assert.IsFalse(Gate());
             // Every leg reversed, back to the keeper on the porch.
             yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.Sacristy), MansionRouteFixture.GalleryXmm, MansionRouteFixture.GalleryZmm, "back to the gallery");
@@ -1140,7 +1149,7 @@ namespace AreArpg.PlayMode.Tests
             yield return Rest();
             Assert.That(Land.UnderMansionRoof, Is.False);
             Assert.AreSame(Field<Material>("_worldSkyMaterial"), RenderSettings.skybox, "Leaving the hall brings the sky back");
-            Assert.AreEqual(exteriorHiddenOutside, SceneManager.GetActiveScene().GetRootGameObjects().Single(r => r.name == "Wildwood")
+            Assert.AreEqual(exteriorHiddenOutside, ResourceLandPlayTests.ForestRoots(_runtime).Single(r => r.name == "Wildwood")
                 .GetComponentsInChildren<MeshRenderer>(true).Count(renderer => renderer.forceRenderingOff),
                 "The Wildwood exterior is visible again on the porch");
             Assert.IsTrue(Gate());
@@ -1151,6 +1160,9 @@ namespace AreArpg.PlayMode.Tests
             yield return WalkLegs(MansionRouteFixture.Reversed(MansionRouteFixture.OntoOldApproach), MansionRouteFixture.WalkEndXmm, MansionRouteFixture.WalkEndZmm, "off the old approach");
             yield return WalkWildwood(true);
             Assert.IsTrue(Land.AtReturn); Assert.IsTrue(Gate()); Assert.IsFalse(Gate());
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
+            yield return ResourceLandPlayTests.CrossToVillage(_runtime);
+#endif
             for (int i = 0; i < 900 && Land != null; i++) yield return null;
             Assert.IsNull(Land); Assert.AreEqual(_village, SceneManager.GetActiveScene());
             Assert.AreEqual(villageX, _runtime.Simulation.PlayerXmm, "Return to the exact original walkable gate position.");

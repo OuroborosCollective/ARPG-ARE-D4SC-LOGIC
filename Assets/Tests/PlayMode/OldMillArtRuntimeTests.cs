@@ -13,6 +13,42 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed class OldMillArtRuntimeTests : EntryArtRuntimeFixture
     {
+#if ASHEN_OPEN_WORLD_PALLISADE
+        [UnityTest, Timeout(360000)]
+        public IEnumerator MillWheelMistWaterAndBoundsShareTheRenderedWorld()
+        {
+            var profile = CharacterProgression.CreateEntryProfile();
+            Assert.IsTrue((bool)typeof(CharacterProgression).GetMethod("EnterVillage", Hidden).Invoke(profile, null));
+            typeof(CharacterProgression).GetMethod("DiscoverHungerClue", Hidden).Invoke(profile, null);
+            typeof(CharacterProgression).GetMethod("TravelHunger", Hidden).Invoke(profile, new object[] { 3, false });
+            Boot(profile);
+            Walk(0, -2000);
+            Assert.IsTrue(Game.ActOnHunger(HungerAction.InspectTrail).Accepted);
+            Walk(0, 24000);
+            TravelTo(4);
+            _runtime.enabled = true;
+            yield return null;
+            yield return null;
+
+            var wheel = Find("OldMill_Wheel");
+            var mist = Find("Low crypt mist").GetComponent<ParticleSystem>();
+            var water = Find("Mill water").GetComponent<AudioSource>();
+            var art = wheel.Find("Art_OldMillWaterwheel");
+            Assert.IsNotNull(art, "The fixed private waterwheel mesh must be present in this profile.");
+            var renderer = art.GetComponentsInChildren<MeshRenderer>().First(r => r.enabled);
+            Assert.Greater(wheel.position.z, 80f, "Exercise the projected mill in the running exterior.");
+            float sprayGap = Vector3.Distance(wheel.position + Vector3.down * 1.72f, mist.transform.position);
+            float waterGap = Vector3.Distance(wheel.position, water.transform.position);
+            float boundsGap = Vector3.Distance(wheel.position, renderer.bounds.center);
+            TestContext.WriteLine($"MILL_FRAME wheel={wheel.position:F3} mist={mist.transform.position:F3} " +
+                $"water={water.transform.position:F3} bounds={renderer.bounds.center:F3} sprayGap={sprayGap:F3} " +
+                $"waterGap={waterGap:F3} boundsGap={boundsGap:F3} range={water.maxDistance:F1}");
+            Assert.That(sprayGap, Is.LessThan(.15f), "Spray emerges at the foot of the turning wheel.");
+            Assert.That(waterGap, Is.LessThan(2f), "Spatial water audio belongs to the wheel.");
+            Assert.That(boundsGap, Is.LessThan(3f), "Visibility bounds enclose the rendered wheel.");
+        }
+#endif
+
         [UnityTest, Timeout(360000)]
         public IEnumerator RoadClueLeadsToTheTexturedWaterwheelAndBack()
         {

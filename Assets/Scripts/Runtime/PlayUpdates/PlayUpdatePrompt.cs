@@ -97,14 +97,14 @@ namespace AreArpg.UnityClient
             centre.anchoredPosition = Vector2.zero;
             centre.sizeDelta = new Vector2(520f, 220f);
 
-            Image frame = AshenUiTheme.Frame("Panel", centre, new Rect(0f, 0f, 520f, 220f), PlayUpdatePolicy.Title);
+            Image frame = AshenUiTheme.Frame("Panel", centre, new Rect(0f, 0f, 520f, 220f), UiText.T(PlayUpdatePolicy.Title));
             frame.raycastTarget = true;
             BodyText = AshenUiTheme.Label("Body", frame.transform, 17, AshenUiTheme.Parchment, TextAnchor.UpperLeft);
             AshenUiTheme.Place(BodyText.rectTransform, new Rect(24f, 48f, 472f, 84f));
-            BodyText.text = PlayUpdatePolicy.Body;
-            UpdateButton = AshenUiTheme.MenuButton("UpdateNow", frame.transform, new Rect(24f, 150f, 260f, 48f), PlayUpdatePolicy.UpdateNow,
+            BodyText.text = UiText.T(PlayUpdatePolicy.Body);
+            UpdateButton = AshenUiTheme.MenuButton("UpdateNow", frame.transform, new Rect(24f, 150f, 260f, 48f), UiText.T(PlayUpdatePolicy.UpdateNow),
                 UpdateNow, new Color(0.62f, 0.38f, 0.16f, 1f), 17);
-            LaterButton = AshenUiTheme.MenuButton("Later", frame.transform, new Rect(300f, 150f, 196f, 48f), PlayUpdatePolicy.Later, Later, null, 17);
+            LaterButton = AshenUiTheme.MenuButton("Later", frame.transform, new Rect(300f, 150f, 196f, 48f), UiText.T(PlayUpdatePolicy.Later), Later, null, 17);
         }
 
         private static void EnsureEventSystem()

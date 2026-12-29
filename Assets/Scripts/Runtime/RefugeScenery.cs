@@ -18,12 +18,14 @@ namespace AreArpg.UnityClient
         private Light _millLantern;
         private const float MillLanternIntensity = 8f;
 
-        public static Transform Create(bool mill)
+        public static Transform Create(bool mill) => Create(mill, 0f);
+
+        internal static Transform Create(bool mill, float spacing)
         {
             var root = new GameObject(mill ? "OldMill_Refuge" : "AshRoad_Verges");
             var scenery = root.AddComponent<RefugeScenery>();
             scenery.AddRoadside(mill);
-            scenery.AddAshFlora(mill);
+            scenery.AddAshFlora(mill, spacing, 0f, 0f);
             if (mill) scenery.AddShelter();
             return root.transform;
         }
@@ -112,6 +114,8 @@ namespace AreArpg.UnityClient
         internal static readonly Vector3 WheelHub = new Vector3(7.53f, 1.90f, 7f);
         internal static Vector3 WheelSplash => new Vector3(WheelHub.x, .18f, WheelHub.z);
         private Transform _axle;
+        private readonly List<(MeshRenderer renderer, Bounds native)> _wheelBounds = new List<(MeshRenderer, Bounds)>();
+        private Matrix4x4 _wheelDisplay = Matrix4x4.identity;
         private GameObject _moon;
         private bool _quiet;
 
@@ -138,7 +142,9 @@ namespace AreArpg.UnityClient
                     Bounds wheelMesh = renderer.bounds;
                     Vector3 size = wheelMesh.size;
                     float diameter = Mathf.Max(size.y, size.z);
-                    renderer.bounds = new Bounds(wheelMesh.center, new Vector3(size.x, diameter, diameter));
+                    var native = new Bounds(wheelMesh.center, new Vector3(size.x, diameter, diameter));
+                    _wheelBounds.Add((renderer, native));
+                    renderer.bounds = native;
                 }
             }
             var water = Wash(1, "LastLights/Ripples");
@@ -226,6 +232,23 @@ namespace AreArpg.UnityClient
             return indices > 0 && indices <= 720 * 3;
         }
 
+        // The circular envelope ignores axle spin but follows the exterior's rigid transform.
+        internal void SetWheelDisplay(Matrix4x4 frame)
+        {
+            if (_wheelBounds.Count == 0 || _wheelDisplay == frame) return;
+            _wheelDisplay = frame;
+            foreach (var part in _wheelBounds)
+            {
+                if (frame == Matrix4x4.identity) { part.renderer.bounds = part.native; continue; }
+                Vector3 size = part.native.size;
+                Vector3 worldSize = new Vector3(
+                    Mathf.Abs(frame.m00) * size.x + Mathf.Abs(frame.m01) * size.y + Mathf.Abs(frame.m02) * size.z,
+                    Mathf.Abs(frame.m10) * size.x + Mathf.Abs(frame.m11) * size.y + Mathf.Abs(frame.m12) * size.z,
+                    Mathf.Abs(frame.m20) * size.x + Mathf.Abs(frame.m21) * size.y + Mathf.Abs(frame.m22) * size.z);
+                part.renderer.bounds = new Bounds(frame.MultiplyPoint3x4(part.native.center), worldSize);
+            }
+        }
+
         private void SetIvyQuality()
         {
             if (_ivyBaked == null || _ivyFallback == null) return;
@@ -268,29 +291,51 @@ namespace AreArpg.UnityClient
 
         private void AddRoadside(bool mill)
         {
+            PlaceVerge(mill, 0f, 0f);
             for (int side = -1; side <= 1; side += 2)
-            {
+                for (int i = 0; i < 3; i++)
+                    BindClump("Route_OuterRocks_" + side + "_" + i, "AshRocks", new Vector3(side * 31, -.1f, -18 + i * 17), 3.2f, 4f);
+        }
+
+        // Reuse the same authored clumps at the same landmarks in both charts.
+        internal void PlaceVerge(bool mill, float offset, float rise)
+        {
+            for (int side = -1; side <= 1; side += 2)
                 for (int i = 0; i < 6; i++)
                 {
+                    float z = offset - 20 + i * 8;
+                    if (Mathf.Abs(z) > 34f) continue;
                     float x = side * (5.4f + i % 3 * .75f);
                     if (mill && side < 0) x = -15f - i % 2;
                     BindClump("Route_Grass_" + side + "_" + i, "RoadsideShrub" + i % 2,
-                        new Vector3(x, -.08f, -20 + i * 8), 1f, 2.9f, i * 47 + side * 15);
+                        new Vector3(x, rise - .08f, z), 1f, 2.9f, i * 47 + side * 15);
                 }
-                for (int i = 0; i < 3; i++)
-                    BindClump("Route_OuterRocks_" + side + "_" + i, "AshRocks", new Vector3(side * 31, -.1f, -18 + i * 17), 3.2f, 4f);
-            }
         }
 
         /// <summary>
         /// Ember plants in the open ash field (owner direction 2026-11-20). Passive art only: without the private
         /// plant visuals nothing is placed, and nothing here blocks movement.
         /// </summary>
-        private void AddAshFlora(bool mill)
+        internal void AddAshFlora(bool mill, float spacing, float offset, float rise)
         {
             int number = 0;
             foreach (AshFloraScatter.Spot spot in AshFloraScatter.Spots(mill))
-                BindClump("Ash_Flora_" + number++, spot.Key, spot.Position, spot.Height, spot.Width, spot.Yaw);
+            {
+                string name = "Ash_Flora_" + number++;
+                var position = spot.Position;
+                if (spacing > 0f)
+                {
+                    // Both views use the same world strip. Keep the whole clump
+                    // on its own side, including a 5 cm margin at the seam.
+                    float side = mill ? -1f : 1f;
+                    float limit = (spacing - spot.Width) * .5f - .05f;
+                    position.z = side * Mathf.Min(side * position.z, limit);
+                }
+                position.z += offset;
+                position.y += rise;
+                if (offset != 0f && Mathf.Abs(position.z) > 34f) continue;
+                BindClump(name, spot.Key, position, spot.Height, spot.Width, spot.Yaw);
+            }
             foreach (var renderer in GetComponentsInChildren<MeshRenderer>())
             {
                 var materials = renderer.sharedMaterials;

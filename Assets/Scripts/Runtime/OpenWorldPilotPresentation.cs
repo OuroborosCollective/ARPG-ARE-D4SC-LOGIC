@@ -85,15 +85,31 @@ namespace AreArpg.UnityClient
             if(EnsurePilotBridgeSurface())_pilotBridgeSurface.SetExteriorBackdrop(!_resourceLand.UnderMansionRoof);
         }
 
-        private bool ShowPilotBridgeHero()
+        private bool ShowPilotBridgeHero(out Exception contentFault)
         {
+            contentFault = null;
             if(!PilotBridgeActive||!EnsurePilotBridgeSurface()||!OpenWorldPilotBridge.TryRestore(_game))return false;
             var pose=OpenWorldPilotProjection.Capture(_game);
             if(!pose.HasWorldPose||pose.Location!=OpenWorldPilotProjection.Space.BridgeTransit)return false;
             if(!_pilotBridgeSurface.Active)_pilotBridgeSurface.SetActive(true);
             float x=pose.WorldXmm*.001f,z=pose.WorldZmm*.001f;
             if(!_pilotBridgeSurface.TryGround(x,z,out float y))return false;
-            if(_hero!=null)_hero.position=new Vector3(x,y+1.05f,z);
+            if(_hero!=null)
+            {
+                _hero.position=new Vector3(x,y+1.05f,z);
+                try
+                {
+#if UNITY_EDITOR
+                    if (_outdoorWildwood == null) _resourceBeforeOutdoorLoadFaultForTests?.Invoke();
+#endif
+                    PlaceOutdoorWildwood(_hero.position);
+                }
+                catch (Exception fault)
+                {
+                    contentFault = fault;
+                    return false;
+                }
+            }
             return true;
         }
 
@@ -104,7 +120,48 @@ namespace AreArpg.UnityClient
             _regionFade = 0f;
             _pilotBridgeLoadAttempted=false;_pilotBridgeMoved=false;_pilotBridgeAccumulator=0;
             _pilotBridgeLastX=_game.PlayerXmm;_pilotBridgeLastZ=_game.PlayerZmm;
-            SaveCharacter();return true;
+            SaveCharacter();
+            // The stick, the travel key and the context button can all start
+            // transit after this frame's expedition poll. Bind the real deck
+            // now without polling input again or spending a second tick.
+            PresentBridgeOrReportFailure();
+            return true;
+        }
+
+        private bool PresentBridgeOrReportFailure()
+        {
+            if (ShowPilotBridgeHero(out var contentFault)) return true;
+            if (contentFault != null)
+            {
+                Debug.LogException(contentFault);
+                // Only a failed exterior content operation may trigger this emergency
+                // recovery. The parked Core village, not presentation, owns the save.
+                if (OpenWorldPilotBridge.TryAbortUnavailableExterior(_game))
+                {
+                    ReleaseOutdoorWildwood();
+                    ReleasePilotBridgeSurface();
+                    _resourceBusy = _resourceRequested = _pilotBridgeLoadAttempted = _pilotBridgeMoved = false;
+                    _pilotBridgeAccumulator = _resourceAccumulator = _accumulator = 0f;
+                    _resourceTouch.Reset();
+                    _movementTouch.Reset();
+                    _game.SetMoveInput(0, 0);
+                    _pilotVillageArrivalRebaseTick = _game.CurrentTick;
+                    _regionFade = 0f;
+                    if (_hero != null)
+                    {
+                        _hero.position = ResourceVillageGatePose();
+                        AnimateActor(_hero, 0, 0);
+                    }
+                    SaveCharacter();
+                    SetMessage(() => UiText.T("Wildwood konnte nicht geladen werden: ") + contentFault.GetType().Name);
+                    RefreshWorldSky(); FollowHeroLight(); UpdateWorldCamera(); UpdateHud(); UpdateMenu();
+                    return false;
+                }
+            }
+            FailResourceLand(() => UiText.T("Der Open-World-Weg kann derzeit nicht dargestellt werden."));
+            _storageFault = true;
+            UpdateHud();
+            return false;
         }
 
         // Route only the controls available on the travel HUD. Combat and interactions stay local.
@@ -144,7 +201,7 @@ namespace AreArpg.UnityClient
         {
             var layout=CurrentHudLayout();
             if(PollPilotTravelMenu(layout,ref _pilotBridgeAccumulator))return true;
-            if(!ShowPilotBridgeHero()){FailResourceLand(()=>UiText.T("Der Open-World-Weg kann derzeit nicht dargestellt werden."));_storageFault=true;UpdateHud();return true;}
+            if (!PresentBridgeOrReportFailure()) return true;
             long x=0,z=0;
             if(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow))x-=10000;
             if(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow))x+=10000;
@@ -171,16 +228,12 @@ namespace AreArpg.UnityClient
             {
                 _pilotBridgeAccumulator-=TickSeconds;
                 var before=_game.Progression.OpenWorldPilotTransit.Value.DistanceMm;
-                _game.SetMoveInput(x,z);_game.Step();
+                _game.SetMoveInput(x,z);StepObservedSimulation();
                 _pilotBridgeMoved|=before!=_game.Progression.OpenWorldPilotTransit.Value.DistanceMm;
             }
             if(_pilotBridgeMoved&&x==0&&z==0){_pilotBridgeMoved=false;SaveCharacter();}
             var state=_game.Progression.OpenWorldPilotTransit.Value;
             if(state.DistanceMm!=state.LengthMm)_pilotBridgeLoadAttempted=false;
-            if(!state.Returning&&state.DistanceMm==state.LengthMm&&(!_pilotBridgeLoadAttempted||Input.GetKeyDown(KeyCode.J)))
-            {
-                _pilotBridgeLoadAttempted=true;SaveCharacter();_resourceBusy=true;StartCoroutine(EnterResourceLand());return true;
-            }
             if(state.DistanceMm==0&&(state.Returning||x< -200||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
             {
                 SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.TransferTo(_movementTouch);_pilotBridgeAccumulator=0;_accumulator=0;
@@ -193,11 +246,21 @@ namespace AreArpg.UnityClient
                 SetMessage(()=>UiText.T("Zurück in Aschengrenze."));
                 RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();UpdateHud();UpdateMenu();return true;
             }
-            if(!ShowPilotBridgeHero())return true;
+            if(!PresentBridgeOrReportFailure())return true;
             var p=OpenWorldPilotProjection.Capture(_game);
             AnimateActor(_hero,p.WorldXmm-_pilotBridgeLastX,p.WorldZmm-_pilotBridgeLastZ);
             _pilotBridgeLastX=p.WorldXmm;_pilotBridgeLastZ=p.WorldZmm;
             RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();UpdateHud();UpdateMenu();
+            // The final step still belongs to the bridge. Publish it before
+            // EnterResourceLand can yield and leave this frame visible.
+            if (!state.Returning && state.DistanceMm == state.LengthMm &&
+                (!_pilotBridgeLoadAttempted || Input.GetKeyDown(KeyCode.J)))
+            {
+                _pilotBridgeLoadAttempted = true;
+                SaveCharacter();
+                _resourceBusy = true;
+                StartCoroutine(EnterResourceLand());
+            }
             return true;
         }
     }

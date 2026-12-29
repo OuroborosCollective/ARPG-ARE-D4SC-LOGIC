@@ -53,20 +53,21 @@ namespace AreArpg.UnityClient
     public sealed partial class ArenaRuntime
     {
         private Transform _regionalDetails, _conditionSocket, _conditionArt;
-        private RefugeScenery _refugeFlora;
+        private RefugeScenery _refugeFlora, _approachFlora;
         private SiteAppearance? _shownCondition;
         private string _conditionRegion;
         private bool _conditionReduced;
         private AshenCrypt.WorldForge.Core.ForgedWorldMap _conditionMap;
         private BuildLayoutData _conditionLayout;
 
-        private Transform AddRegionalPiece(Transform parent, string key, float x, float z, float yaw = 0, float scale = 1)
+        private Transform AddRegionalPiece(Transform parent, string key, float x, float z, float yaw = 0, float scale = 1,
+            System.Func<float, float, float> localGround = null)
         {
             var visual = BorderlandArt.LoadVisual(key);
             if (visual == null) return null;
             var host = new GameObject(key).transform;
             host.SetParent(parent, false);
-            host.position = new Vector3(x, BuildGround(x, z), z);
+            host.position = new Vector3(x, localGround == null ? BuildGround(x, z) : localGround(x, z), z);
             host.rotation = Quaternion.Euler(0, yaw, 0);
             host.localScale = Vector3.one * scale;
             if (PassiveArtVisuals.TryBindPrefab(host, visual)) return host;
@@ -172,6 +173,25 @@ namespace AreArpg.UnityClient
             if (!PassiveArtVisuals.TryBindPrefab(host, skin)) Destroy(host.gameObject);
         }
 
+        private static void DressRoadside(string area, BuildLayoutData layout,
+            AshenCrypt.WorldForge.Core.ForgedWorldMap map, SiteAppearance state, bool reduced,
+            System.Action<string, float, float, float, float> Place)
+        {
+            if (layout != null && map != null)
+            {
+                try
+                {
+                    var overlay = RoadsideVisualRecipe.Bake(layout, map, state, reduced,
+                        RoadsideVisualRecipe.AuthoredSeed(area));
+                    RoadsideVisualRecipe.Place(overlay, Place);
+                }
+                catch (System.ArgumentException error)
+                {
+                    Debug.LogWarning("Gebietskulisse nicht anwendbar: " + error.Message);
+                }
+            }
+        }
+
         private void RefreshRegionalAppearance()
         {
             if (_conditionSocket == null) return;
@@ -199,25 +219,14 @@ namespace AreArpg.UnityClient
                 AddRegionalPiece(_conditionArt, key, x, z, yaw, scale);
             if (BorderlandArt.TryRoadsideSocket(_buildArea, out _))
             {
-                if (_conditionLayout != null && _conditionMap != null)
-                {
-                    try
-                    {
-                        var overlay = RoadsideVisualRecipe.Bake(_conditionLayout, _conditionMap, state, reduced,
-                            RoadsideVisualRecipe.AuthoredSeed(_buildArea));
-                        RoadsideVisualRecipe.Place(overlay, Place);
-                    }
-                    catch (System.ArgumentException error)
-                    {
-                        Debug.LogWarning("Gebietskulisse nicht anwendbar: " + error.Message);
-                    }
-                }
+                DressRoadside(_buildArea, _conditionLayout, _conditionMap, state, reduced, Place);
             }
             else BorderlandArt.ConditionPieces(state, new Vector2(at.x, at.z), reduced, Place);
             _conditionSocket.name = "Condition_" + state;
             AdjustEmbers(_regionalDetails, reduced);
             if (_buildLayer != null) AdjustEmbers(_buildLayer, reduced);
             if (_refugeFlora != null) _refugeFlora.SetReducedEffects(reduced);
+            if (_approachFlora != null) _approachFlora.SetReducedEffects(reduced);
         }
 
         private static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");

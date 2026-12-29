@@ -84,6 +84,47 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void AnIsolatedExteriorDisplacementDoesNotPersistAsACurrentFinding()
+        {
+            var w = new NeuroWaechter(_dir);
+            var view = w.Node(NeuroWaechter.Anzeige);
+            w.ObservePresentation(0f, 0f, 196.7f, 0f);
+            Assert.AreEqual(1, view.Evidenz);
+            StringAssert.Contains("196.7 m", view.Nachricht);
+            w.ObservePresentation(0f, 0f, 0.1f, 0f);
+            Assert.AreEqual(0, view.Evidenz);
+            Assert.AreEqual(NeuroZustand.Ok, view.Zustand);
+            Assert.AreEqual(0, view.Meldungen);
+            Assert.AreEqual(0, w.EventCount);
+            StringAssert.DoesNotContain("196.7 m", w.Snapshot());
+        }
+
+        [Test]
+        public void FrameRecoveryClearsTheCurrentMessageAndRetainsTheHistory()
+        {
+            var w = new NeuroWaechter(_dir);
+            var budget = w.Node(NeuroWaechter.Bildbudget);
+            w.Report(NeuroWaechter.Region, NeuroZustand.Ok, "Gebiet 4 · Die alte Muehle");
+            for (int i = 0; i < NeuroWaechter.FrameWindow + NeuroWaechter.FailEvidence; i++)
+                w.ObserveFrame(.08f, 0);
+            Assert.AreEqual(NeuroZustand.Fehler, budget.Zustand);
+            w.ObserveFrame(.01f, 0);
+            StringAssert.Contains("Langsame Bilder", budget.Nachricht);
+            for (int i = 0; i < NeuroWaechter.FrameWindow + NeuroWaechter.FailEvidence; i++)
+                w.ObserveFrame(.01f, 0);
+            Assert.AreEqual(NeuroZustand.Ok, budget.Zustand);
+            Assert.AreEqual(0, budget.Evidenz);
+            Assert.AreEqual(3, budget.Meldungen);
+            StringAssert.Contains("Langsame Bilder", w.Events[1].Nachricht);
+            Assert.AreEqual("wieder in Ordnung", w.Events[2].Nachricht);
+            StringAssert.Contains("Gebiet 4 · Die alte Muehle", w.Snapshot());
+            Assert.AreEqual("", budget.AktuelleNachricht);
+            StringAssert.Contains("Langsame Bilder", budget.Nachricht);
+            StringAssert.DoesNotContain("Langsame Bilder", w.Snapshot().Split(new[] { "\"ereignisse\"" },
+                System.StringSplitOptions.None)[0]);
+        }
+
+        [Test]
         public void TheSnapshotNamesEveryNodeAndTheLastEvents()
         {
             var w = new NeuroWaechter(_dir);

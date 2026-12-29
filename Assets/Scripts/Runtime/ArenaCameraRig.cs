@@ -37,9 +37,33 @@ namespace AreArpg.UnityClient
         /// <summary>Heading the camera looks along, in degrees clockwise from world north (+Z).</summary>
         public float Yaw { get { return _yaw; } }
         /// <summary>The visible heading used by navigation; the orbit solver stays on the nominal yaw.</summary>
-        public float ViewYaw => transform.eulerAngles.y;
+        public float ViewYaw => NativeYaw(transform);
         /// <summary>The smoothed world point the camera looks at.</summary>
-        public Vector3 FocusPoint { get { return _focus; } }
+        public Vector3 FocusPoint => DisplayPoint(_focus);
+
+        // Obstacles, follow yaw and stick input always use the local area basis.
+        // Leave the actual camera in its scene, including user-owned cameras.
+        private Transform _exterior;
+        private Vector3 NativeTarget => NativePoint(_target.position);
+        internal Vector3 NativePoint(Vector3 p) => _exterior == null ? p : _exterior.InverseTransformPoint(p);
+        private float NativeYaw(Transform part) => _exterior == null ? part.eulerAngles.y :
+            (Quaternion.Inverse(_exterior.rotation) * part.rotation).eulerAngles.y;
+        internal Vector3 DisplayPoint(Vector3 p) => _exterior == null ? p : _exterior.TransformPoint(p);
+        private Quaternion DisplayRotation(Quaternion q) => _exterior == null ? q : _exterior.rotation * q;
+
+        internal void SetExteriorOrigin(Transform next)
+        {
+            if (next == _exterior) return;
+            Vector3 p = transform.position;
+            Quaternion q = transform.rotation;
+            if (_exterior != null)
+            {
+                p = _exterior.InverseTransformPoint(p);
+                q = Quaternion.Inverse(_exterior.rotation) * q;
+            }
+            _exterior = next;
+            transform.SetPositionAndRotation(DisplayPoint(p), DisplayRotation(q));
+        }
         private float MinimumDistance { get { return _entryProfile ? 2.2f : 7f; } }
         // A wheel/pinch may start at the wider boss framing. Retain a deliberately chosen
         // distance when leaving the fight without changing the normal entry zoom range.
@@ -53,7 +77,7 @@ namespace AreArpg.UnityClient
             }
         }
         private float RestPitch { get { return _entryProfile ? 12f : 52f; } }
-        private Vector3 TargetFocus { get { return _target.position + Vector3.up * (_entryProfile ? HeadHeight : 0f); } }
+        private Vector3 TargetFocus { get { return NativeTarget + Vector3.up * (_entryProfile ? HeadHeight : 0f); } }
         private struct Finger
         {
             public int Id;
@@ -83,7 +107,7 @@ namespace AreArpg.UnityClient
         {
             Distance = _defaultDistance; _manual = false; _idleSeconds = 0;
             _pitchOffset = 0; _followHold = 0;
-            _yaw = _target != null && _entryProfile ? _target.eulerAngles.y : 0f;
+            _yaw = _target != null && _entryProfile ? NativeYaw(_target) : 0f;
             ClearTouches();
         }
 
@@ -224,6 +248,20 @@ namespace AreArpg.UnityClient
             if(!Finite(delta))return;_yaw=Mathf.Repeat(_yaw+delta,360f);ClearTouches();
         }
 
+        // An outdoor handoff is a change of coordinates, not a fresh camera
+        // shot. Carry the lagging focus, zoom, pitch and obstruction recovery
+        // with the hero. LateUpdate still solves against the new occluders.
+        internal void ContinueExteriorView(float turn, Vector3 shift)
+        {
+            if (_target == null) return;
+            if (turn != 0f) RebaseHeading(turn);
+            _focus = Quaternion.Euler(0, turn, 0) * _focus + shift;
+            _speaking = _danger = false;
+            _wardenPulse = null;
+            SetInteractionFocus(null, false);
+            PlaceCamera();
+        }
+
         /// <summary>Travel clears old cinematic context while preserving a deliberate manual zoom and heading.</summary>
         public void SnapToTarget()
         {
@@ -325,6 +363,41 @@ namespace AreArpg.UnityClient
             return _focus + direction * clear;
         }
 
+        // Once the lens has stopped at a wall, looking straight at the head
+        // can crop the whole torso. Tilt about the camera's right axis only.
+        // Leave the physical eye, navigation yaw and requested orbit alone.
+        private Quaternion FrameAfterPullIn(Vector3 eye, Quaternion rotation)
+        {
+            if (!_entryProfile || _pitchOffset != 0f ||
+                (Framing != HeroFraming.Travel && Framing != HeroFraming.Idle)) return rotation;
+
+            var view = Quaternion.Inverse(rotation);
+            Vector3 body = view * (NativeTarget - eye);
+            Vector3 head = body + view * (Vector3.up * HeadHeight);
+            if (body.z <= _lens.nearClipPlane || head.z <= _lens.nearClipPlane) return rotation;
+            // Keep the pivot and head within the middle 60% of the vertical
+            // field where possible, leaving room for the walking animation.
+            float half = .3f * _lens.fieldOfView;
+            float needed = Mathf.Atan2(-body.y, body.z) * Mathf.Rad2Deg - half;
+            float room = half - Mathf.Atan2(head.y, head.z) * Mathf.Rad2Deg;
+            // In the exterior a wall can leave the pivot visible but crop
+            // the walking surface. Preserve six percent above and below the
+            // capsule where both ends fit. Do not move the eye or steer yaw.
+            if (_exterior != null)
+            {
+                Vector3 extent = view * (Vector3.up * 1.05f);
+                Vector3 foot = body - extent, crown = body + extent;
+                if (foot.z > _lens.nearClipPlane && crown.z > _lens.nearClipPlane)
+                {
+                    float edge = Mathf.Atan(.88f * Mathf.Tan(.5f * _lens.fieldOfView * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
+                    needed = Mathf.Max(needed, Mathf.Atan2(-foot.y, foot.z) * Mathf.Rad2Deg - edge);
+                    room = Mathf.Min(room, edge - Mathf.Atan2(crown.y, crown.z) * Mathf.Rad2Deg);
+                }
+            }
+            float tilt = Mathf.Min(needed, room);
+            return tilt > 0f ? rotation * Quaternion.AngleAxis(tilt, Vector3.right) : rotation;
+        }
+
         private void PlaceCamera()
         {
             var rotation = Quaternion.Euler(_pitch, _yaw, 0);
@@ -333,12 +406,14 @@ namespace AreArpg.UnityClient
             {
                 eye += rotation * Vector3.right * _sidestep;
             }
-            if (LensBlocked(eye)) eye = ClearLensPosition(rotation);
+            bool blocked = LensBlocked(eye);
+            if (blocked) eye = ClearLensPosition(rotation);
             bool scenicAdjusted=false;
             if(_scenicTerrain!=null){var safe=_scenicTerrain(_focus,eye);scenicAdjusted=(safe-eye).sqrMagnitude>.0001f;eye=safe;}
             if ((_sidestep != 0f||scenicAdjusted) && (_focus - eye).sqrMagnitude > .0001f)
                 rotation = Quaternion.LookRotation(_focus - eye);
-            transform.SetPositionAndRotation(eye, rotation);
+            var shot = blocked || _pullIn > 0f ? FrameAfterPullIn(eye, rotation) : rotation;
+            transform.SetPositionAndRotation(DisplayPoint(eye), DisplayRotation(shot));
             float left = _shakeUntil - Time.unscaledTime;
             if (left > 0f && _shakeSeconds > 0f)
             {
@@ -347,7 +422,7 @@ namespace AreArpg.UnityClient
                 float kick = Mathf.Clamp01((_kickEnd - Time.unscaledTime) / .16f);
                 if (kick > 0) offset += _kickDirection * (.122f * kick * kick);
                 Vector3 shaken = eye + rotation * offset;
-                if (!LensBlocked(shaken)) transform.position = shaken;
+                if (!LensBlocked(shaken)) transform.position = DisplayPoint(shaken);
             }
         }
 
@@ -371,7 +446,7 @@ namespace AreArpg.UnityClient
         public void SetCinematic(Vector3 focus, Vector3 from)
         {
             if ((focus - from).sqrMagnitude < .01f) return;
-            if (!_cinematic) transform.SetPositionAndRotation(from, Quaternion.LookRotation(focus - from));
+            if (!_cinematic) transform.SetPositionAndRotation(DisplayPoint(from), DisplayRotation(Quaternion.LookRotation(focus - from)));
             _cinematic = true; _cinematicFocus = focus; _cinematicFrom = from;
         }
 
@@ -402,7 +477,7 @@ namespace AreArpg.UnityClient
             float discWidth = (Mathf.Abs(centre.x) + radius) / tanH;
             float discHeight = (Mathf.Abs(centre.y) + radius * Mathf.Abs(Mathf.Sin(angle))) / tanV;
             float floorDistance = Mathf.Max(discWidth, discHeight) - centre.z + radius * Mathf.Cos(angle);
-            Vector3 hero = toView * (_target.position - focus);
+            Vector3 hero = toView * (NativeTarget - focus);
             float heroDistance = Mathf.Max((Mathf.Abs(hero.x) + .5f) / tanH, (Mathf.Abs(hero.y) + 1.2f) / tanV) - hero.z + 1f;
             return Mathf.Max(floorDistance, heroDistance);
         }
@@ -415,8 +490,8 @@ namespace AreArpg.UnityClient
             if (_cinematic)
             {
                 float glide = 1f - Mathf.Exp(-5f * dt);
-                transform.position = Vector3.Lerp(transform.position, _cinematicFrom, glide);
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(_cinematicFocus - _cinematicFrom), glide);
+                transform.position = Vector3.Lerp(transform.position, DisplayPoint(_cinematicFrom), glide);
+                transform.rotation = Quaternion.Slerp(transform.rotation, DisplayRotation(Quaternion.LookRotation(_cinematicFocus - _cinematicFrom)), glide);
                 return;
             }
             _dangerHold = _danger ? 1.5f : Mathf.Max(0, _dangerHold - dt);
@@ -434,7 +509,7 @@ namespace AreArpg.UnityClient
                 if (Framing == HeroFraming.Dialogue)
                 {
                     distance = 3.2f; pitch = 8f;
-                    Vector3 offset = _speakerPosition - _target.position; offset.y = 0;
+                    Vector3 offset = _speakerPosition - NativeTarget; offset.y = 0;
                     if (offset.sqrMagnitude <= 3.5f * 3.5f) focus += Vector3.ClampMagnitude(offset * .25f, .6f);
                 }
                 // Zooming out by hand also rises towards an overview.
@@ -445,7 +520,7 @@ namespace AreArpg.UnityClient
                 _followHold = Mathf.Max(0, _followHold - dt);
                 if (_moving && !_lateralInput && _followHold <= 0)
                 {
-                    float away = Mathf.DeltaAngle(_yaw, _target.eulerAngles.y) * Mathf.Deg2Rad;
+                    float away = Mathf.DeltaAngle(_yaw, NativeYaw(_target)) * Mathf.Deg2Rad;
                     _yaw = Mathf.Repeat(_yaw + Mathf.Sin(away) * Mathf.Cos(away * .5f) * FollowDegreesPerSecond * dt, 360f);
                 }
             }
@@ -454,7 +529,7 @@ namespace AreArpg.UnityClient
             if (Framing == HeroFraming.Combat && _wardenPulse.HasValue)
             {
                 Bounds pulse = _wardenPulse.Value;
-                focus = Vector3.Lerp(_target.position, pulse.center + Vector3.up, .55f);
+                focus = Vector3.Lerp(NativeTarget, pulse.center + Vector3.up, .55f);
                 pitch = _entryProfile ? 32f : RestPitch;
                 float fit = WardenFrameDistance(pulse, focus, ClampPitch(pitch + _pitchOffset));
                 distance = Mathf.Max(_entryProfile ? 8.4f : _defaultDistance, fit);

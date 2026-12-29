@@ -39,6 +39,8 @@ namespace AreArpg.PlayMode.Tests
         ResourceLandExpedition Land => Game.ActiveResourceLand;
         bool Busy => Read<bool>("_resourceBusy");
         string Key => (string)typeof(ArenaRuntime).GetProperty("CharacterSaveKey", Hidden).GetValue(runtime);
+        bool ResidentForest => !Forest.isLoaded && SceneManager.GetActiveScene() == village &&
+            runtime.transform.Find("Wildwood exterior/Wildwood") != null;
         static Scene Forest => SceneManager.GetSceneByPath(Zone);
         ArenaHudLayout Layout => new ArenaHudLayout(1280, 800, new Rect(0, 0, 1280, 800),
             Game.CombatV2, Game.CombatV2 && Game.Progression.Healing.Learned);
@@ -65,7 +67,7 @@ namespace AreArpg.PlayMode.Tests
         {
             oldSaves = null;
             Assert.IsFalse(Forest.isLoaded, "Do not touch an existing Wildwood session.");
-            Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(Zone), 0);
+            Assert.IsNotNull(Resources.Load<TextAsset>(WildwoodOutdoorIndex.Key));
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood"));
             Assert.IsNotNull(Resources.Load<TextAsset>(OpenWorldPilotBridgeSurface.Asset));
             Assert.AreEqual(100, ArenaSimulation.TickMs);
@@ -213,6 +215,53 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Bridge.Value.Returning);
         }
 
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Issue878SavedBridgePreloadFaultRestoresTheParkedVillage()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            var anchor = Bridge.Value;
+            yield return Until(() => Bridge.HasValue && Bridge.Value.DistanceMm > 1000, "Enter the bridge");
+            runtime.ScriptMove((0, 0));
+            yield return null;
+            yield return null;
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var bridgeSave));
+            Assert.IsTrue(bridgeSave.OpenWorldPilotTransit.HasValue);
+            Assert.Greater(bridgeSave.OpenWorldPilotTransit.Value.DistanceMm, 0);
+            var probe = typeof(ArenaRuntime).GetField("_resourceBeforeOutdoorLoadFaultForTests",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(probe);
+            Assert.IsNull(probe.GetValue(null));
+            const string label = "QA fault while preloading bridge landmarks";
+            int faults = 0;
+            try
+            {
+                probe.SetValue(null, (Action)(() => { faults++; throw new InvalidOperationException(label); }));
+                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
+                yield return Reopen();
+                yield return Until(() => faults != 0, "Read saved bridge and preload resident landmarks");
+                yield return null;
+                VillageOnly();
+                Assert.IsFalse(Read<bool>("_storageFault"));
+                Assert.AreEqual(anchor.AnchorXmm, Game.PlayerXmm);
+                Assert.AreEqual(anchor.AnchorZmm, Game.PlayerZmm);
+                CheckPose(OpenWorldPilotProjection.Space.Village);
+                StringAssert.Contains("InvalidOperationException", Read<string>("_message"));
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var recovered));
+                Assert.IsFalse(recovered.OpenWorldPilotTransit.HasValue || recovered.ResourceLandRoute.HasValue);
+                Assert.AreEqual(Game.Progression.SaveString(), recovered.SaveString());
+            }
+            finally
+            {
+                probe.SetValue(null, null);
+                if (runtime != null) runtime.ScriptMove(null);
+            }
+            Assert.AreEqual(1, faults);
+            yield return Reopen();
+            VillageOnly();
+            Assert.IsFalse(Read<bool>("_storageFault"));
+        }
+
         // Isolated fault injection in the editor only. The real additive
         // scene has finished loading. Its terrain and the live checkpoint
         // have not yet been bound. No device crash is inferred from this.
@@ -234,7 +283,7 @@ namespace AreArpg.PlayMode.Tests
             System.Action interrupt = () =>
             {
                 count++;
-                sceneLoaded = Forest.isLoaded;
+                sceneLoaded = ResidentForest;
                 atEnd = Bridge.HasValue && !Bridge.Value.Returning &&
                     Bridge.Value.DistanceMm == anchor.LengthMm;
                 stillVillage = Game.ActiveResourceLand == null && !Game.Progression.ResourceLandRoute.HasValue;
@@ -320,6 +369,77 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest, Timeout(600000)]
+        public IEnumerator Issue878WestboundBridgeKeepsTheWildwoodSkyOnScreen()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            yield return Until(() => Busy || Land != null, "East to Wildwood", 180);
+            runtime.ScriptMove((0, 0));
+            yield return Until(() => !Busy && Land != null, "Wildwood landing", 180);
+            Assert.IsTrue(Land.AtReturn && Land.AtBridgeAnchor);
+            var parked = Game.CurrentTick;
+            var forge = Game.Progression.Social.Forge.ProcessedTicks;
+            for (int i = 0; i < 36; i++) yield return null;
+            Assert.GreaterOrEqual(Land.SkyTicks, 30UL);
+            Assert.AreEqual(parked, Game.CurrentTick);
+            Assert.AreEqual(forge, Game.Progression.Social.Forge.ProcessedTicks);
+
+            float Phase()
+            {
+                var sky = RenderSettings.skybox;
+                Assert.IsNotNull(sky, "The outdoor sky must still be bound");
+                Assert.IsTrue(sky.HasProperty("_CloudPhase"));
+                return sky.GetFloat("_CloudPhase");
+            }
+
+            ulong live = WorldSkyClock.CurrentLunarTicks(Game);
+            float last = Phase();
+            float rad = 2f * Mathf.PI / WorldSkyClock.TicksPerDay;
+            Assert.AreEqual(WorldSkyClock.PhaseTicks(live) * rad, last, .001f);
+            runtime.ScriptMove((-10000, 0));
+            float worst = 0f;
+            for (int frame = 0; frame < 360 && (Busy || !Bridge.HasValue); frame++)
+            {
+                yield return null;
+                Assert.IsFalse(Read<bool>("_storageFault") || Game.GameOver);
+                float next = Phase();
+                worst = Mathf.Max(worst, Mathf.Abs(Mathf.DeltaAngle(last * Mathf.Rad2Deg, next * Mathf.Rad2Deg)) * Mathf.Deg2Rad / rad);
+                last = next;
+            }
+            runtime.ScriptMove((0, 0));
+            Assert.IsFalse(Busy);
+            Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var checkpoint));
+            AssertReturnLanding(Bridge.Value, checkpoint);
+            CheckPose(OpenWorldPilotProjection.Space.BridgeTransit);
+            Assert.AreEqual(parked, Game.CurrentTick);
+            Assert.AreEqual(forge, Game.Progression.Social.Forge.ProcessedTicks);
+            TestContext.WriteLine($"DUSK878 before={live} after={WorldSkyClock.CurrentLunarTicks(Game)} apparentStep={worst}");
+            Assert.LessOrEqual(worst, 1.05f, "The sky jumped back on the return to the village bridge");
+            yield return Reopen();
+            Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+            Assert.AreEqual(last, Phase(), .001f, "A cold restart changed the visible sky over the bridge");
+        }
+
+        // Compare the first visible westbound pose, before releasing the stick can
+        // save a later walking position and conceal a skipped landing.
+        internal static void AssertReturnLanding(OpenWorldPilotTransitState live, CharacterProgression checkpoint)
+        {
+            Assert.IsTrue(live.Returning);
+            Assert.IsFalse(checkpoint.ResourceLandRoute.HasValue);
+            Assert.IsTrue(checkpoint.OpenWorldPilotTransit.HasValue);
+            var saved = checkpoint.OpenWorldPilotTransit.Value;
+            TestContext.WriteLine($"RETURN878 length={live.LengthMm} live={live.DistanceMm} saved={saved.DistanceMm}");
+            Assert.AreEqual(live.Seed, saved.Seed);
+            Assert.AreEqual(live.ParkedTick, saved.ParkedTick);
+            Assert.AreEqual(live.AnchorXmm, saved.AnchorXmm);
+            Assert.AreEqual(live.AnchorZmm, saved.AnchorZmm);
+            Assert.AreEqual(live.Returning, saved.Returning);
+            Assert.AreEqual(live.LengthMm, saved.DistanceMm, "The return checkpoint must start at the Wildwood end");
+            Assert.AreEqual(saved.DistanceMm, live.DistanceMm, "The return started moving before the checkpoint was shown");
+        }
+
+        [UnityTest, Timeout(600000)]
         public IEnumerator Issue878WildwoodNightCannotSetTheParkedImmergruenCurfew()
         {
             yield return Approach();
@@ -385,8 +505,8 @@ namespace AreArpg.PlayMode.Tests
             runtime.ScriptMove((0, 0));
             yield return Until(() => !Busy && Land != null, "Load authored Wildwood", 180);
             yield return null;
-            Assert.AreEqual(Forest, SceneManager.GetActiveScene());
-            Assert.IsTrue(Forest.isLoaded && Land.AtReturn);
+            Assert.AreEqual(village, SceneManager.GetActiveScene());
+            Assert.IsTrue(ResidentForest && Land.AtReturn);
             Assert.IsFalse(Bridge.HasValue);
             CheckPose(OpenWorldPilotProjection.Space.WildwoodExterior);
             var route = Game.Progression.ResourceLandRoute.Value;
@@ -431,6 +551,15 @@ namespace AreArpg.PlayMode.Tests
             yield return null;
             VillageOnly();
             Assert.IsTrue(ResourceLandExpedition.CanDepart(Game), "Cold restart must keep the return anchor without bouncing");
+            // StartVillage earned this checkpoint in world 9863. With the bridge
+            // gone, the next real departure must still belong to the same world.
+            Assert.AreEqual(saved.AnchorXmm, Game.PlayerXmm);
+            Assert.AreEqual(saved.AnchorZmm, Game.PlayerZmm);
+            yield return HeadEast();
+            runtime.ScriptMove((0, 0));
+            TestContext.WriteLine($"HOME878 original=9863 first={saved.Seed} next={Bridge.Value.Seed}");
+            Assert.AreEqual(9863UL, saved.Seed, "Initial load ignored the saved village world");
+            Assert.AreEqual(saved.Seed, Bridge.Value.Seed, "Cold return switched the village world");
         }
 
         // Send one unbroken physical finger sequence through the actual HUD capture.
@@ -446,6 +575,18 @@ namespace AreArpg.PlayMode.Tests
                 yield return null;
                 Assert.IsFalse(Read<bool>("_storageFault"));
                 Assert.IsTrue(phone.StickDown);
+                // Inspect the frame that actually started the crossing, before
+                // the next input sample can correct a missing or stale surface.
+                if (Bridge.HasValue)
+                {
+                    var path = Read<OpenWorldPilotBridgeSurface>("_pilotBridgeSurface");
+                    Assert.IsNotNull(path);
+                    if (Bridge.Value.DistanceMm == 0)
+                        TestContext.WriteLine($"ENTRY878 {phase} frame={Time.frameCount} active={path.Active} " +
+                            $"anchor={Bridge.Value.AnchorXmm},{Bridge.Value.AnchorZmm} hero={Read<Transform>("_hero").position:F3}");
+                    Assert.IsTrue(path.Active, phase + " missing bridge on frame " + i);
+                    CheckPose(OpenWorldPilotProjection.Space.BridgeTransit);
+                }
             }
             Assert.IsTrue(done(), phase + " at " + Game.PlayerXmm + "/" + Game.PlayerZmm + ", distance " + Bridge?.DistanceMm);
         }

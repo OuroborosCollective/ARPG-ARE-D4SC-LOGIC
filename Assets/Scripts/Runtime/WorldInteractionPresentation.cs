@@ -20,6 +20,8 @@ namespace AreArpg.UnityClient
             public Vector3 Anchor;
             public Vector2 Point;
             public Rect Hit;
+            // HUD context action, not a projected world marker.
+            public bool ContextOnly;
             public List<HungerAction> Actions;
             public LootState Loot;
             public SupplyDrop Supply;
@@ -85,6 +87,15 @@ namespace AreArpg.UnityClient
             }
         }
 
+        // Camera focus and gameplay targets use local coordinates. Live actors
+        // and the lens may already belong to the projected outdoor frame.
+        private Vector3 SpeakerAnchor(Transform actor, float height)
+        {
+            Vector3 foot = actor.position;
+            if (_cameraRig != null) foot = _cameraRig.NativePoint(foot);
+            return foot + Vector3.up * height;
+        }
+
         private void RefreshWorldTargets(ArenaHudLayout layout)
         {
             _worldTargets.Clear();
@@ -96,7 +107,7 @@ namespace AreArpg.UnityClient
                 if (_game.CanTalkToWorldNpc(npc.Id) && _npcVisuals.TryGetValue(npc.Id, out var actor) && actor != null)
                 {
                     AddWorldTarget(WorldTargetKind.Npc, npc.Id, npc.Xmm, npc.Zmm, UiText.T("Sprechen"));
-                    _worldTargets[_worldTargets.Count - 1].Anchor = actor.position + Vector3.up * 1.35f;
+                    _worldTargets[_worldTargets.Count - 1].Anchor = SpeakerAnchor(actor, 1.35f);
                 }
             for (int i = 0; i <= (int)HungerAction.BreakKilnVase + 1; i++)
             {
@@ -132,7 +143,7 @@ namespace AreArpg.UnityClient
             if (_game.CanSpeakToSerach && _serachFigure != null)
             {
                 AddWorldTarget(WorldTargetKind.Serach, 0, CourtLore.SerachXmm, CourtLore.SerachZmm, UiText.T("Sprechen"));
-                _worldTargets[_worldTargets.Count - 1].Anchor = _serachFigure.position + Vector3.up * 1.55f;
+                _worldTargets[_worldTargets.Count - 1].Anchor = SpeakerAnchor(_serachFigure, 1.55f);
             }
             if (_game.CanOpenChildChapel && _childChapelDoor != null)
                 AddWorldTarget(WorldTargetKind.ChildChapel, 0, ChildChapel.DoorXmm, ChildChapel.DoorZmm, UiText.T("Siegel lösen"), 1.2f);
@@ -149,7 +160,7 @@ namespace AreArpg.UnityClient
             if (_game.OrselInReach && _orselFigure != null && _game.TryGetOrselTeachingSpot(out long ox, out long oz))
             {
                 AddWorldTarget(WorldTargetKind.Orsel, 0, ox, oz, UiText.T("Sprechen"));
-                _worldTargets[_worldTargets.Count - 1].Anchor = _orselFigure.position + Vector3.up * 1.35f;
+                _worldTargets[_worldTargets.Count - 1].Anchor = SpeakerAnchor(_orselFigure, 1.35f);
             }
             if (_game.VillageBoardInReach && _game.InsidePlace == VillagePlace.None)
                 AddWorldTarget(WorldTargetKind.Board, 0, VillageEconomyLayout.PlaceXmm(VillageSpot.Board),
@@ -191,20 +202,48 @@ namespace AreArpg.UnityClient
             for (int i = 0; i < _worldTargets.Count; i++)
             {
                 var target = _worldTargets[i];
-                Vector3 screen = _camera.WorldToScreenPoint(target.Anchor);
+                Vector3 display = _cameraRig != null ? _cameraRig.DisplayPoint(target.Anchor) : target.Anchor;
+                Vector3 screen = _camera.WorldToScreenPoint(display);
                 // On narrow displays the name anchor can be clipped while the speaker is still visible.
                 // Keep the touch ring on the actor, never project a hidden or behind-camera speaker.
                 if (IsSpeakerLabel(target.Kind) &&
                     (screen.z <= 0 || !layout.IsWithinSafeArea(screen)))
-                    screen = _camera.WorldToScreenPoint(target.Anchor - Vector3.up * .8f);
-                if (screen.z <= 0 || !layout.IsWithinSafeArea(screen)) continue;
+                    screen = _camera.WorldToScreenPoint(display - Vector3.up * .8f);
+                if (screen.z <= 0 || !layout.IsWithinSafeArea(screen))
+                {
+                    if (!PortalTraceContext(target, screen, layout)) continue;
+                    target.ContextOnly = true;
+                    // Search a free HUD label slot; no fake world-space ring or leader.
+                    target.Hit = PlaceWorldLabel(layout, new Vector2(layout.Width * .5f, layout.Height * .65f), i);
+                    continue;
+                }
                 target.Point = layout.ToGuiTouch(screen);
                 target.Hit = PlaceWorldLabel(layout, target.Point, i);
             }
         }
 
+        private bool PortalTraceContext(WorldTarget target, Vector3 screen, ArenaHudLayout layout)
+        {
+            // Only the readable crypt-portal clue at the player's feet can use this.
+            // Behind the lens, sideways, or above the picture is not the first-court case.
+            Rect safe = layout.SafeArea;
+            if (target.Kind != WorldTargetKind.CourtTrace || target.Id != 0 ||
+                screen.z <= 0f || screen.x < safe.xMin || screen.x >= safe.xMax || screen.y >= safe.yMin)
+                return false;
+            var trace = CourtLore.Traces[0];
+            if (!_game.CanReadWorldTrace(trace)) return false;
+            // Do not turn nearby, inaccessible terrain into HUD interaction. This is
+            // the court's actual 250 mm collision grid, independent of decorative meshes.
+            long x = _game.PlayerXmm, z = _game.PlayerZmm, dx = trace.Xmm - x, dz = trace.Zmm - z;
+            long count = 1 + Math.Max(Math.Abs(dx), Math.Abs(dz)) / (CourtLayout.CellMm / 2);
+            for (long step = 0; step <= count; step++)
+                if (!CourtLayout.CanStand(x + dx * step / count, z + dz * step / count)) return false;
+            return true;
+        }
+
         private static bool IsSpeakerLabel(WorldTargetKind kind) =>
-            kind == WorldTargetKind.Npc || kind == WorldTargetKind.WaystoneTraveller || kind == WorldTargetKind.FjordHuntress || kind == WorldTargetKind.RavenLead;
+            kind == WorldTargetKind.Serach || kind == WorldTargetKind.Npc || kind == WorldTargetKind.WaystoneTraveller ||
+            kind == WorldTargetKind.FjordHuntress || kind == WorldTargetKind.RavenLead;
 
         private Rect PlaceWorldLabel(ArenaHudLayout layout, Vector2 point, int index)
         {
@@ -218,8 +257,9 @@ namespace AreArpg.UnityClient
             bool speaker = IsSpeakerLabel(target.Kind);
             bool pickup = target.Kind == WorldTargetKind.Relic ||
                 (target.Kind == WorldTargetKind.Story && target.Id == (int)HungerAction.TakeFreightOriginal);
+            bool portal = target.Kind == WorldTargetKind.CourtTrace && target.Id == 0;
             float width = 110f, height = 48f;
-            if (pickup)
+            if (pickup || portal)
             {
                 // On the first Update the IMGUI skin may still be awaiting OnGUI.
                 if (_ashenSkin == null) width = 132f;
@@ -240,8 +280,8 @@ namespace AreArpg.UnityClient
                     float y = Mathf.Clamp(point.y + dy, 4f, layout.Height - height - 4f);
                     var label = new Rect(x, y, width, height);
                     if (_courtTrackerExtension.height > 0f && label.Overlaps(_courtTrackerExtension)) continue;
-                    if ((speaker || pickup) && layout.OverlapsCombatControl(label)) continue;
-                    if (pickup && (label.Overlaps(layout.QuestTrackerRect) || label.Overlaps(layout.MoveRect) ||
+                    if ((speaker || pickup || portal) && layout.OverlapsCombatControl(label)) continue;
+                    if ((pickup || portal) && (label.Overlaps(layout.QuestTrackerRect) || label.Overlaps(layout.MoveRect) ||
                         label.Overlaps(layout.PickupRect))) continue;
                     if (Blocks(label.center) || Blocks(label.min) || Blocks(label.max) ||
                         Blocks(new Vector2(label.xMin, label.yMax)) || Blocks(new Vector2(label.xMax, label.yMin))) continue;
@@ -271,7 +311,7 @@ namespace AreArpg.UnityClient
             float ringDistance = 26f * 26f;
             foreach (var target in _worldTargets)
             {
-                if (target.Hit.width <= 0) continue;
+                if (target.Hit.width <= 0 || target.ContextOnly) continue;
                 float distance = (point - target.Point).sqrMagnitude;
                 if (distance >= ringDistance) continue;
                 ring = target; ringDistance = distance;
@@ -736,8 +776,11 @@ namespace AreArpg.UnityClient
             foreach (var target in _worldTargets)
             {
                 if (target.Hit.width <= 0) continue;
-                DrawWorldMarkerStem(target);
-                GUI.DrawTexture(new Rect(target.Point.x - 22f, target.Point.y - 22f, 44f, 44f), _worldRing);
+                if (!target.ContextOnly)
+                {
+                    DrawWorldMarkerStem(target);
+                    GUI.DrawTexture(new Rect(target.Point.x - 22f, target.Point.y - 22f, 44f, 44f), _worldRing);
+                }
                 GUI.Box(target.Hit, target.Verb);
             }
         }
@@ -765,7 +808,7 @@ namespace AreArpg.UnityClient
                 Vector3 focus = _worldConversation.Anchor;
                 if (_worldConversation.Kind == WorldTargetKind.Npc &&
                     _npcVisuals.TryGetValue(_worldConversation.Id, out var speaker) && speaker != null)
-                    focus = speaker.position + Vector3.up * 1.35f;
+                    focus = SpeakerAnchor(speaker, 1.35f);
                 _cameraRig.SetInteractionFocus(focus, true);
                 return;
             }

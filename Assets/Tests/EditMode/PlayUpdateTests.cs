@@ -25,6 +25,25 @@ namespace AreArpg.EditMode.Tests
         private static PlayUpdateState Available { get { return new PlayUpdateState(PlayUpdateState.UpdateAvailable, true, 28300000); } }
 
         [Test]
+        public void PlayOfferDirectsPlayersToTestSaveNotesWithoutGuaranteeingRetention()
+        {
+            StringAssert.DoesNotContain("bleibt erhalten", PlayUpdatePolicy.Body);
+            StringAssert.Contains("Testspielständen", PlayUpdatePolicy.Body);
+            StringAssert.Contains("Google Play", PlayUpdatePolicy.Body);
+        }
+
+        [Test]
+        public void PlayOfferUsesThePlayersLanguageForTheTestSaveNotice()
+        {
+            foreach (string key in new[] { PlayUpdatePolicy.Title, PlayUpdatePolicy.Body, PlayUpdatePolicy.UpdateNow, PlayUpdatePolicy.Later })
+            {
+                Assert.AreEqual(key, UiText.RenderInLanguage(false, () => UiText.T(key)));
+                Assert.AreNotEqual(key, UiText.RenderInLanguage(true, () => UiText.T(key)));
+            }
+            StringAssert.Contains("test saves", UiText.RenderInLanguage(true, () => UiText.T(PlayUpdatePolicy.Body)));
+        }
+
+        [Test]
         public void TheGameOnlyOffersAnUpdateWhenPlayReportsOne()
         {
             Assert.AreEqual(PlayUpdateAction.Offer, PlayUpdatePolicy.Decide(Available));

@@ -85,7 +85,7 @@ namespace AreArpg.UnityClient
             for(int i=0;i<CatchUpLimit&&_pilotRoadAccumulator>=TickSeconds;i++)
             {
                 _pilotRoadAccumulator-=TickSeconds;long before=_game.Progression.PilotRoadTransit.Value.DistanceMm;
-                _game.SetMoveInput(0,z);_game.Step();_pilotRoadMoved|=before!=_game.Progression.PilotRoadTransit.Value.DistanceMm;
+                _game.SetMoveInput(0,z);StepObservedSimulation();_pilotRoadMoved|=before!=_game.Progression.PilotRoadTransit.Value.DistanceMm;
             }
             if(_pilotRoadMoved&&x==0&&z==0){_pilotRoadMoved=false;SaveCharacter();}
             if(!ShowPilotRoadHero())return true;

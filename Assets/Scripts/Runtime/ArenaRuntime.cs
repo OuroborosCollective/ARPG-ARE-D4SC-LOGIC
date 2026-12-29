@@ -131,6 +131,39 @@ namespace AreArpg.UnityClient
             new GameObject("ARE_ARPG_Runtime").AddComponent<ArenaRuntime>();
         }
 
+        // One owner-authorised restart for the Android test update. The private
+        // pilot uses a different application identity and never owns these slots.
+        private static bool PrepareTestCheckpoints(string package, string version, string prefix)
+        {
+            if (package != "com.ouroboroscollective.areashencrypt" || version != "1.0.21") return true;
+#if UNITY_EDITOR
+            if (string.IsNullOrEmpty(prefix) || !prefix.StartsWith("QA_", StringComparison.Ordinal))
+                throw new InvalidOperationException("Isolated checkpoint keys required in the editor.");
+#endif
+            const string reset = "ARE_ARPG_test_reset_1_0_21";
+            string marker = prefix + reset;
+            if (PlayerPrefs.HasKey(marker)) return PlayerPrefs.GetInt(marker, 0) == 1;
+            try
+            {
+                string entry = prefix + "ARE_ARPG_entry_v1", arena = prefix + "ARE_ARPG_character_ac1";
+                string[] slots = { entry, entry + "_regional_v1", arena, arena + "_regional_v1" };
+                foreach (string slot in slots)
+                {
+                    PlayerPrefs.DeleteKey(slot);
+                    PlayerPrefs.DeleteKey(slot + "_backup");
+                }
+                foreach (string slot in slots)
+                    if (PlayerPrefs.HasKey(slot) || PlayerPrefs.HasKey(slot + "_backup")) return false;
+
+                // Commit the marker and deletions together, before loading or
+                // writing any new progress. A new install needs the marker too.
+                PlayerPrefs.SetInt(marker, 1);
+                PlayerPrefs.Save();
+                return PlayerPrefs.GetInt(marker, 0) == 1;
+            }
+            catch (PlayerPrefsException) { return false; }
+        }
+
         /// <summary>Load only an independently verified character save and install its real chapter projection.</summary>
         private void Awake()
         {
@@ -141,12 +174,18 @@ namespace AreArpg.UnityClient
             ApplyAndroidHints();
             try { _journeyMaps=LoadJourneyMaps(); }
             catch (Exception e) when(e is FormatException || e is ArgumentException) { Debug.LogError("Journey map validation failed: "+e.Message); }
-            CharacterProgression saved;
+            CharacterProgression saved = null;
+            bool checkpointsReady = true;
+#if UNITY_ANDROID && ASHEN_OPEN_WORLD_PALLISADE && !UNITY_EDITOR && ASHEN_APPROVED_TEST_RESET_1_0_21
+            // Explicit separate test-release consent required; never use save deletion for exterior acceptance.
+            if (string.IsNullOrEmpty(EditorTestSaveKey) && OpenWorldPilotRuntimeEnabled)
+                checkpointsReady = PrepareTestCheckpoints(Application.identifier, Application.version, "");
+#endif
             // An older player can continue its last compatible checkpoint without overwriting a regional visit.
             _regionalSaveSlot = PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1") || PlayerPrefs.HasKey(LegacyCharacterKey + "_regional_v1_backup");
             bool hadSave = !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterSaveKey, "")) ||
                 !string.IsNullOrEmpty(PlayerPrefs.GetString(CharacterBackupKey, ""));
-            if (!TryLoadCharacter(out saved))
+            if (!checkpointsReady || !TryLoadCharacter(out saved))
             {
                 _storageFault = true;
                 SetCanonicalMessage("Character save is invalid. Back it up before recovery; gameplay locked.");
@@ -161,7 +200,10 @@ namespace AreArpg.UnityClient
                 SetCanonicalMessage("This save needs a compatible Open World build. Progress is locked.");
                 Debug.LogError("ARPG active journey requires a different runtime. Both save slots are preserved.");
             }
-            if(!_storageFault&&saved!=null)saved.Social.EnableForge();
+            // The parked village can still belong to a pre-Forge checkpoint.
+            // Keep its actor owner through a mid-passage reload, or the arrival
+            // scene becomes due again and the saved gate is no longer valid.
+            if (!_storageFault && saved != null && !saved.PilgrimWalk.HasValue) saved.Social.EnableForge();
             // Combat v2 (issue #127, owner 2026-11-23): new games start with it; an older save moves over once, explicitly.
             bool combatMoved = !_storageFault && saved != null && _entryProfile && saved.UseCombatV2() && hadSave;
             _game = new ArenaSimulation(saved?.ResourceLandRoute?.VillageSeed ?? saved?.OpenWorldPilotTransit?.Seed ?? saved?.HealthCheckpointSeedOr(DemoSeed) ?? DemoSeed, saved,
@@ -196,8 +238,11 @@ namespace AreArpg.UnityClient
             InitializeWorldSky();
             if (_entryProfile) WorldHorizon.Attach(this, _hero);
             InitializePostProcessing();
-            BuildHud();
+            // A camera can submit a frame after Awake but before the first Update.
+            UpdateHud();
+            OpenExteriorTrace(Application.persistentDataPath);
             ResumeResourceLand();
+            PresentExterior();
         }
 
         /// <summary>Load only the selected entry or legacy slot through the existing verified persistence contract.</summary>
@@ -300,6 +345,7 @@ namespace AreArpg.UnityClient
         private void OnApplicationPause(bool paused)
         {
             _appPaused = paused;
+            TracePause(paused);
             if (_atmosphere != null) _atmosphere.Suspend(_appPaused || _appUnfocused);
             if (paused)
             {
@@ -383,9 +429,7 @@ namespace AreArpg.UnityClient
             BuildVillageEconomy();
             BuildRegionalDetails();
             BuildRegionalWorker();
-            // Torch islands belong to the village projection, not to the optional private art overlay.
-            if (_game.IsVillage) BuildVillageLights();
-            else _villageTorches.Clear();
+            BuildVillageLights();
 
             var lightGo = new GameObject("ARE Moonlight");
             Light sun = lightGo.AddComponent<Light>();
@@ -535,8 +579,10 @@ namespace AreArpg.UnityClient
         /// <summary>Only changes projection. Core collision rules remain canonical and unchanged.</summary>
         private void BuildChapterScenery()
         {
+            ResetVillageDetails();
             ResetRavenProjection();
             BuildChapterSceneryParts();
+            BuildExteriorApproaches();
             RefreshRavenCourt();
             PlaceCheckpointLantern(); // issue #320: the Glockenlaterne stands in every area
         }
@@ -871,6 +917,35 @@ namespace AreArpg.UnityClient
             }
         }
 
+        // The crypt landing includes the last shallow step at z = -34.26 m.
+        // Its paving was authored above the walk surface. Seat the existing
+        // pieces once, before the court is projected into the exterior frame.
+        private static void SeatCryptLanding(Transform art)
+        {
+            if (art == null) return;
+            foreach (Transform group in art)
+            {
+                bool paving = group.name == "Prozessionsweg";
+                bool steps = group.name == "Treppenabstieg";
+                bool edging = group.name == "Wegsaum";
+                if (!paving && !steps && !edging) continue;
+                foreach (Transform holder in group)
+                {
+                    Vector3 p = holder.position;
+                    if (p.z >= -34f || holder.childCount != 1 || holder.GetChild(0).name != holder.name) continue;
+                    if (paving && !holder.name.StartsWith("Gehwegplatte_", StringComparison.Ordinal)) continue;
+                    if (steps && holder.name != "Flachstufe" || edging && holder.name != "Friesplatte") continue;
+                    var piece = holder.GetComponentInChildren<MeshRenderer>();
+                    if (piece == null) continue;
+                    float surface = CourtLayout.HeightMm(Mathf.RoundToInt(p.x * 1000f), Mathf.RoundToInt(p.z * 1000f)) * .001f;
+                    float excess = piece.bounds.max.y - surface;
+                    // Correct only the measured excess of up to two height-grid increments.
+                    if (excess > 0f && excess <= 2 * CourtLayout.HeightStepMm * .001f)
+                        holder.position = p - Vector3.up * excess;
+                }
+            }
+        }
+
         /// <summary>Install privately composed real meshes; the Core still owns all walkability and resources.</summary>
         private bool BuildEntryArt()
         {
@@ -878,6 +953,7 @@ namespace AreArpg.UnityClient
                 _game.InCourt ? "AshenCrypt_BellCourt" : "AshenCrypt_Architecture");
             string key = _game.IsVillage ? "EntryVillageWorld" : _game.InKilnYard ? "EntryKilnWorld" : _game.InCourt ? "EntryCourtWorld" : "EntryCryptWorld";
             if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
+            if (_game.InCourt) SeatCryptLanding(root.transform.Find("Art_EntryCourtWorld"));
             _chapterScenery.Add(root.transform);
             // The court art's own far backdrop (Horizonterweiterung/Fernkulisse, added 2026-12-06) slopes into the graves beside
             // the way to the village (issue #301, the "mountain" of the Play 1.0.3 stream). The Weltferne plate gives the horizon.
@@ -902,6 +978,8 @@ namespace AreArpg.UnityClient
             }
             if (_game.IsVillage)
             {
+                if (OpenWorldPilotRuntimeEnabled && _entryProfile)
+                    OpenVillageSouthGate(root.transform.Find("Art_EntryVillageWorld/VillagePalisadeRimPass1/SouthWall"));
                 var floor = root.transform.Find("Art_EntryVillageWorld/Ground");
                 if (floor != null) WorldSurfacePresentation.DressVillageSoil(floor.GetComponent<MeshRenderer>());
                 CollectWalkSurfaces(root.transform);
@@ -1283,12 +1361,14 @@ namespace AreArpg.UnityClient
             if (_orselPanelOpen && PollOrselInput(layout)) return;
             if (PollWorldConversation(layout)) return;
             if (PollMenuInput()) return;
-            if (PollRoadInput(layout)) { ReleasePresentationTouches(); return; }
-            if (PollHungerInput(layout)) { ReleasePresentationTouches(); return; }
-            if (PollVillageBoardInput(layout)) { ReleasePresentationTouches(); return; }
-            if (PollVillageSiteInput(layout)) { ReleasePresentationTouches(); return; }
-            if (PollOrselInput(layout)) { ReleasePresentationTouches(); return; }
-            if (PollRattlerInput(layout)) { ReleasePresentationTouches(); return; }
+            bool pilgrim = OnPilgrimPath;
+            if (!pilgrim && PollRoadInput(layout)) { ReleasePresentationTouches(); return; }
+            // An already open journal is read-only on a pilgrimage, but must remain closable.
+            if ((!pilgrim || _hungerJournalOpen) && PollHungerInput(layout)) { HaltMoveInput(); ReleasePresentationTouches(); return; }
+            if (!pilgrim && PollVillageBoardInput(layout)) { ReleasePresentationTouches(); return; }
+            if (!pilgrim && PollVillageSiteInput(layout)) { ReleasePresentationTouches(); return; }
+            if (!pilgrim && PollOrselInput(layout)) { ReleasePresentationTouches(); return; }
+            if (!pilgrim && PollRattlerInput(layout)) { ReleasePresentationTouches(); return; }
             long x = 0, z = 0;
             bool nearNpc = _game.NearestNpc() != null;
             bool hasMastery = _game.Progression.UnspentMasteryPoints > 0;
@@ -1325,7 +1405,7 @@ namespace AreArpg.UnityClient
                         nearNpc, campOpen, hasMastery, canTakeRation, canDonate)
                     : ArenaHudControl.None;
 
-                if (control == ArenaHudControl.None && touch.phase == TouchPhase.Began && insideSafeArea &&
+                if (!pilgrim && control == ArenaHudControl.None && touch.phase == TouchPhase.Began && insideSafeArea &&
                     !layout.BlocksCameraGesture(guiPoint, false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
                     !BlocksActionHudCameraGesture(layout, guiPoint) &&
                     TryTapWorldTarget(touch.position, guiPoint))
@@ -1340,7 +1420,7 @@ namespace AreArpg.UnityClient
                             nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
                         !BlocksActionHudCameraGesture(layout, guiPoint));
 
-                if (_game.CombatV2 && (touch.fingerId == _guardFinger || (control == ArenaHudControl.Skill2 && touch.phase == TouchPhase.Began)))
+                if (!pilgrim && _game.CombatV2 && (touch.fingerId == _guardFinger || (control == ArenaHudControl.Skill2 && touch.phase == TouchPhase.Began)))
                 {
                     // SCHUTZ is held, not tapped: this finger guards until it lifts.
                     _guardFinger = touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled ? -1 : touch.fingerId;
@@ -1358,7 +1438,7 @@ namespace AreArpg.UnityClient
                     continue;
                 }
 
-                if (touch.phase == TouchPhase.Began && insideSafeArea) RouteHudControl(control);
+                if (touch.phase == TouchPhase.Began && insideSafeArea && (!pilgrim || PilgrimHudControl(control))) RouteHudControl(control);
                 if (MenuOpen) break;
             }
 
@@ -1368,12 +1448,12 @@ namespace AreArpg.UnityClient
             {
                 ArenaHudControl clicked = layout.HitTest(layout.ToGuiTouch(Input.mousePosition), false,
                     nearNpc, campOpen, hasMastery, canTakeRation, canDonate);
-                if (clicked == ArenaHudControl.None &&
+                if (!pilgrim && clicked == ArenaHudControl.None &&
                     !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
                     !BlocksActionHudCameraGesture(layout, layout.ToGuiTouch(Input.mousePosition)))
                     TryTapWorldTarget(Input.mousePosition, layout.ToGuiTouch(Input.mousePosition));
-                if (_game.CombatV2 && clicked == ArenaHudControl.Skill2) _guardMouse = true;
-                else if (clicked != ArenaHudControl.Move) RouteHudControl(clicked);
+                if (!pilgrim && _game.CombatV2 && clicked == ArenaHudControl.Skill2) _guardMouse = true;
+                else if (clicked != ArenaHudControl.Move && (!pilgrim || PilgrimHudControl(clicked))) RouteHudControl(clicked);
             }
             if (!Input.GetMouseButton(0)) _guardMouse = false;
             if (!guardFingerPresent) _guardFinger = -1;
@@ -1387,6 +1467,7 @@ namespace AreArpg.UnityClient
             else CameraRelativeMove(ref x, ref z);
             _game.SetMoveInput(x, z);
             _moveWorldX = x; _moveWorldZ = z;
+            if (pilgrim) return;
             if (_game.CombatV2)
             {
                 _game.SetGuard(_guardFinger >= 0 || _guardMouse || _scriptedGuard || Input.GetKey(KeyCode.Alpha3));
@@ -1503,6 +1584,7 @@ namespace AreArpg.UnityClient
                 SetMessage(() => UiText.T("Deine Beute liegt noch hier. Sichere sie vor dem Durchgang."));
                 return;
             }
+            if (HandlePilgrimGate()) return;
             if(PilotCityActive)return;
             if(OpenWorldPilotRuntimeEnabled&&_game.IsPilotRoadCityPassage)
             {
@@ -1529,7 +1611,11 @@ namespace AreArpg.UnityClient
                 return;
             }
             ArenaSimulation next = _game.TryTraversePassage();
-            if (next == null) return;
+            if (next != null) PresentPassageArrival(next);
+        }
+
+        private void PresentPassageArrival(ArenaSimulation next)
+        {
             // Leaving Immergrün at Torschluss (walking out or sent out with the poor): the expelled's hint stays on screen.
             ArenaSimulation previous = _game;
             CommitPassage(next, () => UiText.Dialogue(next.InRavenRefuge ? "Du betrittst die verborgene Zuflucht der Schwarzen Raben." : previous.InRavenRefuge ? "Du kehrst zum Glockenhof zurück." : previous.InImmergruen && previous.ImmergruenCurfew ? ArenaSimulation.ImmergruenLeaveText : next.InKilnYard ? KilnYard.Arrival : next.InCourt && previous.InKilnYard ? "Zurück im Vorhof von Aschenwacht." :
@@ -1541,26 +1627,56 @@ namespace AreArpg.UnityClient
 
         private void CommitPassage(ArenaSimulation next, Func<string> message)
         {
-            // Commit and read back the new checkpoint before changing the active world.
-            if (next.RiftFloor > 0 || _game.RiftFloor > 0 || next.InRavenRefuge || _game.InRavenRefuge)
+            bool walking = ExteriorJoin(next, out float turn, out Vector3 shift);
+            // The destination owns the surviving HP. A progression-only save can
+            // heal a wounded player on the first cold start on the road or at the mill.
+            // The first court shares the crypt's act but owns a new progression.
+            // Its first automatic save must already carry any surviving wound.
+            bool fromCrypt = next.InCourt && !_game.InCourt && _game.Progression.EntryAct == 1 &&
+                _game.CryptCleared && _game.AtWorldPassage;
+            bool carryWound = (walking || fromCrypt) && next.PlayerHealth < next.MaxPlayerHealth;
+            if (carryWound || OnPilgrimPath || next.RiftFloor > 0 || _game.RiftFloor > 0 ||
+                next.InRavenRefuge || _game.InRavenRefuge)
                 WriteCharacterCheckpoint(next.Progression, next.SaveHealthCheckpoint());
             else SaveCharacter(next.Progression);
             if (_storageFault) return;
-            InstallNewRunPresented(next, message);
-            _regionFade = 1f;
+            // Bring the start of the final walking step into the receiving
+            // district's axes too. Its saved position already owns the end.
+            Vector3? lastFoot = walking && OnPilgrimPath ? _pilgrimStepFrom : null;
+            if (walking) RegisterArea(true);
+            InstallChapter(next, message, walking);
+            if (lastFoot.HasValue)
+            {
+                _pilgrimStepFrom = Quaternion.Euler(0, turn, 0) * lastFoot.Value + shift;
+                _pilgrimLandingTick = next.CurrentTick;
+            }
+            _regionFade = walking ? 0f : 1f;
             float heroX = next.PlayerXmm / 1000f, heroZ = next.PlayerZmm / 1000f;
-            _hero.position = new Vector3(heroX, 1.05f + GroundHeight(heroX, heroZ) + WalkSurfaceHeight(heroX, heroZ), heroZ);
-            if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
+            _hero.position = new Vector3(heroX, 1.05f + HeroFloor(heroX, heroZ), heroZ);
+            if (walking && turn != 0f)
+                _hero.rotation = Quaternion.Euler(0, turn, 0) * _hero.rotation;
+            if (_cameraRig != null)
+            {
+                RefreshCameraOccluders();
+                if (walking) _cameraRig.ContinueExteriorView(turn, shift);
+                else _cameraRig.SnapToTarget();
+            }
+            if (walking) _refreshExteriorSite = true;
         }
 
         /// <summary>Install an already-created Core world, discard queued old-world inputs and rebuild projections.</summary>
         private void InstallNewRun(ArenaSimulation next, string message) =>
             InstallNewRunPresented(next, () => UiText.Dialogue(message));
 
-        private void InstallNewRunPresented(ArenaSimulation next, Func<string> message)
+        private void InstallNewRunPresented(ArenaSimulation next, Func<string> message) =>
+            InstallChapter(next, message, false);
+
+        private void InstallChapter(ArenaSimulation next, Func<string> message, bool walking)
         {
             ResetWorldInteractions();
             HidePilotEscort();
+            _pilgrimStepFrom = null;
+            _pilgrimLandingTick = null;
             _game = next;
             _actorAnimations.Clear();
             RegisterActorMotion(_hero);
@@ -1571,9 +1687,8 @@ namespace AreArpg.UnityClient
             BuildVillageEconomy();
             BuildRegionalDetails();
             BuildRegionalWorker();
-            // Region travel rebuilds scenery without BuildWorld: always rebuild light islands here too.
-            if (_game.IsVillage) BuildVillageLights();
-            else _villageTorches.Clear();
+            // Travel replaces the scenery, including the gate lights.
+            BuildVillageLights();
             ApplyEntryLighting();
             _pendingSkills.Clear();
             _pendingMastery.Clear();
@@ -1592,8 +1707,8 @@ namespace AreArpg.UnityClient
             ClearRoadVisuals(); ClearRattlerVisuals();
             _roadVisualAct = -1;
             _hungerJournalOpen = false;
-            ReleasePresentationTouches();
-            _accumulator = 0f;
+            if (walking) _meleeChain.Clear(); // keep held movement and fractional time only
+            else { ReleasePresentationTouches(); _accumulator = 0f; }
             ClearBossWarning();
             foreach (Transform t in _monsterVisuals.Values) if (t != null) Destroy(t.gameObject);
             foreach (Transform t in _lootVisuals.Values) if (t != null) Destroy(t.gameObject);
@@ -1665,7 +1780,19 @@ namespace AreArpg.UnityClient
             // Each step of the frame is contained by its own circuit breaker (FrameStepBreaker.cs, open beta 2026-12-16).
             if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); RescaleWorldIfResized(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
             _stepTicksThisFrame = 0;
-            bool arenaFrame = UpdateNativeFrame();
+            BeginExteriorUpdate();
+            var impactAtmosphere = _atmosphere;
+            _nativeCombatEffectFrame = OpenWorldPilotRuntimeEnabled && _entryProfile && _resourceLand == null;
+            if (impactAtmosphere != null)
+                impactAtmosphere.BeginExteriorHitFrame(_nativeCombatEffectFrame);
+            bool arenaFrame;
+            try { arenaFrame = UpdateNativeFrame(); }
+            finally
+            {
+                _nativeCombatEffectFrame = false;
+                try { PresentExterior(); }
+                finally { if (impactAtmosphere != null) impactAtmosphere.FlushExteriorHitFrame(); }
+            }
             // One sample per Update, including frames owned by an expedition or a parked route.
             if (StepClosed(FrameStep.Performance)) try { UpdatePerformanceProbes(arenaFrame); StepOk(FrameStep.Performance); } catch (Exception e) { StepFailed(FrameStep.Performance, e); }
         }
@@ -1686,7 +1813,13 @@ namespace AreArpg.UnityClient
             // and the arena path never runs in its place (review of #432).
             if (StepClosed(FrameStep.ResourceLand))
             {
-                try { bool handled = PollResourceLand(); StepOk(FrameStep.ResourceLand); if (handled) return false; }
+                try
+                {
+                    bool handled = PollResourceLand();
+                    if (handled && _pilotNorthLandingPending) PublishPilotNorthLanding();
+                    StepOk(FrameStep.ResourceLand);
+                    if (handled) return false;
+                }
                 catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return false; }
             }
             else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return false;
@@ -1705,6 +1838,11 @@ namespace AreArpg.UnityClient
             {
                 _accumulator -= TickSeconds;
                 steps++;
+                if (OnPilgrimPath)
+                {
+                    if (StepPilgrimPath()) break;
+                    continue;
+                }
                 var worldInteraction = _pendingWorldInteraction;
                 _pendingWorldInteraction = null;
                 var previousWorld = _game;
@@ -1843,7 +1981,7 @@ namespace AreArpg.UnityClient
                 for (int slot = 0; slot < _practiceBefore.Length; slot++) _practiceBefore[slot] = _game.Progression.PracticeLevel(slot);
                 bool ordinaryHubStep = _game.ActionKind == CombatActionKind.None;
                 long stepStart = BeginStepTiming();
-                _game.Step();
+                StepObservedSimulation();
                 EndStepTiming(stepStart);
                 PollSerachBark();
                 // #277: a save from before the flask gave its excess heal potions back as herbs on this first step.
@@ -1871,8 +2009,11 @@ namespace AreArpg.UnityClient
                     _game.PlayerHealth == oldHealth && TryWalkPilotHubFromStation(oldX, oldZ)) break;
                 if ((_game.Progression.EntryAct >= 2 || _game.CryptCleared) && _game.AtAnyPassage)
                 {
+                    var source = _game;
                     AdvanceCrypt();
-                    if (_storageFault||PilotRoadActive||PilotCityActive) break;
+                    // Read held input in the destination's camera basis before
+                    // consuming another step. Preserve the clock remainder.
+                    if (_game != source || _storageFault || OnPilgrimPath || PilotRoadActive || PilotCityActive) break;
                 }
                 if (StepVillageDoors()) break;
             }
@@ -1886,7 +2027,7 @@ namespace AreArpg.UnityClient
             if (StepClosed(FrameStep.Rattler)) try { UpdateRattlerPresentation(); StepOk(FrameStep.Rattler); } catch (Exception e) { StepFailed(FrameStep.Rattler, e); }
             if (StepClosed(FrameStep.VillageEconomy)) try { UpdateVillageEconomy(SimulationPaused ? 0f : Time.deltaTime); StepOk(FrameStep.VillageEconomy); } catch (Exception e) { StepFailed(FrameStep.VillageEconomy, e); }
             if (StepClosed(FrameStep.Presentation)) try { UpdatePresentation(alpha); StepOk(FrameStep.Presentation); } catch (Exception e) { StepFailed(FrameStep.Presentation, e); }
-            if (StepClosed(FrameStep.WorldTargets)) try { RefreshWorldTargets(CurrentHudLayout()); StepOk(FrameStep.WorldTargets); } catch (Exception e) { StepFailed(FrameStep.WorldTargets, e); }
+            if (!OnPilgrimPath && StepClosed(FrameStep.WorldTargets)) try { RefreshWorldTargets(CurrentHudLayout()); StepOk(FrameStep.WorldTargets); } catch (Exception e) { StepFailed(FrameStep.WorldTargets, e); }
             if (StepClosed(FrameStep.Camera)) try { UpdateWorldCamera(); StepOk(FrameStep.Camera); } catch (Exception e) { StepFailed(FrameStep.Camera, e); }
             if (StepClosed(FrameStep.SerachBark)) try { UpdateSerachBark(); StepOk(FrameStep.SerachBark); } catch (Exception e) { StepFailed(FrameStep.SerachBark, e); }
             if (StepClosed(FrameStep.SerachPresence)) try { UpdateSerachPresence(); StepOk(FrameStep.SerachPresence); } catch (Exception e) { StepFailed(FrameStep.SerachPresence, e); }
@@ -1968,14 +2109,29 @@ namespace AreArpg.UnityClient
                 SetCanonicalMessage(!_game.LootOnGround ? "Ein Luftzug streicht durch den Nordbogen. Folge dem Weg." :
                     "Die Krypta wird still. Sichere deine Beute; der Nordbogen fuehrt weiter.");
             }
-            if (_hero != null)
+            if (OnPilgrimPath && _hero != null)
+            {
+                PresentPilgrim(alpha);
+                return;
+            }
+            // Departure already projected the hero onto the bridge this frame.
+            // Interpolating the parked village step here would move them back.
+            if (_hero != null && !PilotBridgeActive)
             {
                 bool rebase = OpenWorldPilotRuntimeEnabled && _pilotVillageArrivalRebaseTick == _game.CurrentTick;
                 if (!rebase) _pilotVillageArrivalRebaseTick = null;
-                float heroAlpha = rebase ? 1f : alpha;
+                bool landing = _pilgrimLandingTick == _game.CurrentTick && _pilgrimStepFrom.HasValue;
+                if (!landing) _pilgrimLandingTick = null;
+                float heroAlpha = rebase || landing ? 1f : alpha;
                 float x = Mathf.Lerp(_game.PrevPlayerXmm, _game.PlayerXmm, heroAlpha) / 1000f;
                 float z = Mathf.Lerp(_game.PrevPlayerZmm, _game.PlayerZmm, heroAlpha) / 1000f;
-                _hero.position = new Vector3(x, 1.05f + GroundHeight(x,z) + WalkSurfaceHeight(x, z), z);
+                var foot = new Vector3(x, HeroFloor(x, z), z);
+                if (landing)
+                {
+                    if (SimulationPaused) _pilgrimStepFrom = foot;
+                    foot = Vector3.Lerp(_pilgrimStepFrom.Value, foot, alpha);
+                }
+                _hero.position = foot + Vector3.up * 1.05f;
                 AnimateActor(_hero, _sceneActive ? 0 : _game.PlayerXmm - _game.PrevPlayerXmm, _sceneActive ? 0 : _game.PlayerZmm - _game.PrevPlayerZmm);
                 HoldTargetFacing();
             }

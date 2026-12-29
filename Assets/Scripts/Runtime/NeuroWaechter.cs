@@ -15,6 +15,9 @@ namespace AreArpg.UnityClient
         public NeuroZustand Zustand { get; internal set; }
         public int Evidenz { get; internal set; }
         public string Nachricht { get; internal set; } = "";
+        // Keep Nachricht for the diagnostic history (#881). Only the live
+        // message belongs in the current node of a player's report.
+        public string AktuelleNachricht { get; internal set; } = "";
         public int Meldungen { get; internal set; }
     }
 
@@ -86,6 +89,7 @@ namespace AreArpg.UnityClient
             else if (node.Evidenz >= FailEvidence) next = NeuroZustand.Fehler;
             else if (node.Evidenz >= WarnEvidence && node.Zustand == NeuroZustand.Ok) next = NeuroZustand.Warnung;
             if (!good && !string.IsNullOrEmpty(message)) node.Nachricht = message;
+            node.AktuelleNachricht = node.Evidenz == 0 ? "" : node.Nachricht;
             Change(node, next, next == NeuroZustand.Ok ? "wieder in Ordnung" : node.Nachricht);
         }
 
@@ -95,6 +99,7 @@ namespace AreArpg.UnityClient
             var node = _nodes[id];
             node.Evidenz = state == NeuroZustand.Ok ? 0 : state == NeuroZustand.Warnung ? WarnEvidence : FailEvidence;
             node.Nachricht = message ?? "";
+            node.AktuelleNachricht = node.Nachricht;
             Change(node, state, node.Nachricht);
         }
 
@@ -208,7 +213,7 @@ namespace AreArpg.UnityClient
                 var n = _nodes[id];
                 if (!first) b.Append(','); first = false;
                 b.Append('"').Append(id).Append("\":{\"zustand\":\"").Append(Name(n.Zustand)).Append("\",\"evidenz\":").Append(n.Evidenz.ToString(CultureInfo.InvariantCulture))
-                 .Append(",\"meldungen\":").Append(n.Meldungen.ToString(CultureInfo.InvariantCulture)).Append(",\"nachricht\":").Append(Quote(n.Nachricht)).Append('}');
+                 .Append(",\"meldungen\":").Append(n.Meldungen.ToString(CultureInfo.InvariantCulture)).Append(",\"nachricht\":").Append(Quote(n.AktuelleNachricht)).Append('}');
             }
             b.Append("},\"ereignisse\":[");
             for (int i = Math.Max(0, _events.Count - SnapshotEvents); i < _events.Count; i++)

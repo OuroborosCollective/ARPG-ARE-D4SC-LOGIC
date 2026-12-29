@@ -6657,3 +6657,35 @@ Ausgangspunkt auf main war `0b0845a4b265693d9a170fea896c695ac3964ac9`. Die urspr
 Die XML-Prüfsummen lauten `56b390380f361a845ff3db156bc2b74fcf07e49e95f5dd7dea88fa3fadeada1b` und `81c934366d6b7fbd48ca9747d58587deee36fd4399429fd1a0bb3690152c25b2`. Der erste äußere Speichertest meldete nach der Ergebnissicherung Platzmangel. Die Dateien wurden anschließend einzeln geprüft. Die korrigierte C#-Datei hat SHA-256 `f1e3f524f5e41b30824847b738090acc09d67a110ac552dbd88a84256742a17b`. Dieser Nachweis gilt nur für die Starttests. Die zusammenhängende Außenwelt und der Gerätelauf bleiben offen.
 
 Die anschließende Review-Ergänzung prüft zusätzlich nach beiden Beenden-Aufrufen, ob alle 16 möglichen regulären und privaten Adressen für Charakter, Einstieg, regionale Variante und Sicherungen ihren ursprünglichen Inhalt oder ihre Abwesenheit behalten. Dabei erscheinen keine Speicherinhalte im Fehlerprotokoll. Die ergänzte Testdatei hat SHA-256 `e6ebde47c282f3452751dd2c4283b85046ef3f1bf1df81b58d95161eb1e19135`. Sie kompilierte mit den an main gebundenen Projektquellen in zwei Android-Profilen. Die oben genannten XML-Dateien gehören zum ersten Prüfstand.
+
+## Vergleich vor Unity 6.7
+
+Gesicherter Ausgangspunkt des Außenwelt-PR #921 ist `0279514489c2983c86dd8f57312c4816cb2b48b1`. Das Projekt verwendet Unity `6000.6.8f1 (237b6593792b)`. Der darauf aufsetzende Sicherungsentwurf enthält den Zwischenstand für dauerhaft platzierte Dorfgebäude, Glockenturm und Chorkapelle. Der freigegebene Android-Build 1.0.20 stammt aus `0b0845a4`.
+
+| Prüfung vor dem Editorwechsel | Ergebnis |
+|---|---|
+| Android/Pallisade-Kompilierung mit den Referenzen des installierten Unity-Editors | Für #921 und die sechs zusätzlichen Quelldateiänderungen des Sicherungsentwurfs kompilierten jeweils Core (131 Quelldateien), Runtime (156) und PlayMode-Tests (195). |
+| Deterministische Core-Prüfung mit gebackenen Karten | 38.510 bestanden auf `587602ec`. Core- und CoreVerification-Git-Bäume sind auf `02795144` identisch. |
+| GitHub-Job core auf `02795144` | `test_every_asset_and_folder_has_a_unique_guid` meldete vor dem Update den fehlenden Eintrag `MonoImporter:` für `Assets/Editor/WildwoodOutdoorBake.cs.meta`. [Lauf 52303877404](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/actions/runs/52303877404/job/161757225637) |
+| Älterer nativer Lauf mit privaten Szenendaten | Bei Frame 6781, auf dem Weg vom Nordpfad ins Ressourcenland, lud Unity die separate Wildwood-Szene. Der Ladevorgang dauerte 969,478 ms. Dieselbe Szene steht im signierten Paket von 1.0.20. Der Messwert gehört zum früheren Lauf. |
+| Offene Prüfungen | Grafischer Rundgang Glockenhof → Dorf → Ressourcenland → Dorf → Glockenhof auf dem eingefrorenen PR, sichtbarer Boden beim Wenden, brückenübergreifende Zeit, Kaltstart sowie Touch und Framezeiten auf dem Lenovo. |
+
+Für den Versionsvergleich beide Editorläufe mit derselben Git-Revision, denselben Privatdaten, demselben Testspielstand und demselben Testfilter ausführen. Die frühere 1.0.20-Aufnahme belegt einen Fehler im ausgelieferten Spiel. Für erstmals beobachtete Unterschiede im Sicherungsentwurf ist ein Gegenlauf auf 6000.6.8f1 erforderlich.
+
+## Schritte am Glockenhof
+
+Der Entwurf baut auf [#925](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/pull/925) bei `8ad597662301a1abf82f0fcb728b35d3947565cc` auf. Die sechs C#-Dateien ergeben vor diesem Nachtrag den Baum `4955fa384cfb71de927645635b5128895a1d0b97`. 557 C#-Dateien wurden mit den Android-Editor-Referenzen von Unity 6000.7.1f1 in beiden Konfigurationen kompiliert. Das echte CoreVerification-Projekt bestand zweimal mit je 37.932 Prüfungen und identischer Reihenfolge der bestandenen Fälle. Die Prüfliste trägt SHA-256 `d3a5825f2cf65a5f1127154693f0bcfdf6715109b9995d602ceca4c97edf098e`. Der Testschutz meldet 811 statt 809 Unity-Tests und unverändert 19 Auslassungsmarker. Von 549 Vorprüfungen bestanden 548. Die private Herrenhaus-Szene fehlt im GitHub-Bestand.
+
+Auf Pallisade wurden die Änderungen im isolierten Android-PlayMode mit realen Hofmodellen geprüft. Die lokale Basis war `f4f468a2e55ef680f4bee1230f26214dd4a49b5e` mit dem dort integrierten Open-World-Stand. ArenaRuntime enthält lokal getrennte Android- und WebGL-Bedingungen. Der Abschnitt ab CommitPassage stimmt bytegenau mit dem Entwurf überein. Der Prüfstand ändert keine Spielstandsschlüssel, Speicherformate, Wegfreigaben oder Core-Schritte.
+
+| Messung | Ergebnis | SHA-256 der Unity-Ergebnisdatei |
+| --- | --- | --- |
+| Kryptaausgang vor der Korrektur | Fünf Fußpunkte unter dem Bildrand und neun fehlende Bodentreffer | `c3cd4e12f82511b20a7f9db0728e1e601f0d15decc7903b238e2feb6d85e1bb5` |
+| Kamera und Bodenabfrage | 31 von 31 bestanden, neun Treffer auf den gezeichneten Flächen | `af88c8addf8d72480fd496b0300825f9553c849c7095be6f39d62da7ff4a7996` |
+| Höhenkorrektur | 39 Kontakte ohne Lücke oder Abweichung über 50 mm. Zwei von drei Tests bestanden. Der Korridor bleibt rot. | `c3879a3692cae3f6a799c65395acdd2b3f65485fa30808f2cbf4e8a8edfd5571` |
+| Tor vor der Korrektur | 0,6197 m im Core und 1,2392 m sichtbare Bewegung in Bild 35 | `68f8454bc08ee44a0fcdb793bdc2f5d1194de0133a0b2621d80836db04e8ccda` |
+| Eintritt, beide Richtungen und Kaltstart | 3 von 3 bestanden. Bild 35 zeigt 0,6195 m. Halt und Neuladen liegen auf derselben Weltposition. | `50fe0952a170513af7f09d46b33c389fdf2e96b339b08b365476f7aecacf8dbb` |
+
+Die automatische Kamera korrigiert nur die Neigung beim Heranrücken. Der dargestellte Fuß folgt der eingepassten Hofgeometrie innerhalb von 20 cm zur Höhenkarte. Eingabe und Bewegung bleiben beim Core. Am Tor interpoliert die Darstellung auch den ersten und letzten Schritt. Die Ankunftsprüfung schließt das Tagebuch per Tipp und prüft, dass Hunger und Vorratswahl gleich bleiben.
+
+Offen bleiben Hindernisse ab Wegpunkt 200 bis zum Nordbogen, die Editor-Ausnahme beim Verlassen des PlayMode, der vollständige Außenweg mit allen Abzweigungen und der Gerätevergleich. Der Android-Testneustart aus #921 ist eine separate Auslieferungsentscheidung. Dieser Entwurf ist kein freigegebener Build.

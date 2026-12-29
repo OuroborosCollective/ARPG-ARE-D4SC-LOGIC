@@ -12,15 +12,15 @@ namespace AreArpg.UnityClient
         private void InitializeAtmosphere()
         {
             var go = new GameObject("Ashen atmosphere"); go.transform.SetParent(transform, false);
-            _atmosphere = go.AddComponent<AshenAtmosphere>(); _atmosphere.Initialize(_hero);
+            _atmosphere = go.AddComponent<AshenAtmosphere>(); _atmosphere.Initialize(_hero, OpenWorldPilotRuntimeEnabled && _entryProfile);
             RebuildAtmosphere();
         }
 
         private void RebuildAtmosphere()
         {
             if (_atmosphere == null) return;
-            CourtBellVisual bell = null;
-            if (_game.InCourt)
+            CourtBellVisual bell = _game.InCourt && _gateBell != null && _gateBell.isActiveAndEnabled ? _gateBell : null;
+            if (_game.InCourt && bell == null)
                 foreach (Transform root in _chapterScenery)
                 {
                     if (root == null) continue;

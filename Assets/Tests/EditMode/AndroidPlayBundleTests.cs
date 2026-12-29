@@ -45,6 +45,21 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void GooglePlayBuildRefusesTheHistoricalCheckpointDeletionSymbol()
+        {
+            var guard = Tools().GetMethod("RequireSavePreservingAndroidSymbols", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(guard);
+            foreach (string safe in new[] { "", "ASHEN_OPEN_WORLD_PALLISADE", "ASHEN_APPROVED_TEST_RESET_1_0_21_DISABLED" })
+                Assert.DoesNotThrow(() => guard.Invoke(null, new object[] { safe }));
+            foreach (string unsafeSymbols in new[] { "ASHEN_APPROVED_TEST_RESET_1_0_21", "OTHER; ASHEN_APPROVED_TEST_RESET_1_0_21 ;ASHEN_OPEN_WORLD_PALLISADE" })
+            {
+                var error = Assert.Throws<TargetInvocationException>(() => guard.Invoke(null, new object[] { unsafeSymbols }));
+                Assert.IsInstanceOf<InvalidOperationException>(error.InnerException);
+                StringAssert.Contains("checkpoint deletion", error.InnerException.Message);
+            }
+        }
+
+        [Test]
         public void EveryLaterBundleCarriesAHigherVersionCode()
         {
             var start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);

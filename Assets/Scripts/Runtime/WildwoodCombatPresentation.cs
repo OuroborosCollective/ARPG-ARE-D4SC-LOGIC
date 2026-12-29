@@ -20,16 +20,24 @@ namespace AreArpg.UnityClient
         private GameObject _wildwoodMansionLamp;
         private Material _wildwoodWickMaterial, _wildwoodBracketMaterial;
         private bool LiveWildwoodScene => _resourceScene.IsValid() && _resourceScene.isLoaded &&
-            SceneManager.GetActiveScene() == _resourceScene && _wildwoodActorRoot != null;
+            SceneManager.GetActiveScene() == _resourceScene && _wildwoodActorRoot != null &&
+            (!OpenWorldPilotRuntimeEnabled || _outdoorWildwood?.IsPresent == true);
 
         private bool WaitForWildwoodScene()
         {
             if (_resourceLand == null || _resourceBusy || LiveWildwoodScene) return false;
             // Another scene may temporarily own the camera. Never tick or save against its unloaded objects.
-            if (_resourceScene.IsValid() && _resourceScene.isLoaded) return true;
+            if (_resourceScene.IsValid() && _resourceScene.isLoaded &&
+                (!OpenWorldPilotRuntimeEnabled || _outdoorWildwood?.IsPresent == true)) return true;
             if (!_resourceDepartureScene.IsValid() || !_resourceDepartureScene.isLoaded || SceneManager.GetActiveScene() != _resourceDepartureScene) return true;
             // The village owner survived an external unload. Stream the same real checkpoint through the normal entry again.
             if (!_resourceLand.SuspendForSceneReload(_game)) return true;
+            if (OpenWorldPilotRuntimeEnabled)
+            {
+                ReleaseWildwoodViews();
+                ReleaseOutdoorWildwood();
+                _resourceScene = default;
+            }
             SaveCharacter(); _resourceLand = null; _resourceRequested = !_storageFault;
             if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
@@ -81,7 +89,7 @@ namespace AreArpg.UnityClient
             SceneManager.sceneUnloaded -= WildwoodSceneUnloaded;
             SceneManager.sceneUnloaded += WildwoodSceneUnloaded;
             // The guards' feet use the mansion's floor boards that EnterResourceLand already bound (VisibleMansionFloor).
-            foreach (var sceneRoot in _resourceScene.GetRootGameObjects())
+            foreach (var sceneRoot in OpenWorldPilotRuntimeEnabled ? _outdoorWildwood.Roots : _resourceScene.GetRootGameObjects())
             {
                 if (sceneRoot.name != "Bauwerke") continue;
                 var mansion = sceneRoot.transform.Find("HauntedMansion_Seitenpfad");
@@ -365,7 +373,10 @@ namespace AreArpg.UnityClient
             if (_wildwoodRingMaterial != null) Destroy(_wildwoodRingMaterial);
             if (_wildwoodWickMaterial != null) Destroy(_wildwoodWickMaterial);
             if (_wildwoodBracketMaterial != null) Destroy(_wildwoodBracketMaterial);
+            if (OpenWorldPilotRuntimeEnabled && _wildwoodMansionLamp != null) Destroy(_wildwoodMansionLamp);
             _wildwoodWickMaterial = _wildwoodBracketMaterial = null; _wildwoodMansionLamp = null;
+            if (OpenWorldPilotRuntimeEnabled && _wildwoodActorRoot != null)
+                Destroy(_wildwoodActorRoot.gameObject);
             _wildwoodActorRoot = null;
             ClearMansionCurseViews();
             ClearGatherViews();

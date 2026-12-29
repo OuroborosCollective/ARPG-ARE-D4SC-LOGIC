@@ -87,6 +87,106 @@ namespace AreArpg.Core
         internal string RegionalPose = "-";
         internal const string RegionalPrefix = "AC23|1|E7AC39E87A219974|B6E438669DB864E7|";
 
+        // A first walk onto the road precedes the hunter's checkpoint and any
+        // trip onto the regional map. Keep that short-lived pose in the current
+        // AC22 slot. Health, loot and the hunter keep their existing owners.
+        private const string RoadApproachSection = "road.approach";
+        internal Func<string> CaptureRoadApproach;
+        internal BigInteger[] RoadApproach;
+
+        // A previous reader can play on and round-trip an unknown optional
+        // movement section unchanged. Only a strictly newer Forge tick retires it.
+        internal bool ExpiredStreetStep { get; private set; }
+        internal bool OnRoadApproach => EntryAct == 3 && !EntryFromNorth && !Road.Started && !BorderlandUsed;
+        // A step inside the original story floor must not opt the save into AC23.
+        // On the active encounter the hunter still owns position, health, cooldowns
+        // and RNG. Only the missing movement samples accompany that exact record.
+        private const string StreetStep = "street.step";
+        internal bool HasHunterPose => EntryAct == 3 && Road.Started && Road.ResumePlayer;
+        private bool OnStreetStep => !BorderlandUsed && CombatVersion >= 2 &&
+            (EntryAct == 4 || HasHunterPose || EntryAct == 3 && EntryFromNorth && !Road.Started);
+
+        internal void ClearStreetStep()
+        {
+            ExpiredStreetStep = false;
+            _sections.Remove(RoadApproachSection);
+            _sections.Remove(StreetStep);
+            CaptureRoadApproach = null;
+            RoadApproach = null;
+        }
+
+        private void SyncRoadApproach()
+        {
+            // Preserve the original bytes during canonical readback. The live
+            // simulation consumes expired extensions before applying any pose.
+            if (ExpiredStreetStep && CaptureRoadApproach == null) return;
+            if (!OnRoadApproach && !OnStreetStep)
+            {
+                ClearStreetStep();
+                return;
+            }
+            _sections.Remove(OnRoadApproach ? StreetStep : RoadApproachSection);
+            if (CaptureRoadApproach != null)
+            {
+                string body = CaptureRoadApproach();
+                if (Social.Forge != null)
+                    body = Social.Forge.ProcessedTicks.ToString(CultureInfo.InvariantCulture) + ":" + body;
+                SetSection(OnRoadApproach ? RoadApproachSection : StreetStep, body);
+            }
+        }
+
+        internal ulong HunterCheckpointId() => HashText(Road.Token());
+
+        private bool ReadRoadApproach()
+        {
+            bool first = TryGetSection(RoadApproachSection, out var raw);
+            bool street = TryGetSection(StreetStep, out var step);
+            if (!first && !street) return true;
+            if (first && street || CombatVersion < 2) return false;
+            if (street) raw = step;
+            if (raw.Length > 277) return false;
+            int separator = raw.IndexOf(':');
+            if (separator >= 0)
+            {
+                if (separator == 0 || separator > 20 || Social.Forge == null) return false;
+                string prefix = raw.Substring(0, separator);
+                if (!ulong.TryParse(prefix, NumberStyles.None, CultureInfo.InvariantCulture, out var savedAt) ||
+                    prefix != savedAt.ToString(CultureInfo.InvariantCulture) || savedAt > Social.Forge.ProcessedTicks)
+                    return false;
+                ExpiredStreetStep = savedAt < Social.Forge.ProcessedTicks;
+                raw = raw.Substring(separator + 1);
+            }
+            if (raw.Length > 256 || !ExpiredStreetStep && (first ? !OnRoadApproach : !OnStreetStep))
+                return false;
+
+            // Check both layouts even for expired input. No stale coordinates,
+            // RNG, counters or directions are ever installed in the new world.
+            var t = street ? JourneyNumbers.Read(raw, 12) : null;
+            if (t != null)
+            {
+                if (t[0] != 3 || t[1] < 0 || t[1] > ulong.MaxValue ||
+                    t[10] < 0 || t[10] > int.MaxValue || t[11] < 0 || t[11] > ulong.MaxValue ||
+                    !ExpiredStreetStep && (!HasHunterPose || t[11] != HunterCheckpointId())) return false;
+                for (int i = 2; i <= 9; i++)
+                    if (BigInteger.Abs(t[i]) > (i >= 4 && i <= 7 ? 10000 : 27000)) return false;
+                if (!ExpiredStreetStep) RoadApproach = t;
+                return true;
+            }
+            var n = JourneyNumbers.Read(raw, 17);
+            if (n == null || (first ? n[0] != 1 : n[0] != 3 && n[0] != 4)) return false;
+            int area = first ? 3 : (int)n[0];
+            if (!ExpiredStreetStep && (HasHunterPose || EntryAct != area)) return false;
+            bool In(int i, BigInteger min, BigInteger max) => n[i] >= min && n[i] <= max;
+            bool Stand(int i) => In(i, -27000, 27000) && In(i + 1, -27000, 27000) &&
+                ArenaSimulation.CanStandInHungerRegion(area, (long)n[i], (long)n[i + 1]);
+            if (!In(1, 0, ulong.MaxValue) || !Stand(2) || !Stand(4) || !In(6, 0, 100) ||
+                !In(9, 0, ulong.MaxValue) || !In(10, 0, ulong.MaxValue) || (n[9] | n[10]) == 0) return false;
+            foreach (int i in new[] { 7, 8, 15, 16 }) if (!In(i, -10000, 10000)) return false;
+            for (int i = 11; i <= 14; i++) if (!In(i, 0, 300)) return false;
+            if (!ExpiredStreetStep) RoadApproach = n;
+            return true;
+        }
+
         private string WrapBorderland(string inner)
         {
             if (!BorderlandUsed) return inner;
@@ -124,8 +224,45 @@ namespace AreArpg.Core
     {
         public ForgedWorldMap RegionalMap => _journeyMaps?.Borderland?.ForAct(Progression.EntryAct);
 
+        private string CaptureStreetStep() =>
+            Progression.HasHunterPose
+                ? JourneyNumbers.Join(3, CurrentTick, PrevPlayerXmm, PrevPlayerZmm,
+                    _directionXbp, _directionZbp, FacingXbp, FacingZbp, Progression.Road.Bear.PreviousXmm,
+                    Progression.Road.Bear.PreviousZmm, Kills, Progression.HunterCheckpointId())
+                : JourneyNumbers.Join(Progression.OnRoadApproach ? 1 : Progression.EntryAct, CurrentTick, PlayerXmm, PlayerZmm, PrevPlayerXmm, PrevPlayerZmm,
+                Resource, _directionXbp, _directionZbp, _rng.S0, _rng.S1, Cooldowns[0], Cooldowns[1],
+                Cooldowns[2], Cooldowns[3], FacingXbp, FacingZbp);
+
         private void InitializeBorderlandVisit()
         {
+            if (Progression.ExpiredStreetStep) Progression.ClearStreetStep();
+            var approach = Progression.RoadApproach;
+            if (approach != null && Progression.HasHunterPose)
+            {
+                CurrentTick = (ulong)approach[1];
+                PrevPlayerXmm = (long)approach[2]; PrevPlayerZmm = (long)approach[3];
+                _directionXbp = (long)approach[4]; _directionZbp = (long)approach[5];
+                FacingXbp = (long)approach[6]; FacingZbp = (long)approach[7];
+                Progression.Road.Bear.PreviousXmm = (long)approach[8];
+                Progression.Road.Bear.PreviousZmm = (long)approach[9];
+                Kills = (int)approach[10];
+            }
+            else if (approach != null)
+            {
+                CurrentTick = (ulong)approach[1];
+                PlayerXmm = (long)approach[2]; PlayerZmm = (long)approach[3];
+                PrevPlayerXmm = (long)approach[4]; PrevPlayerZmm = (long)approach[5];
+                Resource = (int)approach[6];
+                _directionXbp = (long)approach[7]; _directionZbp = (long)approach[8];
+                _rng.Restore((ulong)approach[9], (ulong)approach[10]);
+                for (int i = 0; i < 4; i++) Cooldowns[i] = (int)approach[11 + i];
+                FacingXbp = (long)approach[15]; FacingZbp = (long)approach[16];
+            }
+            if (approach != null)
+            {
+                Progression.CaptureRoadApproach = CaptureStreetStep;
+                Progression.RoadApproach = null;
+            }
             if (RegionalMap == null) { Progression.RegionalPose = "-"; return; }
             var pose = Progression.RegionalPose;
             if (pose != "-" && pose != "spawn")
@@ -139,6 +276,7 @@ namespace AreArpg.Core
 
         public void RestartBorderlandPlayer()
         {
+            Progression.ClearStreetStep();
             if (!Progression.BorderlandUsed || RegionalMap == null) return;
             Progression.RegionalPose = "spawn";
             Progression.CaptureBorderland = null;

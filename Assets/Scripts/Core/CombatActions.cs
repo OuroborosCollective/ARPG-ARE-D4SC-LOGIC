@@ -374,7 +374,7 @@ namespace AreArpg.Core
         public bool StartDodge(long directionXbp, long directionZbp)
         {
             int cost = DodgeStaminaCost;
-            if (!CombatV2 || GameOver || Stamina < cost) return false;
+            if (Progression.PilgrimWalk.HasValue || !CombatV2 || GameOver || Stamina < cost) return false;
             // A dodge may cut an attack's or a spell's recovery short, never its windup or impact.
             if (ActionKind != CombatActionKind.None &&
                 !((IsAttack(ActionKind) || ActionKind == CombatActionKind.Cast) && ActionPhase == CombatPhase.Recovery)) return false;
@@ -389,7 +389,7 @@ namespace AreArpg.Core
         /// <summary>The guard follows the held button: raised after one tick, drains stamina while held.</summary>
         public void SetGuard(bool held)
         {
-            if (!CombatV2) return;
+            if (Progression.PilgrimWalk.HasValue || !CombatV2) return;
             GuardHeld = held && !GameOver;
         }
 
@@ -430,6 +430,16 @@ namespace AreArpg.Core
             if (x == 0 && z == 0) return;
             long length = Math.Max(1, FixedMath.IntegerSqrt(FixedMath.Square(x) + FixedMath.Square(z)));
             FacingXbp = x * 10000 / length; FacingZbp = z * 10000 / length;
+            // Very short diagonal target offsets lose precision in the first
+            // integer square root. Retain all already canonical headings and
+            // normalize only the overshoot, before it can enter combat or a save.
+            if (!CharacterProgression.IsVillageFacingVector(FacingXbp, FacingZbp))
+            {
+                long scaledLength = Math.Max(1, FixedMath.IntegerSqrt(
+                    FixedMath.Square(FacingXbp) + FixedMath.Square(FacingZbp)));
+                FacingXbp = FacingXbp * 10000 / scaledLength;
+                FacingZbp = FacingZbp * 10000 / scaledLength;
+            }
         }
 
         /// <summary>First part of a v2 tick, before the player moves: advance the action and resolve its effect tick.</summary>

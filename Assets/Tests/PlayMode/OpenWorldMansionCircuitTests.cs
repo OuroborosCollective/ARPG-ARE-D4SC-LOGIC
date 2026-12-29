@@ -138,7 +138,7 @@ namespace AreArpg.PlayMode.Tests
         {
             Assert.AreEqual("OuroborosCollective",Application.companyName);
             Assert.AreEqual("ARE Ashen Crypt",Application.productName);
-            Assert.GreaterOrEqual(SceneUtility.GetBuildIndexByScenePath(Zone),0);
+            Assert.IsNotNull(Resources.Load<TextAsset>(WildwoodOutdoorIndex.Key));
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood"));
             Assert.IsNotNull(Resources.Load<TextAsset>("ARE/OpenWorldPilot/BridgeTerrain"));
             Assert.IsNotNull(Resources.Load<Shader>("AshenBackdrop"));
@@ -178,7 +178,7 @@ namespace AreArpg.PlayMode.Tests
             runtime.ScriptMove((0,0));
             yield return Until(()=>!Busy(runtime)&&Read(runtime,"_resourceLand")!=null,180,"original additive Wildwood loaded");
             yield return null;
-            Assert.IsTrue(SceneManager.GetSceneByPath(Zone).isLoaded);
+            Assert.IsTrue(ResourceLandPlayTests.ForestRoots(runtime).Any(o => o.name == "Wildwood"));
             Assert.IsFalse(g.Progression.OpenWorldPilotTransit.HasValue);
             Assert.IsTrue(g.Progression.ResourceLandRoute.HasValue);
             Pose(runtime,OpenWorldPilotProjection.Space.WildwoodExterior);
@@ -206,7 +206,7 @@ namespace AreArpg.PlayMode.Tests
             var interior=OpenWorldPilotProjection.Capture(g);
             Assert.AreEqual(OpenWorldPilotProjection.Space.MansionInteriorInstance,interior.Location);Assert.IsFalse(interior.HasWorldPose);
             Assert.IsNull(RenderSettings.skybox);Assert.IsFalse(RenderSettings.fog);
-            var outside=SceneManager.GetSceneByPath(Zone).GetRootGameObjects().Single(r=>r.name=="Wildwood");
+            var outside=ResourceLandPlayTests.ForestRoots(runtime).Single(r=>r.name=="Wildwood");
             Assert.IsTrue(outside.GetComponentsInChildren<MeshRenderer>(true).All(x=>x.forceRenderingOff));
             Assert.IsTrue(((Canvas)Read(runtime,"_resourceHudCanvas")).enabled);
             yield return new WaitForSeconds(.5f); Photo(runtime,"03-mansion-hall");

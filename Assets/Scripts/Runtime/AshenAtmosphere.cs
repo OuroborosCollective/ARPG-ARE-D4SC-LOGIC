@@ -12,6 +12,8 @@ namespace AreArpg.UnityClient
         private AtmosphereLibrary _library;
         private readonly List<AudioSource> _sources = new List<AudioSource>();
         private readonly float[] _effectGains = new float[EffectVoices];
+        private static readonly Vector3 MillWaterSource = new Vector3(7f, 1f, 7f);
+        private Matrix4x4 _millDisplay = Matrix4x4.identity;
         private AudioSource _musicA, _musicB, _ambience, _water, _voice, _character, _cue;
         /// <summary>Recorded sentences of a figure's open page (Serach), spoken one after another on their own source.</summary>
         private readonly Queue<AudioClip> _characterLines = new Queue<AudioClip>();
@@ -22,6 +24,9 @@ namespace AreArpg.UnityClient
         private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         private readonly Queue<KeyValuePair<int, SpeechLine>> _speech = new Queue<KeyValuePair<int, SpeechLine>>();
         private ParticleSystem _ash, _dust, _sparks;
+        private readonly List<(Vector3 point, int count)> _pendingHitMotes = new List<(Vector3, int)>();
+        private bool _deferExteriorHitMotes;
+        private bool _projectExteriorAudio;
         /// <summary>How far below the hero's middle the mist is born: ground fog lies at knee height, crypt mist around the body.</summary>
         private float _mistDrop;
         private Material _particleMaterial;
@@ -60,14 +65,15 @@ namespace AreArpg.UnityClient
         public bool CharacterSpeaking { get { return _character != null && (_character.clip != null || _characterLines.Count > 0); } }
         public bool HasMedia { get { return _library != null; } }
 
-        public void Initialize(Transform hero)
+        public void Initialize(Transform hero, bool projectExteriorAudio = false)
         {
             _hero = hero;
+            _projectExteriorAudio = projectExteriorAudio;
             _library = Resources.Load<AtmosphereLibrary>("AshenAtmosphere");
             if (_library != null) foreach (var entry in _library.Clips) if (entry.Clip != null) _clips[entry.Key] = entry.Clip;
             _musicA = Source("Music A", true, 0); _musicB = Source("Music B", true, 0);
             _ambience = Source("Region ambience", true, 0); _water = Source("Mill water", true, 1);
-            _water.transform.position = new Vector3(7, 1, 7);
+            _water.transform.position = MillWaterSource;
             _voice = Source("NPC speech", false, 0); _voice.priority = 32;
             _character = Source("Figure speech", false, 0); _character.priority = 32;
             for (int i = 0; i < _effects.Length; i++) _effects[i] = Source("World effect " + i, false, .65f);
@@ -152,6 +158,7 @@ namespace AreArpg.UnityClient
 
         private void EnterRegion(int act, bool mansionInterior)
         {
+            if (act != 4) SetMillDisplay(Matrix4x4.identity);
             _mansionInterior = mansionInterior;
             _act = act; _walked = 0; _lastStepTick = 0; CancelSpeech(); StopCharacter();
             _winding.Clear(); _reeling.Clear(); _fallen.Clear();
@@ -258,7 +265,7 @@ namespace AreArpg.UnityClient
             if (_courtBellVisual != null && changed) _courtBellVisual.Project(bell);
             if (!game.InCourt || game.GameOver || bell != BellState.Ringing || (!restored && !midnight) || _suspended) return;
             // A shared bounded world-effect voice, never a new sound source or a new saved clock.
-            Effect("court_bell", new Vector3(-6f, 6f, 61.23f), .85f);
+            Effect("court_bell", CoreSoundPoint(game, new Vector3(-6f, 6f, 61.23f)), .85f);
             if (_courtBellVisual != null) _courtBellVisual.Toll();
         }
 
@@ -282,7 +289,7 @@ namespace AreArpg.UnityClient
                 long dx = HunterEncounter.HunterX - game.PlayerXmm, dz = HunterEncounter.HunterZ - game.PlayerZmm;
                 if (game.Progression.EntryAct != 3 || game.Progression.Road.HunterHealth <= 0 || dx * dx + dz * dz > 100000000) CancelSpeech();
             }
-            if (game.PlayerHealth < oldHealth) Effect("hurt", Position(game), .7f);
+            if (game.PlayerHealth < oldHealth) Effect("hurt", CoreSoundPoint(game, Position(game)), .7f);
             long movedX = game.PlayerXmm - oldX, movedZ = game.PlayerZmm - oldZ;
             float distance = Mathf.Sqrt((float)(movedX * movedX + movedZ * movedZ)) / 1000f;
             if (distance > 2f) { _walked = 0; return; } // Teleports/dashes do not become a burst of walking sounds.
@@ -294,10 +301,16 @@ namespace AreArpg.UnityClient
                 string surface = AtmosphereSurfaces.At(_act, game.PlayerXmm, game.PlayerZmm).ToString().ToLowerInvariant();
                 // Every recorded take of the surface is used in turn (Footsteps - Essentials, owner 2026-11-26).
                 int takes = Variants("step_" + surface + "_");
-                if (takes > 0) Effect("step_" + surface + "_" + (_stepVariant++ % takes), Position(game), .7f);
+                if (takes > 0) Effect("step_" + surface + "_" + (_stepVariant++ % takes), CoreSoundPoint(game, Position(game)), .7f);
                 FootstepCount++;
             }
         }
+
+        // The ambience root is not moved by the exterior chart. Capture only
+        // new Core-derived sound positions in their source chart; already playing
+        // voices and effects supplied in world space keep their world location.
+        private Vector3 CoreSoundPoint(ArenaSimulation game, Vector3 native) =>
+            _projectExteriorAudio ? ArenaRuntime.DisplayExteriorImpactPoint(game, native) : native;
 
         private static Vector3 Position(ArenaSimulation game) => Position(game,game.PlayerXmm,game.PlayerZmm,.4f);
         private static Vector3 Position(ArenaSimulation game, long x, long z, float offset)
@@ -311,7 +324,7 @@ namespace AreArpg.UnityClient
         {
             if (!result.Activated || _suspended) return;
             var weapon = game?.Progression?.Equipment?.Weapon?.Definition;
-            Effect(slot <= 1 ? Take(SwingSound(weapon, slot), "swing") : "spell", Position(game), .8f);
+            Effect(slot <= 1 ? Take(SwingSound(weapon, slot), "swing") : "spell", CoreSoundPoint(game, Position(game)), .8f);
             if (result.Hits > 0) ContactSound(result, game, weapon);
         }
 
@@ -326,11 +339,39 @@ namespace AreArpg.UnityClient
         {
             var target = FirstHit(result, game);
             Vector3 point = target == null ? Position(game) : Position(game,target.Xmm,target.Zmm,.9f);
-            Effect(Take(ImpactSound(weapon, target), "impact"), point, .8f);
+            Effect(Take(ImpactSound(weapon, target), "impact"), CoreSoundPoint(game, point), .8f);
             // Preserve the atmosphere pool's pause/resume contract, with a small secondary accent.
             if (_sparks == null) return;
+            int count = ReducedEffects ? 1 : 3;
+            if (_deferExteriorHitMotes)
+            {
+                // Capture the source chart; the next region may own the final scene transform.
+                if (_pendingHitMotes.Count < 30)
+                    _pendingHitMotes.Add((ArenaRuntime.DisplayExteriorImpactPoint(game, point), count));
+                return;
+            }
+            EmitHitMotes(point, count);
+        }
+
+        private void EmitHitMotes(Vector3 point, int count)
+        {
+            if (_sparks == null) return;
             _sparks.transform.position = point;
-            _sparks.Emit(ReducedEffects ? 1 : 3);
+            _sparks.Emit(count);
+        }
+
+        internal void BeginExteriorHitFrame(bool defer)
+        {
+            _deferExteriorHitMotes = defer;
+            _pendingHitMotes.Clear();
+        }
+
+        internal void FlushExteriorHitFrame()
+        {
+            _deferExteriorHitMotes = false;
+            if (!_suspended)
+                foreach (var hit in _pendingHitMotes) EmitHitMotes(hit.point, hit.count);
+            _pendingHitMotes.Clear();
         }
 
         /// <summary>
@@ -346,11 +387,11 @@ namespace AreArpg.UnityClient
             if (game == null || !game.CombatV2 || game.GameOver) return;
             Vector3 hero = Position(game);
             // The runtime accepts a roll before its snapshot; the roll's first step is its one tick 1 (review 2026-12-17).
-            if (game.ActionKind == CombatActionKind.Dodge && game.ActionTick == 1) Effect(Take("roll_"), hero, .55f);
-            if (game.DodgedAttacks > before.Dodged) Effect(Take("swing_heavy_"), hero, .7f);
+            if (game.ActionKind == CombatActionKind.Dodge && game.ActionTick == 1) Effect(Take("roll_"), CoreSoundPoint(game, hero), .55f);
+            if (game.DodgedAttacks > before.Dodged) Effect(Take("swing_heavy_"), CoreSoundPoint(game, hero), .7f);
             if (game.BlockedAttacks > before.Blocked)
-                Effect(Take(game.Progression.Equipment.Shield != null ? "hit_shield_" : "block_weapon_"), hero, .8f);
-            if (game.GuardBreaks > before.Broken) Effect(Take("clash_heavy_"), hero, .85f);
+                Effect(Take(game.Progression.Equipment.Shield != null ? "hit_shield_" : "block_weapon_"), CoreSoundPoint(game, hero), .8f);
+            if (game.GuardBreaks > before.Broken) Effect(Take("clash_heavy_"), CoreSoundPoint(game, hero), .85f);
 
             // Only the region's own creatures: the road bear is among them in its region, the Rattler in its den.
             MonsterState cue = null, reel = null, fall = null;
@@ -380,9 +421,9 @@ namespace AreArpg.UnityClient
             (_reeling, _nowReeling) = (_nowReeling, _reeling);
             (_fallen, _nowFallen) = (_nowFallen, _fallen);
             // At most one glance and one fall per tick, the nearest; the cue on its own source, so no burst can steal it.
-            if (reel != null) Effect(Take("deflect_"), At(game, reel), .75f);
-            if (fall != null) Effect(Take("drop_"), At(game, fall), .8f);
-            if (cue != null) Cue(Take("windup_"), At(game, cue), .9f);
+            if (reel != null) Effect(Take("deflect_"), CoreSoundPoint(game, At(game, reel)), .75f);
+            if (fall != null) Effect(Take("drop_"), CoreSoundPoint(game, At(game, fall)), .8f);
+            if (cue != null) Cue(Take("windup_"), CoreSoundPoint(game, At(game, cue)), .9f);
         }
 
         /// <summary>Announced blows farther than this from the hero are not his cue.</summary>
@@ -648,6 +689,19 @@ namespace AreArpg.UnityClient
             renderer.SetPropertyBlock(_regionGlow);
         }
 
+        internal void SetMillDisplay(Matrix4x4 frame)
+        {
+            if (_millDisplay == frame) return;
+            _millDisplay = frame;
+            if (_act == 4) PlaceMillWater();
+        }
+
+        private void PlaceMillWater()
+        {
+            if (_water != null) _water.transform.position = _millDisplay.MultiplyPoint3x4(MillWaterSource);
+            if (_dust != null) _dust.transform.position = _millDisplay.MultiplyPoint3x4(RefugeScenery.WheelSplash);
+        }
+
         private void ApplyRegionVisuals()
         {
             if (_ash == null || _dust == null) return;
@@ -689,7 +743,7 @@ namespace AreArpg.UnityClient
             spray.enabled = mill;
             if (mill)
             {
-                _dust.transform.position = RefugeScenery.WheelSplash;
+                PlaceMillWater();
                 spray.space = ParticleSystemSimulationSpace.World;
                 spray.x = -.3f; spray.y = .34f; spray.z = -.26f;
             }

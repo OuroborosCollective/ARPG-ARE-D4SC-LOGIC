@@ -49,7 +49,7 @@ namespace AreArpg.Core
         public OpenWorldPilotTransitState? OpenWorldPilotTransit { get; private set; }
 
         // Receipts of completed visits remain portable. Active projection and pack ownership require the pilot.
-        public bool RequiresOpenWorldRuntime => OpenWorldPilotTransit.HasValue || PilotNorthTransit.HasValue ||
+        public bool RequiresOpenWorldRuntime => PilgrimWalk.HasValue || OpenWorldPilotTransit.HasValue || PilotNorthTransit.HasValue ||
             PilotNorthVisit.HasValue || PilotRoadTransit.HasValue || PilotCityTransit.HasValue ||
             PilotCliffVisit.HasValue || PilotHiddenFjordVisit.HasValue || PilotAlchemistHutVisit.HasValue ||
             PilotPacks?.ActiveSite >= 0;
@@ -166,6 +166,18 @@ namespace AreArpg.Core
             return true;
         }
 
+
+        /// <summary>Emergency recovery for unavailable exterior content, never an ordinary passage.
+        /// The already parked village must own the exact checkpoint at every distance.</summary>
+        public static bool TryAbortUnavailableExterior(ArenaSimulation game)
+        {
+            if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue)return false;
+            var transit=game.Progression.OpenWorldPilotTransit.Value;
+            if(!AnchorMatches(game,transit))return false;
+            game.SetMoveInput(0,0);
+            game.Progression.SetOpenWorldPilotTransit(null);
+            return true;
+        }
 
         public static bool TryFinishAtVillage(ArenaSimulation game)
         {

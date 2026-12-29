@@ -23,6 +23,35 @@ namespace AreArpg.UnityClient
         public int Count => _colliders.Count;
         public bool Active => _root!=null&&_root.activeSelf&&_bridgeMode;
         private OpenWorldPilotBridgeSurface(){}
+        // OWP1 carries one-sided walking surfaces. A strip exported with
+        // reversed winding acts like a ceiling through the traveller's body.
+        // Reorient only entire downward tiles. Never flatten a fold or touch
+        // the separate OWH1 horizon, vertical faces or a mixed-winding mesh.
+        public static bool SetGroundGeometry(Mesh target, Vector3[] vertices, int[] indices)
+        {
+            if (indices.Length == 0 || indices.Length % 3 != 0)
+                throw new InvalidDataException("Invalid ground triangles.");
+            bool down = true;
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                var a = vertices[indices[i]];
+                var b = vertices[indices[i + 1]];
+                var c = vertices[indices[i + 2]];
+                double y = ((double)b.z - a.z) * ((double)c.x - a.x)
+                         - ((double)b.x - a.x) * ((double)c.z - a.z);
+                if (!(y < 0)) { down = false; break; }
+            }
+            if (down)
+            {
+                indices = (int[])indices.Clone();
+                for (int i = 0; i < indices.Length; i += 3)
+                    (indices[i + 1], indices[i + 2]) = (indices[i + 2], indices[i + 1]);
+            }
+            target.vertices = vertices;
+            target.triangles = indices;
+            return down;
+        }
+
         public static OpenWorldPilotBridgeSurface Create(TextAsset asset,Material material,Transform parent,int layer)
         {
             if(asset==null||material==null)throw new ArgumentNullException("bridge surface inputs");
@@ -43,7 +72,8 @@ namespace AreArpg.UnityClient
                         if(vc<3||vc>100000||tc<1||tc>100000)throw new InvalidDataException("bridge dimensions");
                         var vertices=new Vector3[vc];for(int j=0;j<vc;j++)vertices[j]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
                         var indices=new int[tc*3];for(int j=0;j<indices.Length;j++){indices[j]=r.ReadInt32();if(indices[j]<0||indices[j]>=vc)throw new InvalidDataException("bridge index");}
-                        var m=new Mesh{name=name,indexFormat=vc>65535?IndexFormat.UInt32:IndexFormat.UInt16};s._meshes.Add(m);m.vertices=vertices;m.triangles=indices;
+                        var m=new Mesh{name=name,indexFormat=vc>65535?IndexFormat.UInt32:IndexFormat.UInt16};s._meshes.Add(m);
+                        SetGroundGeometry(m,vertices,indices);
                         var uv=new Vector2[vc];for(int j=0;j<vc;j++)uv[j]=new Vector2(vertices[j].x/16f,vertices[j].z/16f);
                         m.uv=uv;m.RecalculateNormals();m.RecalculateBounds();
                         var go=new GameObject(name);go.transform.SetParent(s._root.transform,false);go.layer=layer;s._parts.Add(go);

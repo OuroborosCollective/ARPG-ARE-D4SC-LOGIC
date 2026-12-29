@@ -75,7 +75,7 @@ namespace AreArpg.PlayMode.Tests
             TravelStory(); // Real crypt -> Act I court -> village travel and checkpoint writes.
             Assert.IsTrue(Game.IsVillage && Game.Progression.EntryAct == 2);
             MoveStory(0, ArenaSimulation.ReturnPassageZmm);
-            CallWorldInteraction("AdvanceCrypt");
+            FollowPilgrimPassage(false);
             Assert.IsTrue(Game.InCourt && Game.Progression.EntryAct == 2,
                 "The real village return passage opens the revisited Act II court");
 

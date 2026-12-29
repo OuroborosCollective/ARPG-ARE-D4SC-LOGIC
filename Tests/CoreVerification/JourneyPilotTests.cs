@@ -26,6 +26,7 @@ internal static class JourneyPilotTests
             historical.Regions.CurrentRegion(historical.EntryAct) == RegionNetwork.Reise &&
             historical.Journey.Depth == 1 && historical.Journey.Route.OpenChests == 1,
             "journey-historical-ac20-route-after-real-chest");
+        RiftPoseCheckpoint(check, historicalSave, maps);
         Sweep(check,maps);
         // Revision 8: a journey saved while its creatures swing (24 to 30 ticks of cooldown) loads with their warnings.
         CombatV2Tests.MidSwingSaveLoads(check,"journey",Enter(maps),save=>CharacterProgression.TryLoad(save,maps,out var q)?
@@ -124,6 +125,49 @@ internal static class JourneyPilotTests
         check(!CompanionState.TryRead(string.Join(",", forgedPosition), wideParty.Progression, out _),
             "journey-wide-map-rejects-hunter-outside-playable-route");
         CausalAndDeath(check,maps);
+    }
+
+    // Already committed journey archive: freight and Rattler evidence are saved,
+    // the forest route is cleared. Travel back with real Core ticks; do not
+    // manufacture story flags, move by placement, or use a private device save.
+    private static void RiftPoseCheckpoint(Action<bool,string> check, string archived, JourneyMapCatalog maps)
+    {
+        check(CharacterProgression.TryLoad(archived, maps, out var p) &&
+            p.Freight.Reported && p.Freight.EvidenceReady && p.Rattler.BrandExamined &&
+            p.Rattler.Reported && p.Woodland.ReachedAschenzoll && p.Journey.Route.Cleared,
+            "rift-pose-committed-journey-evidence");
+        p.UseCombatV2(); // the entry runtime's normal legacy combat migration
+        var route = new ArenaSimulation(p.HealthCheckpointSeedOr(71), p, p.UnlockedCryptDepth, LootCatalog.Version2, maps);
+        check(route.ResumeHealthCheckpoint() && route.InJourney && !route.LootOnGround && ArenaSimulation.TickMs == 100,
+            "rift-pose-canonical-route-restores");
+        ulong before = route.CurrentTick;
+        Walk(route, route.JourneyGeometry.ReturnX, route.JourneyGeometry.ReturnZ, fight: false);
+        check(route.CurrentTick > before && route.AtJourneyPassage, "rift-pose-walks-to-real-station-return");
+        var station = route.TryTraversePassage();
+        check(station != null && station.InAschenzoll && station.NordwechselOpen, "rift-pose-reported-station-return");
+        HunterEncounterTests.Move(station, ArenaSimulation.NordwechselXmm, ArenaSimulation.NordwechselZmm);
+        var rift = station.TryTraversePassage();
+        check(rift != null && rift.RiftFloor == 1 && rift.PlayerXmm == 0 && rift.PlayerZmm == -23000 &&
+            rift.FacingXbp == 0 && rift.FacingZbp == 10000 && rift.PlayerHealth == rift.MaxPlayerHealth,
+            "rift-pose-actual-default-arrival");
+        string arrival = rift.SaveHealthCheckpoint();
+        var cold = ChapterSweepTests.Open(arrival, 71, maps);
+        check(arrival == rift.Progression.SaveString() && cold != null && cold.Progression.SaveString() == arrival &&
+            cold.SaveHealthCheckpoint() == arrival && cold.PlayerXmm == rift.PlayerXmm && cold.PlayerZmm == rift.PlayerZmm,
+            "rift-pose-default-arrival-keeps-exact-checkpoint");
+        for (int tick = 0; tick < 12; tick++) { cold.SetMoveInput(0, 10000); cold.Step(); }
+        cold.SetMoveInput(10000, 5000); cold.Step();
+        check(!cold.GameOver && cold.PlayerZmm > rift.PlayerZmm + 5000 && cold.FacingXbp > 0 && cold.FacingZbp > 0,
+            "rift-pose-real-ticks-move-and-turn");
+        string moved = cold.SaveHealthCheckpoint();
+        var restored = ChapterSweepTests.Open(moved, 71, maps);
+        check(restored != null && restored.PlayerXmm == cold.PlayerXmm && restored.PlayerZmm == cold.PlayerZmm &&
+            restored.FacingXbp == cold.FacingXbp && restored.FacingZbp == cold.FacingZbp &&
+            restored.PlayerHealth == cold.PlayerHealth && restored.SaveHealthCheckpoint() == moved,
+            "rift-pose-walked-position-and-facing-survive-cold-reload");
+        long x = restored.PlayerXmm, z = restored.PlayerZmm;
+        restored.Step(); // no fresh touch after cold start
+        check(restored.PlayerXmm == x && restored.PlayerZmm == z, "rift-pose-cold-reload-does-not-replay-held-input");
     }
 
     internal static JourneyMapCatalog Maps()
