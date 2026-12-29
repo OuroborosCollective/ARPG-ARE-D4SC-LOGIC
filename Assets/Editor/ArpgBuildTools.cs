@@ -32,6 +32,7 @@ namespace AreArpg.EditorTools
         [MenuItem("ARE ARPG/1. Open Ashen Crypt Entry")]
         public static void PrepareEntryScene()
         {
+            string[] scenes = EntryBuildScenes();
             if (!File.Exists(EntryScenePath))
             {
                 Directory.CreateDirectory("Assets/Scenes");
@@ -42,7 +43,7 @@ namespace AreArpg.EditorTools
 #if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
             WildwoodOutdoorBake.Bake();
 #endif
-            EditorBuildSettings.scenes = Array.ConvertAll(EntryBuildScenes(), path => new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = Array.ConvertAll(scenes, path => new EditorBuildSettingsScene(path, true));
         }
 
         /// <summary>Explicitly rebuild the legacy demo scene when that editor command is chosen.</summary>
