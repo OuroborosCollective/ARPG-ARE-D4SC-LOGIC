@@ -252,6 +252,9 @@ namespace AreArpg.Core
         public const long PassageXmm = 0L;
         public const long PassageZmm = 24000L;
         public const long PassageRadiusMm = 1800L;
+        // The first Rift's canonical arrival (also the authored rest anchor).
+        internal const long RiftArrivalXmm = 0L, RiftArrivalZmm = -23000L;
+        internal const long RiftArrivalFacingXbp = 0L, RiftArrivalFacingZbp = 10000L;
         // The north trigger starts exactly one road arrival offset from the neighbouring origin.
         public const long NorthGateRoadOffsetMm = PassageZmm - PassageRadiusMm + 21000L;
         public const long EmberPulseRadiusMm = 4000L;
@@ -356,7 +359,8 @@ namespace AreArpg.Core
                     next.Progression.CaptureRoadApproach = next.CaptureStreetStep;
             }
             else if (!(IsVillage && next.InCourt))
-                next.PlayerZmm = next.PrevPlayerZmm = next.InCourt ? CourtLayout.SpawnZmm : next.Progression.HungerStage > 0 && !next.InNordwechselRift ?
+                next.PlayerZmm = next.PrevPlayerZmm = next.InCourt ? CourtLayout.SpawnZmm :
+                    next.InNordwechselRift ? RiftArrivalZmm : next.Progression.HungerStage > 0 ?
                     (next.Progression.EntryFromNorth ? 21000L : -21000L) : -23000L;
             next.BindCompanion(true);
             next.SaveRoadPlayer(); next.SaveInvestigationPlayer(); next.SaveDungeonPlayer();
@@ -508,7 +512,12 @@ namespace AreArpg.Core
                 CaptureRestSpawns();
                 return;
             }
-            if (InNordwechselRift) PlayerZmm = PrevPlayerZmm = -23000L;
+            if (InNordwechselRift)
+            {
+                PlayerXmm = PrevPlayerXmm = RiftArrivalXmm;
+                PlayerZmm = PrevPlayerZmm = RiftArrivalZmm;
+                FacingXbp = RiftArrivalFacingXbp; FacingZbp = RiftArrivalFacingZbp;
+            }
             AddJourneyRoster(Monsters, cryptDepth, Progression);
             BindForge();
             CaptureRestSpawns();
@@ -929,6 +938,14 @@ namespace AreArpg.Core
             if (Progression.EntryAct == 2) return EntryWorldLayout.CanStand(x, z);
             if (!InNordwechselRift && Progression.EntryAct >= 5) return CanStandInInvestigation(Progression.EntryAct, Progression.Investigation.Approach, x, z, Progression.Rattler.Active);
             if (!InNordwechselRift && Progression.EntryAct >= 3) return CanStandInHungerRegion(Progression.EntryAct, x, z);
+            return CanStandStaticArena(x, z);
+        }
+
+        // The Rift surface uses these same bounds and pillar obstacles on both the
+        // live movement path and the cold checkpoint reader.
+        internal static bool CanStandStaticArena(long x, long z)
+        {
+            if (x < -ArenaLimitMm || x > ArenaLimitMm || z < -ArenaLimitMm || z > ArenaLimitMm) return false;
             long[] coordinates = { -7000, 7000 };
             foreach (long px in coordinates)
                 foreach (long pz in coordinates)

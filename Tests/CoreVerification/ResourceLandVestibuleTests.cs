@@ -245,6 +245,22 @@ internal static class ResourceLandVestibuleTests
         require(!OpenWorldPilotBridge.TryAbortFailedDeparture(game) &&
             CharacterProgression.TryLoad(progress.SaveString(), out var saved) && saved.SaveString() == gate &&
             !saved.OpenWorldPilotTransit.HasValue, "bridge-abort-878-no-retry-on-reopen");
+
+        require(!OpenWorldPilotBridge.TryAbortUnavailableExterior(game) && progress.SaveString()==gate,
+            "bridge-preload-failure-refuse-no-transit");
+        require(OpenWorldPilotBridge.TryBeginDeparture(game), "bridge-preload-failure-start");
+        game.SetMoveInput(10000,0);
+        game.Step();
+        require(progress.OpenWorldPilotTransit.Value.DistanceMm>0 &&
+            progress.OpenWorldPilotTransit.Value.DistanceMm<progress.OpenWorldPilotTransit.Value.LengthMm,
+            "bridge-preload-failure-midway");
+        require(OpenWorldPilotBridge.TryAbortUnavailableExterior(game) && !progress.OpenWorldPilotTransit.HasValue &&
+            !progress.ResourceLandRoute.HasValue && game.ActiveResourceLand==null,
+            "bridge-preload-failure-recover-original-anchor");
+        require(game.CurrentTick==tick && game.PlayerXmm==x && game.PlayerZmm==z &&
+            progress.SaveString()==gate && CharacterProgression.TryLoad(progress.SaveString(),out _),
+            "bridge-preload-failure-canonical-home");
+
     }
 
 

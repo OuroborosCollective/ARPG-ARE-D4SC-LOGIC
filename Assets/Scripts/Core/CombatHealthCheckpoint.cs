@@ -16,6 +16,9 @@ namespace AreArpg.Core
         internal ulong Seed;
         internal int Player, Kills, NextLoot, PenitentLife;
         internal int[] EnemyHealth;
+        // Format 3 is the active, story-unlocked first Rift surface only.
+        // Old health formats remain readable; no travel provenance is synthesized.
+        internal int[] RiftPose;
         internal readonly List<LootState> Drops = new List<LootState>();
 
         internal static bool UsesExistingOwner(CharacterProgression p)
@@ -37,7 +40,8 @@ namespace AreArpg.Core
             string enemies = string.Join(",", EnemyHealth.Select(h => h.ToString(Inv)));
             string drops = string.Join("/", Drops.Select(d => FormattableString.Invariant(
                 $"{d.Id}:{d.Xmm}:{d.Zmm}:{d.WeaponBonus}:{(d.HasFieldPauldron ? 1 : 0)}:{d.Item?.Token() ?? "-"}")));
-            return FormattableString.Invariant($"{Format};{Seed:X16};{Area(p)};{Player};{Kills};{NextLoot};{PenitentLife};{enemies};{drops}");
+            string token = FormattableString.Invariant($"{Format};{Seed:X16};{Area(p)};{Player};{Kills};{NextLoot};{PenitentLife};{enemies};{drops}");
+            return Format == 3 ? token + ";" + string.Join(",", RiftPose.Select(n => n.ToString(Inv))) : token;
         }
 
         /// <summary>Retain the original arena and wayside bounds. Only the starting crypt also
@@ -53,7 +57,9 @@ namespace AreArpg.Core
             checkpoint = null;
             if (value == null || p.CombatVersion < 2 || UsesExistingOwner(p)) return false;
             var f = value.Split(';');
-            if (f.Length != 9 || (f[0] != "1" && f[0] != "2") || f[2] != Area(p) ||
+            bool riftPose = f.Length == 10 && f[0] == "3";
+            if ((!riftPose && (f.Length != 9 || (f[0] != "1" && f[0] != "2"))) ||
+                (riftPose && !ArenaSimulation.SupportsRiftPose(p)) || f[2] != Area(p) ||
                 !ulong.TryParse(f[1], NumberStyles.HexNumber, Inv, out var seed) ||
                 !Integer(f[3], out var hp) || hp < 0 || hp > (f[0] == "1" ? CombatRules.PreviousHealth(p, p.NachtvesperPiecesWorn) : CombatRules.MaximumHealth(p)) ||
                 !Integer(f[4], out var kills) || !Integer(f[5], out var next) || !Integer(f[6], out var penitent)) return false;
@@ -87,8 +93,18 @@ namespace AreArpg.Core
             foreach (var member in p.Wayside.Members)
                 if (member.IsDead) { combatants.Add(member); dead++; }
             if (kills < 0 || kills > p.LifetimeKills || next < 1 || next > dead + 1) return false;
-            var parsed = new CombatHealthCheckpoint { Format = f[0] == "1" ? 1 : 2, Seed = seed, Player = hp, PenitentLife = penitent,
+            var parsed = new CombatHealthCheckpoint { Format = riftPose ? 3 : f[0] == "1" ? 1 : 2, Seed = seed, Player = hp, PenitentLife = penitent,
                 Kills = kills, NextLoot = next, EnemyHealth = roster.Select(m => m.Health).ToArray() };
+            if (riftPose)
+            {
+                var fields = f[9].Split(',');
+                if (fields.Length != 4) return false;
+                var pose = new int[4];
+                for (int i = 0; i < pose.Length; i++)
+                    if (!Integer(fields[i], out pose[i])) return false;
+                if (!ValidRiftPose(pose)) return false;
+                parsed.RiftPose = pose;
+            }
             var ordinals = new HashSet<BigInteger>(p.Items.Select(item => item.KillOrdinal));
             var sources = new HashSet<int>();
             foreach (var row in f[8].Length == 0 ? Array.Empty<string>() : f[8].Split('/'))
@@ -115,6 +131,30 @@ namespace AreArpg.Core
             if (parsed.Token(p) != value) return false;
             checkpoint = parsed;
             return true;
+        }
+
+        private static bool ValidRiftPose(int[] pose) =>
+            ArenaSimulation.CanStandStaticArena(pose[0], pose[1]) && ValidFacing(pose[2], pose[3]);
+
+        private static bool ValidFacing(int x, int z)
+        {
+            if (x < -10000 || x > 10000 || z < -10000 || z > 10000) return false;
+            long length2 = (long)x * x + (long)z * z;
+            if (length2 < 9998L * 9998) return false;
+            if (length2 <= 10050L * 10050) return true;
+            // Face() can target a one-mm separation. Integer square-root rounding
+            // admits wider vectors (e.g. 1,1 -> 10000,10000). For a norm over
+            // 10050 only a source length denominator <200 is possible. Derive
+            // its unique candidate components, and verify exact normalization.
+            int ax = Math.Abs(x), az = Math.Abs(z);
+            for (long d = 1; d < 200; d++)
+            {
+                long a = (ax * d + 9999) / 10000, b = (az * d + 9999) / 10000;
+                long squared = a * a + b * b;
+                if (squared >= d * d && squared < (d + 1) * (d + 1) &&
+                    a * 10000 / d == ax && b * 10000 / d == az) return true;
+            }
+            return false;
         }
 
         private static bool Integer(string text, out int value) =>
@@ -161,7 +201,12 @@ namespace AreArpg.Core
 
     public sealed partial class ArenaSimulation
     {
-        /// <summary>Capture committed health, enemies and their pending rewards; commands and windups are ephemeral.</summary>
+        internal static bool SupportsRiftPose(CharacterProgression p) =>
+            FloorFor(p, p.UnlockedCryptDepth) == 1 && p.HasNordwechselCheckpoint && !p.InCourt;
+
+        /// <summary>Capture committed health, enemies and their pending rewards; commands and windups are ephemeral.
+        /// The first Rift surface additionally owns its committed position and facing.
+        /// Previous interpolation samples and held input are transient, not saved commands.</summary>
         public string SaveHealthCheckpoint()
         {
             if(InPilotRedCryptTechnical){SavePilotRedCryptTechnicalPlayer();return Progression.SaveString();}
@@ -173,10 +218,21 @@ namespace AreArpg.Core
                 return Progression.SaveString();
             }
             int penitent = Aschbeter == null || Progression.AschbeterFallen ? -1 : Aschbeter.Stamina;
-            if (PlayerHealth == MaxPlayerHealth && (penitent < 0 || penitent == 2) &&
+            // The authored arrival already reconstructs exactly without pose
+            // data. Preserve historical checkpoint bytes there (including the
+            // old health/drop owner if wounded); only a changed pose needs v3.
+            bool riftPose = SupportsRiftPose(Progression) &&
+                (PlayerXmm != RiftArrivalXmm || PlayerZmm != RiftArrivalZmm ||
+                 FacingXbp != RiftArrivalFacingXbp || FacingZbp != RiftArrivalFacingZbp);
+            if (!riftPose && PlayerHealth == MaxPlayerHealth && (penitent < 0 || penitent == 2) &&
                 GroundLoot.Count == 0 && Kills == 0 && Monsters.All(m => m.Health == m.MaxHealth)) return Progression.SaveString();
             var hp = new CombatHealthCheckpoint { Seed = _runSeed, Player = PlayerHealth, PenitentLife = penitent,
                 Kills = Kills, NextLoot = _nextLootId, EnemyHealth = CombatHealthCheckpoint.HasStaticRoster(Progression) ? Monsters.Select(m => m.Health).ToArray() : Array.Empty<int>() };
+            if (riftPose)
+            {
+                hp.Format = 3;
+                hp.RiftPose = new[] { (int)PlayerXmm, (int)PlayerZmm, (int)FacingXbp, (int)FacingZbp };
+            }
             hp.Drops.AddRange(GroundLoot);
             return Progression.SaveWithHealth(hp);
         }
@@ -187,6 +243,17 @@ namespace AreArpg.Core
             var hp = Progression.LoadedHealth;
             if (hp == null) return true;
             if (hp.Seed != _runSeed || CombatHealthCheckpoint.HasStaticRoster(Progression) && hp.EnemyHealth.Length != Monsters.Count) return false;
+            if (hp.Format == 3)
+            {
+                var pose = hp.RiftPose;
+                if (!SupportsRiftPose(Progression) || !CanStand(pose[0], pose[1])) return false;
+                // Do not interpolate from an old frame or replay a touch that no
+                // longer exists. Fresh input from the client owns the next stride.
+                PlayerXmm = PrevPlayerXmm = pose[0];
+                PlayerZmm = PrevPlayerZmm = pose[1];
+                FacingXbp = pose[2]; FacingZbp = pose[3];
+                _directionXbp = _directionZbp = 0;
+            }
             PlayerHealth = hp.Format == 1 ? CombatRules.ResumeHealth(Progression, hp.Player) : hp.Player;
             Kills = hp.Kills;
             _nextLootId = hp.NextLoot;

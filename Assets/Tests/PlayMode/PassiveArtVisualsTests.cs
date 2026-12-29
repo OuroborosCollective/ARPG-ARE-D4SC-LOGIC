@@ -154,7 +154,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreNotSame(source, bound);
                 Shader activePipelineShader = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.defaultShader;
                 Assert.IsNotNull(activePipelineShader, "Active URP must expose its supported default shader");
-                Assert.AreSame(activePipelineShader, bound.shader,
+                Shader boundShader = bound.shader;
+                TestContext.WriteLine("PIPELINE_SHADER_IDENTITY expected=" + activePipelineShader.GetEntityId().ToString() +
+                    " bound=" + (boundShader == null ? "<null>" : boundShader.GetEntityId().ToString()) +
+                    " managedReferenceEqual=" + object.ReferenceEquals(activePipelineShader, boundShader) +
+                    " unityObjectEqual=" + (activePipelineShader == boundShader) +
+                    " supported=" + (boundShader != null && boundShader.isSupported) +
+                    " expectedName=" + activePipelineShader.name + " boundName=" + (boundShader == null ? "<null>" : boundShader.name));
+                Assert.AreSame(activePipelineShader, boundShader,
                     "Adapter must bind the exact active pipeline shader, not rely on a missing material tag");
                 Assert.IsTrue(bound.shader.isSupported, "URP adapter shader must render on this device");
                 Assert.AreSame(texture, bound.mainTexture);

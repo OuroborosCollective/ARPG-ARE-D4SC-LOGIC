@@ -246,6 +246,10 @@ namespace AreArpg.UnityClient
                 if (_atmosphere != null) _atmosphere.SetMillDisplay(mill);
             }
             if (_cameraRig != null) _cameraRig.SetExteriorOrigin(_exteriorOrigin);
+            // The portrait camera is owned by the runtime, not the exterior chart.
+            // UpdateMenu framed the native hero earlier; frame its displayed bounds now.
+            if (MenuOpen && _menuTab == MenuCharacter && _portraitCamera != null && _portraitCamera.enabled)
+                AimPortraitCamera();
             if (_exteriorHorizon != null) _exteriorHorizon.RefreshSite(startup || _refreshExteriorSite);
             _refreshExteriorSite = false;
         }

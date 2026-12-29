@@ -85,15 +85,31 @@ namespace AreArpg.UnityClient
             if(EnsurePilotBridgeSurface())_pilotBridgeSurface.SetExteriorBackdrop(!_resourceLand.UnderMansionRoof);
         }
 
-        private bool ShowPilotBridgeHero()
+        private bool ShowPilotBridgeHero(out Exception contentFault)
         {
+            contentFault = null;
             if(!PilotBridgeActive||!EnsurePilotBridgeSurface()||!OpenWorldPilotBridge.TryRestore(_game))return false;
             var pose=OpenWorldPilotProjection.Capture(_game);
             if(!pose.HasWorldPose||pose.Location!=OpenWorldPilotProjection.Space.BridgeTransit)return false;
             if(!_pilotBridgeSurface.Active)_pilotBridgeSurface.SetActive(true);
             float x=pose.WorldXmm*.001f,z=pose.WorldZmm*.001f;
             if(!_pilotBridgeSurface.TryGround(x,z,out float y))return false;
-            if(_hero!=null) { _hero.position=new Vector3(x,y+1.05f,z); PlaceOutdoorWildwood(_hero.position); }
+            if(_hero!=null)
+            {
+                _hero.position=new Vector3(x,y+1.05f,z);
+                try
+                {
+#if UNITY_EDITOR
+                    if (_outdoorWildwood == null) _resourceBeforeOutdoorLoadFaultForTests?.Invoke();
+#endif
+                    PlaceOutdoorWildwood(_hero.position);
+                }
+                catch (Exception fault)
+                {
+                    contentFault = fault;
+                    return false;
+                }
+            }
             return true;
         }
 
@@ -114,7 +130,34 @@ namespace AreArpg.UnityClient
 
         private bool PresentBridgeOrReportFailure()
         {
-            if (ShowPilotBridgeHero()) return true;
+            if (ShowPilotBridgeHero(out var contentFault)) return true;
+            if (contentFault != null)
+            {
+                Debug.LogException(contentFault);
+                // Only a failed exterior content operation may trigger this emergency
+                // recovery. The parked Core village, not presentation, owns the save.
+                if (OpenWorldPilotBridge.TryAbortUnavailableExterior(_game))
+                {
+                    ReleaseOutdoorWildwood();
+                    ReleasePilotBridgeSurface();
+                    _resourceBusy = _resourceRequested = _pilotBridgeLoadAttempted = _pilotBridgeMoved = false;
+                    _pilotBridgeAccumulator = _resourceAccumulator = _accumulator = 0f;
+                    _resourceTouch.Reset();
+                    _movementTouch.Reset();
+                    _game.SetMoveInput(0, 0);
+                    _pilotVillageArrivalRebaseTick = _game.CurrentTick;
+                    _regionFade = 0f;
+                    if (_hero != null)
+                    {
+                        _hero.position = ResourceVillageGatePose();
+                        AnimateActor(_hero, 0, 0);
+                    }
+                    SaveCharacter();
+                    SetMessage(() => UiText.T("Wildwood konnte nicht geladen werden: ") + contentFault.GetType().Name);
+                    RefreshWorldSky(); FollowHeroLight(); UpdateWorldCamera(); UpdateHud(); UpdateMenu();
+                    return false;
+                }
+            }
             FailResourceLand(() => UiText.T("Der Open-World-Weg kann derzeit nicht dargestellt werden."));
             _storageFault = true;
             UpdateHud();
@@ -203,7 +246,7 @@ namespace AreArpg.UnityClient
                 SetMessage(()=>UiText.T("Zurück in Aschengrenze."));
                 RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();UpdateHud();UpdateMenu();return true;
             }
-            if(!ShowPilotBridgeHero())return true;
+            if(!PresentBridgeOrReportFailure())return true;
             var p=OpenWorldPilotProjection.Capture(_game);
             AnimateActor(_hero,p.WorldXmm-_pilotBridgeLastX,p.WorldZmm-_pilotBridgeLastZ);
             _pilotBridgeLastX=p.WorldXmm;_pilotBridgeLastZ=p.WorldZmm;

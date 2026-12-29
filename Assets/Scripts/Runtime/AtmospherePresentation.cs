@@ -12,7 +12,7 @@ namespace AreArpg.UnityClient
         private void InitializeAtmosphere()
         {
             var go = new GameObject("Ashen atmosphere"); go.transform.SetParent(transform, false);
-            _atmosphere = go.AddComponent<AshenAtmosphere>(); _atmosphere.Initialize(_hero);
+            _atmosphere = go.AddComponent<AshenAtmosphere>(); _atmosphere.Initialize(_hero, OpenWorldPilotRuntimeEnabled && _entryProfile);
             RebuildAtmosphere();
         }
 

@@ -61,6 +61,7 @@ namespace AreArpg.UnityClient
         /// <summary>Expose actions relevant to the current chapter; the Core independently enforces distance and state.</summary>
         private HungerAction[] HungerActions()
         {
+            if (OnPilgrimPath) return Array.Empty<HungerAction>();
             var story = StoryActions();
             if (!_game.CanClaimRegionalRelic) return story;
             var actions = new HungerAction[story.Length + 1];

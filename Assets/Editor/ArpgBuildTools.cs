@@ -231,9 +231,23 @@ namespace AreArpg.EditorTools
             return (hex ? sourceSha.Substring(0, 8) : "unbekannt") + " / " + versionCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        // The old one-time 1.0.21 reset stays an isolated historical test mechanism.
+        // The current Play bundle must preserve existing player checkpoints.
+        internal static void RequireSavePreservingAndroidSymbols(string defines)
+        {
+            foreach (string symbol in (defines ?? "").Split(';'))
+                if (symbol.Trim() == "ASHEN_APPROVED_TEST_RESET_1_0_21")
+                    throw new InvalidOperationException("Google Play bundle refused: checkpoint deletion is enabled.");
+        }
+
         [MenuItem("ARE ARPG/3. Build Signed App Bundle for Google Play")]
         public static void BuildAndroidAppBundle()
         {
+            RequireSavePreservingAndroidSymbols(PlayerSettings.GetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.Android));
+#if ASHEN_APPROVED_TEST_RESET_1_0_21
+            // Refuse the compiled symbol as well, even before a settings/domain reload.
+            RequireSavePreservingAndroidSymbols("ASHEN_APPROVED_TEST_RESET_1_0_21");
+#endif
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode before building.");
             Hcap.Editor.HcapGripBaker.Validate();
             SigningFile signing = ReadSigning();

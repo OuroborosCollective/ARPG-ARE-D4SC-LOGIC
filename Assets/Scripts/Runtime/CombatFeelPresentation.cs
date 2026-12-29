@@ -313,7 +313,7 @@ namespace AreArpg.UnityClient
             _levelLightStart = Time.unscaledTime;
             _levelBannerText = "STUFE " + level + " ERREICHT";
             _levelBannerUntil = Time.unscaledTime + LevelBannerSeconds;
-            if (_atmosphere != null && _hero != null) _atmosphere.Effect("spell", _hero.position, 1f);
+            if (_atmosphere != null && _hero != null) _atmosphere.Effect("spell", CombatFxPoint(_hero.position), 1f);
         }
 
         private void EnsureCombatEffects()

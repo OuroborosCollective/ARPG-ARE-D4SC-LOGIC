@@ -128,7 +128,7 @@ namespace AreArpg.Core
                 return true;
             }
             if (InKilnYard) { x = KilnLayout.SpawnXmm; z = KilnLayout.SpawnZmm; return true; }
-            if (InNordwechselRift) { x = 0; z = -23000; return true; }
+            if (InNordwechselRift) { x = RiftArrivalXmm; z = RiftArrivalZmm; return true; }
             if (InForest) { x = 0; z = -45000; return true; }
             if (InWoodlandRegion) { x = 0; z = -15000; return true; }
             if (IsVillage)

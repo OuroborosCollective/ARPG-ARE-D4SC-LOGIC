@@ -167,6 +167,18 @@ namespace AreArpg.Core
         }
 
 
+        /// <summary>Emergency recovery for unavailable exterior content, never an ordinary passage.
+        /// The already parked village must own the exact checkpoint at every distance.</summary>
+        public static bool TryAbortUnavailableExterior(ArenaSimulation game)
+        {
+            if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue)return false;
+            var transit=game.Progression.OpenWorldPilotTransit.Value;
+            if(!AnchorMatches(game,transit))return false;
+            game.SetMoveInput(0,0);
+            game.Progression.SetOpenWorldPilotTransit(null);
+            return true;
+        }
+
         public static bool TryFinishAtVillage(ArenaSimulation game)
         {
             if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue||!TryRestore(game))return false;

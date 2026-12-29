@@ -147,6 +147,126 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878PilgrimJournalRemainsReadOnlyAndClosableByTouch()
+        {
+            VillageOnly();
+            yield return StickUntil(Vector2.down, () => Game.Progression.PilgrimWalk?.DistanceMm >= 1000,
+                "Walk onto the pilgrim path", 40);
+            phone.LiftAll(); phone.Commit(); yield return null;
+            long parked = Game.Progression.PilgrimWalk.Value.DistanceMm;
+            IEnumerator Tap(Vector2 point)
+            {
+                phone.Tap(Layout, point);
+                for (int i = 0; i < 3; i++) { phone.Commit(); yield return null; }
+            }
+            yield return Tap(Layout.MenuButtonRect(ArenaRuntime.MenuQuests).center);
+            Assert.IsTrue(runtime.MenuOpen);
+            Assert.AreEqual(ArenaRuntime.MenuQuests, runtime.MenuTab);
+            var menu = runtime.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+            var journal = menu.Single(b => b.name == "Journal" && b.gameObject.activeInHierarchy);
+            // Invoke the live UGUI button, then play the journal navigation through the real phone input.
+            journal.onClick.Invoke();
+            Assert.IsFalse(runtime.MenuOpen);
+            Assert.IsTrue(Read<bool>("_hungerJournalOpen"));
+            var actions = (HungerAction[])typeof(ArenaRuntime).GetMethod("HungerActions", Hidden).Invoke(runtime, null);
+            Assert.IsEmpty(actions, "Parked travel must not expose story mutation actions");
+            yield return Tap(ArenaRuntime.ChronicleTabRect(Layout).center);
+            Assert.IsTrue(Read<bool>("_chroniclePageOpen"), "Journal tab must respond to touch");
+            yield return Tap(ArenaRuntime.ChronicleTabRect(Layout).center);
+            Assert.IsFalse(Read<bool>("_chroniclePageOpen"));
+            Assert.AreEqual(-1, Read<int>("_pendingHungerAction"));
+            Assert.AreEqual(parked, Game.Progression.PilgrimWalk.Value.DistanceMm);
+            yield return Tap(ArenaRuntime.HungerToggleRect(Layout).center);
+            Assert.IsFalse(Read<bool>("_hungerJournalOpen"), "Player must be able to close the modal by touch");
+            yield return StickUntil(Vector2.down, () => Game.Progression.PilgrimWalk?.DistanceMm > parked,
+                "Walk resumes after journal closes", 20);
+            phone.LiftAll(); phone.Commit(); yield return null;
+        }
+
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878ExteriorPortraitFramesTheDisplayedHero()
+        {
+            VillageOnly();
+            yield return StickUntil(Vector2.down, () => Game.InCourt, "Walk into the bell court", 100);
+            phone.LiftAll(); phone.Commit(); yield return null;
+            var pose = OpenWorldPilotProjection.Capture(Game);
+            Assert.Greater(Vector2.Distance(new Vector2(pose.LocalXmm, pose.LocalZmm) * .001f,
+                new Vector2(pose.WorldXmm, pose.WorldZmm) * .001f), 1f);
+            phone.Tap(Layout, Layout.MenuButtonRect(ArenaRuntime.MenuCharacter).center);
+            for (int i = 0; i < 4; i++) { phone.Commit(); yield return null; }
+            Assert.IsTrue(runtime.MenuOpen);
+            Assert.AreEqual(ArenaRuntime.MenuCharacter, runtime.MenuTab);
+            var camera = Read<Camera>("_portraitCamera");
+            Assert.IsNotNull(camera);
+            Assert.IsTrue(camera.enabled);
+            var renderers = Read<Transform>("_hero").GetComponentsInChildren<Renderer>(true)
+                .Where(r => r.enabled && r.gameObject.activeInHierarchy && !(r is ParticleSystemRenderer) &&
+                    (camera.cullingMask & (1 << r.gameObject.layer)) != 0).ToArray();
+            Assert.IsNotEmpty(renderers, "Portrait must have a live hero mesh on its visible layer");
+            Bounds bounds = renderers[0].bounds;
+            foreach (var renderer in renderers.Skip(1)) bounds.Encapsulate(renderer.bounds);
+            Vector3 viewport = camera.WorldToViewportPoint(bounds.center);
+            Assert.Greater(viewport.z, camera.nearClipPlane);
+            Assert.AreEqual(.5f, viewport.x, .1f);
+            Assert.AreEqual(.5f, viewport.y, .1f);
+            Assert.IsNotNull(camera.targetTexture);
+            var image = new Texture2D(32, 32, TextureFormat.RGBA32, false);
+            var previous = RenderTexture.active;
+            try
+            {
+                RenderTexture.active = camera.targetTexture;
+                image.ReadPixels(new Rect((camera.targetTexture.width-32)*.5f,
+                    (camera.targetTexture.height-32)*.5f, 32, 32), 0, 0, false);
+                var pixels = image.GetRawTextureData<Color32>();
+                int lo = 765, hi = 0;
+                foreach (var pixel in pixels)
+                {
+                    int light = pixel.r + pixel.g + pixel.b;
+                    lo = System.Math.Min(lo, light); hi = System.Math.Max(hi, light);
+                }
+                Assert.Greater(hi-lo, 5, "The submitted portrait must not be a flat background");
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                UnityEngine.Object.DestroyImmediate(image);
+                runtime.CloseMenu();
+            }
+        }
+
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878ExteriorCoreAudioSourceUsesDisplayedChart()
+        {
+            VillageOnly();
+            yield return StickUntil(Vector2.down, () => Game.InCourt, "Walk into the bell court", 100);
+            phone.LiftAll(); phone.Commit(); yield return null;
+            var pose = OpenWorldPilotProjection.Capture(Game);
+            var expected = new Vector2(pose.WorldXmm, pose.WorldZmm) * .001f;
+            var native = new Vector2(Game.PlayerXmm, Game.PlayerZmm) * .001f;
+            Assert.Greater(Vector2.Distance(expected, native), 1f);
+            var audio = runtime.GetComponentInChildren<AshenAtmosphere>();
+            Assert.IsNotNull(audio);
+            Assert.IsTrue(audio.HasMedia, "Requires the actual private atmosphere sounds");
+            var effects = audio.GetComponentsInChildren<AudioSource>(true)
+                .Where(a => a.name.StartsWith("World effect ")).ToArray();
+            Assert.AreEqual(AshenAtmosphere.EffectVoices, effects.Length);
+            // Same accepted-contact presentation fixture as the particle regression; the actual
+            // preloaded audio clip and AudioSource must use the visible world position.
+            var effectIndex = typeof(AshenAtmosphere).GetField("_effectIndex", Hidden);
+            int before = (int)effectIndex.GetValue(audio);
+            audio.Impact(new SkillResult{Activated=true,Hits=1}, Game);
+            int after = (int)effectIndex.GetValue(audio);
+            Assert.AreNotEqual(before, after, "The contact must allocate an actual audio voice");
+            var source = effects.Single(a => a.name == "World effect " +
+                ((after + AshenAtmosphere.EffectVoices - 1) % AshenAtmosphere.EffectVoices));
+            Assert.IsNotNull(source.clip, "The actual contact sound must be loaded");
+            Assert.Less(Vector2.Distance(expected, new Vector2(source.transform.position.x,
+                source.transform.position.z)), .01f, "New spatial voice must be projected, not left at native coordinates");
+            Assert.Greater(source.spatialBlend, 0f);
+            Assert.Greater(source.maxDistance, 1f);
+        }
+
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
         public IEnumerator Issue878ExteriorContactMotesDeferToDisplayedChart()
         {
             VillageOnly();

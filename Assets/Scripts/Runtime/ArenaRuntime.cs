@@ -176,7 +176,8 @@ namespace AreArpg.UnityClient
             catch (Exception e) when(e is FormatException || e is ArgumentException) { Debug.LogError("Journey map validation failed: "+e.Message); }
             CharacterProgression saved = null;
             bool checkpointsReady = true;
-#if UNITY_ANDROID && ASHEN_OPEN_WORLD_PALLISADE && !UNITY_EDITOR
+#if UNITY_ANDROID && ASHEN_OPEN_WORLD_PALLISADE && !UNITY_EDITOR && ASHEN_APPROVED_TEST_RESET_1_0_21
+            // Explicit separate test-release consent required; never use save deletion for exterior acceptance.
             if (string.IsNullOrEmpty(EditorTestSaveKey) && OpenWorldPilotRuntimeEnabled)
                 checkpointsReady = PrepareTestCheckpoints(Application.identifier, Application.version, "");
 #endif
@@ -1362,7 +1363,8 @@ namespace AreArpg.UnityClient
             if (PollMenuInput()) return;
             bool pilgrim = OnPilgrimPath;
             if (!pilgrim && PollRoadInput(layout)) { ReleasePresentationTouches(); return; }
-            if (!pilgrim && PollHungerInput(layout)) { ReleasePresentationTouches(); return; }
+            // An already open journal is read-only on a pilgrimage, but must remain closable.
+            if ((!pilgrim || _hungerJournalOpen) && PollHungerInput(layout)) { HaltMoveInput(); ReleasePresentationTouches(); return; }
             if (!pilgrim && PollVillageBoardInput(layout)) { ReleasePresentationTouches(); return; }
             if (!pilgrim && PollVillageSiteInput(layout)) { ReleasePresentationTouches(); return; }
             if (!pilgrim && PollOrselInput(layout)) { ReleasePresentationTouches(); return; }

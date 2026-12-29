@@ -215,6 +215,53 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsFalse(Bridge.Value.Returning);
         }
 
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Issue878SavedBridgePreloadFaultRestoresTheParkedVillage()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            var anchor = Bridge.Value;
+            yield return Until(() => Bridge.HasValue && Bridge.Value.DistanceMm > 1000, "Enter the bridge");
+            runtime.ScriptMove((0, 0));
+            yield return null;
+            yield return null;
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var bridgeSave));
+            Assert.IsTrue(bridgeSave.OpenWorldPilotTransit.HasValue);
+            Assert.Greater(bridgeSave.OpenWorldPilotTransit.Value.DistanceMm, 0);
+            var probe = typeof(ArenaRuntime).GetField("_resourceBeforeOutdoorLoadFaultForTests",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.IsNotNull(probe);
+            Assert.IsNull(probe.GetValue(null));
+            const string label = "QA fault while preloading bridge landmarks";
+            int faults = 0;
+            try
+            {
+                probe.SetValue(null, (Action)(() => { faults++; throw new InvalidOperationException(label); }));
+                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
+                yield return Reopen();
+                yield return Until(() => faults != 0, "Read saved bridge and preload resident landmarks");
+                yield return null;
+                VillageOnly();
+                Assert.IsFalse(Read<bool>("_storageFault"));
+                Assert.AreEqual(anchor.AnchorXmm, Game.PlayerXmm);
+                Assert.AreEqual(anchor.AnchorZmm, Game.PlayerZmm);
+                CheckPose(OpenWorldPilotProjection.Space.Village);
+                StringAssert.Contains("InvalidOperationException", Read<string>("_message"));
+                Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var recovered));
+                Assert.IsFalse(recovered.OpenWorldPilotTransit.HasValue || recovered.ResourceLandRoute.HasValue);
+                Assert.AreEqual(Game.Progression.SaveString(), recovered.SaveString());
+            }
+            finally
+            {
+                probe.SetValue(null, null);
+                if (runtime != null) runtime.ScriptMove(null);
+            }
+            Assert.AreEqual(1, faults);
+            yield return Reopen();
+            VillageOnly();
+            Assert.IsFalse(Read<bool>("_storageFault"));
+        }
+
         // Isolated fault injection in the editor only. The real additive
         // scene has finished loading. Its terrain and the live checkpoint
         // have not yet been bound. No device crash is inferred from this.

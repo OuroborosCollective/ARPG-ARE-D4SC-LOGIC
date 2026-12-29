@@ -953,7 +953,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsFalse(returned.TryGetSection("resource-land.v1", out _));
                 Assert.AreEqual(ResourceLandExpedition.EntranceXmm, game.PlayerXmm);
                 Assert.Greater(loadingFrames, 0, "The player can see the transition.");
-#if ASHEN_OPEN_WORLD_PALLISADE
+#if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
                 Assert.AreEqual(loadingFrames, expensiveFrames, "Every bridge streaming frame must retain the outgoing view");
 #else
                 Assert.Zero(expensiveFrames, "The village must stop rendering while the entrance streams.");
