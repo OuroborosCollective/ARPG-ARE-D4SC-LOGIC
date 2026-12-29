@@ -581,16 +581,26 @@ namespace AreArpg.UnityClient
                 // before binding collision to the same rendered triangles.
                 if (piece.name == "Gelaende_Glockenhof")
                     part.position += Vector3.back * .06f;
-                foreach (var filter in part.GetComponentsInChildren<MeshFilter>(true))
+                foreach (var filter in part.GetComponentsInChildren<MeshFilter>())
                 {
-                    if (filter.sharedMesh == null || !filter.TryGetComponent(out MeshRenderer r) ||
-                        !r.enabled || r.forceRenderingOff) continue;
+                    // The collider is a sibling. It cannot inherit a hidden
+                    // child's state, or infer missing material slots from it.
+                    var mesh = filter.sharedMesh;
+                    if (mesh == null || !filter.gameObject.activeInHierarchy ||
+                        !filter.TryGetComponent(out MeshRenderer r) || !r.enabled || r.forceRenderingOff ||
+                        r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) continue;
+                    var materials = r.sharedMaterials;
+                    if (mesh.subMeshCount == 0 || materials.Length < mesh.subMeshCount) continue;
+                    bool complete = true;
+                    for (int i = 0; i < mesh.subMeshCount; i++)
+                        if (materials[i] == null) { complete = false; break; }
+                    if (!complete) continue;
                     var surface = new GameObject("Ground " + piece.name) { layer = 29 };
                     var t = surface.transform;
                     t.SetPositionAndRotation(filter.transform.position, filter.transform.rotation);
                     t.localScale = filter.transform.lossyScale;
                     t.SetParent(_gateBend, true);
-                    surface.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                    surface.AddComponent<MeshCollider>().sharedMesh = mesh;
                 }
             }
         }

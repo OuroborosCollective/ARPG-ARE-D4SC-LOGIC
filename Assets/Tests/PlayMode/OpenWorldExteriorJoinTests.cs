@@ -875,6 +875,67 @@ namespace AreArpg.PlayMode.Tests
                 Object.Destroy(pixels);
             }
         }
+        // Isolate a real passive-art bind from the live courtyard. An eligible
+        // sibling must not make a hidden child's geometry walkable.
+        [UnityTest, Timeout(300000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878CourtBendBindsOnlyVisibleMeshSources()
+        {
+            _runtime.enabled = false;
+            yield return ArriveAtCourt();
+            _runtime.enabled = true;
+            yield return null;
+            _runtime.enabled = false;
+            const System.Reflection.BindingFlags flags =
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var field = typeof(ArenaRuntime).GetField("_gateBend", flags);
+            var load = typeof(ArenaRuntime).GetMethod("LoadCourtBend", flags);
+            Assert.IsNotNull(field);
+            Assert.IsNotNull(load);
+            var original = (Transform)field.GetValue(_runtime);
+            Assert.IsNotNull(original);
+            var source = original.GetComponentsInChildren<MeshRenderer>().First(r =>
+                r.enabled && r.sharedMaterial != null && r.GetComponent<MeshFilter>()?.sharedMesh != null);
+            var mesh = source.GetComponent<MeshFilter>().sharedMesh;
+            var frame = new GameObject("Court binding check").transform;
+            var lawn = new GameObject("Court sources").transform;
+            try
+            {
+                var piece = new GameObject("Pilgerweg_Probe").transform;
+                piece.SetParent(lawn, false);
+                MeshRenderer Add(string label, float x)
+                {
+                    var item = new GameObject(label);
+                    item.transform.SetParent(piece, false);
+                    item.transform.localPosition = new Vector3(x, 0, 0);
+                    item.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    var renderer = item.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterials = source.sharedMaterials;
+                    return renderer;
+                }
+                Add("Drawn", 0f);
+                Add("Inactive", 2f).gameObject.SetActive(false);
+                Add("Empty", 4f).sharedMaterials = Array.Empty<Material>();
+                Add("Shadows", 6f).shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                Add("Disabled", 8f).enabled = false;
+                load.Invoke(_runtime, new object[] { frame, lawn });
+                var surfaces = frame.GetComponentsInChildren<MeshCollider>();
+                var visible = frame.GetComponentsInChildren<MeshFilter>().Single(f => f.name == "Drawn");
+                TestContext.WriteLine("BEND878 sources " + string.Join(", ", surfaces.Select(c => c.transform.position.x)));
+                Assert.AreEqual(1, surfaces.Length, "Hidden or untextured art acquired independent collision");
+                Assert.AreSame(mesh, surfaces[0].sharedMesh);
+                Assert.AreEqual(visible.transform.localToWorldMatrix, surfaces[0].transform.localToWorldMatrix);
+                Assert.AreEqual(29, surfaces[0].gameObject.layer);
+            }
+            finally
+            {
+                field.SetValue(_runtime, original);
+                frame.gameObject.SetActive(false);
+                lawn.gameObject.SetActive(false);
+                Object.Destroy(frame.gameObject);
+                Object.Destroy(lawn.gameObject);
+            }
+        }
+
         // Crypt exit, real initial input and camera. Keep the visual and physics
         // samples separate. Neither an AABB nor a collider is a rendered triangle.
         [UnityTest, Timeout(300000), Category("PlayerRun"), Category("PrivateArt")]
