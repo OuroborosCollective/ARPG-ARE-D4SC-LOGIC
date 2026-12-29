@@ -63,8 +63,8 @@ namespace AreArpg.UnityClient
             catch(Exception e){Debug.LogError("Pilot north connector rejected: "+e.Message);ReleasePilotNorthSurface();return false;}
         }
 
-        // Only scenery belongs on the approach. Portals, signs with quest state,
-        // workers and walkable surfaces stay with their existing owners.
+        // Stage only visible scenery and its floor. The station still owns
+        // quest state, workers, signs, minimap entries and movement.
         private Transform _stationApproach;
         private bool _approachIsHarbour;
 
@@ -142,11 +142,23 @@ namespace AreArpg.UnityClient
 
             if (harbour)
             {
+                if (approach != null) StageFjordPier(approach);
                 var rock = new Color(.26f, .3f, .29f) * .8f;
                 foreach (var (south, north, height) in new[] { (-20f, -7f, 8.5f), (-1f, 15f, 9.5f) })
                     Place("Felsmassiv", new Vector3(-19.25f, height * .5f - .4f, (south + north) * .5f),
                         new Vector3(9.5f, height, north - south), rock);
                 return;
+            }
+            var floor = Shape(PrimitiveType.Cube, "Aschenzoll_Arrival_Ground",
+                new Vector3(0, -.15f, 0), new Vector3(30, .3f, 42), new Color(.3f, .29f, .27f));
+            if (approach == null) _chapterScenery.Add(floor);
+            else floor.SetParent(approach, false);
+            var fallback = _lastShapeMaterial;
+            FreightGroundMaterial(floor, "CryptSubfloor", new Vector2(7.5f, 10.5f));
+            if (fallback != null)
+            {
+                if (floor.GetComponent<Renderer>().sharedMaterial != fallback) Destroy(fallback);
+                else floor.gameObject.AddComponent<WoodlandMeshOwner>().Material = fallback;
             }
             Place("Aschenzoll_FreightShelter", new Vector3(-8, 2, 6), new Vector3(6, 4, 9),
                 new Color(.34f, .27f, .19f), "AshRuin");
