@@ -1,6 +1,6 @@
 # Ashen Neural Hub – isolierter mcp-use-Pilot
 
-28 Fachberater-Schnittstellen + `director_consult`, `director_snapshot`, `director_sources` und `director_source_discover`, dazu 28 Beratungs-Prompts. Nur lesende, regelbasierte Entwicklungsvorschläge anhand bereitgestellter GitHub-Issues; **keine 28 laufenden KI-Modelle**. mcp-use 2.12.7 und Zod 4.6.7. Unity 6000.6.8f1.
+28 Fachberater-Schnittstellen + `director_consult`, `director_snapshot`, `director_sources` und `director_source_discover`, dazu 28 Beratungs-Prompts. Nur lesende, regelbasierte Entwicklungsvorschläge anhand bereitgestellter GitHub-Issues; **keine 28 laufenden KI-Modelle**. mcp-use 2.12.7 und Zod 4.6.7. Unity 6000.7.1f1.
 
 **Abnahmegrenzen:** `tools/list`, `tools/call`, `prompts/list` nur im isolierten MCP-Test; keine Unity-Projektausführung, kein externer Netzport, keine produktive Autorität. Der Server prüft die erwarteten Byte-Hashes gegen `docs/ARCHITECTURE.md` und `neural_catalog.json`. Git-Revision bleibt ein *claim* bis der Director sie selbst mit dem kanonischen Git-HEAD abgleicht. Der Server behandelt übergebene Issue-Daten als NICHT unabhängig verifiziert.
 
@@ -20,7 +20,7 @@ keine vorgelagerte Broker-Autorisierung.
 Quell-SHA und Unity-Worktree-SHA sind getrennte Identitäten. Jede muss zum
 eigenen tatsächlich gelesenen Checkout passen; beide müssen nicht identisch
 sein. Der Quell-Checkout muss sauber sein. Der Director muss für den
-konfigurierten Unity-Worktree `6000.6.8f1`, die erwartete Unity-SHA sowie leere
+konfigurierten Unity-Worktree `6000.7.1f1`, die erwartete Unity-SHA sowie leere
 `tracked_changes` und `untracked_game_inputs` zurückmelden. Bestehende aktive
 Unity-Worktrees und ihre Refs dürfen dafür nicht bereinigt, überschrieben oder
 umgestellt werden.
@@ -81,7 +81,7 @@ docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-
 
 ### Externe Werkzeugquellen (13 separate Upstreams)
 
-Die versionierte Datei `upstream_sources.json` bindet alle 13 vom Owner gelieferten Unity-Repositories an exakte Git-Commit-SHAs, originale Lizenz-Blob-SHAs, entdeckte `SKILL.md`-Pfade und bereits existierende Director-Fachgebiete. `director_sources` gibt den Katalogstatus aus; `director_source_discover` liefert eine begrenzte Empfehlungsliste für ein Fachgebiet. Keine Tool-Ausführung, kein Editor-Mutationstool und keine fremde KI-Autorität werden aktiviert. Die Quellenangaben und Toolzahlen stammen aus README-/Lizenz-/Tree-Inspektionen, die angeblichen Toolzahlen bleiben ausdrücklich **UNVERIFIED** als voll funktionierender Unity-6000.6.8f1-Toolumfang.
+Die versionierte Datei `upstream_sources.json` bindet alle 13 vom Owner gelieferten Unity-Repositories an exakte Git-Commit-SHAs, originale Lizenz-Blob-SHAs, entdeckte `SKILL.md`-Pfade und bereits existierende Director-Fachgebiete. `director_sources` gibt den Katalogstatus aus; `director_source_discover` liefert eine begrenzte Empfehlungsliste für ein Fachgebiet. Keine Tool-Ausführung, kein Editor-Mutationstool und keine fremde KI-Autorität werden aktiviert. Die Quellenangaben und Toolzahlen stammen aus README-/Lizenz-/Tree-Inspektionen, die angeblichen Toolzahlen bleiben ausdrücklich **UNVERIFIED** als voll funktionierender Unity-6000.7.1f1-Toolumfang.
 
 Besty gibt aktuell 873 REST-Skills an, nicht 839. AnkleBreaker unterscheidet 347 benannte Operationen, 80 MCP-Werkzeuge und 269 On-Demand-Funktionen und benutzt eine restriktive Sonderlizenz (keine ungeprüfte Übernahme in ein redistribuierbares Plugin). Offizielle Unity-Skills stehen unter Unity Companion License. Die 37 im offiziellen GitHub-Baum sichtbaren Skill-Dateien und die 44 lokal inventarisierten offiziellen Skillnamen gehören unterschiedlichen Snapshots an und dürfen nicht einfach doppelt addiert werden. Das Abgleichen von 88 lokalen Skills mit externen Inhalten ist eine getrennte Eignungsprüfung.
 

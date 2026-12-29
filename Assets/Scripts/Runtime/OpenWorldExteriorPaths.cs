@@ -33,7 +33,13 @@ namespace AreArpg.UnityClient
             frame.SetPositionAndRotation(CourtOrigin, Quaternion.Euler(0, 90, 0));
             _gateTower = BorderPiece(frame, court, "Glockenhof/Glockenturm");
             _gateChoir = BorderPiece(frame, court, "Glockenhof/Chorkapelle");
-            if (_gateTower != null) _gateBell = CourtBellVisual.BindInCourt(_gateTower.GetChild(0), frame);
+            if (_gateTower != null)
+            {
+                _gateBell = CourtBellVisual.BindInCourt(_gateTower.GetChild(0), frame);
+                // Bridge startup constructs the same passive tower before either district owns the view.
+                // Its saved visual state must not depend on the court-only audio owner.
+                if (_gateBell != null) _gateBell.Project(_game.Progression.Bell);
+            }
         }
 
         private Bounds GateBuildingBounds(Bounds world)
@@ -315,12 +321,30 @@ namespace AreArpg.UnityClient
                 long b = start + (end - start) * (i + 1) / pieces;
                 float z = (a + b) * .0005f;
                 float rise = OpenWorldPilotPilgrimWalk.FloorYmm(0, (a + b) / 2) * .001f;
-                // Seat the underside in the ash plain, including the low court end.
-                var p = new Vector3(0, rise - .8f, z);
-                var stone = Shape(PrimitiveType.Cube, "Pilgerweg_Schiefer", p,
-                    new Vector3(3.2f, 1.6f, (a-b) * .001f), new Color(.36f,.33f,.32f));
+                // The imported slate has a rough top. Fitting it to the full
+                // embankment height puts the actual triangles far below its AABB.
+                // Keep the 1.6 m foundation, with a thin surface at the Core height.
+                const float skin = .03f, foundation = 1.6f - skin * .5f;
+                float length = (a - b) * .001f;
+                var colour = new Color(.36f, .33f, .32f);
+                var stone = Shape(PrimitiveType.Cube, "Pilgerweg_Schiefer", new Vector3(0, rise, z),
+                    // Keep the bevel over the adjoining stone and the two landings.
+                    // Extend only the visual slate by 10 mm on either end.
+                    new Vector3(3.2f, skin, length + .02f), colour);
                 stone.SetParent(_pilgrimPaving, true);
                 FitHungerArt(stone, "AshStoneFloor");
+                var baseStone = Shape(PrimitiveType.Cube, "Pilgerweg_Unterbau",
+                    new Vector3(0, rise - (foundation + skin) * .5f, z),
+                    new Vector3(3.2f, foundation, length), colour);
+                baseStone.SetParent(stone, true);
+                // Reuse the foundation box for exterior ground queries. Only
+                // the visual surface varies within a slab. The Core owns movement.
+                baseStone.gameObject.layer = 29;
+                var ground = baseStone.GetComponent<BoxCollider>();
+                float halfSkin = skin * .5f / foundation;
+                ground.size = new Vector3(1f, 1f + halfSkin, 1f);
+                ground.center = Vector3.up * (halfSkin * .5f);
+                ground.enabled = true;
                 ProjectRoadStone(stone, slate);
             }
         }
@@ -384,9 +408,10 @@ namespace AreArpg.UnityClient
             var pose = exterior ? Exterior.Capture(_game) : default;
             bool atGate = pose.HasWorldPose &&
                 (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
+            bool showGateBuildings = atGate || (pose.HasWorldPose && pose.Location == Exterior.Space.BridgeTransit);
             SetPilgrimPavingVisible(atGate);
-            if (atGate) LoadGateBuildings();
-            if (_gateBuildings != null) _gateBuildings.gameObject.SetActive(atGate);
+            if (showGateBuildings) LoadGateBuildings();
+            if (_gateBuildings != null) _gateBuildings.gameObject.SetActive(showGateBuildings);
             if (atGate)
             {
                 RegisterVillageDetails(_gateTown, fixedBuilding: true);

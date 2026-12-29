@@ -76,13 +76,26 @@ namespace AreArpg.UnityClient
             _outdoorWildwood = null;
         }
 
+        private Exception _resourceOutdoorLoadFault;
         private IEnumerator LoadWildwoodContent()
         {
+            _resourceOutdoorLoadFault = null;
             if (OpenWorldPilotRuntimeEnabled)
             {
                 // Capture only the owner's scene. A neighbouring region never takes the active camera.
-                _resourceScene = gameObject.scene;
-                PlaceOutdoorWildwood(_hero.position);
+                try
+                {
+                    _resourceScene = gameObject.scene;
+#if UNITY_EDITOR
+                    _resourceBeforeOutdoorLoadFaultForTests?.Invoke();
+#endif
+                    PlaceOutdoorWildwood(_hero.position);
+                }
+                catch (Exception fault)
+                {
+                    _resourceOutdoorLoadFault = fault;
+                    Debug.LogException(fault);
+                }
                 yield break;
             }
             yield return LoadLegacyWildwoodScene();
@@ -143,6 +156,7 @@ namespace AreArpg.UnityClient
 #if UNITY_EDITOR
         /// <summary>PlayMode fault probe (#303): thrown between the loaded Wildwood and the hero's first frame there.</summary>
         private static Action _resourceBeforeBindFaultForTests;
+        private static Action _resourceBeforeOutdoorLoadFaultForTests;
         private static Action _resourceEntryFaultForTests;
 #endif
 
@@ -509,18 +523,25 @@ namespace AreArpg.UnityClient
             _resourceDepartureScene = SceneManager.GetActiveScene();
             _resourceDepartureRotation = _hero.rotation;
             _resourceScene = default;
+            // Capture the village before loading: a resident-content failure can happen before binding.
+            if (_hero != null) _resourceDeparturePosition = _hero.position;
+            if (_sun != null) _resourceSunWasEnabled = _sun.enabled;
+            if (_hudCanvas != null) _resourceHudWasEnabled = _hudCanvas.enabled;
+            _resourceFarPlane = _camera.farClipPlane;
             yield return LoadWildwoodContent();
+            if (_resourceOutdoorLoadFault != null)
+            {
+                var loadFault = _resourceOutdoorLoadFault;
+                _resourceOutdoorLoadFault = null;
+                yield return AbandonWildwoodEntry(layout, loadFault);
+                yield break;
+            }
             if (!_resourceScene.IsValid() || !_resourceScene.isLoaded)
             {
                 SceneManager.sceneLoaded -= CaptureResourceLandScene;
                 FailResourceLand(() => UiText.T("Das Ressourcenland konnte nicht geladen werden."));
                 yield break;
             }
-            // What the village looked like before the entry, so a broken entry can hand it back (#303).
-            if (_hero != null) _resourceDeparturePosition = _hero.position;
-            if (_sun != null) _resourceSunWasEnabled = _sun.enabled;
-            if (_hudCanvas != null) _resourceHudWasEnabled = _hudCanvas.enabled;
-            _resourceFarPlane = _camera.farClipPlane;
             GameObject[] importedRoots = null;
             bool bound = false;
             Exception fault = null;

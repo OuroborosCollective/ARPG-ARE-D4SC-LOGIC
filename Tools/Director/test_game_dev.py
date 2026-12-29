@@ -15,7 +15,7 @@ class GameDevRoutingTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.project = self.root / "project"
         (self.project / "ProjectSettings").mkdir(parents=True)
-        (self.project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.6.8f1\n")
+        (self.project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.7.1f1\n")
         (self.project / "Assets").mkdir()
         names = ["unity-animation", "game-development", "game-feel", "level-design", "procedural-gen", "rpg"]
         skills = []
@@ -33,7 +33,7 @@ class GameDevRoutingTests(unittest.TestCase):
 
     def test_hunter_animation_loads_the_attached_principles_with_the_animator_skill(self):
         result = route("Jäger Bogenschuss Animation", self.catalog, self.project)
-        self.assertEqual("6000.6.8f1", result["unity"])
+        self.assertEqual("6000.7.1f1", result["unity"])
         self.assertEqual(["unity-animation", "game-development"], [s["name"] for s in result["skills"]])
         self.assertTrue(result["preserve_core_authority"])
 

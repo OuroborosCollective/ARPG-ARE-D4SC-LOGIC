@@ -329,7 +329,7 @@ else:
 
     def test_revision_readback_fails_on_stale_dirty_or_missing_inputs(self):
         clean = {"ok": True, "action": "project_status",
-                 "data": {"source_commit_sha": SHA, "unity_version": "6000.6.8f1",
+                 "data": {"source_commit_sha": SHA, "unity_version": "6000.7.1f1",
                           "tracked_changes": [], "untracked_game_inputs": [],
                           "project_root": "/var/lib/unityarpg/workspaces/ashen"}}
         self.assertEqual(SHA, verify_workspace_readback(
@@ -367,7 +367,9 @@ else:
 
     def test_snapshot_digest_matches_hub_wire_format(self):
         self.assertEqual(expected_snapshot_id(SHA, "b" * 64, "c" * 64),
-                         "014723c4489116ff6fd9945c1fff026f71c8b922dd730394da2d19c4db969927")
+                         "66158f59f3c9fdbc590238fcd162bdc811ff95f781df31e7ef620f0ab1bba982")
+        self.assertNotEqual(expected_snapshot_id(SHA, "b" * 64, "c" * 64),
+                            "014723c4489116ff6fd9945c1fff026f71c8b922dd730394da2d19c4db969927")
 
     def test_untrusted_probe_output_does_not_grant_effects_or_source_truth(self):
         good = {"schema": "ashen.director.mcp-probe.v1",

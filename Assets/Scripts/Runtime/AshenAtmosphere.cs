@@ -24,6 +24,8 @@ namespace AreArpg.UnityClient
         private readonly Dictionary<string, AudioClip> _clips = new Dictionary<string, AudioClip>();
         private readonly Queue<KeyValuePair<int, SpeechLine>> _speech = new Queue<KeyValuePair<int, SpeechLine>>();
         private ParticleSystem _ash, _dust, _sparks;
+        private readonly List<(Vector3 point, int count)> _pendingHitMotes = new List<(Vector3, int)>();
+        private bool _deferExteriorHitMotes;
         /// <summary>How far below the hero's middle the mist is born: ground fog lies at knee height, crypt mist around the body.</summary>
         private float _mistDrop;
         private Material _particleMaterial;
@@ -332,8 +334,36 @@ namespace AreArpg.UnityClient
             Effect(Take(ImpactSound(weapon, target), "impact"), point, .8f);
             // Preserve the atmosphere pool's pause/resume contract, with a small secondary accent.
             if (_sparks == null) return;
+            int count = ReducedEffects ? 1 : 3;
+            if (_deferExteriorHitMotes)
+            {
+                // Capture the source chart; the next region may own the final scene transform.
+                if (_pendingHitMotes.Count < 30)
+                    _pendingHitMotes.Add((ArenaRuntime.DisplayExteriorImpactPoint(game, point), count));
+                return;
+            }
+            EmitHitMotes(point, count);
+        }
+
+        private void EmitHitMotes(Vector3 point, int count)
+        {
+            if (_sparks == null) return;
             _sparks.transform.position = point;
-            _sparks.Emit(ReducedEffects ? 1 : 3);
+            _sparks.Emit(count);
+        }
+
+        internal void BeginExteriorHitFrame(bool defer)
+        {
+            _deferExteriorHitMotes = defer;
+            _pendingHitMotes.Clear();
+        }
+
+        internal void FlushExteriorHitFrame()
+        {
+            _deferExteriorHitMotes = false;
+            if (!_suspended)
+                foreach (var hit in _pendingHitMotes) EmitHitMotes(hit.point, hit.count);
+            _pendingHitMotes.Clear();
         }
 
         /// <summary>

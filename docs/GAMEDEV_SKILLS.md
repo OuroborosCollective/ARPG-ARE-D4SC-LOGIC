@@ -43,7 +43,7 @@ Implementierung; die offiziellen Unity-Werkzeuge bedienen den Editor.
 ## Anwendung auf das bestehende Spiel
 
 Die Community-Anleitungen basieren auf Unity6000.3.28f1. Ashen Crypt bleibt auf
-**6000.6.8f1**; verwendete APIs werden gegen diesen Pin geprüft. Ein installierter
+**6000.7.1f1**; verwendete APIs werden gegen diesen Pin geprüft. Ein installierter
 Skill belegt keine ausgeführte Animation, kein Android-Verhalten und keinen Zeitgewinn.
 
 Der Anhang beschreibt zwölf Animationsprinzipien, darunter Ausholen, klare Silhouetten,

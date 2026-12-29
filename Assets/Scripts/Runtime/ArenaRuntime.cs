@@ -1779,9 +1779,18 @@ namespace AreArpg.UnityClient
             if (StepClosed(FrameStep.Watcher)) try { UpdateNeuroWaechter(); RescaleWorldIfResized(); StepOk(FrameStep.Watcher); } catch (Exception e) { StepFailed(FrameStep.Watcher, e); }
             _stepTicksThisFrame = 0;
             BeginExteriorUpdate();
+            var impactAtmosphere = _atmosphere;
+            _nativeCombatEffectFrame = OpenWorldPilotRuntimeEnabled && _entryProfile && _resourceLand == null;
+            if (impactAtmosphere != null)
+                impactAtmosphere.BeginExteriorHitFrame(_nativeCombatEffectFrame);
             bool arenaFrame;
             try { arenaFrame = UpdateNativeFrame(); }
-            finally { PresentExterior(); }
+            finally
+            {
+                _nativeCombatEffectFrame = false;
+                try { PresentExterior(); }
+                finally { if (impactAtmosphere != null) impactAtmosphere.FlushExteriorHitFrame(); }
+            }
             // One sample per Update, including frames owned by an expedition or a parked route.
             if (StepClosed(FrameStep.Performance)) try { UpdatePerformanceProbes(arenaFrame); StepOk(FrameStep.Performance); } catch (Exception e) { StepFailed(FrameStep.Performance, e); }
         }

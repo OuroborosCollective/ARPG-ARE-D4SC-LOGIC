@@ -61,6 +61,108 @@ internal static class NpcForgeIntegrationTests
         }
         VillageHeadingAfterReload(check);
         PilgrimAfterVillageMotion(check);
+        VillageHealingAndPilgrimRelicCheckpoint(check);
+        PilgrimFieldPauldronCheckpoint(check);
+    }
+
+    // Explicit deterministic contact fixtures; heal, travel, equip and saves use actual Core entry points.
+    private static void VillageHealingAndPilgrimRelicCheckpoint(Action<bool,string> check)
+    {
+        var road=CompanionForgeTests.RescueFixture();
+        road.Progression.Social.EnableForge();
+        road.Progression.UseCombatV2();
+        if(!road.RecruitHunter().Accepted)throw new Exception("hunter fixture");
+        foreach(var loot in road.GroundLoot.ToArray()){
+         HunterEncounterTests.Move(road,loot.Xmm,loot.Zmm);
+         if(!road.TryTakeWorldLoot(loot))throw new Exception("loot fixture");
+        }
+        var p=road.Progression;
+        for(int i=p.HungerStage;i<3;i++)p.DiscoverHungerClue();
+        p.ChooseHungerSupply(HungerChoice.Protect);
+        p.TravelHunger(4,false);
+        p.DiscoverHungerClue();
+        if(!p.Village.UnlockOrselTeaches(p))throw new Exception("Mill quest fixture");
+        p.Houses.Complete(VillagePlace.SickRoom);
+        p.TravelHunger(2,false);
+        p.Social.EnableForge();
+        var village2=new ArenaSimulation(73,p,p.UnlockedCryptDepth,LootCatalog.Version1);
+        if(village2.ArrivalScenePending)village2.CompleteArrivalScene();
+        check(CharacterProgression.TryLoad(village2.SaveHealthCheckpoint(),out _),"village-before-lesson-canonical");
+        long ox=VillageBuildRules.AskerXmm(VillagePlace.SickRoom),oz=VillageBuildRules.AskerZmm(VillagePlace.SickRoom);
+        VillagePlaceTests.Walk(village2,ox+900,oz+500);
+        check(village2.HelpOrsel(HealingCoursePath.Supplies).Accepted&&village2.LearnWundschluss().Accepted,"healing-lesson-real");
+        check(CharacterProgression.TryLoad(village2.SaveHealthCheckpoint(),out _),"village-trained-canonical");
+        HunterEncounterTests.Move(village2,0,-16000);
+        var c=village2.Progression.Companion;
+        c.Health=100;c.Xmm=c.PreviousXmm=village2.PlayerXmm+1000;c.Zmm=c.PreviousZmm=village2.PlayerZmm+501;
+        var pre=village2.SaveHealthCheckpoint();
+        check(CharacterProgression.TryLoad(pre,out _),"fixture-before-heal-canonical");
+        var heal=village2.CastWundschluss();
+        check(heal.Activated&&heal.Target==HealTargetKind.Companion,"healing-actual-companion-target");
+        var saved=village2.SaveHealthCheckpoint();
+        bool loadedOk=CharacterProgression.TryLoad(saved,out var loaded);
+        check(loadedOk,"heading-roundtrip");
+        if(!loadedOk)throw new InvalidOperationException("Healing heading checkpoint failed readback");
+                {
+         var cold=new ArenaSimulation(73,loaded,loaded.UnlockedCryptDepth,LootCatalog.Version1);
+         check(cold.ResumeHealthCheckpoint()&&cold.FacingXbp==village2.FacingXbp&&cold.FacingZbp==village2.FacingZbp,"heading-cold-vector");
+         HunterEncounterTests.Move(cold,0,ArenaSimulation.ReturnPassageZmm);
+         var next=cold.TryTraversePassage();
+         check(next!=null&&CharacterProgression.TryLoad(next.SaveHealthCheckpoint(),out _),"healing-travel-canonical");
+        }
+        var armor=CharacterProgression.CreateEntryProfile();armor.EnterVillage();armor.Social.EnableForge();armor.UseCombatV2();armor.Equipment.Enable(armor);
+        foreach(var id in NachtvesperSet.Pieces){armor.Equipment.ClaimRegionalRelic(armor,id);armor.Equipment.SetRegionalRelicEquipped(id,true);}
+        var walk=new ArenaSimulation(456,armor,armor.UnlockedCryptDepth,LootCatalog.Version4);
+        walk.CompleteArrivalScene();
+        walk.SetMoveInput(0,-10000);
+        for(int i=0;i<10&&!walk.AtVillageCourtGate;i++)walk.Step();
+        walk.SetMoveInput(0,0);walk.Step();
+        check(walk.AtVillageCourtGate&&walk.TryBeginPilgrimWalk(),"pilgrim-full-armour-start");
+        var before=walk.SaveHealthCheckpoint();
+        check(!walk.TrySetRegionalRelicEquipped(RegionalRelic.N_Kuerass,false),"pilgrim-reject-remove-nachtvesper");
+        check(CharacterProgression.TryLoad(walk.SaveHealthCheckpoint(),out var p2),"pilgrim-armor-save-valid");
+        check(walk.SaveHealthCheckpoint()==before,"pilgrim-equipment-unchanged");
+        walk.SetMoveInput(0,-10000);walk.Step();
+        check(walk.Progression.PilgrimWalk.HasValue && walk.Progression.PilgrimWalk.Value.DistanceMm>0,"pilgrim-armoured-can-advance");
+        walk.SetMoveInput(0,10000);
+        for(int i=0;i<10 && walk.Progression.PilgrimWalk.Value.DistanceMm>0;i++)walk.Step();
+        walk.SetMoveInput(0,0);
+        check(walk.TryCancelPilgrimWalk() && !walk.Progression.PilgrimWalk.HasValue,"pilgrim-armoured-can-cancel");
+        check(walk.TrySetRegionalRelicEquipped(RegionalRelic.N_Kuerass,false)&&CharacterProgression.TryLoad(walk.SaveHealthCheckpoint(),out _),"pilgrim-relic-removal-works-after-cancel");
+    }
+
+    private static void PilgrimFieldPauldronCheckpoint(Action<bool,string> check)
+    {
+        // Obtain the actual field pauldron with the same knight encounter/loot API as the equipment regression.
+        var p = CharacterProgression.CreateEntryProfile();
+        p.Equipment.Enable(p);
+        var crypt = new ArenaSimulation(77,p,1,LootCatalog.Version1);
+        var enemy = crypt.Monsters.Find(m=>m.Id==2);
+        HunterEncounterTests.Move(crypt,enemy.Xmm,enemy.Zmm);
+        for(int i=0;i<300&&!enemy.IsDead;i++)
+        {
+            crypt.ActivateSkill(0); crypt.ActivateSkill(3); crypt.ActivateSkill(1); crypt.Step();
+        }
+        check(enemy.IsDead,"pilgrim-pauldron-real-knight-defeated");
+        HunterEncounterTests.Move(crypt,enemy.Xmm,enemy.Zmm);
+        for(int i=0;i<10&&!p.Equipment.FieldPauldronOwned;i++)crypt.TryCollectLoot();
+        check(p.Equipment.FieldPauldronOwned&&p.EnterVillage(),"pilgrim-pauldron-legitimate-owned-receipt");
+        p.Social.EnableForge();p.UseCombatV2();
+        foreach(var id in NachtvesperSet.Pieces)
+        { p.Equipment.ClaimRegionalRelic(p,id);p.Equipment.SetRegionalRelicEquipped(id,true); }
+        var walk=new ArenaSimulation(77,p,p.UnlockedCryptDepth,LootCatalog.Version4);
+        walk.CompleteArrivalScene();
+        walk.SetMoveInput(0,-10000);
+        for(int i=0;i<10&&!walk.AtVillageCourtGate;i++)walk.Step();
+        walk.SetMoveInput(0,0);walk.Step();
+        check(walk.AtVillageCourtGate&&walk.TryBeginPilgrimWalk(),"pilgrim-pauldron-walk-start");
+        string before=walk.SaveHealthCheckpoint();
+        check(CharacterProgression.TryLoad(before,out _),"pilgrim-pauldron-before-canonical");
+        check(!walk.TrySetFieldPauldronEquipped(true),"pilgrim-pauldron-block-equip");
+        check(walk.SaveHealthCheckpoint()==before&&CharacterProgression.TryLoad(before,out _),"pilgrim-pauldron-preserve-checkpoint");
+        if(walk.Progression.PilgrimWalk.HasValue && walk.Progression.PilgrimWalk.Value.DistanceMm==0)
+            check(walk.TryCancelPilgrimWalk(),"pilgrim-pauldron-cancel");
+        check(walk.TrySetFieldPauldronEquipped(true)&&CharacterProgression.TryLoad(walk.SaveHealthCheckpoint(),out _),"pilgrim-pauldron-allowed-after-cancel");
     }
 
     // #878. A client without a pilgrim reader keeps the opaque path while
