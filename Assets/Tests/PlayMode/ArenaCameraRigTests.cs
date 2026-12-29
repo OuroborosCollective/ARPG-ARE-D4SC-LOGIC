@@ -37,6 +37,55 @@ namespace AreArpg.PlayMode.Tests
             Assert.Less(Vector3.Distance(_camera.transform.position, _rig.FocusPoint), hit);
         }
 
+        [Test] public void ExteriorWallKeepsTheHeadAndTorsoWhenTheWholeCapsuleCannotFit()
+        {
+            var lens = _camera.GetComponent<Camera>();
+            lens.fieldOfView = 48f;
+            lens.nearClipPlane = .12f;
+            var origin = new GameObject("Exterior court frame");
+            try
+            {
+                var setFrame = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.IsNotNull(setFrame);
+                setFrame.Invoke(_rig, new object[] { origin.transform });
+                var wall = new Bounds(new Vector3(0, 1, -1.25f), new Vector3(4, 6, .1f));
+                _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+                var eye = lens.transform.position;
+                Assert.Greater(eye.z, wall.max.z);
+                Assert.Less(eye.z, -.8f, "Must exercise the close wall");
+                Assert.AreEqual(0f, _rig.ViewYaw, .001f);
+                Assert.AreEqual(48f, lens.fieldOfView);
+                void CheckTorso()
+                {
+                    foreach (float height in new[] { 0f, .12f, ArenaCameraRig.HeadHeight })
+                    {
+                        Vector3 point = lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height);
+                        Assert.Greater(point.z, lens.nearClipPlane);
+                        Assert.That(point.y, Is.InRange(.1f, .9f), "Body height " + height);
+                    }
+                }
+                CheckTorso();
+                // Here even the head and pivot span more than the central 60%.
+                wall.center = new Vector3(0, 1, -1f);
+                _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+                Assert.Greater(lens.transform.position.z, wall.max.z);
+                Assert.Less(lens.transform.position.z, -.65f);
+                CheckTorso();
+
+                // With more room, keep the full-height walking view, including the ground.
+                wall.center = new Vector3(0, 1, -3.8f);
+                _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+                foreach (float height in new[] { -1.05f, 1.05f })
+                    Assert.That(lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height).y,
+                        Is.InRange(.059f, .941f));
+            }
+            finally { Object.DestroyImmediate(origin); }
+        }
+
         [Test] public void LegacyResetRestoresTheDefaultHeadingAfterOrbit()
         {
             _rig.Configure(_hero.transform, false);
