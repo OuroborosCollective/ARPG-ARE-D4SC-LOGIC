@@ -1819,3 +1819,4 @@ Neue Version verfügbar	Update available
 Ashen Crypt hat ein Update. Lies vor der Installation die Hinweise zu Testspielständen bei Google Play.	An Ashen Crypt update is available. Check the notes on test saves in Google Play before installing.
 Jetzt aktualisieren	Update now
 Später	Later
+Wildwood konnte nicht geladen werden: 	Wildwood could not be loaded: 

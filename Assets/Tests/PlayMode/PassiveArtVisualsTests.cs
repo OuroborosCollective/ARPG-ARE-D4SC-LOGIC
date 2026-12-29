@@ -161,8 +161,14 @@ namespace AreArpg.PlayMode.Tests
                     " unityObjectEqual=" + (activePipelineShader == boundShader) +
                     " supported=" + (boundShader != null && boundShader.isSupported) +
                     " expectedName=" + activePipelineShader.name + " boundName=" + (boundShader == null ? "<null>" : boundShader.name));
-                Assert.AreSame(activePipelineShader, boundShader,
-                    "Adapter must bind the exact active pipeline shader, not rely on a missing material tag");
+                // Unity 6.7 may expose different managed wrappers for the same native Shader.
+                // Require the native object identity, not CLR reference identity or a matching name.
+                Assert.IsNotNull(boundShader, "Bound shader must exist");
+                Assert.AreEqual(activePipelineShader.GetEntityId(), boundShader.GetEntityId(),
+                    "Adapter must bind the exact active pipeline shader entity, not rely on a missing material tag");
+                Assert.IsTrue(activePipelineShader == boundShader, "Both wrappers must resolve to the same live Unity object");
+                Assert.AreNotEqual(builtIn.GetEntityId(), boundShader.GetEntityId(),
+                    "A different real shader entity must not be accepted");
                 Assert.IsTrue(bound.shader.isSupported, "URP adapter shader must render on this device");
                 Assert.AreSame(texture, bound.mainTexture);
                 Assert.IsTrue(source.color == bound.color, "tint differs: " + source.color + " vs " + bound.color); // Unity approximate colour equality
