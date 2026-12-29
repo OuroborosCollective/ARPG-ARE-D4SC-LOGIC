@@ -12,20 +12,20 @@ namespace AreArpg.EditorTools
         private const string ScenePath = "Assets/Scenes/Arena.unity";
         private const string EntryScenePath = "Assets/Scenes/AshenEntry.unity";
 
+        private const string WildwoodLayout = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
+
         private static string[] EntryBuildScenes()
         {
-            const string wildwood = "Assets/PrivateArt/Ressourcenland/Ressourcenland_Wildwood.unity";
-            const string heights = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
-            bool hasScene = File.Exists(wildwood);
-            bool hasLayout = File.Exists(heights);
+            bool hasScene = File.Exists(WildwoodOutdoorBake.Source);
+            bool hasLayout = File.Exists(WildwoodLayout);
             if (hasScene != hasLayout)
                 throw new InvalidDataException("Install both the Wildwood scene and its matching terrain data.");
 #if ASHEN_OPEN_WORLD_PALLISADE || ASHEN_OPEN_WORLD_PILOT
             if (!hasScene) throw new InvalidDataException("A playable outdoor build requires the provisioned Wildwood art.");
-            return new[] { EntryScenePath, ScenePath };
 #else
-            return hasScene ? new[] { EntryScenePath, ScenePath, wildwood } : new[] { EntryScenePath, ScenePath };
+            if (hasScene) throw new InvalidDataException("Wildwood is a bake source. Recompile for Pallisade before preparing the playable scenes.");
 #endif
+            return new[] { EntryScenePath, ScenePath };
         }
 
         /// <summary>Open the explicit two-act profile without replacing the legacy scene or its saves.</summary>
@@ -60,6 +60,7 @@ namespace AreArpg.EditorTools
         [MenuItem("ARE ARPG/2. Build Android APK")]
         public static void BuildAndroidApk()
         {
+            CheckAndroidWorld(false);
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode before building.");
             PrepareEntryScene();
             ApplyAndroidPlayerSettings();
@@ -71,6 +72,7 @@ namespace AreArpg.EditorTools
         // Independent sideload identity permits installation beside Google's differently signed Play build.
         public static void BuildDirectArmoryApk()
         {
+            CheckAndroidWorld(false);
             PrepareEntryScene();
             ApplyAndroidPlayerSettings();
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, PlayPackageName + ".direct");
@@ -240,14 +242,50 @@ namespace AreArpg.EditorTools
                     throw new InvalidOperationException("Google Play bundle refused: checkpoint deletion is enabled.");
         }
 
+        // Preparing the entry bakes the forest in the currently compiled Editor.
+        // The Android player uses its own target symbols. They must agree before
+        // any scene changes, asset writes or signing operations.
+        internal static void RequireAndroidWorldProfile(string symbols, bool compiledPallisade, bool haveArt, bool bundle)
+        {
+            RequireSavePreservingAndroidSymbols(symbols);
+            bool pallisade = false;
+            foreach (string token in (symbols ?? "").Split(';'))
+            {
+                string symbol = token.Trim();
+                if (symbol == "ASHEN_OPEN_WORLD_PILOT")
+                    throw new InvalidOperationException("The private pilot requires its own application identity.");
+                if (symbol == "ASHEN_OPEN_WORLD_PALLISADE") pallisade = true;
+            }
+            // Only the source checkout's unsigned smoke build can omit the world.
+            if (compiledPallisade != pallisade || haveArt != pallisade || (bundle && !pallisade))
+                throw new InvalidOperationException("Android requires matching Pallisade symbols and licensed outdoor assets. Check the target and recompile.");
+        }
+
+        private static void CheckAndroidWorld(bool bundle)
+        {
+#if ASHEN_APPROVED_TEST_RESET_1_0_21
+            RequireSavePreservingAndroidSymbols("ASHEN_APPROVED_TEST_RESET_1_0_21");
+#endif
+#if ASHEN_OPEN_WORLD_PILOT
+            throw new InvalidOperationException("A private pilot Editor cannot package the Pallisade identity.");
+#else
+#if ASHEN_OPEN_WORLD_PALLISADE
+            const bool compiled = true;
+#else
+            const bool compiled = false;
+#endif
+            string symbols = PlayerSettings.GetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.Android);
+            bool source = File.Exists(WildwoodOutdoorBake.Source);
+            if (source != File.Exists(WildwoodLayout))
+                throw new InvalidDataException("Install both the Wildwood scene and its matching terrain data.");
+            RequireAndroidWorldProfile(symbols, compiled, source, bundle);
+#endif
+        }
+
         [MenuItem("ARE ARPG/3. Build Signed App Bundle for Google Play")]
         public static void BuildAndroidAppBundle()
         {
-            RequireSavePreservingAndroidSymbols(PlayerSettings.GetScriptingDefineSymbols(UnityEditor.Build.NamedBuildTarget.Android));
-#if ASHEN_APPROVED_TEST_RESET_1_0_21
-            // Refuse the compiled symbol as well, even before a settings/domain reload.
-            RequireSavePreservingAndroidSymbols("ASHEN_APPROVED_TEST_RESET_1_0_21");
-#endif
+            CheckAndroidWorld(true);
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode before building.");
             Hcap.Editor.HcapGripBaker.Validate();
             SigningFile signing = ReadSigning();
