@@ -135,12 +135,7 @@ namespace AreArpg.UnityClient
         {
             _fjordGorge = new GameObject("Felsmassiv am Fährsteg").transform; _fjordGorge.SetParent(root, false);
             var rock = new Color(.26f, .3f, .29f) * .8f; // WetStone
-            foreach (var (south, north, height) in new[] { (-20f, -7f, 8.5f), (-1f, 15f, 9.5f) })
-            {
-                var massif = ChapterShape(PrimitiveType.Cube, "Felsmassiv", new Vector3(-19.25f, height * .5f - .4f, (south + north) * .5f),
-                    new Vector3(9.5f, height, north - south), rock);
-                massif.SetParent(_fjordGorge, true);
-            }
+            InstallStationLandmarks(true, _fjordGorge);
             if(_game.FjordBarrierSide.HasValue)
             {
                 // Match the source gorge's side rock masses; no invented gate, quest or physics owner.
