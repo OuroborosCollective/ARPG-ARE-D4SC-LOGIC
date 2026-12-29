@@ -15,6 +15,56 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class OpenWorldWalkThroughGateTests
     {
+        // Compare live identities, including the inactive children of an outgoing
+        // graph. Finding the same asset at the same coordinates is insufficient.
+        private sealed class VillageScenery878
+        {
+            readonly Transform art;
+            readonly Transform[] parts;
+            readonly Matrix4x4[] poses;
+            readonly MeshRenderer floor;
+            readonly Mesh ground;
+            readonly UnityEngine.SceneManagement.Scene scene;
+            readonly Vector4 tiling;
+            readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+
+            public VillageScenery878(Camera camera)
+            {
+                scene = camera.gameObject.scene;
+                art = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>())
+                    .Single(t => t.name == "Art_EntryVillageWorld");
+                parts = new[] { "Ground", "VillageHeroPass1", "VillageRollingHorizonPass1", "Abtei am Aschengrat" }
+                    .Select(path => art.Find(path)).ToArray();
+                Assert.IsTrue(parts.All(t => t != null));
+                poses = parts.Select(t => t.localToWorldMatrix).ToArray();
+                floor = parts[0].GetComponent<MeshRenderer>();
+                ground = parts[0].GetComponent<MeshFilter>().sharedMesh;
+                Assert.IsNotNull(ground);
+                floor.GetPropertyBlock(block);
+                tiling = block.GetVector("_VillageEarth_ST");
+                Check("spawn", camera);
+            }
+
+            public void Check(string phase, Camera camera)
+            {
+                Assert.IsTrue(art != null && art.gameObject.activeInHierarchy, phase + " discarded the village");
+                Assert.AreEqual(scene, camera.gameObject.scene, phase);
+                Assert.AreEqual(scene, art.gameObject.scene, phase);
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    Transform t = parts[i];
+                    Assert.IsTrue(t != null && t.gameObject.activeInHierarchy && t.IsChildOf(art),
+                        phase + " replaced a village landmark " + i);
+                    Assert.AreEqual(poses[i], t.localToWorldMatrix, phase + " moved " + t.name);
+                }
+                Assert.IsTrue(floor != null && floor.enabled && !floor.forceRenderingOff &&
+                    (camera.cullingMask & (1 << floor.gameObject.layer)) != 0, phase + " lost the earth");
+                Assert.AreSame(ground, floor.GetComponent<MeshFilter>().sharedMesh);
+                floor.GetPropertyBlock(block);
+                Assert.AreEqual(tiling, block.GetVector("_VillageEarth_ST"), phase + " cropped the ground twice");
+            }
+        }
+
         // #878. The ground and the hero can both pass their checks while the
         // architecture around them is completely exchanged in a single step.
         [UnityTest, Timeout(600000), Category("PlayerRun"), Category("PrivateArt")]
@@ -98,6 +148,7 @@ namespace AreArpg.PlayMode.Tests
                 }
                 // The prefab's horizontal soil is a quad rotated about X.
                 // Compare surface contact in world space, including its rotated clone.
+                var fixedScenery = new VillageScenery878(camera);
                 var soilSource = model.transform.Find("Ground").GetComponent<MeshFilter>().sharedMesh;
                 var soilMaterial = Resources.Load<Material>("ARE/Borderland/VillageAsh");
                 Assert.IsNotNull(soilSource);
@@ -271,6 +322,7 @@ namespace AreArpg.PlayMode.Tests
                     Assert.AreEqual(hash, Game.ComputeWorldHash(), "camera readback must not change the simulation");
                     Assert.AreEqual(eye, camera.transform.position);
                     Assert.AreEqual(rotation, camera.transform.rotation);
+                    fixedScenery.Check(label, camera);
                     CheckVillageGround(label);
                     CheckBank(label, source);
                     var planes = GeometryUtility.CalculateFrustumPlanes(camera);

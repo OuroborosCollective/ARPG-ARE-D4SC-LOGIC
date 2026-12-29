@@ -466,8 +466,36 @@ namespace AreArpg.PlayMode.Tests
             var storehouse = sceneMeshes.Where(f => f.sharedMesh == gable.sharedMesh)
                 .OrderBy(f => (f.transform.position - gable.transform.position).sqrMagnitude).First();
             Assert.Less(Vector3.Distance(storehouse.transform.position, gable.transform.position), .02f);
-            var landmarks = new[] { towerBody, storehouse };
+            // A fresh copy can have the very same mesh and position. Keep
+            // the opened southern leaf and its renderer across both walks.
+            MeshFilter SouthLeaf()
+            {
+                var leaf = village.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>())
+                    .Single(t => t.name == "SouthWallPanel_5" && t.parent != null && t.parent.name == "SouthWall");
+                return leaf.GetComponentsInChildren<MeshFilter>().Single(f => f.sharedMesh != null);
+            }
+            var panel = SouthLeaf();
+            Assert.IsNotNull(panel);
+            var landmarks = new[] { towerBody, storehouse, panel };
+            var landmarkNames = new[] { "the bell tower", "the village storehouse", "the opened southern palisade" };
             var placements = landmarks.Select(f => f.transform.localToWorldMatrix).ToArray();
+            // Follow the five original meshes between the paving and the court.
+            // A newly instantiated copy with the same bounds is a discontinuity.
+            MeshFilter[] CourtBend()
+            {
+                var all = village.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>()).ToArray();
+                var names = new[] { "Gelaende_Glockenhof", "Pilgerweg_Kurve", "Pilgerweg_Gerade",
+                    "Pilgerweg_Halbstueck", "Pilgerweg_Abzweig" };
+                return names.Select(name => all.Where(t => t.name == name)
+                    .SelectMany(t => t.GetComponentsInChildren<MeshFilter>())
+                    .Where(f => f.sharedMesh != null && f.TryGetComponent(out MeshRenderer r) && r.enabled &&
+                        !r.forceRenderingOff).Distinct().Single()).ToArray();
+            }
+            var bend = CourtBend();
+            var bendMeshes = bend.Select(f => f.sharedMesh).ToArray();
+            var bendPose = bend.Select(f => f.transform.localToWorldMatrix).ToArray();
+            int near = 0, far = 0, missing = 0;
+            float bendGap = 0f;
             int coldGround = 0, collisionSamples = 0;
             int unsupported = 0, blank = 0, inspected = 0;
             float maxGap = 0f;
@@ -515,8 +543,17 @@ namespace AreArpg.PlayMode.Tests
                         var landmark = landmarks[i];
                         Assert.IsTrue(landmark != null && landmark.gameObject.activeInHierarchy &&
                             landmark.TryGetComponent(out MeshRenderer mesh) && mesh.enabled && !mesh.forceRenderingOff,
-                            "The crossing replaced " + (i == 0 ? "the bell tower" : "the village storehouse"));
+                            "The crossing replaced " + landmarkNames[i]);
                         Assert.AreEqual(placements[i], landmark.transform.localToWorldMatrix, "The landmark moved");
+                    }
+                    for (int i = 0; i < bend.Length; i++)
+                    {
+                        var f = bend[i];
+                        Assert.IsTrue(f != null && f.gameObject.activeInHierarchy && f.gameObject.scene == village &&
+                            f.TryGetComponent(out MeshRenderer ground) && ground.enabled && !ground.forceRenderingOff,
+                            "The gate rebuilt court ground " + i);
+                        Assert.AreSame(bendMeshes[i], f.sharedMesh);
+                        Assert.AreEqual(bendPose[i], f.transform.localToWorldMatrix, "Court ground jumped " + i);
                     }
                     // This fixture advances one full tick per game camera frame.
                     // At that tick boundary, interpolation displays the start of
@@ -524,6 +561,19 @@ namespace AreArpg.PlayMode.Tests
                     var start = new Vector3(prior.WorldXmm, prior.WorldYmm, prior.WorldZmm) * .001f;
                     prior = pose;
                     var foot = new Vector3(pose.WorldXmm, pose.WorldYmm, pose.WorldZmm) * .001f;
+                    var soles = hero.position - Vector3.up * 1.05f;
+                    if (soles.z < OpenWorldPilotPilgrimWalk.CourtEdgeZmm * .001f - .5f)
+                    {
+                        if (pose.Location == OpenWorldPilotProjection.Space.Village) near++;
+                        if (pose.Location == OpenWorldPilotProjection.Space.BellCourt) far++;
+                        if (!Physics.Raycast(soles + Vector3.up * .25f, Vector3.down, out var floor,
+                                .5f, 1 << 29, QueryTriggerInteraction.Ignore) || floor.normal.y <= 0f ||
+                            !(floor.collider is MeshCollider actualFloor) || actualFloor.gameObject.scene != village ||
+                            !bend.Any(f => f.sharedMesh == actualFloor.sharedMesh &&
+                                Vector3.Distance(f.transform.position, actualFloor.transform.position) < .001f))
+                            missing++;
+                        else bendGap = Mathf.Max(bendGap, Mathf.Abs(soles.y - floor.point.y));
+                    }
                     bool onPaving = false;
                     for (int i = 0; i < paving.Length; i++)
                     {
@@ -612,9 +662,12 @@ namespace AreArpg.PlayMode.Tests
                 PlayerDevice.Scripted = player.Phone;
                 yield return player.Travel("Glockenhof", 0, ArenaSimulation.ReturnPassageZmm, 2);
                 Assert.IsTrue(Game.InCourt);
+                Assert.AreSame(panel, SouthLeaf(), "The court must keep a single copy of the open leaf");
+                CollectionAssert.AreEqual(bend, CourtBend(), "Missing or duplicated court ground at arrival");
                 yield return player.Travel("Aschengrenze", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
                 yield return player.Frame();
                 if (fault != null) throw fault;
+                Assert.AreSame(panel, SouthLeaf(), "The village must reclaim the same palisade");
                 Assert.IsTrue(Game.IsVillage);
                 Assert.Zero(sceneEvents);
                 Assert.Zero(player.Deaths);
@@ -626,6 +679,11 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(frames, inspected);
                 Assert.Zero(blank, "Blank game camera before HUD composition");
                 TestContext.WriteLine($"GATE878 COLLISION unsupported={coldGround}/{collisionSamples}");
+                CollectionAssert.AreEqual(bend, CourtBend(), "Missing or duplicated court ground on return");
+                TestContext.WriteLine($"BEND878 village={near} court={far} missed={missing} gap={bendGap:F4}");
+                Assert.IsTrue(near > 0 && far > 0, "Measure both sides of the physical bend");
+                Assert.Zero(missing, "Every sampled step must meet the real imported court mesh");
+                Assert.LessOrEqual(bendGap, .075f, "Foot contact through the bend");
                 Assert.AreEqual(grounded, collisionSamples);
                 Assert.Zero(unsupported, "Actual paving must meet the feet within 75 mm in both directions");
                 Assert.Zero(coldGround, "The walking surface must be physically present on both crossings");

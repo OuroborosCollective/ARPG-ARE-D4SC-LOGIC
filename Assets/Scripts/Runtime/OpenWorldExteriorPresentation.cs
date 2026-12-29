@@ -105,7 +105,13 @@ namespace AreArpg.UnityClient
         private Vector3 PilgrimFoot()
         {
             var pose = Exterior.Capture(_game);
-            return new Vector3(pose.LocalXmm, pose.LocalYmm, pose.LocalZmm) * .001f;
+            var foot = new Vector3(pose.LocalXmm, pose.LocalYmm, pose.LocalZmm) * .001f;
+            if (_gateBend != null && pose.WorldZmm <= OpenWorldPilotPilgrimWalk.CourtEdgeZmm)
+            {
+                var world = new Vector3(pose.WorldXmm, pose.WorldYmm, pose.WorldZmm) * .001f;
+                foot.y += CourtFootOffset(world);
+            }
+            return foot;
         }
 
         private bool HandlePilgrimGate()
@@ -201,8 +207,7 @@ namespace AreArpg.UnityClient
             bool atGate = pose.HasWorldPose &&
                 (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
             bool showGateBuildings = atGate || (pose.HasWorldPose && pose.Location == Exterior.Space.BridgeTransit);
-            if (_gateBuildings != null && _gateBuildings.gameObject.activeSelf != showGateBuildings)
-                _gateBuildings.gameObject.SetActive(showGateBuildings);
+            ShowGateBuildings(showGateBuildings, pose.HasWorldPose && pose.Location == Exterior.Space.AshRoad);
             if (_pilgrimPaving != null && _pilgrimPaving.gameObject.activeSelf != atGate)
                 _pilgrimPaving.gameObject.SetActive(atGate);
             if (!pose.HasWorldPose || (pose.Location != Exterior.Space.BellCourt &&
@@ -225,7 +230,7 @@ namespace AreArpg.UnityClient
                 // In a cold save the visual and lens are initially at the
                 // prefab origin. Start on the verified checkpoint instead.
                 float x = pose.LocalXmm * .001f, z = pose.LocalZmm * .001f;
-                float ground = OnPilgrimPath ? pose.LocalYmm * .001f : HeroFloor(x, z);
+                float ground = OnPilgrimPath ? PilgrimFoot().y : HeroFloor(x, z);
                 _hero.position = new Vector3(x, 1.05f + ground, z);
                 if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
             }

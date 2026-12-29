@@ -12,6 +12,89 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class OpenWorldWalkThroughGateTests
     {
+
+        // Examine both imported views. Removing the rocks or culling vegetation
+        // on the approach must not make the clearance check pass.
+        [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue331ProcessionPropsClearTheWalkFromBothSides()
+        {
+            VillageOnly();
+            var faults = new List<string>();
+            var hero = Read<Transform>("_hero");
+            var approach = new List<(Mesh mesh, Matrix4x4 pose)>();
+            void Check(string stage, bool court)
+            {
+                Assert.AreSame(hero, Read<Transform>("_hero"));
+                Assert.AreEqual(village, UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+                var origin = Read<Transform>("_exteriorOrigin");
+                var root = origin.GetComponentsInChildren<Transform>()
+                    .Single(t => t.name == (court ? "Art_EntryCourtWorld" : "Bell courtyard verge"));
+                var lawn = court ? root.Find("Glockenhof") : root;
+                Assert.IsNotNull(lawn);
+                var faces = new List<MeshRenderer>();
+                foreach (Transform piece in lawn)
+                {
+                    if (piece.name != "Schiefergrat" && piece.name != "Schieferfindling" &&
+                        piece.name != "Witwengras" && piece.name != "Rispengras") continue;
+                    var visible = piece.GetComponentsInChildren<MeshRenderer>()
+                        .Where(r => r.enabled && !r.forceRenderingOff).ToArray();
+                    Assert.IsNotEmpty(visible, stage + " " + piece.name);
+                    faces.AddRange(visible);
+                }
+                if (approach.Count == 0)
+                {
+                    Assert.GreaterOrEqual(faces.Count, 56, "The complete near verge must be present");
+                    foreach (var r in faces) approach.Add((r.GetComponent<MeshFilter>().sharedMesh, r.transform.localToWorldMatrix));
+                }
+                else
+                {
+                    var remaining = faces.ToList();
+                    var axes = new[] { Vector3.zero, Vector3.right, Vector3.up, Vector3.forward };
+                    foreach (var (mesh, pose) in approach)
+                    {
+                        int i = remaining.FindIndex(r => r.GetComponent<MeshFilter>().sharedMesh == mesh &&
+                            axes.All(a => Vector3.Distance(pose.MultiplyPoint3x4(a), r.transform.TransformPoint(a)) < .002f));
+                        if (i < 0) faults.Add(stage + " lost or moved " + mesh.name);
+                        else remaining.RemoveAt(i);
+                    }
+                }
+                if (court)
+                {
+                    foreach (var group in new[] { "Prozessionslichter", "Aschewehen", "Einzelpflanzen" })
+                    {
+                        var part = root.Find(group);
+                        Assert.IsNotNull(part);
+                        var active = part.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled && !r.forceRenderingOff).ToArray();
+                        Assert.IsNotEmpty(active, group);
+                        faces.AddRange(active);
+                    }
+                }
+                EntryJourneyRuntimeTests.CheckCourtVerges331(faces, stage, faults);
+            }
+
+            Check("village", false);
+            var player = new JourneyPlayer(() => runtime, 300);
+            try
+            {
+                PlayerDevice.Scripted = player.Phone;
+                yield return player.Travel("court", 0, ArenaSimulation.ReturnPassageZmm, 2);
+                Assert.IsTrue(Game.InCourt && !Game.ArrivalScenePending);
+                Check("court", true);
+                yield return player.Travel("village", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
+                yield return player.Frame();
+                Assert.IsTrue(Game.IsVillage && !Game.GameOver);
+                Check("return", false);
+                Assert.Zero(player.Deaths);
+                Assert.Zero(player.Phone.TapCount);
+                Assert.IsEmpty(faults, string.Join("\n", faults));
+            }
+            finally
+            {
+                player.Phone.LiftAll();
+                PlayerDevice.Scripted = phone;
+            }
+        }
+
         // Check the emitted village mesh itself. Looking for a nearby paving
         // renderer cannot detect a second terrain surface above the player's feet.
         void CheckPilgrimRelief878(List<string> faults)

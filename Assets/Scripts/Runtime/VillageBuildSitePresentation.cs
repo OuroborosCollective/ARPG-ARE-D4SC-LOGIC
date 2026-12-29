@@ -66,40 +66,65 @@ namespace AreArpg.UnityClient
                 hidden |= HideHouse(place);
                 lots.Add(place);
             }
-            if (hidden)
+            if (hidden || _lotRenderers.Count > 0)
             {
-                foreach (Transform part in _chapterScenery)
+                if (_gateVillage != null) CollectWalkSurfaces(_gateVillage);
+                else foreach (Transform part in _chapterScenery)
                     if (part != null && part.name == AschengrenzeArt.BackdropLabel) CollectWalkSurfaces(part);
-                // The persistent gate town is outside _chapterScenery and must be included after
-                // hiding an unfinished house; otherwise its visible paving loses its height.
-                CollectWalkSurfaces(_gateTown, clear: false);
                 RefreshCameraOccluders();
             }
             foreach (VillagePlace place in lots) _siteViews.Add(BuildSite(place));
         }
 
-        /// <summary>Take a house out of the picture: everything of the village's scenery that stands on its ground.</summary>
+        // The lot state can change while the same exterior art remains alive.
+        // Restore only components this system hid. Never re-enable disabled
+        // decoration or a merchant prop replaced by the dressed market.
+        private readonly List<Renderer> _lotRenderers = new List<Renderer>();
+        private readonly List<Light> _lotLights = new List<Light>();
+
+        private void ProjectVillageLots()
+        {
+            foreach (var part in _lotRenderers) if (part != null) part.enabled = true;
+            foreach (var lamp in _lotLights) if (lamp != null) lamp.enabled = true;
+            _lotRenderers.Clear();
+            _lotLights.Clear();
+            for (int i = 1; i <= VillagePlaceLayout.PlaceCount; i++)
+            {
+                var house = (VillagePlace)i;
+                if (!_game.Progression.Houses.Built(house)) HideOnLot(_gateVillage, HouseFootprint(house), true);
+            }
+        }
+
         private bool HideHouse(VillagePlace place)
         {
-            EntryWorldLayout.Footprint f = HouseFootprint(place);
-            float x = f.X / 1000f, z = f.Z / 1000f, hw = f.HalfWidth / 1000f + LotMargin, hd = f.HalfDepth / 1000f + LotMargin;
+            var lot = HouseFootprint(place);
             bool any = false;
             foreach (Transform part in _chapterScenery)
+                if (part != null) any |= HideOnLot(part, lot, false);
+            return any;
+        }
+
+        private bool HideOnLot(Transform part, EntryWorldLayout.Footprint f, bool retain)
+        {
+            float x = f.X / 1000f, z = f.Z / 1000f, hw = f.HalfWidth / 1000f + LotMargin, hd = f.HalfDepth / 1000f + LotMargin;
+            bool any = false;
+            foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
             {
-                if (part == null) continue;
-                foreach (Renderer renderer in part.GetComponentsInChildren<Renderer>(true))
-                {
-                    Bounds b = renderer.bounds;
-                    // The ground, the backdrop and other wide pieces belong to the village, not to one house.
-                    if (!renderer.enabled || b.size.x > 16f || b.size.z > 16f) continue;
-                    if (Mathf.Abs(b.center.x - x) > hw || Mathf.Abs(b.center.z - z) > hd) continue;
-                    renderer.enabled = false; any = true;
-                }
-                foreach (Light light in part.GetComponentsInChildren<Light>(true))
-                {
-                    Vector3 at = light.transform.position;
-                    if (light.type != LightType.Directional && Mathf.Abs(at.x - x) <= hw && Mathf.Abs(at.z - z) <= hd) light.enabled = false;
-                }
+                Bounds b = renderer.bounds;
+                // The ground, the backdrop and other wide pieces belong to the village, not to one house.
+                if (!renderer.enabled || b.size.x > 16f || b.size.z > 16f) continue;
+                if (Mathf.Abs(b.center.x - x) > hw || Mathf.Abs(b.center.z - z) > hd) continue;
+                if (retain) _lotRenderers.Add(renderer);
+                renderer.enabled = false;
+                any = true;
+            }
+            foreach (Light light in part.GetComponentsInChildren<Light>(true))
+            {
+                Vector3 at = light.transform.position;
+                if (!light.enabled || light.type == LightType.Directional ||
+                    Mathf.Abs(at.x - x) > hw || Mathf.Abs(at.z - z) > hd) continue;
+                if (retain) _lotLights.Add(light);
+                light.enabled = false;
             }
             return any;
         }

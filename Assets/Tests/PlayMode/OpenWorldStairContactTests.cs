@@ -14,6 +14,48 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+
+        // Revisit all sixteen obstructed positions of the original private walk
+        // (85dfa68e), in fixed court coordinates, even when an NPC changes the
+        // detour. The full live walk still checks every kind of obstruction.
+        internal static void CheckCourtVerges331(IEnumerable<MeshRenderer> faces, string stage, List<string> failures)
+        {
+            var frame = Matrix4x4.TRS(new Vector3(OpenWorldPilotProjection.CourtOriginXmm,
+                OpenWorldPilotProjection.CourtOffsetYmm, OpenWorldPilotProjection.CourtOriginZmm) * .001f,
+                Quaternion.Euler(0, 90, 0), Vector3.one);
+            var points = new (long x, long z)[]
+            {
+                (-2618, 10114), (-2623, 11954), (-2624, 18114), (-2624, 19974),
+                (-2624, 21834), (-2624, 24314), (-2624, 28034), (-2624, 29894),
+                (-2624, 31754), (-1184, 50660), (-1131, 52517), (-1127, 54377),
+                (-1127, 56237), (-1778, 57960), (-2480, 58880), (-4325, 59084),
+                (CourtLayout.ExitXmm, CourtLayout.ExitZmm), (-1850, 58100), (-1850, 57290), (-590, 57290),
+                (OpenWorldPilotProjection.CourtReturnXmm, OpenWorldPilotProjection.CourtReturnZmm),
+                (CourtLore.BellCourtRestXmm, CourtLore.BellCourtRestZmm)
+            };
+            var bands = points.Select(p => new CourtPathBand331(frame, frame.MultiplyPoint3x4(
+                new Vector3(p.x, CourtLayout.HeightMm(p.x, p.z), p.z) * .001f))).ToArray();
+            int checkedMeshes = 0;
+            foreach (var face in faces)
+            {
+                var nearby = bands.Where(b => b.WorldBounds.Intersects(face.bounds)).ToArray();
+                if (nearby.Length == 0) continue;
+                int count = 0;
+                bool hit = false;
+                ReadRenderedFaces(face, (a, b, c) =>
+                {
+                    count++;
+                    if (hit) return;
+                    foreach (var band in nearby)
+                        if (band.Intersects(a, b, c)) { hit = true; break; }
+                });
+                Assert.Positive(count, face.name);
+                checkedMeshes++;
+                if (hit) failures.Add($"{stage} {face.name} at {face.bounds.center:F3}");
+            }
+            TestContext.WriteLine($"VERGE331 {stage} sites={points.Length} narrow={checkedMeshes} failures={failures.Count}");
+        }
+
         // #331. Keep the existing four-metre corridor gate. Separately test
         // contact under the moving player's origin, including unloaded gaps,
         // descent and return. A stair behind the player is not the floor here.

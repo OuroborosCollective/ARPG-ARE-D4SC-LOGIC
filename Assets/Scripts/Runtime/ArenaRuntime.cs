@@ -955,12 +955,23 @@ namespace AreArpg.UnityClient
         /// <summary>Install privately composed real meshes; the Core still owns all walkability and resources.</summary>
         private bool BuildEntryArt()
         {
-            var root = new GameObject(_game.IsVillage ? AschengrenzeArt.BackdropLabel : _game.InKilnYard ? "AshenCrypt_KilnYard" :
-                _game.InCourt ? "AshenCrypt_BellCourt" : "AshenCrypt_Architecture");
             string key = _game.IsVillage ? "EntryVillageWorld" : _game.InKilnYard ? "EntryKilnWorld" : _game.InCourt ? "EntryCourtWorld" : "EntryCryptWorld";
-            if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
-            if (_game.InCourt) SeatCryptLanding(root.transform.Find("Art_EntryCourtWorld"));
-            _chapterScenery.Add(root.transform);
+            bool fixedVillage = _game.IsVillage && OpenWorldPilotRuntimeEnabled && _entryProfile;
+            GameObject root;
+            if (fixedVillage)
+            {
+                if (_gateBuildings == null) LoadGateVillage(Resources.Load<GameObject>("ARE/Visuals/EntryVillageWorld"));
+                if (_gateVillage == null) return false;
+                root = _gateVillage.gameObject;
+            }
+            else
+            {
+                root = new GameObject(_game.IsVillage ? AschengrenzeArt.BackdropLabel : _game.InKilnYard ? "AshenCrypt_KilnYard" :
+                    _game.InCourt ? "AshenCrypt_BellCourt" : "AshenCrypt_Architecture");
+                if (!PassiveArtVisuals.TryBind(root.transform, key)) { Destroy(root); return false; }
+                if (_game.InCourt) SeatCryptLanding(root.transform.Find("Art_EntryCourtWorld"));
+                _chapterScenery.Add(root.transform);
+            }
             // The court art's own far backdrop (Horizonterweiterung/Fernkulisse, added 2026-12-06) slopes into the graves beside
             // the way to the village (issue #301, the "mountain" of the Play 1.0.3 stream). The Weltferne plate gives the horizon.
             if (_game.InCourt) { var far = root.transform.Find("Art_EntryCourtWorld/Horizonterweiterung/Fernkulisse"); if (far != null) far.gameObject.SetActive(false); }
@@ -982,10 +993,8 @@ namespace AreArpg.UnityClient
                     Debug.LogWarning("Pilot fitted kiln supports unavailable; original art preserved.");
                 AddKilnYard(root.transform);
             }
-            if (_game.IsVillage)
+            if (_game.IsVillage && !fixedVillage)
             {
-                if (OpenWorldPilotRuntimeEnabled && _entryProfile)
-                    OpenVillageSouthGate(root.transform.Find("Art_EntryVillageWorld/VillagePalisadeRimPass1/SouthWall"));
                 var floor = root.transform.Find("Art_EntryVillageWorld/Ground");
                 if (floor != null) WorldSurfacePresentation.DressVillageSoil(floor.GetComponent<MeshRenderer>());
                 CollectWalkSurfaces(root.transform);
