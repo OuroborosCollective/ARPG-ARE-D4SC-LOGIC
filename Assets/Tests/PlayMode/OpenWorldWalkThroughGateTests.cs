@@ -155,7 +155,9 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(done(), phase + " at village " + Game.PlayerXmm + "/" + Game.PlayerZmm);
         }
 
-        IEnumerator Reopen()
+        IEnumerator Reopen() => ReopenWithView(null);
+
+        IEnumerator ReopenWithView(Action<Camera> onOpen)
         {
             Assert.IsFalse(Busy);
             Object.DestroyImmediate(runtime.gameObject);
@@ -164,6 +166,7 @@ namespace AreArpg.PlayMode.Tests
             do { yield return null; } while (Forest.isLoaded && Time.realtimeSinceStartup < end);
             Assert.IsFalse(Forest.isLoaded);
             Open();
+            onOpen?.Invoke(Read<Camera>("_camera"));
             yield return null;
         }
 
