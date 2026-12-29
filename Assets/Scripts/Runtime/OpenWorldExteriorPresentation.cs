@@ -236,6 +236,11 @@ namespace AreArpg.UnityClient
             }
             UpdateVillageDetail(_hero.position);
             RegisterArea(false);
+            // Keep village terrain available to the live walk-surface and camera
+            // probes under the identity chart. It never belongs to chapter cleanup.
+            if (pose.Location == Exterior.Space.Village && _villageBank != null &&
+                _villageBank.transform.parent != _exteriorOrigin)
+                _villageBank.transform.SetParent(_exteriorOrigin, true);
             RegisterExterior(_hero);
             RegisterExterior(_companionVisual);
             RegisterExterior(_pilotEscortActor);

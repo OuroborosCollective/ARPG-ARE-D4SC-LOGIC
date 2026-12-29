@@ -9,6 +9,7 @@ namespace AreArpg.UnityClient
         private Transform _gateBuildings, _gateVillage, _gateCourt, _gateTower, _gateChoir;
         private bool _gateOnRoad;
         private CourtBellVisual _gateBell;
+        private BorderlandLandscape _villageBank;
 
         private static void RetireBuildingCopy(Transform copy, Transform fixedBuilding)
         {
@@ -89,6 +90,8 @@ namespace AreArpg.UnityClient
         {
             _gateOnRoad = road;
             bool visible = court || road;
+            if (_villageBank != null && _villageBank.gameObject.activeSelf != court)
+                _villageBank.gameObject.SetActive(court);
             if (_gateCourt != null && _gateCourt.gameObject.activeSelf != court)
                 _gateCourt.gameObject.SetActive(court);
             if (_gateBuildings != null && _gateBuildings.gameObject.activeSelf != visible)
@@ -564,7 +567,19 @@ namespace AreArpg.UnityClient
                 (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
             bool showGateBuildings = atGate || (pose.HasWorldPose && pose.Location == Exterior.Space.BridgeTransit);
             SetPilgrimPavingVisible(atGate);
-            if (showGateBuildings) LoadGateBuildings();
+            if (showGateBuildings)
+            {
+                LoadGateBuildings();
+                if (_villageBank == null) _villageBank = BorderlandLandscape.VillageBank(_gateBuildings);
+            }
+            if (_villageBank != null)
+            {
+                // The court uses rotated local coordinates. Leave the bank in the
+                // village world frame, independent of the departing chapter roots.
+                if (_villageBank.transform.parent != _gateBuildings)
+                    _villageBank.transform.SetParent(_gateBuildings, true);
+                _villageBank.ShowOuter(pose.Location != Exterior.Space.BellCourt);
+            }
             bool road = pose.HasWorldPose && pose.Location == Exterior.Space.AshRoad;
             ShowGateBuildings(showGateBuildings, road);
             if (showGateBuildings || road)

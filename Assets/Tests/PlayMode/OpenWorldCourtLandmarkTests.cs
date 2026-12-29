@@ -226,10 +226,23 @@ namespace AreArpg.PlayMode.Tests
                     foreach (float x in new[] { -4.1f, -2.3f, 2.3f, 4.1f })
                         bank.Add(new Vector3(x, OpenWorldPilotPilgrimWalk.FloorYmm(
                             Mathf.RoundToInt(x * 1000f), Mathf.RoundToInt(z * 1000f)) * .001f, z));
+                // Both the court underlay and the real village bank use AshSnow.
+                // Track the actual generated mesh, including a crossing and reversal.
+                var relief = village.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BorderlandLandscape>())
+                    .Single(g => g.name == "WorldForge_" + RegionNetwork.Aschengrenze);
+                var bankMesh = relief.GetComponent<MeshFilter>().sharedMesh;
+                var bankPose = relief.transform.localToWorldMatrix;
+                Assert.IsNotNull(bankMesh);
                 string[] beforeSkin = null;
                 float[] beforeY = null;
                 void CheckBank(string phase, bool source)
                 {
+                    if (relief == null || !relief.isActiveAndEnabled || relief.gameObject.scene != village ||
+                        relief.GetComponent<MeshFilter>().sharedMesh != bankMesh || bankMesh == null ||
+                        !relief.transform.localToWorldMatrix.Equals(bankPose) ||
+                        !relief.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff ||
+                        (camera.cullingMask & (1 << face.gameObject.layer)) == 0)
+                        failures.Add(phase + " lost, moved or replaced the village bank");
                     var top = Enumerable.Repeat(float.NegativeInfinity, bank.Count).ToArray();
                     var skin = new string[bank.Count];
                     var parts = new string[bank.Count];

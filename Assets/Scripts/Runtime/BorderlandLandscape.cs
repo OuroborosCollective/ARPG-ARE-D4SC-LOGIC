@@ -16,7 +16,22 @@ namespace AreArpg.UnityClient
         // The first complete row just outside the village's 27 m floor.
         private const float PreviewEdge = -16f;
 
-        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null, FjordLayout fjord = null, bool roadApproach = false)
+        public static ForgedWorldMap Build(Transform chapter, string region, ForgedWorldMap map = null, FjordLayout fjord = null, bool roadApproach = false) =>
+            Create(chapter, region, map, fjord, roadApproach, false)?.Source;
+
+        // Act II uses the published Aschengrenze map even on a cold start in the court.
+        internal static BorderlandLandscape VillageBank(Transform parent) =>
+            Create(parent, RegionNetwork.Aschengrenze, null, null, false, true);
+
+        internal ForgedWorldMap Source { get; private set; }
+        private Transform _outer;
+        internal void ShowOuter(bool visible)
+        {
+            if (_outer != null && _outer.gameObject.activeSelf != visible) _outer.gameObject.SetActive(visible);
+        }
+
+        private static BorderlandLandscape Create(Transform chapter, string region, ForgedWorldMap map,
+            FjordLayout fjord, bool roadApproach, bool splitBank)
         {
             if (map == null)
             {
@@ -38,11 +53,17 @@ namespace AreArpg.UnityClient
                 landscape._millPaving = region == RegionNetwork.AlteMuehle;
             }
             landscape._approach = landscape._roadPaving && roadApproach;
+            landscape.Source = map;
+            if (splitBank)
+            {
+                landscape._outer = new GameObject("Village outer slopes").transform;
+                landscape._outer.SetParent(root.transform, false);
+            }
             bool forest = region == RegionNetwork.Waldweg;
             var centre = new Vector2(forest ? 46 : 28, forest ? 58 : 28);
             landscape.BuildTerrain(map, centre, ground);
             landscape.BuildGroves(map, centre);
-            return map;
+            return landscape;
         }
 
         /// <summary>Metres outside the fjord basin (negative inside): the bake's extent west of the station plus every parcel.</summary>
@@ -115,9 +136,35 @@ namespace AreArpg.UnityClient
                 }
             var mesh = new Mesh { name = "WorldForge Außenrelief", vertices = vertices };
             mesh.SetTriangles(indices, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            gameObject.AddComponent<WoodlandMeshOwner>().Mesh = mesh;
-            gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = gameObject.AddComponent<MeshRenderer>();
+            if (_outer != null)
+            {
+                // Keep the southern apron of the actual grid. Partition whole cells
+                // after computing the shared normals so the two pieces have no seam,
+                // duplicate triangles or different shading. The distant hills and
+                // pines must not cover the western nave when viewed from the court.
+                var bank = new List<int>();
+                var outer = new List<int>(indices.Count);
+                for (int i = 0; i < indices.Count; i += 6)
+                {
+                    Vector3 corner = vertices[indices[i]];
+                    float x = corner.x + stepX * .5f, z = corner.z + stepZ * .5f;
+                    var part = Mathf.Abs(x) <= 12f && z < 0f &&
+                        z >= OpenWorldPilotPilgrimWalk.CourtOriginZmm * .001f - 16f ? bank : outer;
+                    for (int j = 0; j < 6; j++) part.Add(indices[i + j]);
+                }
+                var slopes = Object.Instantiate(mesh);
+                slopes.SetTriangles(outer, 0);
+                mesh.SetTriangles(bank, 0);
+                SetTerrain(_outer.gameObject, slopes, ground);
+            }
+            SetTerrain(gameObject, mesh, ground);
+        }
+
+        private static void SetTerrain(GameObject owner, Mesh mesh, Material ground)
+        {
+            owner.AddComponent<WoodlandMeshOwner>().Mesh = mesh;
+            owner.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = owner.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = ground;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
         }
@@ -201,7 +248,7 @@ namespace AreArpg.UnityClient
                 surface.RecalculateBounds();
                 surface.UploadMeshData(!Application.isEditor);
                 var stand = new GameObject(surface.name);
-                stand.transform.SetParent(transform, false);
+                stand.transform.SetParent(_outer != null ? _outer : transform, false);
                 stand.AddComponent<WoodlandMeshOwner>().Mesh = surface;
                 stand.AddComponent<MeshFilter>().sharedMesh = surface;
                 var renderer = stand.AddComponent<MeshRenderer>();
