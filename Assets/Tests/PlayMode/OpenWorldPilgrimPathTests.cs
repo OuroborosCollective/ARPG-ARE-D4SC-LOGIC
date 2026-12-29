@@ -225,6 +225,94 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        // Highest actual triangle at (x,z), excluding degenerate vertical faces.
+        // Overlapping faces are intentional at the join between paving stones.
+        static float StoneHeight878(Vector3[] vertices, int[] indices, float x, float z)
+        {
+            float highest = float.NegativeInfinity;
+            for (int i = 0; i < indices.Length; i += 3)
+            {
+                var a = vertices[indices[i]];
+                var b = vertices[indices[i + 1]];
+                var c = vertices[indices[i + 2]];
+                float abX = b.x - a.x, abZ = b.z - a.z, acX = c.x - a.x, acZ = c.z - a.z;
+                float det = abX * acZ - abZ * acX;
+                if (System.Math.Abs(det) < 1e-10f) continue;
+                float u = ((x - a.x) * acZ - (z - a.z) * acX) / det;
+                float v = (abX * (z - a.z) - abZ * (x - a.x)) / det;
+                if (u < -.00001f || v < -.00001f || u + v > 1.00001f) continue;
+                highest = System.Math.Max(highest, a.y + u * (b.y - a.y) + v * (c.y - a.y));
+            }
+            return highest;
+        }
+
+        // Dedicated contact diagnostic, not a frame-time benchmark. Use the
+        // actual camera output before the HUD can hide a blank world frame.
+        static int GateWorldRange878(RenderTexture target, Texture2D patch)
+        {
+            var active = RenderTexture.active;
+            try
+            {
+                RenderTexture.active = target;
+                patch.ReadPixels(new Rect((target.width - patch.width) / 2,
+                    (target.height - patch.height) / 2, patch.width, patch.height), 0, 0, false);
+                var pixels = patch.GetRawTextureData<Color32>();
+                int lo = 765, hi = 0;
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    Color32 c = pixels[i];
+                    int light = c.r + c.g + c.b;
+                    lo = System.Math.Min(lo, light);
+                    hi = System.Math.Max(hi, light);
+                }
+                return hi - lo;
+            }
+            finally { RenderTexture.active = active; }
+        }
+
+        static string GateScene878(Scene scene) =>
+            $"handle={(ulong)scene.handle.GetRawData()} path='{scene.path}' name='{scene.name}'";
+
+        // Do not collapse the two real meshes into a single renderer AABB.
+        // Art which moves, unloads or loses its original mesh invalidates the sample.
+        sealed class PilgrimStone878
+        {
+            readonly MeshRenderer face;
+            readonly MeshFilter filter;
+            readonly Mesh mesh;
+            readonly Vector3[] vertices;
+            readonly int[] indices;
+            readonly Matrix4x4 projection;
+
+            internal PilgrimStone878(MeshRenderer face)
+            {
+                this.face = face;
+                filter = face.GetComponent<MeshFilter>();
+                Assert.IsNotNull(filter);
+                mesh = filter.sharedMesh;
+                Assert.IsNotNull(mesh);
+                Assert.IsTrue(mesh.isReadable, "Gate support mesh unavailable to the native test");
+                projection = face.transform.localToWorldMatrix;
+                vertices = mesh.vertices;
+                indices = mesh.triangles;
+                for (int i = 0; i < vertices.Length; i++)
+                    vertices[i] = projection.MultiplyPoint3x4(vertices[i]);
+            }
+
+            internal float At(Camera camera, Vector3 feet)
+            {
+                if (!face.isVisible || (camera.cullingMask & (1 << face.gameObject.layer)) == 0)
+                    return float.NegativeInfinity;
+                var box = face.bounds;
+                if (feet.x < box.min.x - .0001f || feet.x > box.max.x + .0001f ||
+                    feet.z < box.min.z - .0001f || feet.z > box.max.z + .0001f)
+                    return float.NegativeInfinity;
+                Assert.AreSame(mesh, filter.sharedMesh);
+                Assert.AreEqual(projection, face.transform.localToWorldMatrix);
+                return StoneHeight878(vertices, indices, feet.x, feet.z);
+            }
+        }
+
         // Follow the submitted camera frame throughout both crossings. A replacement
         // floor at identical coordinates still loses the original renderer and fails.
         [UnityTest, Timeout(600000), Category("PlayerRun"), Category("PrivateArt")]
@@ -260,13 +348,23 @@ namespace AreArpg.PlayMode.Tests
             Assert.Less(Vector3.Distance(storehouse.transform.position, gable.transform.position), .02f);
             var landmarks = new[] { towerBody, storehouse };
             var placements = landmarks.Select(f => f.transform.localToWorldMatrix).ToArray();
+            int coldGround = 0, collisionSamples = 0;
+            int unsupported = 0, blank = 0, inspected = 0;
+            float maxGap = 0f;
+            string expectedPath = village.path;
+            var expectedHandle = village.handle.GetRawData();
+            TestContext.WriteLine("GATE878 START " + GateScene878(village));
+            var supports = faces.SelectMany(group => group)
+                .Where(renderer => renderer.name != "Pilgerweg_Unterbau")
+                .Select(renderer => new PilgrimStone878(renderer)).ToArray();
+            Texture2D patch = null;
             int sceneEvents = 0, frames = 0, grounded = 0;
             int lastFrame = -1;
             var prior = OpenWorldPilotProjection.Capture(Game);
             System.Exception fault = null;
-            void Loaded(Scene s, LoadSceneMode mode) { sceneEvents++; }
-            void Unloaded(Scene s) { sceneEvents++; }
-            void Changed(Scene from, Scene to) { sceneEvents++; }
+            void Loaded(Scene s, LoadSceneMode mode) { sceneEvents++; TestContext.WriteLine($"GATE878 LOAD {mode} " + GateScene878(s)); }
+            void Unloaded(Scene s) { sceneEvents++; TestContext.WriteLine("GATE878 UNLOAD " + GateScene878(s)); }
+            void Changed(Scene from, Scene to) { sceneEvents++; TestContext.WriteLine("GATE878 ACTIVE " + GateScene878(from) + " to " + GateScene878(to)); }
             void Observe(ScriptableRenderContext context, Camera actual)
             {
                 if (actual != camera || fault != null) return;
@@ -279,6 +377,14 @@ namespace AreArpg.PlayMode.Tests
                     Assert.LessOrEqual(Read<UnityEngine.UI.Image>("_hudFade").color.a, .001f);
                     if (lastFrame >= 0) Assert.AreEqual(lastFrame + 1, Time.frameCount);
                     lastFrame = Time.frameCount;
+                    Assert.AreEqual(expectedPath, actual.gameObject.scene.path);
+                    Assert.AreEqual(expectedHandle, actual.gameObject.scene.handle.GetRawData());
+                    Assert.AreEqual(expectedHandle, SceneManager.GetActiveScene().handle.GetRawData());
+                    Assert.AreSame(target, actual.targetTexture);
+                    Assert.IsTrue(target.IsCreated());
+                    int lightRange = GateWorldRange878(target, patch);
+                    if (lightRange < 3) blank++;
+                    inspected++;
                     var pose = OpenWorldPilotProjection.Capture(Game);
                     Assert.IsTrue(pose.HasWorldPose && prior.HasWorldPose);
                     long dx = pose.WorldXmm - prior.WorldXmm, dz = pose.WorldZmm - prior.WorldZmm;
@@ -292,6 +398,10 @@ namespace AreArpg.PlayMode.Tests
                             "The crossing replaced " + (i == 0 ? "the bell tower" : "the village storehouse"));
                         Assert.AreEqual(placements[i], landmark.transform.localToWorldMatrix, "The landmark moved");
                     }
+                    // This fixture advances one full tick per game camera frame.
+                    // At that tick boundary, interpolation displays the start of
+                    // the interval. Use the actual preceding observed Core point.
+                    var start = new Vector3(prior.WorldXmm, prior.WorldYmm, prior.WorldZmm) * .001f;
                     prior = pose;
                     var foot = new Vector3(pose.WorldXmm, pose.WorldYmm, pose.WorldZmm) * .001f;
                     bool onPaving = false;
@@ -314,10 +424,41 @@ namespace AreArpg.PlayMode.Tests
                     {
                         Assert.IsTrue(onPaving, "No rendered paving at " + foot.ToString("F3"));
                         grounded++;
+                        var feet = hero.position - Vector3.up * 1.05f;
+                        float top = float.NegativeInfinity;
+                        foreach (var support in supports)
+                            top = Mathf.Max(top, support.At(actual, feet));
+                        float gap = feet.y - top;
+                        if (!float.IsFinite(top) || Mathf.Abs(gap) > .075f) unsupported++;
+                        maxGap = Mathf.Max(maxGap, Mathf.Abs(gap));
+                        // Read the same collision layer as the existing outdoor surfaces.
+                        // A nearby backdrop or another road does not count as this path.
+                        bool hit = Physics.Raycast(feet + Vector3.up * .25f, Vector3.down,
+                            out var contact, .5f, 1 << 29, QueryTriggerInteraction.Ignore);
+                        float separation = hit ? feet.y - contact.point.y : float.PositiveInfinity;
+                        bool pavement = hit && contact.normal.y > 0f && contact.collider.gameObject.scene == village &&
+                            paving.Any(part => contact.transform == part || contact.transform.IsChildOf(part));
+                        if (!pavement || Mathf.Abs(separation) > .075f) coldGround++;
+                        collisionSamples++;
+                        TestContext.WriteLine($"GATE878 PHYS {lastFrame} foot={feet:F4} surface={top:F4} " +
+                            $"delta={gap:F4} hit={hit} path={pavement} offset={separation:F4}");
+                        float phase = Read<float>("_accumulator") / (ArenaSimulation.TickMs * .001f);
+                        Assert.AreEqual(.1f, Time.captureDeltaTime, .00001f);
+                        Assert.AreEqual(0f, phase, .001f, "Sample must be on a simulation boundary");
+                        var raw = new Vector2(foot.x - feet.x, foot.z - feet.z);
+                        TestContext.WriteLine($"GATE878 PHASE {lastFrame} tick={Game.CurrentTick} alpha={phase:F6} raw={raw.magnitude:F4} start={start:F4}");
+                        Assert.LessOrEqual(raw.magnitude, stride * .001f + .001f, "Never trail by more than one step");
+                        Assert.AreEqual(foot.y, feet.y, .025f, "Height against current Core");
+                        Assert.LessOrEqual(Vector3.Distance(start, feet), .003f, "Displayed tick start");
+                        foot = start;
+                        Assert.AreEqual(foot.x, feet.x, .12f, "Projected pilgrim X");
+                        Assert.AreEqual(foot.z, feet.z, .12f, "Projected pilgrim Z");
+                        Assert.AreEqual(foot.y, feet.y, .025f, "Projected pilgrim Y");
+                        TestContext.WriteLine($"GATE878 CONTACT {lastFrame} foot={feet:F4} top={top:F4} gap={gap:F4}");
                     }
                     TestContext.WriteLine($"PILGRIM_FRAME {lastFrame} tick={Game.CurrentTick} scene={village.handle} " +
                         $"poseMm={pose.WorldXmm},{pose.WorldYmm},{pose.WorldZmm} hero={hero.position:F3} " +
-                        $"eye={camera.transform.position:F3} rotation={camera.transform.rotation:F4} paving={onPaving}");
+                        $"eye={camera.transform.position:F3} rotation={camera.transform.rotation:F4} paving={onPaving} range={lightRange} {GateScene878(actual.gameObject.scene)}");
                     frames++;
                 }
                 catch (System.Exception e) { fault = e; }
@@ -325,6 +466,7 @@ namespace AreArpg.PlayMode.Tests
             var player = new JourneyPlayer(() => runtime, 240);
             try
             {
+                patch = new Texture2D(192, 112, TextureFormat.RGBA32, false);
                 camera.targetTexture = target;
                 SceneManager.sceneLoaded += Loaded;
                 SceneManager.sceneUnloaded += Unloaded;
@@ -359,6 +501,14 @@ namespace AreArpg.PlayMode.Tests
                 Assert.Zero(phone.TapCount + player.Phone.TapCount);
                 Assert.Greater(frames, 20);
                 Assert.Greater(grounded, 10);
+                TestContext.WriteLine($"GATE878 END {GateScene878(village)} frames={frames} " +
+                    $"blank={blank} outside={unsupported}/{grounded} maxGap={maxGap:F4}");
+                Assert.AreEqual(frames, inspected);
+                Assert.Zero(blank, "Blank game camera before HUD composition");
+                TestContext.WriteLine($"GATE878 COLLISION unsupported={coldGround}/{collisionSamples}");
+                Assert.AreEqual(grounded, collisionSamples);
+                Assert.Zero(unsupported, "Actual paving must meet the feet within 75 mm in both directions");
+                Assert.Zero(coldGround, "The walking surface must be physically present on both crossings");
             }
             finally
             {
@@ -370,6 +520,7 @@ namespace AreArpg.PlayMode.Tests
                 PlayerDevice.Scripted = phone;
                 camera.targetTexture = display;
                 RenderTexture.ReleaseTemporary(target);
+                if (patch != null) Object.Destroy(patch);
             }
         }
     }

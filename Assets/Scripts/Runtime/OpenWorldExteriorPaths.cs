@@ -321,13 +321,80 @@ namespace AreArpg.UnityClient
                 long b = start + (end - start) * (i + 1) / pieces;
                 float z = (a + b) * .0005f;
                 float rise = OpenWorldPilotPilgrimWalk.FloorYmm(0, (a + b) / 2) * .001f;
-                // Seat the underside in the ash plain, including the low court end.
-                var p = new Vector3(0, rise - .8f, z);
-                var stone = Shape(PrimitiveType.Cube, "Pilgerweg_Schiefer", p,
-                    new Vector3(3.2f, 1.6f, (a-b) * .001f), new Color(.36f,.33f,.32f));
+                // The imported slate has a rough top. Fitting it to the full
+                // embankment height puts the actual triangles far below its AABB.
+                // Keep the 1.6 m foundation, with a thin surface at the Core height.
+                const float skin = .03f, foundation = 1.6f - skin * .5f;
+                float length = (a - b) * .001f;
+                var colour = new Color(.36f, .33f, .32f);
+                var stone = Shape(PrimitiveType.Cube, "Pilgerweg_Schiefer", new Vector3(0, rise, z),
+                    // Keep the bevel over the adjoining stone and the two landings.
+                    // Extend only the visual slate by 10 mm on either end.
+                    new Vector3(3.2f, skin, length + .02f), colour);
                 stone.SetParent(_pilgrimPaving, true);
                 FitHungerArt(stone, "AshStoneFloor");
+                var baseStone = Shape(PrimitiveType.Cube, "Pilgerweg_Unterbau",
+                    new Vector3(0, rise - (foundation + skin) * .5f, z),
+                    new Vector3(3.2f, foundation, length), colour);
+                baseStone.SetParent(stone, true);
+                // Reuse the foundation box for exterior ground queries. Only
+                // the visual surface varies within a slab. The Core owns movement.
+                baseStone.gameObject.layer = 29;
+                var ground = baseStone.GetComponent<BoxCollider>();
+                float halfSkin = skin * .5f / foundation;
+                ground.size = new Vector3(1f, 1f + halfSkin, 1f);
+                ground.center = Vector3.up * (halfSkin * .5f);
+                ground.enabled = true;
                 ProjectRoadStone(stone, slate);
+            }
+        }
+
+        private Transform _courtFloor;
+
+        // Keep the 2-D walk grid authoritative. Only the displayed feet
+        // follow an actual nearby triangle on the seated, fixed court meshes.
+        private float HeroFloor(float x, float z)
+        {
+            float baseY = GroundHeight(x, z) + WalkSurfaceHeight(x, z);
+            if (!_game.InCourt || _courtFloor == null || !_courtFloor.gameObject.activeInHierarchy) return baseY;
+            const float contact = .2f;
+            Vector3 from = _courtFloor.TransformPoint(new Vector3(x, baseY + contact, z));
+            if (Physics.Raycast(from, Vector3.down, out var hit, 2f * contact, 1 << 29, QueryTriggerInteraction.Ignore) &&
+                hit.transform.parent == _courtFloor && hit.normal.y > 0f)
+                return _courtFloor.InverseTransformPoint(hit.point).y;
+            return baseY;
+        }
+
+        // Only the rendered procession, stair and courtyard meshes. Use the
+        // seated transforms, not the prefab defaults. Keep the physics surface
+        // fixed in the exterior instead of moving it twice every frame with
+        // the local presentation. Movement still belongs to the Core grid.
+        private void BindCourtFloor(Transform art)
+        {
+            if (_courtFloor != null || art == null || _gateBuildings == null) return;
+            _courtFloor = new GameObject("Glockenhof ground").transform;
+            _courtFloor.SetParent(_gateBuildings, false);
+            _courtFloor.SetPositionAndRotation(CourtOrigin, Quaternion.Euler(0, 90, 0));
+            AddSurface("Boden", "Hofboden_");
+            AddSurface("Treppenabstieg", "Flachstufe");
+            AddSurface("Prozessionsweg", "Gehwegplatte_");
+
+            void AddSurface(string groupName, string prefix)
+            {
+                var group = art.Find(groupName);
+                if (group == null) return;
+                foreach (var filter in group.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (filter.sharedMesh == null || !filter.name.StartsWith(prefix, System.StringComparison.Ordinal) ||
+                        !filter.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff) continue;
+                    var piece = filter.transform;
+                    var surface = new GameObject("Ground " + piece.name) { layer = 29 };
+                    var t = surface.transform;
+                    t.SetParent(_courtFloor, false);
+                    t.SetLocalPositionAndRotation(piece.position, piece.rotation);
+                    t.localScale = piece.lossyScale;
+                    surface.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                }
             }
         }
 
@@ -350,6 +417,7 @@ namespace AreArpg.UnityClient
                 RegisterVillageDetails(_gateTown, fixedBuilding: true);
                 if (_gateBell != null) _gateBell.Project(_game.Progression.Bell);
             }
+            if (_courtFloor != null) _courtFloor.gameObject.SetActive(atGate && pose.Location == Exterior.Space.BellCourt);
             if (!exterior) return;
             switch (pose.Location)
             {
@@ -359,6 +427,7 @@ namespace AreArpg.UnityClient
                     {
                         var court = part == null ? null : part.Find("Art_EntryCourtWorld/Glockenhof");
                         if (court == null) continue;
+                        BindCourtFloor(court.parent);
                         RetireBuildingCopy(court.Find("Glockenturm"), _gateTower);
                         RetireBuildingCopy(court.Find("Chorkapelle"), _gateChoir);
                         break;

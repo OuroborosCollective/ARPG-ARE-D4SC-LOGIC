@@ -140,14 +140,24 @@ namespace AreArpg.PlayMode.Tests
                             .Where(r => r.enabled && !r.forceRenderingOff && r.TryGetComponent(out MeshFilter f) && meshes.Contains(f.sharedMesh))
                             .OrderBy(r => r.bounds.SqrDistance(hero.position)).FirstOrDefault();
 
-                    // CourtBellVisual extracts the bronze from the authored tower when
-                    // the court becomes live. Follow precisely that tower in this chapter.
+                    // The gate tower persists between both sides of the arch. The
+                    // temporary chapter copy must no longer own a visible bell.
                     var art = Resources.Load<CourtBellArt>(CourtBellArt.ResourceKey);
                     Assert.IsTrue(art != null && art.Valid && meshes.Contains(art.SourceMesh));
-                    var tower = Read<List<Transform>>("_chapterScenery").Where(t => t != null)
-                        .Select(t => t.Find("Art_EntryCourtWorld/Glockenhof/Glockenturm")).Single(t => t != null);
+                    var persistent = Read<Transform>("_gateTower");
+                    Assert.IsNotNull(persistent);
+                    Assert.IsTrue(persistent.gameObject.activeInHierarchy);
+                    Assert.AreEqual(structure.name, persistent.name);
+                    Assert.IsTrue(persistent.IsChildOf(Read<Transform>("_gateBuildings")));
+                    Assert.IsFalse(Read<List<Transform>>("_chapterScenery").Where(t => t != null)
+                        .Select(t => t.Find("Art_EntryCourtWorld/Glockenhof/Glockenturm"))
+                        .Any(t => t != null && t.gameObject.activeInHierarchy), "A second live court tower survived");
+                    var tower = persistent.GetComponentsInChildren<CourtBellVisual>().Single().transform;
+                    Assert.AreSame(persistent, tower.parent);
                     var bell = tower.GetComponent<CourtBellVisual>();
                     Assert.IsNotNull(bell);
+                    Assert.IsTrue(bell.isActiveAndEnabled);
+                    Assert.AreSame(bell, Read<CourtBellVisual>("_gateBell"));
                     Assert.AreSame(bell, typeof(AshenAtmosphere).GetField("_courtBellVisual", Hidden)
                         .GetValue(Read<AshenAtmosphere>("_atmosphere")));
                     Assert.AreEqual(Game.Progression.Bell != BellState.Broken, bell.BellVisible);

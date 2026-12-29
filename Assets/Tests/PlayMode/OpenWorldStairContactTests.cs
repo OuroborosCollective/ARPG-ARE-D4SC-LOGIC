@@ -118,6 +118,7 @@ namespace AreArpg.PlayMode.Tests
                     $"max_above_mm={above * 1000f:F1} max_below_mm={below * 1000f:F1} stairs={stair[0]}/{stair[1]}");
                 Assert.IsTrue(stair.All(i => i > 0) && before.All(i => i > 0) && after.All(i => i > 0),
                     "Both legs must cross the actual stair model");
+                Assert.Zero(rough, "The seated court meshes must keep the moving feet within 50 mm in both directions");
                 Assert.Zero(player.Deaths);
                 Assert.Zero(player.Phone.TapCount);
                 Assert.IsEmpty(failures, string.Join("\n", failures));

@@ -359,6 +359,402 @@ namespace AreArpg.PlayMode.Tests
                 UiText.SetEnglish(language, false);
             }
         }
+
+        // Run the fixture's real Core while the adapter is paused. Only combat inputs,
+        // walkable directions and ordinary pickups precede the adapter's own transition.
+        static class FirstCourtWalk
+        {
+            static long Distance2(long x, long z) => x * x + z * z;
+
+            static void Move(ArenaSimulation game, long x, long z)
+            {
+                long scale = System.Math.Max(1L, System.Math.Max(System.Math.Abs(x), System.Math.Abs(z)));
+                game.SetMoveInput(x * 10000 / scale, z * 10000 / scale);
+            }
+
+            // Floor loot can lie behind a crypt prop. Find the first passable step
+            // in a fixed order and plan again from the position the Core accepted.
+            static void Approach(ArenaSimulation game, long x, long z)
+            {
+                long step = ArenaSimulation.PlayerSpeedMmPerTick;
+                var queue = new Queue<(long x, long z, int firstX, int firstZ)>();
+                var seen = new HashSet<(long x, long z)>();
+                queue.Enqueue((game.PlayerXmm, game.PlayerZmm, 0, 0));
+                seen.Add((game.PlayerXmm, game.PlayerZmm));
+                var directions = new[] { (dx: 1, dz: 0), (dx: 0, dz: 1), (dx: -1, dz: 0), (dx: 0, dz: -1) };
+                while (queue.Count > 0)
+                {
+                    var p = queue.Dequeue();
+                    bool first = p.firstX == 0 && p.firstZ == 0;
+                    if (Distance2(x - p.x, z - p.z) < 720L * 720)
+                    {
+                        if (first) Move(game, x - p.x, z - p.z);
+                        else Move(game, p.firstX, p.firstZ);
+                        return;
+                    }
+                    foreach (var d in directions)
+                    {
+                        long nx = p.x + d.dx * step, nz = p.z + d.dz * step;
+                        if (System.Math.Abs(nx) > 27000 || System.Math.Abs(nz) > 27000 || seen.Contains((nx, nz))) continue;
+                        bool passable = true;
+                        for (int j = 1; j <= 4; j++)
+                            passable &= game.CanStand(p.x + j * d.dx * step / 4, p.z + j * d.dz * step / 4);
+                        if (!passable) continue;
+                        seen.Add((nx, nz));
+                        queue.Enqueue((nx, nz, first ? d.dx : p.firstX, first ? d.dz : p.firstZ));
+                    }
+                }
+                throw new System.InvalidOperationException($"No crypt path from {game.PlayerXmm},{game.PlayerZmm} to {x},{z}");
+            }
+
+            internal static void ReachDoor(ArenaSimulation game)
+            {
+                if (game.InCourt || !game.CombatV2 || game.Progression.LifetimeKills != 0)
+                    throw new System.InvalidOperationException("Expected a fresh combat-v2 crypt");
+                long step = ArenaSimulation.PlayerSpeedMmPerTick;
+                long side = 2;
+                for (int i = 0; i < 2000 && !game.GameOver; i++)
+                {
+                    var enemy = game.Monsters.Where(m => !m.IsDead)
+                        .OrderBy(m => Distance2(m.Xmm - game.PlayerXmm, m.Zmm - game.PlayerZmm)).ThenBy(m => m.Id).FirstOrDefault();
+                    if (enemy != null)
+                    {
+                        long dx = game.PlayerXmm - enemy.Xmm, dz = game.PlayerZmm - enemy.Zmm;
+                        long d = Distance2(dx, dz);
+                        // Let the last opponent land a real hit. Use the basic weapon
+                        // so fresh focus on a cold start cannot mask an HP mismatch.
+                        if (game.Progression.LifetimeKills == 2 && game.PlayerHealth == game.MaxPlayerHealth && d <= 2400L * 2400)
+                            game.SetMoveInput(0, 0);
+                        else
+                        {
+                            long steer = d < 2400L * 2400 ? 3 : d < 2750L * 2750 ? 1 : d < 3200L * 3200 ? 0 : -2;
+                            bool Clear(long x, long z)
+                            {
+                                long range = System.Math.Max(1L, System.Math.Max(System.Math.Abs(x), System.Math.Abs(z)));
+                                for (int j = 1; j <= 2; j++)
+                                    if (!game.CanStand(game.PlayerXmm + j * x * step / range, game.PlayerZmm + j * z * step / range))
+                                        return false;
+                                return true;
+                            }
+                            if (d > 4700L * 4700)
+                            {
+                                if (Clear(-dx, -dz)) Move(game, -dx, -dz);
+                                else Approach(game, enemy.Xmm, enemy.Zmm);
+                            }
+                            else
+                            {
+                                if (!Clear(dx * steer + side * dz, dz * steer - side * dx)) side = -side;
+                                if (Clear(dx * steer + side * dz, dz * steer - side * dx))
+                                    Move(game, dx * steer + side * dz, dz * steer - side * dx);
+                                else if (Clear(dz * side, -dx * side)) Move(game, dz * side, -dx * side);
+                                else if (Clear(-dz * side, dx * side)) Move(game, -dz * side, dx * side);
+                                else Approach(game, enemy.Xmm, enemy.Zmm);
+                            }
+                            if (game.ActionKind == CombatActionKind.None && game.Cooldowns[0] == 0 && d <= 2900L * 2900)
+                                game.ActivateSkill(0);
+                        }
+                    }
+                    else if (game.LootOnGround)
+                    {
+                        if (game.TryCollectLoot()) game.SetMoveInput(0, 0);
+                        else
+                        {
+                            var drop = game.GroundLoot.Select(n => (n.Xmm, n.Zmm))
+                                .Concat(game.GroundSupplies.Select(n => (n.Xmm, n.Zmm)))
+                                .OrderBy(n => Distance2(n.Xmm - game.PlayerXmm, n.Zmm - game.PlayerZmm)).First();
+                            Approach(game, drop.Xmm, drop.Zmm);
+                        }
+                    }
+                    else if (game.AtWorldPassage && game.CryptCleared)
+                    {
+                        game.SetMoveInput(0, 0);
+                        return;
+                    }
+                    else Approach(game, ArenaSimulation.PassageXmm, ArenaSimulation.PassageZmm);
+                    ulong previous = game.CurrentTick;
+                    game.Step();
+                    if (game.CurrentTick != previous + 1) throw new System.InvalidOperationException("Core tick did not advance");
+                }
+                throw new System.InvalidOperationException($"Could not clear the crypt. HP {game.PlayerHealth}, tick {game.CurrentTick}");
+            }
+        }
+
+        void EnterFirstCourtWounded()
+        {
+            _runtime.enabled = false;
+            var crypt = Game;
+            Assert.AreEqual(100, ArenaSimulation.TickMs);
+            FirstCourtWalk.ReachDoor(crypt);
+            Assert.IsTrue(crypt.AtWorldPassage && crypt.CryptCleared && !crypt.LootOnGround);
+            Assert.AreEqual(3, (int)crypt.Progression.LifetimeKills);
+            int hp = crypt.PlayerHealth;
+            Assert.That(hp, Is.InRange(1, crypt.MaxPlayerHealth - 1));
+            Assert.AreEqual(100, crypt.Resource, "Control cold-start focus regeneration");
+            ulong before = crypt.ComputeWorldHash();
+            AuditTravel();
+            Assert.IsTrue(Game.InCourt && !Game.GameOver);
+            Assert.IsFalse((bool)WorldRuntimeField("_storageFault"));
+            Assert.AreEqual(before, crypt.ComputeWorldHash(), "Travel mutated the departing encounter");
+            Assert.AreEqual(hp, Game.PlayerHealth, "The first court must inherit the wound");
+        }
+
+        // Read the automatic checkpoint before any Update, manual save, pause or quit.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue878FirstCryptWoundSurvivesImmediateColdRead()
+        {
+            EnterFirstCourtWounded();
+            int hp = Game.PlayerHealth;
+            ulong hash = Game.ComputeWorldHash();
+            var progress = Game.Progression.StableHash;
+            var key = (string)typeof(ArenaRuntime).GetProperty("CharacterSaveKey", Flags).GetValue(_runtime);
+            Assert.IsTrue(key == _keys[0] || key == _keys[2]);
+            string primary = PlayerPrefs.GetString(key);
+            Assert.IsTrue(CharacterProgression.TryLoad(primary, out var saved) && saved.InCourt);
+            Assert.AreEqual(progress, saved.StableHash);
+            Assert.IsTrue(UnityEngine.SceneManagement.SceneManager.SetActiveScene(_previous));
+            yield return UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(_scene);
+            Assert.AreEqual(primary, PlayerPrefs.GetString(key), "Teardown rewrote the first automatic checkpoint");
+            _scene = UnityEngine.SceneManagement.SceneManager.CreateScene("AshenEntry");
+            Assert.IsTrue(UnityEngine.SceneManagement.SceneManager.SetActiveScene(_scene));
+            _runtime = StartEntryInFixtureSlot("FirstCourtColdRead");
+            _runtime.enabled = false;
+            Assert.IsFalse((bool)WorldRuntimeField("_storageFault"));
+            Assert.IsTrue(Game.InCourt && !Game.GameOver);
+            Assert.AreEqual(primary, PlayerPrefs.GetString(key));
+            Assert.AreEqual(progress, Game.Progression.StableHash);
+            TestContext.WriteLine($"First court HP before={hp} cold={Game.PlayerHealth}, focus={Game.Resource}");
+            Assert.AreEqual(hp, Game.PlayerHealth, "Loading after the crypt exit healed the hero");
+            Assert.AreEqual(hash, Game.ComputeWorldHash(), "The wound and full focus must round-trip at the door");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue878FirstCourtJournalClearanceGerman() => FirstCourtTracker(false);
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue878FirstCourtJournalClearanceEnglish() => FirstCourtTracker(true);
+
+        // A locale or viewport change AFTER the passage rebuilds the HUD and masks this regression.
+        IEnumerator FirstCourtTracker(bool english)
+        {
+            var viewport = ArenaRuntime.HudScreenOverride;
+            bool language = UiText.English;
+            try
+            {
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                UiText.SetEnglish(english, false);
+                yield return null;
+                yield return null;
+                Assert.IsFalse(Game.InCourt);
+                Assert.IsTrue(((Text)WorldRuntimeField("_hudObjective")).isActiveAndEnabled);
+                EnterFirstCourtWounded();
+                _runtime.enabled = true;
+                yield return null;
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                Assert.IsTrue(Game.InCourt);
+                var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+                var journal = ArenaRuntime.HungerToggleRect(layout);
+                var root = (RectTransform)WorldRuntimeField("_hudRoot");
+                Assert.AreEqual(english, UiText.English);
+                Assert.AreEqual(1280f, layout.Width * layout.Scale, .5f);
+                Assert.AreEqual(800f, layout.Height * layout.Scale, .5f);
+                foreach (string field in new[] { "_hudObjective", "_hudMessage" })
+                {
+                    var text = (Text)WorldRuntimeField(field);
+                    Assert.IsTrue(text.isActiveAndEnabled && !string.IsNullOrEmpty(text.text), field);
+                    var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(root, text.transform);
+                    float gap = journal.xMin - (bounds.max.x - root.rect.xMin);
+                    TestContext.WriteLine($"First court {field} journal gap = {gap} at scale {layout.Scale}");
+                    Assert.GreaterOrEqual(gap, 0f, field + " crosses behind the traces button");
+                    CheckGateGlyphs(text, field);
+                }
+            }
+            finally
+            {
+                ArenaRuntime.HudScreenOverride = viewport;
+                UiText.SetEnglish(language, false);
+            }
+        }
+
+        // Check the actual IMGUI style and live targets. These do not use the canvas
+        // text generator. A readable tracker alone cannot detect cropped IMGUI text.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue878FirstCourtTraceCaptionFitsItsTouchTarget()
+        {
+            bool language = UiText.English;
+            try
+            {
+                EnterFirstCourtWounded();
+                _runtime.enabled = true;
+                foreach (bool english in new[] { false, true })
+                {
+                    UiText.SetEnglish(english, false);
+                    yield return null;
+                    yield return null;
+                    var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+                    Assert.IsTrue(Game.CanReadWorldTrace(CourtLore.Traces[0]), "The portal trace is still in reach");
+                    CallWorldInteraction("RefreshWorldTargets", layout);
+                    var trace = ((IList)WorldRuntimeField("_worldTargets")).Cast<object>().Single(t =>
+                        t.GetType().GetField("Kind").GetValue(t).ToString() == "CourtTrace" &&
+                        (int)t.GetType().GetField("Id").GetValue(t) == 0);
+                    var caption = (string)trace.GetType().GetField("Verb").GetValue(trace);
+                    var hit = (Rect)trace.GetType().GetField("Hit").GetValue(trace);
+                    Assert.AreEqual(UiText.T("Untersuchen"), caption);
+                    var skin = (GUISkin)WorldRuntimeField("_ashenSkin");
+                    Assert.IsNotNull(skin);
+                    var traceCamera = (Camera)WorldRuntimeField("_camera");
+                    var traceRig = (ArenaCameraRig)WorldRuntimeField("_cameraRig");
+                    var anchor878 = (Vector3)trace.GetType().GetField("Anchor").GetValue(trace);
+                    var project878 = typeof(ArenaCameraRig).GetMethod("DisplayPoint", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+                    Assert.IsNotNull(project878);
+                    var anchorScreen878 = traceCamera.WorldToScreenPoint((Vector3)project878.Invoke(traceRig, new object[] {anchor878}));
+                    TestContext.WriteLine($"TRACE878 eye={traceCamera.transform.position} forward={traceCamera.transform.forward} " +
+                        $"anchor={anchor878} screen={anchorScreen878} safe={layout.SafeArea} projected={layout.IsWithinSafeArea(anchorScreen878)} " +
+                        $"hit={hit} required={skin.box.CalcSize(new GUIContent(caption))}");
+                    CheckGateBox(skin.box, hit, caption, "portal trace");
+                    Assert.IsFalse(hit.Overlaps(ArenaRuntime.HungerToggleRect(layout)) || hit.Overlaps(layout.QuestTrackerRect));
+                    Assert.IsFalse(hit.Overlaps(layout.MoveRect) || hit.Overlaps(layout.PickupRect));
+                    Assert.IsTrue(hit.xMin >= 0 && hit.yMin >= 0 && hit.xMax <= layout.Width && hit.yMax <= layout.Height);
+                }
+            }
+            finally { UiText.SetEnglish(language, false); }
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue878FirstCourtPortalHintOnlyActsOnReachableGroundAndDisappearsAfterTap()
+        {
+            EnterFirstCourtWounded();
+            _runtime.enabled = true;
+            yield return null;yield return null;
+            var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+            CallWorldInteraction("RefreshWorldTargets", layout);
+            var trace = ((IList)WorldRuntimeField("_worldTargets")).Cast<object>().Single(t =>
+                t.GetType().GetField("Kind").GetValue(t).ToString() == "CourtTrace" &&
+                (int)t.GetType().GetField("Id").GetValue(t) == 0);
+            var safe=layout.SafeArea;
+            Vector3 below=new Vector3(safe.center.x,safe.yMin-50f,1f);
+            Assert.IsTrue((bool)CallWorldInteraction("PortalTraceContext",trace,below,layout));
+            Assert.IsFalse((bool)CallWorldInteraction("PortalTraceContext",trace,new Vector3(below.x,below.y,-1f),layout));
+            Assert.IsFalse((bool)CallWorldInteraction("PortalTraceContext",trace,new Vector3(safe.xMin-1f,below.y,1f),layout));
+            Assert.IsFalse((bool)CallWorldInteraction("PortalTraceContext",trace,new Vector3(below.x,safe.yMax+1f,1f),layout));
+            TapWorldLabel("CourtTrace",0);
+            for(int frames=0;frames<120 && Game.CanReadWorldTrace(CourtLore.Traces[0]);frames++) yield return null;
+            Assert.IsFalse(Game.CanReadWorldTrace(CourtLore.Traces[0]),"Tap must be accepted by the real input router and subsequent Core step");
+            Assert.AreNotEqual(0,Game.Progression.CourtTraces & 1);
+            Assert.IsFalse((bool)CallWorldInteraction("PortalTraceContext",trace,below,layout));
+            Assert.IsFalse((bool)WorldRuntimeField("_storageFault"));
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue878FirstCourtLanternShowsBothLinesAndLeavesRestReachable()
+        {
+            var viewport = ArenaRuntime.HudScreenOverride;
+            bool language = UiText.English;
+            try
+            {
+                ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
+                EnterFirstCourtWounded();
+                _runtime.enabled = true;
+                const BindingFlags statics = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+                object Call(string method, params object[] args) =>
+                    typeof(ArenaRuntime).GetMethod(method, statics).Invoke(null, args);
+                foreach (bool english in new[] { false, true })
+                {
+                    UiText.SetEnglish(english, false);
+                    yield return null;
+                    yield return null;
+                    var layout = (ArenaHudLayout)CallWorldInteraction("CurrentHudLayout");
+                    var skin = (GUISkin)WorldRuntimeField("_ashenSkin");
+                    Assert.IsNotNull(skin);
+                    Assert.IsTrue(Game.NearCheckpointLantern);
+                    var upgrade = (Rect)Call("LanternUpgradeRect", layout);
+                    var rest = (Rect)Call("LanternRestRect", layout);
+                    var crafting = Game.Progression.Crafting;
+                    var missing = (string)Call("FlaskUpgradeMissingText", crafting);
+                    Assert.IsNotEmpty(missing, "Start with insufficient materials for the next flask level");
+                    var cost = (string)Call("FlaskUpgradeCostText", crafting.FlaskLevel);
+                    foreach (string hint in new[] { "", " (U)" })
+                    {
+                        var caption = UiText.T(HealingFlask.UpgradeLabel) + hint + ": " + cost + "\n" + UiText.T("Es fehlt:") + " " + missing;
+                        float needed = skin.box.CalcHeight(new GUIContent(caption), upgrade.width);
+                        TestContext.WriteLine($"Lantern text {needed}, rectangle {upgrade.height}");
+                        Assert.LessOrEqual(needed, upgrade.height + .5f, caption);
+                    }
+                    Assert.IsTrue(rest.height >= 40 && upgrade.height >= 40);
+                    Assert.IsFalse(upgrade.Overlaps(rest) || upgrade.Overlaps(layout.QuestTrackerRect));
+                    Assert.IsTrue(upgrade.yMin >= 0 && upgrade.xMax <= layout.Width && rest.yMax <= layout.Height);
+                    int count = Enumerable.Range(0, 3).Count(i => (bool)Call("FlaskRecipeOffered", crafting, i));
+                    for (int i = 0; i < count; ++i)
+                        Assert.IsFalse(upgrade.Overlaps((Rect)Call("LanternRecipeRect", layout, i, count)));
+                }
+            }
+            finally
+            {
+                ArenaRuntime.HudScreenOverride = viewport;
+                UiText.SetEnglish(language, false);
+            }
+        }
+
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Issue878LanternWidthsCoverBothLanguagesAndEveryFlaskTier()
+        {
+            bool language = UiText.English;
+            try
+            {
+                EnterFirstCourtWounded();
+                _runtime.enabled = true;
+                yield return null;
+                yield return null;
+                var skin = (GUISkin)WorldRuntimeField("_ashenSkin");
+                Assert.IsNotNull(skin);
+                const BindingFlags statics = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+                object Call(string method, params object[] args) =>
+                    typeof(ArenaRuntime).GetMethod(method, statics).Invoke(null, args);
+                Assert.IsTrue(Game.NearCheckpointLantern);
+                foreach (var size in new[] {new Vector2(960,540), new Vector2(1280,800), new Vector2(2560,1600),
+                    new Vector2(2400,1080), new Vector2(691,270)})
+                {
+                    var layout = new ArenaHudLayout(size.x, size.y, new Rect(0,0,size.x,size.y),true,true);
+                    var upgrade = (Rect)Call("LanternUpgradeRect",layout);
+                    var rest = (Rect)Call("LanternRestRect",layout);
+                    foreach(var box in new[] {rest,upgrade})
+                    {
+                        Assert.GreaterOrEqual(box.height,40);
+                        Assert.IsTrue(box.xMin >= 0 && box.yMin >= 0 && box.yMax <= layout.Height && box.xMax <= layout.Width);
+                        Assert.IsFalse(box.Overlaps(layout.QuestTrackerRect) || box.Overlaps(layout.CameraPanelRect) ||
+                            box.Overlaps(layout.MinimapRect) || box.Overlaps(layout.PickupRect) ||
+                            box.Overlaps(layout.ContextActionRect) || layout.OverlapsCombatControl(box));
+                        for(int menu = 0; menu < ArenaHudLayout.MenuCount; menu++)
+                            Assert.IsFalse(box.Overlaps(layout.MenuButtonRect(menu)));
+                        for(int count = 1; count <= 3; count++)
+                            for(int i = 0; i < count; i++)
+                                Assert.IsFalse(box.Overlaps((Rect)Call("LanternRecipeRect",layout,i,count)));
+                        Assert.IsTrue((bool)CallWorldInteraction("BlocksActionHudCameraGesture",layout,box.center));
+                    }
+                    Assert.IsFalse(upgrade.Overlaps(rest));
+                    foreach(bool english in new[] {false,true})
+                    {
+                        UiText.SetEnglish(english,false);
+                        foreach(bool touch in new[] {true,false})
+                        {
+                            var verb = UiText.T(touch ? "An der Glockenlaterne rasten" : "An der Glockenlaterne rasten (E)");
+                            Assert.LessOrEqual(skin.button.CalcHeight(new GUIContent(verb),rest.width),rest.height+.5f,verb);
+                            for(int i=0;i<HealingFlask.MaxLevel;i++)
+                            {
+                                string cost=(string)Call("FlaskUpgradeCostText",i);
+                                string label=UiText.T(HealingFlask.UpgradeLabel)+(touch ? "" : " (U)")+": "+cost;
+                                string full=label+"\n"+UiText.T("Es fehlt:")+" "+cost;
+                                TestContext.WriteLine($"Lantern upgrade {size} tier {i} {english} {touch} need={skin.box.CalcHeight(new GUIContent(full),upgrade.width)}");
+                                Assert.LessOrEqual(skin.box.CalcHeight(new GUIContent(full),upgrade.width),upgrade.height+.5f,full);
+                                Assert.LessOrEqual(skin.button.CalcHeight(new GUIContent(label),upgrade.width),upgrade.height+.5f,label);
+                            }
+                        }
+                    }
+                }
+            }
+            finally { UiText.SetEnglish(language, false); }
+        }
     }
 }
 #endif
