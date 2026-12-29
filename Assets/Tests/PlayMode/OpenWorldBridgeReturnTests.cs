@@ -1,5 +1,6 @@
 #if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
 using System.Collections;
+using System.Linq;
 using AreArpg.Core;
 using AreArpg.UnityClient;
 using NUnit.Framework;
@@ -466,18 +467,21 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Land == null && !Busy && Read<bool>("_resourceRequested"));
             Assert.LessOrEqual(Vector3.Distance(forest, hero.position), .00025f, "Retain the visible forest during recovery");
             Assert.IsTrue(Game.Progression.ResourceLandRoute.HasValue);
+            var priorTarget = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
             int firstReady = -1, firstRender = -1;
             float distance = float.PositiveInfinity;
             Vector3 view = default;
             void Observe(Camera lens)
             {
-                if (lens != camera || firstRender >= 0 || attempts == 0 ||
+                if (lens != camera || lens.targetTexture != target || firstRender >= 0 || attempts == 0 ||
                     Game.Progression.ResourceLandRoute.HasValue || !Game.IsVillage) return;
                 firstRender = Time.frameCount;
                 distance = Vector3.Distance(gate, hero.position);
                 view = lens.WorldToViewportPoint(hero.position);
             }
             void Submitted(UnityEngine.Rendering.ScriptableRenderContext context, Camera lens) => Observe(lens);
+            camera.targetTexture = target;
             Camera.onPostRender += Observe;
             UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
             try
@@ -496,6 +500,8 @@ namespace AreArpg.PlayMode.Tests
                 probe.SetValue(null, null);
                 Camera.onPostRender -= Observe;
                 UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+                camera.targetTexture = priorTarget;
+                RenderTexture.ReleaseTemporary(target);
             }
             TestContext.WriteLine($"rollback878 ready={firstReady} rendered={firstRender} distanceMm={distance * 1000f:F3} view={view}");
             Assert.IsTrue(firstReady >= 0 && firstRender >= 0 && firstRender <= firstReady,
@@ -659,6 +665,83 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(tick, Game.CurrentTick);
             Assert.AreEqual(health, Game.PlayerHealth);
             Assert.AreEqual(sky, WorldSkyClock.CurrentLunarTicks(Game));
+        }
+
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878ReturnBridgeWalkKeepsAnimationBetweenCoreSteps()
+        {
+            yield return ReopenWildwoodLanding878();
+            yield return StickUntil(Vector2.right, () => !Land.AtReturn, "Walk clear of the forest landing", 30);
+            yield return StickUntil(Vector2.left, () => !Busy && Bridge.HasValue &&
+                Bridge.Value.Returning && Bridge.Value.LengthMm - Bridge.Value.DistanceMm >= 3200,
+                "Walk west onto the return bridge", 40);
+
+            var hero = Read<Transform>("_hero");
+            var camera = Read<Camera>("_camera");
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            const string movementParameter = "MoveMagnitude";
+            var animators = hero.GetComponentsInChildren<Animator>(true)
+                .Where(a => a.isActiveAndEnabled && a.runtimeAnimatorController != null && a.parameters.Any(p => p.name == movementParameter &&
+                    p.type == AnimatorControllerParameterType.Float)).ToArray();
+            Assert.IsNotEmpty(animators, "Actual hero must have a movement animator");
+
+            float previousCapture = Time.captureDeltaTime;
+            try
+            {
+                Time.captureDeltaTime = 1f / 60f;
+                long distance = Bridge.Value.DistanceMm;
+                int movementSteps = 0, rendersWithoutStep = 0;
+                for (int i = 0; i < 18; i++)
+                {
+                    Assert.IsTrue(phone.StickDown);
+                    phone.Commit();
+                    yield return null;
+                    Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+                    Assert.AreSame(hero, Read<Transform>("_hero"));
+                    Assert.AreSame(camera, Read<Camera>("_camera"));
+                    Assert.AreEqual(scene, UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+                    long next = Bridge.Value.DistanceMm;
+                    Assert.LessOrEqual(next, distance, "West input must not advance back east");
+                    if (next < distance) movementSteps++;
+                    if (movementSteps > 0 && next == distance)
+                    {
+                        rendersWithoutStep++;
+                        foreach (var animator in animators)
+                            Assert.Greater(animator.GetFloat(movementParameter), .9f,
+                                "Held bridge walk must animate on frames with no new Core step");
+                    }
+                    distance = next;
+                }
+                Assert.Greater(movementSteps, 0, "Held input must move the real transit");
+                Assert.Greater(rendersWithoutStep, 0, "The camera must render between Core steps");
+
+                bool tookStep = false;
+                for (int i = 0; i < 8 && !tookStep; i++)
+                {
+                    phone.Commit();
+                    yield return null;
+                    Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+                    long next = Bridge.Value.DistanceMm;
+                    tookStep = next < distance;
+                    distance = next;
+                }
+                Assert.IsTrue(tookStep, "Release immediately after an observed moving step");
+                Assert.Less(Read<float>("_pilotBridgeAccumulator") + Time.captureDeltaTime,
+                    ArenaSimulation.TickMs * .001f, "Release must occur before another bridge step is due");
+                phone.LiftAll();
+                phone.Commit();
+                yield return null;
+                Assert.IsTrue(Bridge.HasValue && Bridge.Value.Returning);
+                Assert.AreEqual(distance, Bridge.Value.DistanceMm, "Release must not spend another bridge step");
+                foreach (var animator in animators)
+                    Assert.Less(animator.GetFloat(movementParameter), .1f,
+                        "The real hero must idle immediately when the bridge stick is released");
+            }
+            finally
+            {
+                phone.LiftAll();
+                Time.captureDeltaTime = previousCapture;
+            }
         }
 
         [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]

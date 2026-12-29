@@ -254,12 +254,17 @@ namespace AreArpg.UnityClient
             }
             if(!PresentBridgeOrReportFailure())return true;
             var p=OpenWorldPilotProjection.Capture(_game);
-            // Village coordinates are parked. Keep the last actual movement
-            // between Core steps, including renders faster than 10 Hz.
+            // Bridge travel parks the village Core pose. Between bridge
+            // steps retain the last accepted locomotion; neutral input stops
+            // both animation and automatic camera follow on this render.
             long dx = p.WorldXmm - _pilotBridgeLastX, dz = p.WorldZmm - _pilotBridgeLastZ;
-            if (stepped || SimulationPaused)
+            bool stopped = x == 0 && z == 0;
+            if (stepped || stopped)
+            {
+                if (stopped) dx = dz = 0;
                 _cameraRig?.SetContext(dx != 0 || dz != 0, false, false, Vector3.zero);
-            AnimateActor(_hero, dx, dz);
+                AnimateActor(_hero, dx, dz);
+            }
             _pilotBridgeLastX=p.WorldXmm;_pilotBridgeLastZ=p.WorldZmm;
             RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();UpdateHud();UpdateMenu();
             // The final step still belongs to the bridge. Publish it before
