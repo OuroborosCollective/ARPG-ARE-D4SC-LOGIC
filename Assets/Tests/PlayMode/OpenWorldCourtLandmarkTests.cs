@@ -15,6 +15,56 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class OpenWorldWalkThroughGateTests
     {
+        // Compare live identities, including the inactive children of an outgoing
+        // graph. Finding the same asset at the same coordinates is insufficient.
+        private sealed class VillageScenery878
+        {
+            readonly Transform art;
+            readonly Transform[] parts;
+            readonly Matrix4x4[] poses;
+            readonly MeshRenderer floor;
+            readonly Mesh ground;
+            readonly UnityEngine.SceneManagement.Scene scene;
+            readonly Vector4 tiling;
+            readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
+
+            public VillageScenery878(Camera camera)
+            {
+                scene = camera.gameObject.scene;
+                art = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>())
+                    .Single(t => t.name == "Art_EntryVillageWorld");
+                parts = new[] { "Ground", "VillageHeroPass1", "VillageRollingHorizonPass1", "Abtei am Aschengrat" }
+                    .Select(path => art.Find(path)).ToArray();
+                Assert.IsTrue(parts.All(t => t != null));
+                poses = parts.Select(t => t.localToWorldMatrix).ToArray();
+                floor = parts[0].GetComponent<MeshRenderer>();
+                ground = parts[0].GetComponent<MeshFilter>().sharedMesh;
+                Assert.IsNotNull(ground);
+                floor.GetPropertyBlock(block);
+                tiling = block.GetVector("_VillageEarth_ST");
+                Check("spawn", camera);
+            }
+
+            public void Check(string phase, Camera camera)
+            {
+                Assert.IsTrue(art != null && art.gameObject.activeInHierarchy, phase + " discarded the village");
+                Assert.AreEqual(scene, camera.gameObject.scene, phase);
+                Assert.AreEqual(scene, art.gameObject.scene, phase);
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    Transform t = parts[i];
+                    Assert.IsTrue(t != null && t.gameObject.activeInHierarchy && t.IsChildOf(art),
+                        phase + " replaced a village landmark " + i);
+                    Assert.AreEqual(poses[i], t.localToWorldMatrix, phase + " moved " + t.name);
+                }
+                Assert.IsTrue(floor != null && floor.enabled && !floor.forceRenderingOff &&
+                    (camera.cullingMask & (1 << floor.gameObject.layer)) != 0, phase + " lost the earth");
+                Assert.AreSame(ground, floor.GetComponent<MeshFilter>().sharedMesh);
+                floor.GetPropertyBlock(block);
+                Assert.AreEqual(tiling, block.GetVector("_VillageEarth_ST"), phase + " cropped the ground twice");
+            }
+        }
+
         // #878. The ground and the hero can both pass their checks while the
         // architecture around them is completely exchanged in a single step.
         [UnityTest, Timeout(600000), Category("PlayerRun"), Category("PrivateArt")]
@@ -98,6 +148,7 @@ namespace AreArpg.PlayMode.Tests
                 }
                 // The prefab's horizontal soil is a quad rotated about X.
                 // Compare surface contact in world space, including its rotated clone.
+                var fixedScenery = new VillageScenery878(camera);
                 var soilSource = model.transform.Find("Ground").GetComponent<MeshFilter>().sharedMesh;
                 var soilMaterial = Resources.Load<Material>("ARE/Borderland/VillageAsh");
                 Assert.IsNotNull(soilSource);
@@ -175,10 +226,23 @@ namespace AreArpg.PlayMode.Tests
                     foreach (float x in new[] { -4.1f, -2.3f, 2.3f, 4.1f })
                         bank.Add(new Vector3(x, OpenWorldPilotPilgrimWalk.FloorYmm(
                             Mathf.RoundToInt(x * 1000f), Mathf.RoundToInt(z * 1000f)) * .001f, z));
+                // Both the court underlay and the real village bank use AshSnow.
+                // Track the actual generated mesh, including a crossing and reversal.
+                var relief = village.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BorderlandLandscape>())
+                    .Single(g => g.name == "WorldForge_" + RegionNetwork.Aschengrenze);
+                var bankMesh = relief.GetComponent<MeshFilter>().sharedMesh;
+                var bankPose = relief.transform.localToWorldMatrix;
+                Assert.IsNotNull(bankMesh);
                 string[] beforeSkin = null;
                 float[] beforeY = null;
                 void CheckBank(string phase, bool source)
                 {
+                    if (relief == null || !relief.isActiveAndEnabled || relief.gameObject.scene != village ||
+                        relief.GetComponent<MeshFilter>().sharedMesh != bankMesh || bankMesh == null ||
+                        !relief.transform.localToWorldMatrix.Equals(bankPose) ||
+                        !relief.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff ||
+                        (camera.cullingMask & (1 << face.gameObject.layer)) == 0)
+                        failures.Add(phase + " lost, moved or replaced the village bank");
                     var top = Enumerable.Repeat(float.NegativeInfinity, bank.Count).ToArray();
                     var skin = new string[bank.Count];
                     var parts = new string[bank.Count];
@@ -251,7 +315,7 @@ namespace AreArpg.PlayMode.Tests
                     if (source) { beforeSkin = skin; beforeY = top; }
                 }
 
-                List<(Mesh mesh, Vector3 centre)> Observe(string label, bool source)
+                List<(MeshRenderer renderer, Mesh mesh, Vector3 centre)> Observe(string label, bool source)
                 {
                     var active = RenderTexture.active;
                     var hash = Game.ComputeWorldHash();
@@ -271,11 +335,12 @@ namespace AreArpg.PlayMode.Tests
                     Assert.AreEqual(hash, Game.ComputeWorldHash(), "camera readback must not change the simulation");
                     Assert.AreEqual(eye, camera.transform.position);
                     Assert.AreEqual(rotation, camera.transform.rotation);
+                    fixedScenery.Check(label, camera);
                     CheckVillageGround(label);
                     CheckBank(label, source);
                     var planes = GeometryUtility.CalculateFrustumPlanes(camera);
                     inView.Clear();
-                    var pieces = new List<(Mesh mesh, Vector3 centre)>();
+                    var pieces = new List<(MeshRenderer renderer, Mesh mesh, Vector3 centre)>();
                     foreach (var root in village.GetRootGameObjects())
                     foreach (var r in root.GetComponentsInChildren<MeshRenderer>())
                     {
@@ -291,7 +356,7 @@ namespace AreArpg.PlayMode.Tests
                         // exist even when a subsequent camera turn takes it out of frame.
                         if (source && (r.bounds.SqrDistance(hero.position) > radius * radius ||
                             !GeometryUtility.TestPlanesAABB(planes, r.bounds))) continue;
-                        pieces.Add((filter.sharedMesh, r.bounds.center));
+                        pieces.Add((r, filter.sharedMesh, r.bounds.center));
                     }
                     TestContext.WriteLine(label + " frame=" + Time.frameCount + " tick=" + Game.CurrentTick +
                         " core=" + Game.PlayerXmm + "," + Game.PlayerZmm + " hero=" + hero.position.ToString("F3") +
@@ -308,8 +373,15 @@ namespace AreArpg.PlayMode.Tests
                     // one millimetre of coordinate quantisation on each horizontal axis.
                     float stride = (ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000f + 2f) * .001f;
                     int before = -1, crossed = -1, checkedFrames = 0;
-                    var tracked = new List<(Mesh mesh, Vector3 centre)>();
-                    Vector3 origin = default;
+                    var tracked = new List<(MeshRenderer renderer, Mesh mesh, Vector3 centre)>();
+                    Vector3 previousHero = default;
+                    Vector2 previousCore = default;
+                    Vector2 CoreXZ()
+                    {
+                        var pose = OpenWorldPilotProjection.Capture(Game);
+                        Assert.IsTrue(pose.HasWorldPose, label);
+                        return new Vector2(pose.WorldXmm, pose.WorldZmm) * .001f;
+                    }
                     witness.Observe = () =>
                     {
                         if (Game == source)
@@ -317,7 +389,8 @@ namespace AreArpg.PlayMode.Tests
                             long dx = Game.PlayerXmm - x, dz = Game.PlayerZmm - z;
                             if (dx * dx + dz * dz > (reach + stride * 1000f) * (reach + stride * 1000f)) return;
                             before = Time.frameCount;
-                            origin = hero.position;
+                            previousHero = hero.position;
+                            previousCore = CoreXZ();
                             tracked = Observe(label + "-before", true);
                             return;
                         }
@@ -330,13 +403,24 @@ namespace AreArpg.PlayMode.Tests
                             if (tracked.Count == 0) failures.Add(label + " no source architecture in the approach view");
                         }
                         int age = Time.frameCount - crossed;
-                        if (age != 0 && age != 1 && age != 10) return;
+                        if (age > 10) return;
+                        Assert.AreEqual(checkedFrames, age, label + " missing an intervening frame");
                         string phase = label + "-" + age;
                         var current = Observe(phase, false);
-                        Save(phase);
+                        if (age == 0 || age == 1 || age == 10) Save(phase);
                         CheckOutlook(phase);
                         checkedFrames++;
-                        var movement = hero.position - origin;
+                        // The crossing frame draws the last full step, then the next
+                        // draws the residual. Compare adjacent pictures against one
+                        // stride, and the stationary renderer against its ORIGINAL pose.
+                        var movement = hero.position - previousHero;
+                        var renderedXZ = new Vector2(hero.position.x, hero.position.z);
+                        float error = Vector2.Distance(renderedXZ, previousCore);
+                        if (movement.magnitude > stride || error > .002f)
+                            failures.Add(phase + " hero step " + movement.ToString("F4") +
+                                " versus previous Core " + previousCore.ToString("F4") + " error " + error.ToString("F4"));
+                        previousHero = hero.position;
+                        previousCore = CoreXZ();
                         // Track the same piece through all samples. Deferred Destroy
                         // can leave an outgoing renderer alive for just the first frame.
                         float closest = float.PositiveInfinity;
@@ -346,15 +430,17 @@ namespace AreArpg.PlayMode.Tests
                             float best = float.PositiveInfinity;
                             foreach (var item in current)
                             {
-                                if (item.mesh != old.mesh) continue;
+                                if (item.renderer != old.renderer || item.mesh != old.mesh) continue;
                                 Vector3 drift = item.centre - old.centre;
+                                if (drift.magnitude > .00025f) continue;
                                 best = Mathf.Min(best, Mathf.Max(drift.magnitude, (drift - movement).magnitude));
                             }
                             closest = Mathf.Min(closest, best);
                             if (best > stride) tracked.RemoveAt(i);
                         }
                         TestContext.WriteLine(phase + " hero movement=" + movement.ToString("F3") +
-                            " surviving pieces=" + tracked.Count + " nearest drift=" + closest.ToString("F3"));
+                            " surviving pieces=" + tracked.Count + " nearest drift=" + closest.ToString("F3") +
+                            " Core error mm=" + (error * 1000f).ToString("F4"));
                         if (tracked.Count == 0)
                             failures.Add(phase + " no nearby structure survived within " + stride.ToString("F3") +
                                 " m of its world and hero-relative positions");
@@ -364,7 +450,7 @@ namespace AreArpg.PlayMode.Tests
                     for (int i = 0; i < 12; i++) yield return player.Frame();
                     witness.Observe = null;
                     if (witness.Failure != null) throw witness.Failure;
-                    Assert.AreEqual(3, checkedFrames, label);
+                    Assert.AreEqual(11, checkedFrames, label);
                     Assert.IsFalse(Game.GameOver || Busy || Read<bool>("_storageFault") || runtime.SceneOpen);
                 }
 
