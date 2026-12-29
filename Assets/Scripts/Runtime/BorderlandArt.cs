@@ -86,7 +86,10 @@ namespace AreArpg.UnityClient
             _conditionRegion = _game.Progression.Regions.CurrentRegion(_game.Progression.EntryAct);
             _regionalDetails = new GameObject("ARE_RegionArt_" + _conditionRegion).transform;
             _chapterScenery.Add(_regionalDetails);
-            if (!_game.InJourney && (_game.IsVillage || _game.Progression.EntryAct == 3 ||
+            if (_game.IsVillage && _conditionRegion == RegionNetwork.Aschengrenze &&
+                _villageBank != null && _villageBank.isActiveAndEnabled)
+                _conditionMap = _villageBank.Source;
+            else if (!_game.InJourney && (_game.IsVillage || _game.Progression.EntryAct == 3 ||
                 _game.Progression.EntryAct == 4 || _game.InForest || _game.InAschenzoll))
                 _conditionMap = BorderlandLandscape.Build(_regionalDetails, _conditionRegion, _game.RegionalMap,
                     _game.FjordMap != null ? _journeyMaps?.Borderland?.FjordLayout : null);
