@@ -304,6 +304,7 @@ internal static class ResourceLandVestibuleTests
                         game.CurrentTick == tick && after.ParkedTick == tick;
                 }
                 require(bounded, route + "-no-projected-overspeed");
+                require(game.AtWildwoodBridgeEntry == (sign > 0), route + "-landing-direction");
                 var endpoint = progress.OpenWorldPilotTransit.Value;
                 require(endpoint.DistanceMm == end && endpoint.Xmm == (sign > 0 ? OpenWorldPilotTransitState.EndXmm : homeX) &&
                     endpoint.Zmm == (sign > 0 ? OpenWorldPilotTransitState.EndZmm : homeZ), route + "-physical-endpoint");
@@ -1121,6 +1122,58 @@ internal static class ResourceLandVestibuleTests
         }
     }
 
+    // The return path still owns its parked village after turning around.
+    // Exercise the real landing and checkpoint, including the prior lunar credit.
+    private static void TurnBackOnReturn878(Action<bool, string> require, byte[] bytes, string checkpoint, int steps)
+    {
+        string label = "bridge-turn-878-" + steps;
+        require(CharacterProgression.TryLoad(checkpoint, out var p), label + "-load");
+        var game = new ArenaSimulation(9863, p);
+        require(OpenWorldPilotBridge.TryRestore(game), label + "-restore");
+        ulong parked = game.CurrentTick, forge = p.Social.Forge.ProcessedTicks;
+        ulong moon = WorldSkyClock.CurrentLunarTicks(game);
+        long hp = game.PlayerHealth;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            string turn = label + "-" + pass;
+            var land = new ResourceLandExpedition(bytes, true);
+            string before = p.SaveString();
+            require(!OpenWorldPilotBridge.TryCompleteDeparture(game, land) && p.SaveString() == before, turn + "-idle");
+            game.SetMoveInput(-10000, 0);
+            for (int i = 0; i < steps; i++) game.Step();
+            var mid = p.OpenWorldPilotTransit.Value;
+            require(mid.Returning && mid.DistanceMm > 0 && mid.DistanceMm < mid.LengthMm, turn + "-on-bridge");
+            if (pass == 1)
+            {
+                string token = game.SaveHealthCheckpoint();
+                require(CharacterProgression.TryLoad(token, out p), turn + "-load-midway");
+                game = new ArenaSimulation(9863, p);
+                require(game.ResumeHealthCheckpoint() && OpenWorldPilotBridge.TryRestore(game) &&
+                    p.OpenWorldPilotTransit.Value.DistanceMm == mid.DistanceMm, turn + "-same-anchor");
+            }
+            game.SetMoveInput(10000, 0);
+            require(!OpenWorldPilotBridge.TryCompleteDeparture(game, land), turn + "-no-early-landing");
+            for (int i = 0; i < 360 && p.OpenWorldPilotTransit.Value.DistanceMm < mid.LengthMm; i++) game.Step();
+            var end = OpenWorldPilotProjection.Capture(game);
+            require(p.OpenWorldPilotTransit.Value.Returning && OpenWorldPilotBridge.TryCompleteDeparture(game, land),
+                turn + "-enter-forest");
+            var arrival = OpenWorldPilotProjection.Capture(game);
+            require(end.HasWorldPose && arrival.HasWorldPose && arrival.Location == OpenWorldPilotProjection.Space.WildwoodExterior &&
+                end.WorldXmm == arrival.WorldXmm && end.WorldZmm == arrival.WorldZmm && land.AtBridgeAnchor &&
+                game.ActiveResourceLand == land && p.ResourceLandRoute.HasValue && !p.OpenWorldPilotTransit.HasValue, turn + "-continuous");
+            require(game.PlayerHealth == hp && game.CurrentTick == parked && p.Social.Forge.ProcessedTicks == forge &&
+                land.SkyTicks == 0 && WorldSkyClock.CurrentLunarTicks(game) == moon &&
+                !OpenWorldPilotBridge.TryCompleteDeparture(game, land), turn + "-only-once");
+            for (int i = 0; i < 9; i++) land.AdvanceSkyTick();
+            moon = WorldSkyClock.LunarTicks(moon + 9);
+            require(OpenWorldPilotBridge.TryBeginReturn(game) && WorldSkyClock.CurrentLunarTicks(game) == moon, turn + "-leave-again");
+        }
+        game.SetMoveInput(-10000, 0);
+        for (int i = 0; i < 360 && p.OpenWorldPilotTransit.Value.DistanceMm > 0; i++) game.Step();
+        require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.CurrentTick == parked &&
+            WorldSkyClock.CurrentLunarTicks(game) == moon && p.Social.Forge.ProcessedTicks == forge, label + "-home");
+    }
+
     private static void AuthoredBridgeReturn(Action<bool, string> require)
     {
         byte[] bytes = File.ReadAllBytes(WildwoodLayoutPath);
@@ -1175,6 +1228,8 @@ internal static class ResourceLandVestibuleTests
                 WorldSkyClock.CurrentLunarTicks(new ArenaSimulation(9863, reloaded)) == moon, label + "-moon-reload");
             require(last.WorldXmm == first.WorldXmm && last.WorldZmm == first.WorldZmm &&
                 !progress.ResourceLandRoute.HasValue && progress.OpenWorldPilotTransit.Value.Returning, label + "-seam");
+            if (lateral == 0)
+                foreach (int steps in new[] { 1, 7, 140, 270 }) TurnBackOnReturn878(require, bytes, checkpoint, steps);
             game.SetMoveInput(-10000, 0);
             for (int i = 0; i < 360 && progress.OpenWorldPilotTransit.Value.DistanceMm > 0; i++) game.Step();
             require(OpenWorldPilotBridge.TryFinishAtVillage(game) && game.PlayerXmm == homeX && game.PlayerZmm == homeZ,

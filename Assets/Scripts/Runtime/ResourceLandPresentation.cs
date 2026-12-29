@@ -254,6 +254,16 @@ namespace AreArpg.UnityClient
             return true;
         }
 
+        private void PublishBridgeLanding()
+        {
+            _pilotBridgeLandingPending = false;
+            _resourceBusy = false;
+            FollowHeroLight();
+            UpdateWorldCamera();
+            UpdateHud();
+            UpdateMenu();
+        }
+
         private bool PollResourceLand()
         {
             if(PilotHiddenFjordActive)return PollPilotHiddenFjord();
@@ -265,21 +275,6 @@ namespace AreArpg.UnityClient
             if (WaitForWildwoodScene()) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
-            if (_villageBridgeStep.HasValue)
-            {
-                var step = _villageBridgeStep.Value;
-                _villageBridgeStep = null;
-                if (_game == step.source && _game.CurrentTick == step.tick && !SimulationPaused &&
-                    _resourceLand == null && ResourceLandExpedition.CanDepart(_game) && QueueResourceLand())
-                {
-                    // Submit the anchor on its own, before a held finger spends the first bridge tick.
-                    FollowHeroLight();
-                    UpdateWorldCamera();
-                    UpdateHud();
-                    UpdateMenu();
-                    return true;
-                }
-            }
             if (PilotBridgeActive && !_resourceBusy) return PollPilotBridge();
             if (Input.GetKeyDown(KeyCode.J) && QueueResourceLand() && PilotBridgeActive) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
@@ -297,17 +292,8 @@ namespace AreArpg.UnityClient
                 { _resourceBusy = true; StartCoroutine(EnterResourceLand()); }
                 return true;
             }
-            if (_resourceBusy)
+            if (_resourceBusy && _forestBridgeStep == null)
             {
-                if (_forestBridgeStep != null)
-                {
-                    var step = _forestBridgeStep;
-                    _forestBridgeStep = null;
-                    _resourceBusy = false;
-                    if (_resourceLand != step || !CanWalkToBridge || !step.AtBridgeAnchor) return true;
-                    _resourceBusy = true;
-                    StartCoroutine(ReturnFromResourceLand());
-                }
                 if (!PilotNorthActive && _resourceHudCanvas != null) _resourceHudCanvas.enabled = false;
                 if (_resourceTouch.IsCaptured)
                 {
@@ -322,15 +308,7 @@ namespace AreArpg.UnityClient
                 }
                 // Publish the saved landing after checking contact ownership.
                 // The next poll can walk from it.
-                if (_pilotBridgeLandingPending)
-                {
-                    _pilotBridgeLandingPending = false;
-                    _resourceBusy = false;
-                    FollowHeroLight();
-                    UpdateWorldCamera();
-                    UpdateHud();
-                    UpdateMenu();
-                }
+                if (_pilotBridgeLandingPending) PublishBridgeLanding();
                 return true;
             }
             if (_resourceLand == null) { ReleaseResourceHud(); return false; }
@@ -374,6 +352,21 @@ namespace AreArpg.UnityClient
             if (_cameraRig != null) _cameraRig.EndTouchFrame();
             if (_scriptedMove.HasValue) { x = _scriptedMove.Value.x; z = _scriptedMove.Value.z; }
             else CameraRelativeMove(ref x, ref z);
+            if (_forestBridgeStep != null)
+            {
+                var step = _forestBridgeStep;
+                _forestBridgeStep = null;
+                _resourceBusy = false;
+                bool west = _pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z));
+                _pilotReturnRequested = false;
+                if (west && _resourceLand == step && CanWalkToBridge && step.AtBridgeAnchor)
+                {
+                    _resourceBusy = true;
+                    StartCoroutine(ReturnFromResourceLand());
+                    if (_pilotBridgeLandingPending) PublishBridgeLanding();
+                    return true;
+                }
+            }
             _resourceAccumulator += Mathf.Min(Time.deltaTime, .25f);
             for (int i = 0; i < CatchUpLimit && _resourceAccumulator >= TickSeconds; i++)
             {
@@ -386,7 +379,6 @@ namespace AreArpg.UnityClient
                 if (_storageFault) break;
                 if (align && CanWalkToBridge && _resourceLand.AtBridgeAnchor)
                 {
-                    _pilotReturnRequested = false;
                     _resourceBusy = true;
                     ShowResourceLandHero();
                     // The synchronous return would replace the last interpolated
@@ -398,7 +390,11 @@ namespace AreArpg.UnityClient
                         FollowHeroLight();
                         UpdateWorldCamera();
                     }
-                    else StartCoroutine(ReturnFromResourceLand());
+                    else
+                    {
+                        _pilotReturnRequested = false;
+                        StartCoroutine(ReturnFromResourceLand());
+                    }
                     return true;
                 }
                 // A normal outward step into the authored hub gate owns the next frame.

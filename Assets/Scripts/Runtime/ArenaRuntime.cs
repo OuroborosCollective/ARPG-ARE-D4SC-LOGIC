@@ -1830,8 +1830,27 @@ namespace AreArpg.UnityClient
             }
             else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return false;
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
+            // A pending movement needs this frame's input. A menu, a release or
+            // reversing the stick must not carry the last eastbound sample across.
+            if (_villageBridgeStep.HasValue) _moveWorldX = _moveWorldZ = 0;
             if (StepClosed(FrameStep.Input)) try { PollInputs(); StepOk(FrameStep.Input); } catch (Exception e) { StepFailed(FrameStep.Input, e); HaltMoveInput(); }
             else HaltMoveInput();
+            if (_villageBridgeStep.HasValue)
+            {
+                var step = _villageBridgeStep.Value;
+                _villageBridgeStep = null;
+                if (_moveWorldX >= 200 && _moveWorldX > Math.Abs(_moveWorldZ) &&
+                    _game == step.source && _game.CurrentTick == step.tick && !SimulationPaused &&
+                    _resourceLand == null && ResourceLandExpedition.CanDepart(_game) && QueueResourceLand())
+                {
+                    // Submit the anchor on its own, before a held finger spends the first bridge tick.
+                    FollowHeroLight();
+                    UpdateWorldCamera();
+                    UpdateHud();
+                    UpdateMenu();
+                    return false;
+                }
+            }
             // The modal menu pauses the deterministic simulation; no ticks accumulate while it is open.
             if (SimulationPaused) _meleeChain.Clear();
             if (!SimulationPaused) _accumulator += Mathf.Min(Time.deltaTime, 0.25f);
