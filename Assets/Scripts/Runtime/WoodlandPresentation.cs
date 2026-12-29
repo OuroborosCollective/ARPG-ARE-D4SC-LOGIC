@@ -250,9 +250,7 @@ namespace AreArpg.UnityClient
             }
             else
             {
-                ChapterShape(PrimitiveType.Cube,"Aschenzoll_FreightShelter",new Vector3(-8,2,6),new Vector3(6,4,9),new Color(.34f,.27f,.19f),"AshRuin");
-                for(int i=0;i<6;i++)ChapterShape(PrimitiveType.Cube,"Aschenzoll_FreightCrate_"+i,new Vector3(5+(i%2)*2,.55f,2+(i/2)*3),new Vector3(1.5f,1.1f,1.5f),new Color(.43f,.3f,.17f),"AshCrate");
-                ChapterShape(PrimitiveType.Cube,"Aschenzoll_NoticeBoard",new Vector3(-5,1.3f,-12),new Vector3(2,2.6f,.2f),new Color(.41f,.3f,.21f));
+                InstallStationLandmarks(false);
                 FreightSign("Freight_NoticeSign","Aushang",new Vector3(-5,1.2f,-12.2f));
                 BuildFreightScenery();
                 BuildFjordScenery();
