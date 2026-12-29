@@ -286,6 +286,17 @@ namespace AreArpg.UnityClient
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
             if (PilotBridgeActive && !_resourceBusy) return PollPilotBridge();
+            // Give the inventory the same priority as on the bridge itself.
+            // OpenMenu releases the pending step. Keep polling the modal until
+            // it closes, without accumulating movement or spending a sky tick.
+            if ((_forestBridgeStep != null || (_resourceLand != null && MenuOpen)) && PollMenuInput())
+            {
+                _pilotReturnRequested = false;
+                _resourceTouch.Reset();
+                _resourceAccumulator = 0f;
+                UpdateMenu();
+                return true;
+            }
             if (Input.GetKeyDown(KeyCode.J) && QueueResourceLand() && PilotBridgeActive) return true;
             if(PilotCliffActive&&!_resourceBusy&&_resourceLand!=null)return PollPilotCliff();
             if(PilotNorthActive&&!_resourceBusy&&(_resourceLand!=null||PilotNorthReverse))return PollPilotNorth();
@@ -564,8 +575,9 @@ namespace AreArpg.UnityClient
             _resourceDepartureScene = SceneManager.GetActiveScene();
             _resourceDepartureRotation = _hero.rotation;
             _resourceScene = default;
-            // Capture the village before loading: a resident-content failure can happen before binding.
-            if (_hero != null) _resourceDeparturePosition = _hero.position;
+            // During recovery the visible hero is still in the forest. Only
+            // the parked village pose is a valid fallback before binding.
+            _resourceDeparturePosition = OpenWorldPilotRuntimeEnabled ? ResourceVillageGatePose() : _hero.position;
             if (_sun != null) _resourceSunWasEnabled = _sun.enabled;
             if (_hudCanvas != null) _resourceHudWasEnabled = _hudCanvas.enabled;
             _resourceFarPlane = _camera.farClipPlane;
@@ -825,12 +837,14 @@ namespace AreArpg.UnityClient
             if (_camera != null) _camera.farClipPlane = _resourceFarPlane;
             if (_sun != null) _sun.enabled = _resourceSunWasEnabled;
             if (_hudCanvas != null) _hudCanvas.enabled = _resourceHudWasEnabled;
-            if (releasedBridge)
+            // The camera must see the village on the first rollback frame,
+            // including a failed recovery with no bridge transit left.
+            if ((releasedBridge || OpenWorldPilotRuntimeEnabled) && _cameraRig != null)
             {
-                // Both the camera and checkpoint must agree before the first unload yield.
-                if (_cameraRig != null) { RefreshCameraOccluders(); _cameraRig.SnapToTarget(); }
-                SaveCharacter();
+                RefreshCameraOccluders();
+                _cameraRig.SnapToTarget();
             }
+            if (releasedBridge) SaveCharacter();
             yield return ReleaseWildwoodContent();
             if (OpenWorldPilotRuntimeEnabled) ReleaseOutdoorWildwood();
             // #337: the exception above is kept with its stack; the player can send it from OPTIONEN.

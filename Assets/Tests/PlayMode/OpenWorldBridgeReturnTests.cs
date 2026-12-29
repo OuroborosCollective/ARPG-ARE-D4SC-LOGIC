@@ -224,8 +224,13 @@ namespace AreArpg.PlayMode.Tests
         sealed class GateKey : IPlayerDevice
         {
             readonly KeyCode _pressed;
-            public GateKey(KeyCode pressed = KeyCode.J) { _pressed = pressed; }
-            public bool GetKey(KeyCode key) => key == _pressed;
+            readonly bool _holdWest;
+            public GateKey(KeyCode pressed = KeyCode.J, bool holdWest = false)
+            {
+                _pressed = pressed;
+                _holdWest = holdWest;
+            }
+            public bool GetKey(KeyCode key) => key == _pressed || (_holdWest && key == KeyCode.A);
             public bool GetKeyDown(KeyCode key) => key == _pressed;
             public bool GetMouseButton(int button) => false;
             public bool GetMouseButtonDown(int button) => false;
@@ -391,6 +396,124 @@ namespace AreArpg.PlayMode.Tests
             phone.Commit();
             yield return null;
             runtime.CloseMenu();
+        }
+
+        [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878WildwoodShoreHonoursInventoryBeforeCrossing()
+        {
+            yield return ReopenWildwoodLanding878();
+            yield return StickUntil(Vector2.right, () => !Land.AtReturn, "Leave the return anchor", 30);
+            yield return StickUntil(Vector2.left, () => Bridge.HasValue || (Land != null && Land.AtBridgeAnchor),
+                "Reach the pending Wildwood step", 30);
+            var land = Land;
+            Assert.IsTrue(land != null && Busy && !Bridge.HasValue);
+            Assert.AreSame(land, Read<ResourceLandExpedition>("_forestBridgeStep"));
+            ulong tick = Game.CurrentTick, sky = land.SkyTicks;
+            string checkpoint = PlayerPrefs.GetString(Key);
+            phone.LiftAll();
+            phone.Commit();
+            try
+            {
+                PlayerDevice.Scripted = new GateKey(KeyCode.I, holdWest: true);
+                for (int frame = 0; frame < 3; frame++)
+                {
+                    yield return null;
+                    Assert.IsTrue(runtime.MenuOpen, "Inventory owns the deferred and following frames");
+                    Assert.AreEqual(1, runtime.MenuTab);
+                    Assert.IsTrue(Read<Canvas>("_menuCanvas").isActiveAndEnabled);
+                    Assert.IsFalse(Bridge.HasValue || Busy || Read<bool>("_pilotReturnRequested"));
+                    Assert.IsNull(Read<ResourceLandExpedition>("_forestBridgeStep"));
+                    Assert.AreSame(land, Land);
+                    Assert.AreEqual(tick, Game.CurrentTick);
+                    Assert.AreEqual(sky, land.SkyTicks);
+                    Assert.IsTrue(checkpoint == PlayerPrefs.GetString(Key), "A paused crossing must not write");
+                    PlayerDevice.Scripted = new GateKey(KeyCode.A);
+                }
+                PlayerDevice.Scripted = new GateKey(KeyCode.Escape, holdWest: true);
+                yield return null;
+                Assert.IsFalse(runtime.MenuOpen || Busy || Bridge.HasValue);
+                Assert.AreEqual(sky, land.SkyTicks);
+            }
+            finally { PlayerDevice.Scripted = phone; }
+            yield return null;
+            Assert.IsTrue(Land == land && land.AtBridgeAnchor && !Bridge.HasValue);
+            yield return StickUntil(Vector2.left, () => Bridge.HasValue, "Fresh west input after inventory", 12);
+            Assert.IsTrue(Bridge.Value.Returning);
+        }
+
+        [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878FailedWildwoodRecoveryUsesTheVillageGate()
+        {
+            yield return ReopenWildwoodLanding878();
+            var hero = Read<Transform>("_hero");
+            var camera = Read<Camera>("_camera");
+            var forest = hero.position;
+            var gate = Read<Vector3>("_resourceDeparturePosition");
+            Assert.Greater(Vector3.Distance(forest, gate), 100f, "The two poses must be distinguishable");
+            var health = Game.PlayerHealth;
+            var probe = typeof(ArenaRuntime).GetField("_resourceBeforeBindFaultForTests",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.IsNotNull(probe);
+            Assert.IsNull(probe.GetValue(null));
+            const string label = "QA interrupted resident Wildwood recovery";
+            int attempts = 0;
+            var release = typeof(ArenaRuntime).GetMethod("ReleaseOutdoorWildwood", Hidden);
+            Assert.IsNotNull(release);
+            release.Invoke(runtime, null);
+            yield return null;
+            Assert.IsTrue(Land == null && !Busy && Read<bool>("_resourceRequested"));
+            Assert.LessOrEqual(Vector3.Distance(forest, hero.position), .00025f, "Retain the visible forest during recovery");
+            Assert.IsTrue(Game.Progression.ResourceLandRoute.HasValue);
+            int firstReady = -1, firstRender = -1;
+            float distance = float.PositiveInfinity;
+            Vector3 view = default;
+            void Observe(Camera lens)
+            {
+                if (lens != camera || firstRender >= 0 || attempts == 0 ||
+                    Game.Progression.ResourceLandRoute.HasValue || !Game.IsVillage) return;
+                firstRender = Time.frameCount;
+                distance = Vector3.Distance(gate, hero.position);
+                view = lens.WorldToViewportPoint(hero.position);
+            }
+            void Submitted(UnityEngine.Rendering.ScriptableRenderContext context, Camera lens) => Observe(lens);
+            Camera.onPostRender += Observe;
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
+            try
+            {
+                probe.SetValue(null, (System.Action)(() => { attempts++; throw new System.InvalidOperationException(label); }));
+                LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
+                for (int frame = 0; frame < 90 && (attempts == 0 || Busy || firstRender < 0 || firstReady < 0); frame++)
+                {
+                    yield return null;
+                    if (firstReady < 0 && attempts != 0 && !Game.Progression.ResourceLandRoute.HasValue && Game.IsVillage)
+                        firstReady = Time.frameCount;
+                }
+            }
+            finally
+            {
+                probe.SetValue(null, null);
+                Camera.onPostRender -= Observe;
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+            }
+            TestContext.WriteLine($"rollback878 ready={firstReady} rendered={firstRender} distanceMm={distance * 1000f:F3} view={view}");
+            Assert.IsTrue(firstReady >= 0 && firstRender >= 0 && firstRender <= firstReady,
+                "Missing first gameplay camera frame after failed recovery");
+            Assert.LessOrEqual(distance, .025f, "First visible village pose after failure");
+            Assert.IsTrue(view.z > camera.nearClipPlane && view.x > 0 && view.x < 1 && view.y > 0 && view.y < 1,
+                "The camera must follow the village fallback immediately");
+            Assert.AreEqual(1, attempts);
+            VillageOnly();
+            Assert.IsFalse(Read<bool>("_storageFault"));
+            Assert.AreEqual(health, Game.PlayerHealth);
+            Assert.AreSame(hero, Read<Transform>("_hero"));
+            Assert.AreSame(camera, Read<Camera>("_camera"));
+            Assert.AreEqual(village, UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+            Assert.LessOrEqual(Vector3.Distance(gate, Read<Vector3>("_resourceDeparturePosition")), .025f);
+            CheckPose(OpenWorldPilotProjection.Space.Village);
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key),
+                Read<JourneyMapCatalog>("_journeyMaps"), out var saved));
+            Assert.IsFalse(saved.ResourceLandRoute.HasValue || saved.OpenWorldPilotTransit.HasValue);
+            Assert.AreEqual(Game.Progression.SaveString(), saved.SaveString());
         }
 
         [UnityTest, Timeout(540000), Category("PlayerRun"), Category("PrivateArt")]
