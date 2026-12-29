@@ -395,7 +395,8 @@ namespace AreArpg.UnityClient
                     // space above the head. Keep the existing full-body solution
                     // whenever it also fits the head and pivot.
                     // If those two points alone span more than the central band,
-                    // split the extra angle between them, protecting the top edge.
+                    // split the excess between them. At very short distances
+                    // the crown can be cropped to keep the head and pivot in view.
                     float torsoTilt = needed <= room ? needed :
                         Mathf.Min((needed + room) * .5f, room + (edge - half));
                     needed = Mathf.Max(needed, Mathf.Atan2(-foot.y, foot.z) * Mathf.Rad2Deg - edge);
