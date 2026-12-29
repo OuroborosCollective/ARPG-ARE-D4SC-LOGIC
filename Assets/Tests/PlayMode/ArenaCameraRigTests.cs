@@ -26,6 +26,48 @@ namespace AreArpg.PlayMode.Tests
             Object.DestroyImmediate(_hero);
         }
 
+        [TestCase(.15f, 0f)]
+        [TestCase(.9f, 90f)]
+        [TestCase(1.7f, 180f)]
+        public void WalkingAgainstARearWallKeepsFeetAndHeadVisible(float clearance, float turn)
+        {
+            var lens = _camera.GetComponent<Camera>();
+            lens.fieldOfView = 48f;
+            lens.nearClipPlane = .12f;
+            lens.aspect = 1.6f;
+            var chart = new GameObject("Walking frame");
+            try
+            {
+                chart.transform.SetPositionAndRotation(new Vector3(45, 5, -32), Quaternion.Euler(0f, turn, 0f));
+                _hero.transform.SetPositionAndRotation(chart.transform.position, chart.transform.rotation);
+                var setFrame = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.IsNotNull(setFrame);
+                setFrame.Invoke(_rig, new object[] { chart.transform });
+                var wall = new Bounds(new Vector3(0, 1, -clearance - .5f), new Vector3(5, 9, 1));
+                _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+                _rig.SetContext(true, false, false, Vector3.zero);
+                for (int frame = 0; frame < 5; frame++)
+                {
+                    _hero.transform.position = chart.transform.TransformPoint(new Vector3(frame * .12f, 0, 0));
+                    _rig.AdvancePresentation(.1f);
+                    var eye = chart.transform.InverseTransformPoint(lens.transform.position);
+                    Assert.Greater(eye.z, wall.max.z, "Camera crossed the wall");
+                    Assert.Less(Mathf.Abs(Mathf.DeltaAngle(0f, _rig.ViewYaw)), .01f);
+                    Assert.AreEqual(48f, lens.fieldOfView);
+                    foreach (float height in new[] { -1.05f, 0f, ArenaCameraRig.HeadHeight })
+                    {
+                        Vector3 p = lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height);
+                        Assert.Greater(p.z, lens.nearClipPlane, "Body behind the lens");
+                        Assert.That(p.y, Is.InRange(.039f, .961f), $"Height {height} lost at {clearance} m");
+                        Assert.That(p.x, Is.InRange(.039f, .961f));
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(chart); }
+        }
+
         [Test] public void NearbyWallCannotPushCameraPastItsFirstIntersection()
         {
             var wall = new Bounds(new Vector3(0, 1, -.6f), new Vector3(2, 6, .1f));
