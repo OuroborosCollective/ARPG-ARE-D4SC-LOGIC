@@ -259,6 +259,11 @@ namespace AreArpg.UnityClient
             bool canPresent = OpenWorldPilotRuntimeEnabled && _entryProfile && _resourceLand == null &&
                 _game != null && _hero != null && _game.Progression.EntryAct != 0;
             var pose = canPresent ? Exterior.Capture(_game) : default;
+            // The deck and the outdoor landing already use world coordinates.
+            // They have no regional origin to identify them to the lens.
+            if (_cameraRig != null)
+                _cameraRig.FrameWalkingSurface = pose.Location == Exterior.Space.BridgeTransit ||
+                    (OpenWorldPilotRuntimeEnabled && _resourceLand != null && !_resourceLand.UnderMansionRoof);
             bool atGate = pose.HasWorldPose &&
                 (pose.Location == Exterior.Space.BellCourt || pose.Location == Exterior.Space.Village);
             bool showGateBuildings = atGate || (pose.HasWorldPose && pose.Location == Exterior.Space.BridgeTransit);

@@ -150,7 +150,29 @@ namespace AreArpg.UnityClient
 
         private void ResumeResourceLand()
         {
-            if (PilotBridgeActive) { if (!OpenWorldPilotBridge.TryRestore(_game) || !EnsurePilotBridgeSurface()) { FailResourceLand(() => UiText.T("Der gespeicherte Open-World-Weg ist nicht verfügbar.")); _storageFault = true; } return; }
+            if (PilotBridgeActive)
+            {
+                // A bridge checkpoint parks the village. Project the saved deck
+                // before the first render, without ticking or rewriting the save.
+                if (_storageFault) return;
+                if (!ShowPilotBridgeHero(out var fault))
+                {
+                    if (fault != null) Debug.LogException(fault);
+                    FailResourceLand(() => UiText.T("Der gespeicherte Open-World-Weg ist nicht verfügbar."));
+                    _storageFault = true;
+                    return;
+                }
+                var pose = OpenWorldPilotProjection.Capture(_game);
+                _pilotBridgeLastX = pose.WorldXmm;
+                _pilotBridgeLastZ = pose.WorldZmm;
+                if (_cameraRig != null)
+                {
+                    _cameraRig.SetContext(false, false, false, Vector3.zero);
+                    RefreshCameraOccluders();
+                    _cameraRig.SnapToTarget();
+                }
+                return;
+            }
             if (_storageFault || !_game.Progression.ResourceLandRoute.HasValue) return;
             if (ResourceLandAvailable) _resourceRequested = true;
             else FailResourceLand(() => UiText.T("Der gespeicherte Wildwood-Weg ist nicht verfügbar."));

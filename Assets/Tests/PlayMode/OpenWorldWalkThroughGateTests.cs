@@ -62,6 +62,114 @@ namespace AreArpg.PlayMode.Tests
             Assert.Contains(Key, Keys);
         }
 
+        // Rebuild the return checkpoint through the same parked village and
+        // Wildwood authorities. From reopening onward only the touch loop moves.
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878ColdReturnKeepsTheDeckAndMovingHeroInView()
+        {
+            Assert.IsTrue(CharacterProgression.TryLoad(Game.Progression.SaveString(), out var profile));
+            var source = new ArenaSimulation(9863, profile);
+            void Step(long x, long z) { source.SetMoveInput(x, z); source.Step(); }
+            // Walk around the house and reproduce the recorded east gate anchor.
+            for (int i = 0; i < 32; i++) Step(10000, 0);
+            for (int i = 0; i < 38; i++) Step(0, 10000);
+            Step(-6323, 7618);
+            Step(-9135, 3817);
+            Step(-9279, 3450);
+            Assert.AreEqual(18292L, source.PlayerXmm);
+            Assert.AreEqual(1492L, source.PlayerZmm);
+            Assert.IsTrue(OpenWorldPilotBridge.TryBeginDeparture(source));
+            for (int i = 0; i < 410 && !source.AtWildwoodBridgeEntry; i++) Step(10000, 0);
+            var outside = new ResourceLandExpedition(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood").bytes, true);
+            Assert.IsTrue(OpenWorldPilotBridge.TryCompleteDeparture(source, outside));
+            Assert.IsTrue(OpenWorldPilotBridge.TryBeginReturn(source));
+            for (int i = 0; i < 300 && source.Progression.OpenWorldPilotTransit.Value.Xmm > 72000; i++)
+                Step(-10000, 0);
+            var saved = source.Progression.OpenWorldPilotTransit.Value;
+            Assert.That(saved.Xmm, Is.InRange(71380L, 72000L));
+            var checkpoint = source.SaveHealthCheckpoint();
+            PlayerPrefs.SetString(Key, checkpoint);
+            PlayerPrefs.Save();
+
+            Camera lens = null;
+            Transform hero = null;
+            ArenaCameraRig rig = null;
+            RenderTexture prior = null;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            int first = -1, last = -1, samples = 0, moving = 0, faults = 0;
+            long previous = saved.Xmm;
+            void Observe(Camera camera)
+            {
+                if (lens != camera || camera.targetTexture != target) return;
+                if (last != Time.frameCount) { samples++; last = Time.frameCount; }
+                var foot = hero.position - Vector3.up * 1.05f;
+                var view = lens.WorldToViewportPoint(foot);
+                var head = lens.WorldToViewportPoint(hero.position + Vector3.up * ArenaCameraRig.HeadHeight);
+                bool InView(Vector3 v) => v.z > lens.nearClipPlane && v.z < lens.farClipPlane &&
+                    v.x >= 0 && v.x <= 1 && v.y >= 0 && v.y <= 1;
+                if (!InView(view) || !InView(head) ||
+                    !Physics.Raycast(hero.position + Vector3.up * .5f, Vector3.down, out var hit,
+                        4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                    !(Mathf.Abs(hit.point.y - foot.y) <= .075f)) faults++;
+                if (!Bridge.HasValue) { faults++; return; }
+                long now = Bridge.Value.Xmm;
+                if (now != previous)
+                {
+                    moving++;
+                    if (rig.Framing != HeroFraming.Travel || now > previous ||
+                        previous - now > ArenaSimulation.PlayerSpeedMmPerTick) faults++;
+                }
+                previous = now;
+            }
+            void Submitted(UnityEngine.Rendering.ScriptableRenderContext _, Camera camera) => Observe(camera);
+            try
+            {
+                yield return ReopenWithView(c =>
+                {
+                    lens = c;
+                    prior = c.targetTexture;
+                    c.targetTexture = target;
+                    hero = Read<Transform>("_hero");
+                    rig = Read<ArenaCameraRig>("_cameraRig");
+                    Assert.AreEqual(saved, Bridge);
+                    Assert.AreEqual(checkpoint, PlayerPrefs.GetString(Key));
+                    // Awake may be rendered before the first Update.
+                    CheckPose(OpenWorldPilotProjection.Space.BridgeTransit);
+                    Assert.Less(Vector3.Distance(hero.position + Vector3.up * ArenaCameraRig.HeadHeight,
+                        rig.FocusPoint), .001f, "Camera still at the parked village or prefab origin");
+                    first = Time.frameCount;
+                    UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
+                    Camera.onPostRender += Observe;
+                });
+                Assert.AreEqual(saved, Bridge);
+                yield return StickUntil(Vector2.left, () => Bridge.Value.Xmm <= 60000, "West down the deck", 35);
+                phone.LiftAll();
+                var stopped = Bridge;
+                for (int i = 0; i < 18; i++)
+                {
+                    phone.Commit();
+                    yield return null;
+                    Assert.AreEqual(stopped, Bridge);
+                }
+                Assert.AreEqual(HeroFraming.Idle, rig.Framing);
+                Assert.AreSame(hero, Read<Transform>("_hero"));
+                Assert.AreEqual(village, SceneManager.GetActiveScene());
+                Assert.IsFalse(Read<bool>("_storageFault"));
+                Assert.Greater(moving, 12, "Outlast the idle timer while actually moving");
+                Assert.AreEqual(Time.frameCount - first, samples, "Missing gameplay camera frames");
+                Assert.AreEqual(0, faults, "Hero, ground, speed or framing mismatch");
+                TestContext.WriteLine($"DECK878 frames={samples} moving={moving} faults={faults}");
+            }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+                Camera.onPostRender -= Observe;
+                phone.LiftAll();
+                if (lens != null) lens.targetTexture = prior;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         [UnitySetUp]
         public IEnumerator StartVillage()
         {

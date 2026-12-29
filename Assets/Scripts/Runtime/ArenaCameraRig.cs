@@ -44,6 +44,7 @@ namespace AreArpg.UnityClient
         // Obstacles, follow yaw and stick input always use the local area basis.
         // Leave the actual camera in its scene, including user-owned cameras.
         private Transform _exterior;
+        internal bool FrameWalkingSurface { get; set; }
         private Vector3 NativeTarget => NativePoint(_target.position);
         internal Vector3 NativePoint(Vector3 p) => _exterior == null ? p : _exterior.InverseTransformPoint(p);
         private float NativeYaw(Transform part) => _exterior == null ? part.eulerAngles.y :
@@ -383,7 +384,7 @@ namespace AreArpg.UnityClient
             // In the exterior a wall can leave the pivot visible but crop
             // the walking surface. Preserve six percent above and below the
             // capsule where both ends fit. Do not move the eye or steer yaw.
-            if (_exterior != null)
+            if (_exterior != null || FrameWalkingSurface)
             {
                 Vector3 extent = view * (Vector3.up * 1.05f);
                 Vector3 foot = body - extent, crown = body + extent;
@@ -422,7 +423,10 @@ namespace AreArpg.UnityClient
             if(_scenicTerrain!=null){var safe=_scenicTerrain(_focus,eye);scenicAdjusted=(safe-eye).sqrMagnitude>.0001f;eye=safe;}
             if ((_sidestep != 0f||scenicAdjusted) && (_focus - eye).sqrMagnitude > .0001f)
                 rotation = Quaternion.LookRotation(_focus - eye);
-            var shot = blocked || _pullIn > 0f ? FrameAfterPullIn(eye, rotation) : rotation;
+            // On a steep descent the feet can slip below the viewport even
+            // when the lens is clear. Preserve manual framing and the eye.
+            var shot = blocked || _pullIn > 0f || FrameWalkingSurface
+                ? FrameAfterPullIn(eye, rotation) : rotation;
             transform.SetPositionAndRotation(DisplayPoint(eye), DisplayRotation(shot));
             float left = _shakeUntil - Time.unscaledTime;
             if (left > 0f && _shakeSeconds > 0f)
