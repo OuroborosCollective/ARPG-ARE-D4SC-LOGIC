@@ -1,0 +1,125 @@
+name: Unity build EditMode (licensed runner)
+
+# Independent public-source gate; no Android publish, private art or VPS.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/unity-build-editmode.yml'
+      - 'scripts/ci/validate_unity_build_editmode.py'
+      - 'scripts/ci/validate_unity_playmode.py'
+      - 'Tests/Preflight/test_unity_build_editmode.py'
+      - 'Assets/Editor/ArpgBuildTools.cs'
+      - 'Assets/Editor/UrpBuildProjectionGuard.cs'
+      - 'Assets/Tests/EditMode/AndroidPlayBundleTests.cs'
+      - 'Assets/Tests/EditMode/UrpBuildProjectionTests.cs'
+      - 'Assets/Editor/ArpgBuildTools.cs.meta'
+      - 'Assets/Editor/UrpBuildProjectionGuard.cs.meta'
+      - 'Assets/Tests/EditMode/AndroidPlayBundleTests.cs.meta'
+      - 'Assets/Tests/EditMode/UrpBuildProjectionTests.cs.meta'
+      - 'Assets/Tests/EditMode/*.asmdef*'
+      - 'Assets/Editor/*.asmdef*'
+      - 'Assets/Settings/Rendering/**'
+      - 'ProjectSettings/QualitySettings.asset'
+      - 'ProjectSettings/ProjectVersion.txt'
+      - 'Packages/manifest.json'
+      - 'Packages/packages-lock.json'
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: read
+
+jobs:
+  unity-build-editmode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    concurrency:
+      group: unity-personal-license
+      cancel-in-progress: false
+      queue: max
+    env:
+      SOURCE_SHA: ${{ github.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Stop superseded PR before Unity activation
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha 2>/dev/null) || latest=''
+          if [[ "$latest" =~ ^[0-9a-f]{40}$ && "$latest" != "$HEAD_SHA" ]]; then
+            echo "Superseded PR head: $latest; its new run must test it."
+            exit 1
+          fi
+          if [[ ! "$latest" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::warning::Could not read current PR head; testing pinned checkout."
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate gate fixtures before acquiring Unity
+        run: python3 -m unittest Tests.Preflight.test_unity_build_editmode
+
+      - name: Fail closed if Unity credentials are missing
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo 'Unity EditMode unavailable: UNITY_EMAIL and UNITY_PASSWORD required.' >&2
+            exit 1
+          fi
+
+      - name: Seal checked-out source and require fresh artifact path
+        run: |
+          python3 scripts/ci/validate_unity_build_editmode.py capture \
+            --source editmode-source.json --artifact-dir artifacts-build-editmode \
+            --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - name: Run real focused Unity EditMode tests
+        id: unity
+        continue-on-error: true
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4, exact reviewed action
+        with:
+          unityVersion: '6000.7.1f1'
+          testMode: editmode
+          coverageEnabled: false
+          artifactsPath: artifacts-build-editmode
+          checkName: Focused build EditMode NUnit results
+          customParameters: >-
+            -testFilter "AreArpg.EditMode.Tests.UrpBuildProjectionTests;AreArpg.EditMode.Tests.AndroidPlayBundleTests"
+
+      # Even if the action encounters the known Personal-license return error,
+      # actual complete editor log, exact case set and unchanged inputs must pass.
+      - name: Require strict native result and source-bound receipt
+        env:
+          ACTION_OUTCOME: ${{ steps.unity.outcome }}
+        run: |
+          python3 scripts/ci/validate_unity_build_editmode.py validate \
+            --source editmode-source.json --receipt editmode-receipt.json \
+            --artifact-dir artifacts-build-editmode --action-outcome "$ACTION_OUTCOME" \
+            --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-build-editmode-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            editmode-source.json
+            editmode-receipt.json
+            artifacts-build-editmode/**/editmode-results.xml
+            artifacts-build-editmode/**/editmode.log
+          if-no-files-found: error

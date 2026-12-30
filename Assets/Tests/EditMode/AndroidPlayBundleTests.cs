@@ -44,6 +44,184 @@ namespace AreArpg.EditMode.Tests
                 "The game reads the stamp where the build writes it");
         }
 
+        private const string QualitySettingsFile = "ProjectSettings/QualitySettings.asset";
+        private const BindingFlags QualityFlags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+
+        private static UnityEngine.Object NativeQualitySettings()
+        {
+            var getter = typeof(UnityEngine.QualitySettings).GetMethod("GetQualitySettings", QualityFlags, null, Type.EmptyTypes, null);
+            Assert.IsNotNull(getter, "The pinned Editor exposes its actual QualitySettings singleton");
+            var settings = getter.Invoke(null, null) as UnityEngine.Object;
+            Assert.IsNotNull(settings);
+            return settings;
+        }
+
+        private sealed class QualityFixtureState
+        {
+            public int editorLevel, serializedLevel;
+            public System.Collections.Generic.KeyValuePair<string, int>[] defaults;
+            public byte[] source;
+        }
+
+        private static QualityFixtureState ReadQualityFixture()
+        {
+            var settings = NativeQualitySettings();
+            using var serialized = new UnityEditor.SerializedObject(settings);
+            serialized.Update();
+            var map = serialized.FindProperty("m_PerPlatformDefaultQuality");
+            var level = serialized.FindProperty("m_CurrentQuality");
+            Assert.IsNotNull(map);
+            Assert.IsTrue(map.isArray);
+            Assert.IsNotNull(level);
+            var pairs = new System.Collections.Generic.KeyValuePair<string, int>[map.arraySize];
+            for (int i = 0; i < pairs.Length; i++)
+            {
+                var pair = map.GetArrayElementAtIndex(i);
+                pairs[i] = new System.Collections.Generic.KeyValuePair<string, int>(
+                    pair.FindPropertyRelative("first").stringValue, pair.FindPropertyRelative("second").intValue);
+            }
+            return new QualityFixtureState {
+                editorLevel = UnityEngine.QualitySettings.GetQualityLevel(), serializedLevel = level.intValue,
+                defaults = pairs, source = File.ReadAllBytes(QualitySettingsFile)
+            };
+        }
+
+        private static void WriteQualityFixture(int editorLevel, int serializedLevel,
+            System.Collections.Generic.KeyValuePair<string, int>[] values)
+        {
+            UnityEngine.QualitySettings.SetQualityLevel(editorLevel, true);
+            var settings = NativeQualitySettings();
+            using var serialized = new UnityEditor.SerializedObject(settings);
+            serialized.Update();
+            var map = serialized.FindProperty("m_PerPlatformDefaultQuality");
+            map.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                var pair = map.GetArrayElementAtIndex(i);
+                pair.FindPropertyRelative("first").stringValue = values[i].Key;
+                pair.FindPropertyRelative("second").intValue = values[i].Value;
+            }
+            serialized.FindProperty("m_CurrentQuality").intValue = serializedLevel;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            UnityEditor.EditorUtility.SetDirty(settings);
+            UnityEditor.AssetDatabase.SaveAssetIfDirty(settings);
+        }
+
+        private static void AssertQualityFixtureRestored(QualityFixtureState expected)
+        {
+            var actual = ReadQualityFixture();
+            Assert.AreEqual(expected.editorLevel, actual.editorLevel, "Actual current Editor quality was restored");
+            Assert.AreEqual(expected.serializedLevel, actual.serializedLevel, "Serialized current quality was restored");
+            CollectionAssert.AreEqual(expected.defaults, actual.defaults, "Every key, value, absent key and order was restored");
+            CollectionAssert.AreEqual(expected.source, actual.source, "QualitySettings.asset is byte-identical");
+            Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()), "No unsaved quality mutation remains");
+        }
+
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        [NonParallelizable]
+        public void SignedBundleQualityProjectionRestoresNativeSettingsOnSuccessAndFailure(bool multiplePlatforms, bool operationThrows)
+        {
+            // Deliberately non-Medium incoming Editor level and two actual source map shapes.
+            // No fake Unity APIs, no signed bundle or private art needed in this Editor test.
+            Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()));
+            var original = ReadQualityFixture();
+            var pairs = multiplePlatforms
+                ? new[] {
+                    new System.Collections.Generic.KeyValuePair<string, int>("WebGL", 3),
+                    new System.Collections.Generic.KeyValuePair<string, int>("Android", 4),
+                    new System.Collections.Generic.KeyValuePair<string, int>("Standalone", 5)
+                }
+                : Array.Empty<System.Collections.Generic.KeyValuePair<string, int>>();
+            var run = Tools().GetMethod("RunWithAndroidMediumQuality", QualityFlags);
+            Assert.IsNotNull(run);
+            try
+            {
+                WriteQualityFixture(5, 5, pairs);
+                var fixture = ReadQualityFixture();
+                Assert.AreEqual(5, fixture.editorLevel);
+                Assert.AreEqual(5, fixture.serializedLevel);
+                // Preserve the actual order returned by Unity, even if its native map
+                // canonicalizes insertion order. Do not compare a fabricated dictionary.
+                CollectionAssert.AreEquivalent(pairs, fixture.defaults);
+                string sourceText = System.Text.Encoding.UTF8.GetString(fixture.source).Replace("\r\n", "\n");
+                int mapStart = sourceText.IndexOf("  m_PerPlatformDefaultQuality:", StringComparison.Ordinal);
+                Assert.GreaterOrEqual(mapStart, 0);
+                string sourceMap = sourceText.Substring(mapStart) + "\n";
+                if (multiplePlatforms)
+                {
+                    StringAssert.Contains("\n    Android: 4\n", sourceMap);
+                    StringAssert.Contains("\n    Standalone: 5\n", sourceMap);
+                    StringAssert.Contains("\n    WebGL: 3\n", sourceMap);
+                }
+                else StringAssert.Contains("m_PerPlatformDefaultQuality: {}", sourceMap);
+                int calls = 0;
+                var sentinel = new InvalidOperationException("intentional quality transaction fixture failure");
+                Action operation = () =>
+                {
+                    calls++;
+                    var getter = typeof(UnityEngine.QualitySettings).GetMethod("GetDefaultQualityForPlatform", QualityFlags,
+                        null, new[] { typeof(string) }, null);
+                    Assert.IsNotNull(getter);
+                    Assert.AreEqual(2, UnityEngine.QualitySettings.GetQualityLevel());
+                    Assert.AreEqual(2, (int)getter.Invoke(null, new object[] { "Android" }));
+                    var during = ReadQualityFixture();
+                    var expected = new System.Collections.Generic.Dictionary<string, int>();
+                    foreach (var p in fixture.defaults) expected.Add(p.Key, p.Value);
+                    expected["Android"] = 2;
+                    CollectionAssert.AreEquivalent(expected, during.defaults, "Only the Android default may change during the projection");
+                    if (operationThrows) throw sentinel;
+                };
+                if (operationThrows)
+                {
+                    var error = Assert.Throws<TargetInvocationException>(() => run.Invoke(null, new object[] { operation, false }));
+                    Assert.AreSame(sentinel, error.InnerException, "The original operation failure survives restoration");
+                }
+                else Assert.DoesNotThrow(() => run.Invoke(null, new object[] { operation, false }));
+                Assert.AreEqual(1, calls, "The real transaction reached its operation exactly once");
+                AssertQualityFixtureRestored(fixture);
+            }
+            finally
+            {
+                // Test setup itself changed native settings; restore the actual initial project.
+                // Do not conceal a failed guard or erase its pending recovery journal.
+                WriteQualityFixture(original.editorLevel, original.serializedLevel, original.defaults);
+                AssertQualityFixtureRestored(original);
+            }
+        }
+
+        [Test, NonParallelizable]
+        public void UnfinishedAndroidQualityJournalRefusesAnotherProjectionBeforeTouchingSettings()
+        {
+            const string pending = "Library/AndroidMediumBuildQuality/pending.txt";
+            Assert.IsFalse(File.Exists(pending), "Do not clear evidence left by a previous failed transaction");
+            var fixture = ReadQualityFixture();
+            var run = Tools().GetMethod("RunWithAndroidMediumQuality", QualityFlags);
+            Assert.IsNotNull(run);
+            string sentinel = "test-owned pending journal refusal " + Guid.NewGuid().ToString("N");
+            Directory.CreateDirectory(Path.GetDirectoryName(pending));
+            using (var file = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var writer = new StreamWriter(file)) writer.Write(sentinel);
+            try
+            {
+                int operations = 0;
+                Action operation = () => operations++;
+                var error = Assert.Throws<TargetInvocationException>(() => run.Invoke(null, new object[] { operation, false }));
+                Assert.IsInstanceOf<InvalidOperationException>(error.InnerException);
+                StringAssert.Contains("explicit recovery", error.InnerException.Message);
+                Assert.AreEqual(0, operations);
+                AssertQualityFixtureRestored(fixture);
+            }
+            finally
+            {
+                // Only remove this fixture's own marker, never an actual pending journal.
+                Assert.AreEqual(sentinel, File.ReadAllText(pending));
+                File.Delete(pending);
+            }
+        }
+
         [Test]
         public void Issue878AuthoringForestNeverBecomesAPlayableAndroidScene()
         {
