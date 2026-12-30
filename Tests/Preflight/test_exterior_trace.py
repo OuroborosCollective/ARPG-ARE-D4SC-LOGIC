@@ -212,3 +212,126 @@ class ExteriorWindowTests(unittest.TestCase):
         self.assertAlmostEqual(gaps['max_ms'], 4200)
         self.assertEqual(gaps['max_at_frame'], 4)
         self.assertIsNone(result['initial_scene_inventory'])
+
+    # The Core parks the departure clock and keeps its Space until arrival.
+    # These are ACW1 fixtures, independent of the authored gate dimensions.
+    def retreat(self, start=1, *, distances=None, shown=None, lifts=(7, 8),
+                missing=(), lateral=None, scripted=False):
+        origin, sign = (-26400, -1) if start == 1 else (-43000, 1)
+        if distances is None:
+            distances = [-500, 0, 500, 1000, 1500, 1500, 1500, 1000, 500, 0, -500]
+        if shown is None:
+            shown = distances
+        rows = [self.scene()]
+        for frame, distance in enumerate(distances, 2):
+            x = (lateral or {}).get(frame, 0)
+            if frame not in missing:
+                rows.append(self.event(5, frame, struct.pack(
+                    '<QB?qqq', 42, start, True, x, 178, origin + sign * distance)))
+            z = origin + sign * shown[frame - 2]
+            rows.append(self.event(6, frame, struct.pack(
+                '<QQ12fi?Qf', 12, 22, x / 1000, 1.228, z / 1000, 0, 2, -3,
+                0, 0, 0, 1, 0, .1, int(frame not in lifts), scripted, 32, .178)))
+        rows.append(self.event(7, len(distances) + 2))
+        return rows
+
+    def turn(self, rows, start=1, **changes):
+        options = dict(spaces=[start], last=struct.unpack_from('<i', rows[-1], 1)[0] - 1,
+                       pilgrim_turn_mm=(-28100, -27700) if start == 1 else (-41700, -41300))
+        options.update(changes)
+        return self.audit(rows, **options)
+
+    def test_return_in_departure_space_requires_a_separate_gate_check(self):
+        rows = self.retreat()
+        with self.assertRaisesRegex(ValueError, 'route'):
+            self.audit(rows, spaces=[1], last=12)
+        self.assertNotIn('pilgrim_turn', self.audit(self.rows()))
+        for space, z in ((1, -27900), (18, -41500)):
+            result = self.turn(self.retreat(space), space)
+            self.assertEqual(result['spaces'], [space])
+            self.assertEqual(result['paired_frames'], 11)
+            turn = result['pilgrim_turn']
+            self.assertEqual((turn['stop_first'], turn['stop_last'], turn['z_mm']), (7, 8, z))
+
+    def test_scripted_retreat_keeps_its_source_and_needs_no_device_receipt(self):
+        rows = self.retreat(scripted=True)
+        result = self.turn(rows, source='scripted', build=None)
+        self.assertEqual(result['source'], 'scripted')
+        with self.assertRaisesRegex(ValueError, 'source'):
+            self.turn(rows)
+
+    def test_interpolated_frames_do_not_count_as_stationary_core_samples(self):
+        for missing in ((7,), (8,), (7, 8)):
+            with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, 'stop'):
+                self.turn(self.retreat(missing=missing), last=12)
+
+    def test_high_render_rate_allows_intervening_stationary_frames(self):
+        distances = [-500, 0, 500, 1000, 1500, 1500, 1500, 1500, 1000, 500, 0, -500]
+        rows = self.retreat(distances=distances, missing=(8,), lifts=(7, 8, 9))
+        turn = self.turn(rows, last=13)['pilgrim_turn']
+        self.assertEqual((turn['stop_first'], turn['stop_last']), (7, 9))
+        with self.assertRaisesRegex(ValueError, 'stop'):
+            self.turn(self.retreat(distances=distances, missing=(8,), lifts=(7, 9)), last=13)
+
+    def test_turn_needs_motion_with_touch_on_each_leg_and_a_release(self):
+        for lifts in ((), (7,), tuple(range(2, 9)), tuple(range(7, 13))):
+            with self.subTest(lifts=lifts), self.assertRaisesRegex(ValueError, 'stop|touch'):
+                self.turn(self.retreat(lifts=lifts))
+
+    def test_hero_cannot_slide_during_a_stationary_core_hold_or_vice_versa(self):
+        drift = [-500, 0, 500, 1000, 1500, 1500, 1480, 1000, 500, 0, -500]
+        for field in ('distances', 'shown'):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'stop'):
+                self.turn(self.retreat(**{field: drift}))
+
+    def test_wrong_gate_location_lane_and_route_are_rejected(self):
+        for bounds in ((-30000, -29500), (-24000, -23000), (-50000, -30000),
+                       (-27000, -29000), (-28000, -28000)):
+            with self.subTest(bounds=bounds), self.assertRaisesRegex(ValueError, 'gate'):
+                self.turn(self.retreat(), pilgrim_turn_mm=bounds)
+        with self.assertRaisesRegex(ValueError, 'lane'):
+            self.turn(self.retreat(lateral={7: 451}))
+        for spaces in ([2], [1, 18], [18, 1, 18]):
+            with self.subTest(spaces=spaces), self.assertRaisesRegex(ValueError, 'gate'):
+                self.turn(self.retreat(), spaces=spaces)
+
+    def test_both_views_must_leave_the_gate_and_return_to_the_departure_side(self):
+        for index in (0, -1):
+            partial = [-500, 0, 500, 1000, 1500, 1500, 1500, 1000, 500, 0, -500]
+            partial[index] = 50
+            for field in ('distances', 'shown'):
+                with self.subTest(index=index, field=field), self.assertRaisesRegex(ValueError, 'side'):
+                    self.turn(self.retreat(**{field: partial}))
+
+    def test_hidden_core_excursion_cannot_be_averaged_out_at_the_camera(self):
+        rows = self.retreat()
+        rows.insert(11, self.event(5, 7, struct.pack('<QB?qqq', 42, 1, True, 0, 178, -28200)))
+        with self.assertRaisesRegex(ValueError, 'gate'):
+            self.turn(rows, last=12)
+
+    def test_same_space_does_not_exempt_scene_pause_build_or_cover_checks(self):
+        for extra in (self.scene(2, 7, 99), self.event(10, 7)):
+            rows = self.retreat()
+            rows.insert(11, extra)
+            with self.assertRaisesRegex(ValueError, 'frame 7'):
+                self.turn(rows, last=12)
+        with self.assertRaisesRegex(ValueError, 'build'):
+            self.turn(self.retreat(), build=None)
+        with self.assertRaisesRegex(ValueError, 'closed'):
+            self.turn(self.retreat()[:-1] + [self.event(10, 13)])
+
+    def test_turn_cli_reports_the_observed_stop(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'fixture.bin'
+            path.write_bytes(self.stream(*self.retreat()).getvalue())
+            args = [sys.executable, trace.__file__, str(path), '--audit', 'touch', '--frames', '2', '12',
+                    '--spaces', '1', '--build', self.build, '--max-step-mm', '620',
+                    '--pilgrim-turn-mm', '-28100', '-27700']
+            run = subprocess.run(args, capture_output=True, text=True, check=False)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(json.loads(run.stdout)['pilgrim_turn']['z_mm'], -27900)
