@@ -400,7 +400,7 @@ namespace AreArpg.UnityClient
                 var step = _forestBridgeStep;
                 _forestBridgeStep = null;
                 _resourceBusy = false;
-                bool west = _pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z));
+                bool west = _pilotReturnRequested || OpenWorldPilotBridge.WantsWildwoodReturn(x, z);
                 _pilotReturnRequested = false;
                 if (west && _resourceLand == step && CanWalkToBridge && step.AtBridgeAnchor)
                 {
@@ -414,7 +414,7 @@ namespace AreArpg.UnityClient
             for (int i = 0; i < CatchUpLimit && _resourceAccumulator >= TickSeconds; i++)
             {
                 _resourceAccumulator -= TickSeconds;
-                bool align = (_pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z))) &&
+                bool align = (_pilotReturnRequested || OpenWorldPilotBridge.WantsWildwoodReturn(x, z)) &&
                     CanWalkToBridge && EnsurePilotBridgeSurface();
                 if (!align) _pilotReturnRequested = false;
                 bool ordinaryHubStep = !_wildwoodDodge && _resourceLand.ActiveEncounterIndex < 0;

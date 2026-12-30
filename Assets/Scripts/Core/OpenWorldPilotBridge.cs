@@ -114,6 +114,9 @@ namespace AreArpg.Core
         public static bool WantsDeparture(long x, long z) =>
             x > 0 && -x < z && z < x && ArenaSimulation.NormalizeMoveInput(x, z).X > 0;
 
+        public static bool WantsWildwoodReturn(long x, long z) =>
+            x != long.MinValue && WantsDeparture(-x, z);
+
         public static bool WantsRetreat(long x, long z) =>
             ArenaSimulation.NormalizeMoveInput(x, z).X <= -AxisThresholdBp;
 

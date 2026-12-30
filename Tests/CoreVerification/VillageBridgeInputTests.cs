@@ -5,6 +5,30 @@ internal static class VillageBridgeInputTests
 {
     public static void Run(Action<bool, string> require)
     {
+        foreach (var (x, z, west) in new[] {
+            (-190, 95, true), (-196, -60, true), (-160, 120, true), (-200, 0, true),
+            (-159, 120, false), (-199, 0, false), (-200, 200, false), (-100, 300, false),
+            (0, 0, false), (0, -10000, false), (200, 0, false) })
+        {
+            require(OpenWorldPilotBridge.WantsWildwoodReturn(x, z) == west &&
+                west == OpenWorldPilotBridge.WantsDeparture(-x, z), "wildwood-west-878-" + x + "-" + z);
+        }
+        foreach (int bp in new[] { 10000, 9800, 8600, 9000 })
+        {
+            long pace = ArenaSimulation.PlayerSpeedMmPerTick * bp / 10000;
+            foreach (var (x, z) in new[] { (-196, 60), (-200, 20), (60, 196), (20, -200), (160, 120) })
+            {
+                var step = ResourceLandExpedition.MoveDelta(x, z, bp, true);
+                long length2 = step.X * step.X + step.Z * step.Z;
+                require(length2 <= pace * pace && length2 >= (pace - 2) * (pace - 2) &&
+                    step.X * x > 0 && step.Z * z > 0, "wildwood-walk-878-" + bp + "-" + x + "-" + z);
+            }
+            require(ResourceLandExpedition.MoveDelta(-10000, 0, bp, true) == (-pace, 0L) &&
+                ResourceLandExpedition.MoveDelta(-159, 120, bp, true) == (0L, 0L), "wildwood-axis-878-" + bp);
+        }
+        require(ResourceLandExpedition.MoveDelta(-196, 60, 10000, false) == (-595L, 182L),
+            "wildwood-878-combat-steering-unchanged");
+
         ArenaSimulation Approach(string label, bool combatV2 = false)
         {
             var profile = CharacterProgression.CreateEntryProfile();
@@ -40,6 +64,23 @@ internal static class VillageBridgeInputTests
             if (!enters) continue;
             require(dx > 0 && ResourceLandExpedition.CanDepart(game) && OpenWorldPilotBridge.TryBeginDeparture(game),
                 label + "-eligible-walk");
+        }
+
+        // Only the authored bytes can exercise the real floor, collision and slide checks.
+        const string wildwood = "Assets/Resources/ARE/ResourceLand/Wildwood.bytes";
+        if (System.IO.File.Exists(wildwood))
+        {
+            byte[] bytes = System.IO.File.ReadAllBytes(wildwood);
+            foreach (int bp in new[] { 10000, 9800, 8600, 9000 })
+            foreach (var (x, z) in new[] { (196, 60), (200, 20) })
+            {
+                var land = new ResourceLandExpedition(bytes, true);
+                long pace = ArenaSimulation.PlayerSpeedMmPerTick * bp / 10000;
+                bool moved = land.TryMove(x, z, bp);
+                long dx = land.Xmm - land.ReturnXmm, dz = land.Zmm - land.ReturnZmm;
+                require(moved && dx > 0 && dz > 0 && dx * dx + dz * dz <= pace * pace,
+                    "wildwood-floor-878-" + bp + "-" + x);
+            }
         }
 
         // The bridge joins two walking surfaces that both use the carried

@@ -1024,6 +1024,16 @@ namespace AreArpg.Core
             SlidePlayer(dx, dz);
         }
 
+        // Only for a normalized walking step that exceeded the squared budget
+        // through integer rounding. Keep the lateral lane correction unchanged.
+        internal static void TrimWalkingDiagonal(ref long dx, ref long dz, long limit)
+        {
+            if (Math.Abs(dx) >= Math.Abs(dz))
+                dx = Math.Sign(dx) * FixedMath.IntegerSqrt(limit - dz * dz);
+            else
+                dz = Math.Sign(dz) * FixedMath.IntegerSqrt(limit - dx * dx);
+        }
+
         /// <summary>
         /// One collision-checked displacement with a slide along walls; legacy and combat v2 movement share it. Immergrün's
         /// ground has half-metre cells, shorter than one stride: there the stride is taken in quarters, each with its own slide,
@@ -1043,10 +1053,7 @@ namespace AreArpg.Core
                      DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)) ||
                  Progression.EntryAct == 3 && DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)))
             {
-                if (Math.Abs(dx) >= Math.Abs(dz))
-                    dx = Math.Sign(dx) * FixedMath.IntegerSqrt(limit - dz * dz);
-                else
-                    dz = Math.Sign(dz) * FixedMath.IntegerSqrt(limit - dx * dx);
+                TrimWalkingDiagonal(ref dx, ref dz, limit);
             }
             int parts = InImmergruen ? 4 : 1;
             for (int i = 0; i < parts; i++)

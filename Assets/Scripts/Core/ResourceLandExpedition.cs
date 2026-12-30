@@ -493,14 +493,24 @@ namespace AreArpg.Core
         public bool TryMove(long xbp, long zbp, long moveSpeedBp)
         {
             if(_village?.Progression.PilotNorthTransit.HasValue==true||_village?.Progression.PilotCliffVisit.HasValue==true)return false;
+            var (dx, dz) = MoveDelta(xbp, zbp, moveSpeedBp, ActiveEncounterIndex < 0);
+            if (dx == 0 && dz == 0) return false;
+            return TryStep(dx, dz) || (dz != 0 && TryStep(dx, 0)) || (dx != 0 && TryStep(0, dz));
+        }
+
+        internal static (long X, long Z) MoveDelta(long xbp, long zbp, long moveSpeedBp, bool walking)
+        {
             xbp = FixedMath.Clamp(xbp, -10000, 10000);
             zbp = FixedMath.Clamp(zbp, -10000, 10000);
             long squared = xbp * xbp + zbp * zbp;
-            if (squared < 40000) return false;
+            if (squared < 40000) return (0, 0);
             long magnitude = FixedMath.IntegerSqrt(squared);
             long speed = ArenaSimulation.PlayerSpeedMmPerTick * FixedMath.Clamp(moveSpeedBp, 0, 20000) / 10000L;
             long dx = xbp * speed / magnitude, dz = zbp * speed / magnitude;
-            return TryStep(dx, dz) || (dz != 0 && TryStep(dx, 0)) || (dx != 0 && TryStep(0, dz));
+            long limit = speed * speed;
+            if (walking && dx * dx + dz * dz > limit)
+                ArenaSimulation.TrimWalkingDiagonal(ref dx, ref dz, limit);
+            return (dx, dz);
         }
     }
 }
