@@ -68,6 +68,7 @@ namespace AreArpg.UnityClient
             if (_cameraRig == null) return;
             _occluderBoxes.Clear();
             _lensOccluderBoxes.Clear();
+            int visibleLayers = _camera != null ? _camera.cullingMask : ~0;
             void Scan(Transform part, bool fixedBuilding)
             {
                 if (part == null || !part.gameObject.activeInHierarchy) return;
@@ -81,6 +82,11 @@ namespace AreArpg.UnityClient
                 foreach (Renderer renderer in _occluderScan)
                 {
                     if (!renderer.enabled || !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer)) continue;
+                    // Frustum visibility depends on the previous shot. Only skip
+                    // meshes excluded from this camera independently of its pose.
+                    if (renderer.forceRenderingOff ||
+                        renderer.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly ||
+                        (visibleLayers & (1 << renderer.gameObject.layer)) == 0) continue;
                     if (northGate && renderer.transform.IsChildOf(_nordbogenArch)) continue;
                     Bounds box = fixedBuilding ? GateBuildingBounds(renderer.bounds) : renderer.bounds;
                     if (box.max.y < 1.5f || box.size.y < 1f) continue;

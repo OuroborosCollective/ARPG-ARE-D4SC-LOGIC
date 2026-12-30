@@ -33,6 +33,7 @@ namespace AreArpg.UnityClient
         private Bounds? _wardenPulse;
         private Bounds[] _occluders = new Bounds[0];
         private Bounds[] _lensBounds = new Bounds[0];
+        private readonly List<Bounds> _walkerObstacles = new List<Bounds>(16);
         public HeroFraming Framing { get; private set; }
         public bool Automatic { get { return !_manual; } }
         /// <summary>Heading the camera looks along, in degrees clockwise from world north (+Z).</summary>
@@ -420,40 +421,46 @@ namespace AreArpg.UnityClient
             float vertical = .92f * Mathf.Tan(.5f * _lens.fieldOfView * Mathf.Deg2Rad);
             float horizontal = vertical * _lens.aspect;
             float near = _lens.nearClipPlane;
+            // Filter once for the current eye and every fallback position.
+            // Use the full lens boxes, including the edges trimmed for boom
+            // movement. Keep the doorway exception shared with LensBlocked.
+            const float clearance = .12f;
+            float radius = Mathf.Min(3f, _framingDistance);
+            var region = new Bounds(body, Vector3.one * (2f * radius));
+            region.Encapsulate(eye);
+            region.Expand(2f * clearance);
+            _walkerObstacles.Clear();
+            foreach (var box in _lensBounds)
+                if (region.Intersects(box) && !box.Contains(_focus)) _walkerObstacles.Add(box);
+
             bool Inside(Vector3 p) => p.z > near && Mathf.Abs(p.x) < horizontal * p.z && Mathf.Abs(p.y) < vertical * p.z;
-            bool Fits(Vector3 from, Quaternion orientation)
+            bool Clear(Vector3 point, Vector3 from)
+            {
+                var towardEye = from - point;
+                var ray = new Ray(point, towardEye);
+                float reach = towardEye.magnitude + clearance;
+                foreach (var box in _walkerObstacles)
+                    if (box.Contains(from) || box.IntersectRay(ray, out float hit) && hit <= reach) return false;
+                return true;
+            }
+            bool Visible(Vector3 from, Quaternion orientation)
             {
                 var inverse = Quaternion.Inverse(orientation);
                 Vector3 centre = inverse * (body - from);
                 Vector3 up = inverse * Vector3.up;
-                return Inside(centre - 1.05f * up) && Inside(centre + HeadHeight * up);
+                if (!Inside(centre - 1.05f * up) || !Inside(centre + HeadHeight * up)) return false;
+                // A parapet can hide the torso and feet below a clear head ray.
+                return _walkerObstacles.Count == 0 || (Clear(body + HeadHeight * Vector3.up, from) &&
+                    Clear(body, from) && Clear(body - 1.05f * Vector3.up, from));
             }
-            if (Fits(eye, shot)) return;
+            if (Visible(eye, shot)) return;
 
-            // Test the full, untrimmed lens bounds. Keep the same exception
-            // as LensBlocked for a doorway surrounding the focus.
-            var start = body + HeadHeight * Vector3.up;
-            float radius = Mathf.Min(3f, _framingDistance);
             for (int i = 0; i <= 10; i++)
             {
                 float angle = Mathf.Min(88f, 14f + i * 8f);
                 var elevation = Quaternion.Euler(angle, _yaw, 0f);
                 var candidate = body + (elevation * Vector3.back) * radius;
-                if (!Fits(candidate, elevation)) continue;
-                var towardEye = candidate - start;
-                var ray = new Ray(start, towardEye);
-                float reach = towardEye.magnitude + .12f;
-                bool blocked = false;
-                foreach (var box in _lensBounds)
-                {
-                    if (box.Contains(_focus)) continue;
-                    if (box.Contains(candidate) || box.IntersectRay(ray, out float hit) && hit <= reach)
-                    {
-                        blocked = true;
-                        break;
-                    }
-                }
-                if (blocked) continue;
+                if (!Visible(candidate, elevation)) continue;
                 eye = candidate;
                 shot = elevation;
                 return;
@@ -487,8 +494,7 @@ namespace AreArpg.UnityClient
             // when the lens is clear. Preserve manual framing and the eye.
             var shot = blocked || _pullIn > 0f || FrameWalkingSurface || trackWalker
                 ? FrameAfterPullIn(eye, rotation) : rotation;
-            if (trackWalker && (_moving || blocked || _pullIn > 0f || _sidestep != 0f))
-                KeepWalkerInView(ref eye, ref shot);
+            if (trackWalker) KeepWalkerInView(ref eye, ref shot);
             transform.SetPositionAndRotation(DisplayPoint(eye), DisplayRotation(shot));
             float left = _shakeUntil - Time.unscaledTime;
             if (left > 0f && _shakeSeconds > 0f)
