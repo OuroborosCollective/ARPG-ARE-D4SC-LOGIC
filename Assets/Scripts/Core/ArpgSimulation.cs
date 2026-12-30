@@ -1011,6 +1011,9 @@ namespace AreArpg.Core
             return Math.Abs(Math.Abs(x) - 15500) < 1250 && (Math.Abs(z + 14000) < 1250 || Math.Abs(z) < 1250 || Math.Abs(z - 14000) < 1250);
         }
 
+        // One full ordinary step on foot or on the connecting deck.
+        internal long WalkingStepMm => PlayerSpeedMmPerTick * Progression.MoveSpeedBp / 10000L;
+
         private void MovePlayer()
         {
             // Sneaking lowers the base speed; the weapon and shield movement profile applies to both.
@@ -1029,10 +1032,9 @@ namespace AreArpg.Core
         private void SlidePlayer(long dx, long dz)
         {
             // The input length is an integer square root. A near-axial walk can
-            // otherwise spend 620 mm plus a transverse correction in the same tick.
-            // Retain the lane correction and trim only the larger component. Combat
-            // actions (including the deliberately faster dodge) keep their own rules.
-            const long limit = PlayerSpeedMmPerTick * PlayerSpeedMmPerTick;
+            // otherwise spend the whole equipped stride plus a lateral correction.
+            // Trim only the larger component. Combat actions keep their own rules.
+            long limit = FixedMath.Square(WalkingStepMm);
             if (dx * dx + dz * dz > limit && ActionKind == CombatActionKind.None &&
                 (InCourt ||
                  Progression.EntryAct == 2 && IsVillage &&

@@ -157,7 +157,7 @@ namespace AreArpg.Core
             var s=game.Progression.OpenWorldPilotTransit.Value;
             long input=FixedMath.Clamp(worldXInputBp,-10000,10000);
             if(Math.Abs(input)<AxisThresholdBp)return false;
-            long delta=ArenaSimulation.PlayerSpeedMmPerTick*input/10000;
+            long delta=game.WalkingStepMm*input/10000;
             long next=Math.Max(0,Math.Min(s.LengthMm,s.DistanceMm+delta));
             if(next==s.DistanceMm)return false;
             var target=s.WithDistance(next);
