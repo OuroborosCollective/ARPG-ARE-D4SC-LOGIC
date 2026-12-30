@@ -100,13 +100,23 @@ namespace AreArpg.Core
             {
                 if (!Progression.OpenWorldPilotTransit.HasValue) return false;
                 var bridge = Progression.OpenWorldPilotTransit.Value;
-                return bridge.DistanceMm == bridge.LengthMm && (!bridge.Returning || _directionXbp >= 200);
+                return bridge.DistanceMm == bridge.LengthMm && (!bridge.Returning || _directionXbp >= OpenWorldPilotBridge.AxisThresholdBp);
             }
         }
     }
 
     public static class OpenWorldPilotBridge
     {
+        internal const long AxisThresholdBp = 200;
+
+        // Preserve the strict east-facing cone on the original sample, but let
+        // the same radial dead zone as SetMoveInput decide if it is live.
+        public static bool WantsDeparture(long x, long z) =>
+            x > 0 && -x < z && z < x && ArenaSimulation.NormalizeMoveInput(x, z).X > 0;
+
+        public static bool WantsRetreat(long x, long z) =>
+            ArenaSimulation.NormalizeMoveInput(x, z).X <= -AxisThresholdBp;
+
         public static bool AnchorMatches(ArenaSimulation game,OpenWorldPilotTransitState s) =>
             game!=null&&game.ActiveResourceLand==null&&!game.Progression.ResourceLandRoute.HasValue&&game.IsVillage&&game.InsidePlace==VillagePlace.None&&
             !game.GameOver&&!game.LootOnGround&&game.ResourceLandWorldSeed==s.Seed&&game.CurrentTick==s.ParkedTick&&game.PlayerXmm==s.AnchorXmm&&game.PlayerZmm==s.AnchorZmm;
@@ -146,7 +156,7 @@ namespace AreArpg.Core
             if(game==null||!game.Progression.OpenWorldPilotTransit.HasValue||!TryRestore(game))return false;
             var s=game.Progression.OpenWorldPilotTransit.Value;
             long input=FixedMath.Clamp(worldXInputBp,-10000,10000);
-            if(Math.Abs(input)<200)return false;
+            if(Math.Abs(input)<AxisThresholdBp)return false;
             long delta=ArenaSimulation.PlayerSpeedMmPerTick*input/10000;
             long next=Math.Max(0,Math.Min(s.LengthMm,s.DistanceMm+delta));
             if(next==s.DistanceMm)return false;

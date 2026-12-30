@@ -11,6 +11,7 @@ internal static class PilgrimGateReplayTests
     public static void Run(Action<bool, string> check)
     {
         Require(ArenaSimulation.TickMs == 100, "unexpected simulation tick");
+        VillageBridgeInputTests.Run(check);
         CheckVillageApproachStride(check);
         CheckReturnInput(false, check);
         CheckReturnInput(true, check);

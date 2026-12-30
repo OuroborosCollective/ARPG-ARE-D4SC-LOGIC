@@ -122,6 +122,11 @@ namespace AreArpg.Core
 
         public static bool IsVillageGate(long x, long z) => ValidVillageAnchor(x, z);
 
+        // Bound the approach and the step that enters the trigger. This does
+        // not enlarge the departure area or relax its walkability checks.
+        internal static bool NearVillageGate(long x, long z) =>
+            Within(x, z, EntranceXmm, EntranceZmm, PassageRadiusMm + 2 * ArenaSimulation.PlayerSpeedMmPerTick);
+
         internal static bool ValidVillageAnchor(long x, long z) =>
             x >= EntranceXmm - PassageRadiusMm && x <= EntranceXmm + PassageRadiusMm &&
             z >= EntranceZmm - PassageRadiusMm && z <= EntranceZmm + PassageRadiusMm &&

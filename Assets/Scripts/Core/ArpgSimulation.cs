@@ -596,21 +596,26 @@ namespace AreArpg.Core
                 PreviousXmm = x, PreviousZmm = z, Health = health, MaxHealth = health };
         }
 
-        public void SetMoveInput(long xbp, long zbp)
+        internal static (long X, long Z) NormalizeMoveInput(long xbp, long zbp)
         {
             xbp = FixedMath.Clamp(xbp, -10000, 10000);
             zbp = FixedMath.Clamp(zbp, -10000, 10000);
             long squared = xbp * xbp + zbp * zbp;
+            if (squared < 40000) return (0, 0);
+            long magnitude = FixedMath.IntegerSqrt(squared);
+            return (xbp * 10000 / magnitude, zbp * 10000 / magnitude);
+        }
+
+        public void SetMoveInput(long xbp, long zbp)
+        {
+            var input = NormalizeMoveInput(xbp, zbp);
             if (Progression.PilgrimWalk.HasValue)
             {
-                long axis = Progression.PilgrimWalk.Value.FromCourt ? xbp : zbp;
-                _pilgrimInput = squared < 40000 ? 0 : -axis * 10000 / FixedMath.IntegerSqrt(squared);
+                _pilgrimInput = -(Progression.PilgrimWalk.Value.FromCourt ? input.X : input.Z);
                 return;
             }
-            if (squared < 40000) { _directionXbp = 0; _directionZbp = 0; return; }
-            long magnitude = FixedMath.IntegerSqrt(squared);
-            _directionXbp = xbp * 10000 / magnitude;
-            _directionZbp = zbp * 10000 / magnitude;
+            _directionXbp = input.X;
+            _directionZbp = input.Z;
         }
 
         public NpcAgent NearestNpc()
@@ -1031,7 +1036,8 @@ namespace AreArpg.Core
             if (dx * dx + dz * dz > limit && ActionKind == CombatActionKind.None &&
                 (InCourt ||
                  Progression.EntryAct == 2 && IsVillage &&
-                    (DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
+                    (ResourceLandExpedition.NearVillageGate(PlayerXmm, PlayerZmm) ||
+                     DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
                      DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)) ||
                  Progression.EntryAct == 3 && DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)))
             {
