@@ -15,6 +15,108 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class OpenWorldWalkThroughGateTests
     {
+        [Test, Category("PrivateArt")]
+        public void Issue878PlayableVillageUsesTheBakedMeshes()
+        {
+            var tools = System.AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("AreArpg.EditorTools.AreVillageMeshLods")).Single(t => t != null);
+            var check = tools.GetMethod("RequirePlayableVillage",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            Assert.IsNotNull(check);
+            check.Invoke(null, null);
+        }
+
+        // Loaded geometry and collision can agree while a distant visual level
+        // fills the arch. Inspect the level actually selected for each submitted view.
+        [UnityTest, Timeout(360000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878VillageStoneArchesStayOpenWhenBackingOutOfTown()
+        {
+            VillageOnly();
+            var camera = Read<Camera>("_camera");
+            var town = Read<Transform>("_gateVillage");
+            var arches = town.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.enabled && !r.forceRenderingOff && r.bounds.min.z < 0 &&
+                    r.bounds.min.x < -.45f && r.bounds.max.x > .45f &&
+                    r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh != null &&
+                    f.sharedMesh.name == "SM_FCK_Lrg_Wall_Archway_6m").ToArray();
+            Assert.AreEqual(2, arches.Length, "Both faces of the village arch must be present");
+            var mesh = arches[0].GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreSame(mesh, arches[1].GetComponent<MeshFilter>().sharedMesh);
+            Assert.AreEqual(6, mesh.lodCount, "The private village bake must be in the playable projection");
+            var vertices = mesh.vertices;
+            // Rays through the full depth of the arch, in mesh-local metres.
+            // A triangle intersects an axial ray iff its XY projection covers it.
+            bool Blocked(int level, Vector2 point)
+            {
+                float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+                for (int s = 0; s < mesh.subMeshCount; s++)
+                {
+                    var faces = mesh.GetIndices(s, level, true);
+                    for (int i = 0; i < faces.Length; i += 3)
+                    {
+                        Vector2 a = vertices[faces[i]], b = vertices[faces[i + 1]], c = vertices[faces[i + 2]];
+                        float det = Cross(b - a, c - a);
+                        if (Mathf.Abs(det) < 1e-8f) continue;
+                        float u = Cross(point - a, c - a) / det;
+                        float v = Cross(b - a, point - a) / det;
+                        if (u >= 0 && v >= 0 && u + v <= 1) return true;
+                    }
+                }
+                return false;
+            }
+            var openings = new[] { new Vector2(1.575f, 2.275f), new Vector2(3.425f, 2.525f),
+                new Vector2(2.675f, 2.975f), new Vector2(2.775f, 3.625f) };
+            var blocked = Enumerable.Range(0, mesh.lodCount)
+                .Select(level => openings.Count(p => Blocked(level, p))).ToArray();
+            Assert.Zero(blocked[0], "The original opening must be clear");
+            var observed = new HashSet<int>();
+            int frames = 0, hits = 0, missing = 0;
+            var prior = camera.targetTexture;
+            var target = RenderTexture.GetTemporary(640, 400, 24);
+            void Inspect(ScriptableRenderContext _, Camera view)
+            {
+                if (view != camera || view.targetTexture != target) return;
+                var frustum = GeometryUtility.CalculateFrustumPlanes(view);
+                foreach (var arch in arches)
+                {
+                    if (!arch || !arch.enabled || !arch.gameObject.activeInHierarchy || arch.forceRenderingOff ||
+                        (view.cullingMask & (1 << arch.gameObject.layer)) == 0 ||
+                        !GeometryUtility.TestPlanesAABB(frustum, arch.bounds)) { missing++; continue; }
+                    int level = arch.forceMeshLod;
+                    if (level < 0 || level >= blocked.Length) { missing++; continue; }
+                    observed.Add(level);
+                    hits += blocked[level];
+                }
+                frames++;
+            }
+            try
+            {
+                camera.targetTexture = target;
+                RenderPipelineManager.endCameraRendering += Inspect;
+                for (int i = 0; i < 6; i++) { phone.Commit(); yield return null; }
+                long start = OpenWorldPilotProjection.Capture(Game).WorldZmm;
+                yield return StickUntil(Vector2.down,
+                    () => OpenWorldPilotProjection.Capture(Game).WorldZmm <= -33000, "Back out past the gate", 40);
+                phone.LiftAll();
+                for (int i = 0; i < 3; i++) { phone.Commit(); yield return null; }
+                yield return StickUntil(Vector2.up,
+                    () => OpenWorldPilotProjection.Capture(Game).WorldZmm >= start, "Return to the village", 40);
+                VillageOnly();
+                Assert.Greater(frames, 6);
+                Assert.Zero(missing, "Both visible arch faces must have an explicit selected level");
+                Assert.GreaterOrEqual(observed.Count, 2, "Exercise a real automatic level change");
+                TestContext.WriteLine($"ARCH878 frames={frames} selected={string.Join(",", observed.OrderBy(l => l))} hits={hits}");
+                Assert.Zero(hits, "Selected village arch triangles closed the passage");
+            }
+            finally
+            {
+                RenderPipelineManager.endCameraRendering -= Inspect;
+                camera.targetTexture = prior;
+                RenderTexture.ReleaseTemporary(target);
+                phone.LiftAll();
+            }
+        }
+
         // Compare live identities, including the inactive children of an outgoing
         // graph. Finding the same asset at the same coordinates is insufficient.
         private sealed class VillageScenery878
