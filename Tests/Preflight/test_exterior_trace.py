@@ -763,10 +763,41 @@ class ExteriorWindowTests(unittest.TestCase):
                 self.assertEqual(wrong.returncode, 2)
                 self.assertFalse(wrong.stdout)
 
+    def whole_rows(self, first=2):
+        initial = self.editor_rows()[0]
+        rows = [initial]
+        for frame, (space, x) in enumerate(((18, 0), (1, 620), (18, 0)), first):
+            rows.append(self.step(frame, space, x))
+            rows.append(self.render(frame, x / 1000, scripted=True))
+        return rows + [self.event(7, first + 2)]
+
+    def test_whole_capture_binds_inventory_to_the_first_step(self):
+        options = dict(source='scripted', editor_runner=77)
+        for first in (1, 2, 3, 102):
+            rows = self.whole_rows(first)
+            with self.subTest(first=first):
+                window = dict(first=first, last=first + 2, **options)
+                self.assertEqual(self.audit2(rows, **window)['paired_frames'], 3)
+                if first in (1, 2):
+                    self.assertTrue(self.audit2(rows, require_whole=True, **window)['whole_capture'])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'initial frame'):
+                        self.audit2(rows, require_whole=True, **window)
+
+    def test_whole_capture_closes_on_the_last_gameplay_render(self):
+        options = dict(source='scripted', editor_runner=77)
+        for close in (5, 50, 500):
+            rows = self.whole_rows()
+            rows[-1] = self.event(7, close)
+            with self.subTest(close=close):
+                self.assertEqual(self.audit2(rows, **options)['paired_frames'], 3)
+                with self.assertRaisesRegex(ValueError, 'close frame'):
+                    self.audit2(rows, require_whole=True, **options)
+
     def test_whole_capture_cannot_trim_a_leading_render_or_trailing_step(self):
         options = dict(source='scripted', editor_runner=77)
         rows = self.editor_rows()
-        proof = self.audit2(rows, require_whole=True, **options)
+        proof = self.audit2(self.whole_rows(), require_whole=True, **options)
         self.assertTrue(proof['whole_capture'])
         self.assertEqual(proof['paired_frames'], 3)
         # A selected sub-window can be valid even when the recorder opened
@@ -782,7 +813,7 @@ class ExteriorWindowTests(unittest.TestCase):
     def test_whole_capture_needs_inventory_and_bound_gameplay_views(self):
         with self.assertRaisesRegex(ValueError, 'inventory'):
             self.audit(self.rows(), require_whole=True)
-        rows = self.editor_rows()
+        rows = self.whole_rows()
         for index, frame in ((1, 2), (-1, 4)):
             other = bytes([12]) + self.render(frame, 0, scripted=True)[1:]
             with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, 'boundary'):
@@ -800,11 +831,12 @@ class ExteriorWindowTests(unittest.TestCase):
             args = [sys.executable, trace.__file__, str(path), '--audit', 'scripted',
                     '--frames', '2', '4', '--spaces', '18', '1', '18', '--max-step-mm', '620',
                     '--editor-runner', '77', '--require-whole']
-            rows = self.editor_rows()
+            rows = self.whole_rows()
             path.write_bytes(b'ACW2' + self.stream(*rows).getvalue()[4:])
             ok = subprocess.run(args, capture_output=True, text=True)
             self.assertEqual(ok.returncode, 0, ok.stderr)
             self.assertTrue(json.loads(ok.stdout)['whole_capture'])
+            rows = self.editor_rows()
             rows.insert(-1, self.step(5, 18, 0))
             path.write_bytes(b'ACW2' + self.stream(*rows).getvalue()[4:])
             bad = subprocess.run(args, capture_output=True, text=True)
