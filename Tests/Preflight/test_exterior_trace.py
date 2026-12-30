@@ -216,7 +216,7 @@ class ExteriorWindowTests(unittest.TestCase):
     # The Core parks the departure clock and keeps its Space until arrival.
     # These are ACW1 fixtures, independent of the authored gate dimensions.
     def retreat(self, start=1, *, distances=None, shown=None, lifts=(7, 8),
-                missing=(), lateral=None, scripted=False):
+                missing=(), lateral=None, scripted=False, ticks=None):
         origin, sign = (-26400, -1) if start == 1 else (-43000, 1)
         if distances is None:
             distances = [-500, 0, 500, 1000, 1500, 1500, 1500, 1000, 500, 0, -500]
@@ -227,7 +227,7 @@ class ExteriorWindowTests(unittest.TestCase):
             x = (lateral or {}).get(frame, 0)
             if frame not in missing:
                 rows.append(self.event(5, frame, struct.pack(
-                    '<QB?qqq', 42, start, True, x, 178, origin + sign * distance)))
+                    '<QB?qqq', (ticks or {}).get(frame, 42), start, True, x, 178, origin + sign * distance)))
             z = origin + sign * shown[frame - 2]
             rows.append(self.event(6, frame, struct.pack(
                 '<QQ12fi?Qf', 12, 22, x / 1000, 1.228, z / 1000, 0, 2, -3,
@@ -351,3 +351,24 @@ class ExteriorWindowTests(unittest.TestCase):
         lifts = tuple(range(3, 12))
         with self.assertRaisesRegex(ValueError, 'touch'):
             self.turn(self.retreat(lifts=lifts))
+
+    def test_gate_tick_is_parked_during_approach_stop_and_retreat(self):
+        for space in (1, 18):
+            for frame in (5, 7, 8, 10):
+                for tick in (41, 43):
+                    with self.subTest(space=space, frame=frame, tick=tick):
+                        with self.assertRaisesRegex(ValueError, f'frame {frame}.*tick'):
+                            self.turn(self.retreat(space, ticks={frame: tick}), space)
+
+    def test_gate_checks_intermediate_steps_before_the_same_render(self):
+        rows = self.retreat()
+        second_idle = next(i for i, row in enumerate(rows)
+                           if row[0] == 5 and struct.unpack_from('<i', row, 1)[0] == 8)
+        rows.insert(second_idle, self.event(5, 8, struct.pack('<QB?qqq', 43, 1, True, 0, 178, -27900)))
+        with self.assertRaisesRegex(ValueError, 'frame 8.*tick'):
+            self.turn(rows)
+
+    def test_ordinary_district_ticks_outside_the_lane_may_advance(self):
+        for space in (1, 18):
+            rows = self.retreat(space, ticks={2: 41, 12: 43})
+            self.assertEqual(self.turn(rows, space)['pilgrim_turn']['stop_last'], 8)
