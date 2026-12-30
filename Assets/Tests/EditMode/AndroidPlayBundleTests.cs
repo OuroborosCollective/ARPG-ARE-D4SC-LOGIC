@@ -113,26 +113,46 @@ namespace AreArpg.EditMode.Tests
         public void ReportHostedQualityAfterCase() => BuildEditModeColdImportDiagnostics.ReportQuality("android-case-after");
 
         private static void WriteQualityFixture(int editorLevel, int serializedLevel,
-            System.Collections.Generic.KeyValuePair<string, int>[] values)
+            System.Collections.Generic.KeyValuePair<string, int>[] values, bool persist = true)
         {
             BuildEditModeColdImportDiagnostics.ReportQuality("quality-write-before");
-            UnityEngine.QualitySettings.SetQualityLevel(editorLevel, true);
-            var settings = NativeQualitySettings();
-            using var serialized = new UnityEditor.SerializedObject(settings);
-            serialized.Update();
-            var map = serialized.FindProperty("m_PerPlatformDefaultQuality");
-            map.arraySize = values.Length;
-            for (int i = 0; i < values.Length; i++)
-            {
-                var pair = map.GetArrayElementAtIndex(i);
-                pair.FindPropertyRelative("first").stringValue = values[i].Key;
-                pair.FindPropertyRelative("second").intValue = values[i].Value;
-            }
-            serialized.FindProperty("m_CurrentQuality").intValue = serializedLevel;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            UnityEditor.EditorUtility.SetDirty(settings);
-            UnityEditor.AssetDatabase.SaveAssetIfDirty(settings);
+            WriteQualityExperimentNative(editorLevel, serializedLevel, values);
+            if (persist) InvokeQualityPersistence(null);
             BuildEditModeColdImportDiagnostics.ReportQuality("quality-write-after");
+        }
+
+        // Invoke the exact production scoped helper, not a duplicate callback.
+        internal static HostedQualityPersistenceScope.Observation InvokeQualityPersistence(string expectedExcludedPath)
+        {
+            var method = Tools().GetMethod("SaveQualitySettingsOnly", QualityFlags);
+            Assert.IsNotNull(method);
+            object observation;
+            try { observation = method.Invoke(null, new object[] { expectedExcludedPath }); }
+            catch (TargetInvocationException error) when (error.InnerException != null)
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error.InnerException).Throw();
+                throw;
+            }
+            Assert.IsNotNull(observation);
+            T Read<T>(string field)
+            {
+                var value = observation.GetType().GetField(field, BindingFlags.Instance | BindingFlags.Public);
+                Assert.IsNotNull(value);
+                return (T)value.GetValue(observation);
+            }
+            return new HostedQualityPersistenceScope.Observation {
+                Calls = Read<int>("Calls"), QualityReturned = Read<int>("QualityReturned"),
+                QualitySeen = Read<bool>("QualitySeen"), SentinelSeen = Read<bool>("SentinelSeen"),
+                Invalid = Read<bool>("Invalid")
+            };
+        }
+
+        private static bool IsQualityPersistenceFailure(Exception error)
+        {
+            if (error == null) return false;
+            if (error.GetType().FullName == "AreArpg.EditorTools.ArpgBuildTools+QualityPersistenceFailure") return true;
+            if (error is AggregateException aggregate && aggregate.InnerExceptions.Any(IsQualityPersistenceFailure)) return true;
+            return IsQualityPersistenceFailure(error.InnerException);
         }
 
         private static void AssertQualityFixtureRestored(QualityFixtureState expected)
@@ -194,6 +214,8 @@ namespace AreArpg.EditMode.Tests
                     Assert.AreEqual(5, projected.serializedLevel);
                     CollectionAssert.AreEquivalent(switch2, projected.defaults);
                     Assert.IsTrue(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()));
+                    AssertSigningPasswordRefusal(sentinel, sentinelPath, sentinelBefore, sentinelMetaBefore,
+                        sentinelDirtyCount, original, trackedBefore);
                     var write = HostedQualityPersistenceScope.SaveOnlyQuality(sentinelPath);
                     AssertScopedObservation("write", write);
                     AssertSentinelUntouched(sentinel, sentinelPath, sentinelBefore, sentinelMetaBefore, sentinelDirtyCount);
@@ -256,6 +278,42 @@ namespace AreArpg.EditMode.Tests
                     }
                 }
                 UnityEngine.Debug.Log("ARE_QUALITY_PERSISTENCE_EXPERIMENT result=passed qualityCallback=True sentinelExcluded=True originalBytesRestored=True");
+            }
+        }
+
+
+        // Actual native PlayerSettings sentinel fields, never any real signing
+        // file, environment variable or password readback. The scoped helper
+        // must refuse each before it can invoke SaveAssets. Clear both in finally.
+        private static void AssertSigningPasswordRefusal(UnityEngine.AnimationClip sentinel, string sentinelPath,
+            byte[] sentinelBefore, byte[] sentinelMetaBefore, int sentinelDirtyCount, QualityFixtureState original,
+            Dictionary<string, string> trackedBefore)
+        {
+            Assert.IsTrue(string.IsNullOrEmpty(UnityEditor.PlayerSettings.Android.keystorePass));
+            Assert.IsTrue(string.IsNullOrEmpty(UnityEditor.PlayerSettings.Android.keyaliasPass));
+            for (int i = 0; i < 2; i++)
+            {
+                Exception refusal = null;
+                try
+                {
+                    if (i == 0) UnityEditor.PlayerSettings.Android.keystorePass = "test-owned-quality-refusal";
+                    else UnityEditor.PlayerSettings.Android.keyaliasPass = "test-owned-quality-refusal";
+                    try { HostedQualityPersistenceScope.SaveOnlyQuality(sentinelPath); }
+                    catch (Exception error) { refusal = error; }
+                }
+                finally
+                {
+                    try { UnityEditor.PlayerSettings.Android.keystorePass = ""; }
+                    finally { UnityEditor.PlayerSettings.Android.keyaliasPass = ""; }
+                }
+                Assert.IsTrue(IsQualityPersistenceFailure(refusal), "The actual scoped save must refuse any signing password");
+                Assert.IsNotNull(refusal.InnerException);
+                StringAssert.Contains("signing passwords must be empty", refusal.InnerException.Message);
+                Assert.IsTrue(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()));
+                CollectionAssert.AreEqual(original.source, File.ReadAllBytes(QualitySettingsFile),
+                    "Signing-password refusal must not save the projected quality");
+                AssertSentinelUntouched(sentinel, sentinelPath, sentinelBefore, sentinelMetaBefore, sentinelDirtyCount);
+                AssertTrackedSources(trackedBefore, false);
             }
         }
 
@@ -448,6 +506,9 @@ namespace AreArpg.EditMode.Tests
                         foreach (var p in fixture.defaults) expected.Add(p.Key, p.Value);
                         expected["Android"] = 2;
                         CollectionAssert.AreEquivalent(expected, during.defaults, "Only the Android default may change during the projection");
+                        AssertPersistedQualityMap(during.source, expected.ToArray());
+                        Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()),
+                            "The actual projected quality is persistently clean during the operation");
                         if (operationThrows) throw sentinel;
                     };
                     BuildEditModeColdImportDiagnostics.ReportQuality("quality-transaction-before");
@@ -473,7 +534,9 @@ namespace AreArpg.EditMode.Tests
                     // Do not conceal a failed guard or erase its pending recovery journal.
                     try
                     {
-                        WriteQualityFixture(original.editorLevel, original.serializedLevel, original.defaults);
+                        bool persist = !IsQualityPersistenceFailure(operationFailure) &&
+                            !File.Exists("Library/AndroidMediumBuildQuality/pending.txt");
+                        WriteQualityFixture(original.editorLevel, original.serializedLevel, original.defaults, persist);
                         AssertQualityFixtureRestored(original);
                     }
                     catch (Exception cleanup)
@@ -744,9 +807,9 @@ namespace AreArpg.EditMode.Tests
     }
 
 
-    // Test assembly only. Inactive for all normal editor saves. This is a probe
-    // of Unity's real OnWillSaveAssets contract, not production persistence.
-    internal sealed class HostedQualityPersistenceScope : UnityEditor.AssetModificationProcessor
+    // Hosted test guard and readback of the exact production save observation.
+    // No separate AssetModificationProcessor or SaveAssets call in this fixture.
+    internal static class HostedQualityPersistenceScope
     {
         private const string QualityPath = "ProjectSettings/QualitySettings.asset";
         [Serializable]
@@ -785,42 +848,12 @@ namespace AreArpg.EditMode.Tests
             public int Calls, QualityReturned;
             public bool QualitySeen, SentinelSeen, Invalid;
         }
-        private static Observation active;
-        private static string activeSentinel;
-
         internal static Observation SaveOnlyQuality(string sentinel)
         {
-            if (!IsHosted || active != null || !sentinel.StartsWith("Assets/__AreQualityPersistenceExperiment_", StringComparison.Ordinal) ||
+            if (!IsHosted || !sentinel.StartsWith("Assets/__AreQualityPersistenceExperiment_", StringComparison.Ordinal) ||
                 !sentinel.EndsWith(".anim", StringComparison.Ordinal) || !File.Exists(sentinel))
                 throw new InvalidOperationException("Refuse scoped persistence outside the test-owned hosted experiment");
-            var row = new Observation();
-            activeSentinel = sentinel;
-            active = row;
-            try
-            {
-                // Global API is invoked ONLY in the isolated test. The scope
-                // filters the actual requested paths and the test checks isolation.
-                UnityEditor.AssetDatabase.SaveAssets();
-                return row;
-            }
-            finally { active = null; activeSentinel = null; }
-        }
-
-        private static string[] OnWillSaveAssets(string[] paths)
-        {
-            if (active == null) return paths;
-            active.Calls++;
-            if (paths == null) { active.Invalid = true; return Array.Empty<string>(); }
-            active.SentinelSeen |= Array.Exists(paths, p => p == activeSentinel);
-            var allowed = Array.FindAll(paths, p => p == QualityPath);
-            active.QualitySeen |= allowed.Length != 0;
-            if (allowed.Length > 1 || Array.Exists(paths, string.IsNullOrEmpty))
-            {
-                active.Invalid = true;
-                return Array.Empty<string>();
-            }
-            active.QualityReturned += allowed.Length;
-            return allowed;
+            return AndroidPlayBundleTests.InvokeQualityPersistence(sentinel);
         }
     }
 

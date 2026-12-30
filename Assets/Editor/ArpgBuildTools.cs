@@ -290,6 +290,39 @@ namespace AreArpg.EditorTools
         [MenuItem("ARE ARPG/3. Build Signed App Bundle for Google Play")]
         public static void BuildAndroidAppBundle()
         {
+            // Refuse stale passwords before any build/quality mutation. Never
+            // capture or restore password values, even on an early failure.
+            try
+            {
+                RequireEmptyAndroidSigningPasswords();
+                BuildSignedAppBundleWithoutStoredPasswords();
+            }
+            finally { ClearAndroidSigningPasswords(); }
+        }
+
+        private static void RequireEmptyAndroidSigningPasswords()
+        {
+            if (!string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) ||
+                !string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+                throw new InvalidOperationException("Android signing passwords must be empty outside the build operation.");
+        }
+
+        private static void ClearAndroidSigningPasswords()
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(PlayerSettings.Android.keystorePass))
+                    PlayerSettings.Android.keystorePass = "";
+            }
+            finally
+            {
+                if (!string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+                    PlayerSettings.Android.keyaliasPass = "";
+            }
+        }
+
+        private static void BuildSignedAppBundleWithoutStoredPasswords()
+        {
             CheckAndroidWorld(true);
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode before building.");
             Hcap.Editor.HcapGripBaker.Validate();
@@ -302,11 +335,6 @@ namespace AreArpg.EditorTools
             int versionCode = PlayerSettings.Android.bundleVersionCode;
             try
             {
-                PlayerSettings.Android.useCustomKeystore = true;
-                PlayerSettings.Android.keystoreName = signing.keystore;
-                PlayerSettings.Android.keystorePass = signing.storePassword;
-                PlayerSettings.Android.keyaliasName = signing.alias;
-                PlayerSettings.Android.keyaliasPass = signing.keyPassword;
                 PlayerSettings.Android.bundleVersionCode = PlayVersionCode(DateTime.UtcNow);
                 File.WriteAllText(BuildStampPath, BuildStampText(Environment.GetEnvironmentVariable("ARE_BUILD_SOURCE"),
                     PlayerSettings.Android.bundleVersionCode));
@@ -315,20 +343,49 @@ namespace AreArpg.EditorTools
                 PlayerSettings.Android.splitApplicationBinary = true;
                 if (!Directory.Exists("Builds")) Directory.CreateDirectory("Builds");
                 BuildReportGuard(BuildPlayerPreservingUrpSources(EntryBuildScenes(), "Builds/ARE-Ashen-Crypt.aab",
-                    BuildTarget.Android, BuildOptions.None));
+                    BuildTarget.Android, BuildOptions.None, build =>
+                    {
+                        // Both quality-only saves happen outside this actual
+                        // BuildPlayer operation. Credentials must never be
+                        // present while those additional saves are invoked.
+                        try
+                        {
+                            PlayerSettings.Android.useCustomKeystore = true;
+                            PlayerSettings.Android.keystoreName = signing.keystore;
+                            PlayerSettings.Android.keyaliasName = signing.alias;
+                            PlayerSettings.Android.keystorePass = signing.storePassword;
+                            PlayerSettings.Android.keyaliasPass = signing.keyPassword;
+                            build();
+                        }
+                        finally
+                        {
+                            try { ClearAndroidSigningPasswords(); }
+                            finally
+                            {
+                                PlayerSettings.Android.keystoreName = keystore;
+                                PlayerSettings.Android.keyaliasName = alias;
+                                PlayerSettings.Android.useCustomKeystore = customKey;
+                            }
+                        }
+                    }));
             }
             finally
             {
-                PlayerSettings.Android.keystorePass = "";
-                PlayerSettings.Android.keyaliasPass = "";
-                PlayerSettings.Android.keystoreName = keystore;
-                PlayerSettings.Android.keyaliasName = alias;
-                PlayerSettings.Android.useCustomKeystore = customKey;
-                PlayerSettings.Android.bundleVersionCode = versionCode;
-                AssetDatabase.DeleteAsset(BuildStampPath); // the checkout stays as committed
-                EditorUserBuildSettings.buildAppBundle = bundle;
-                PlayerSettings.Android.splitApplicationBinary = split;
-                RemoveKeyPasswords(GradleProject, signing.storePassword, signing.keyPassword);
+                try { ClearAndroidSigningPasswords(); }
+                finally
+                {
+                    try
+                    {
+                        PlayerSettings.Android.keystoreName = keystore;
+                        PlayerSettings.Android.keyaliasName = alias;
+                        PlayerSettings.Android.useCustomKeystore = customKey;
+                        PlayerSettings.Android.bundleVersionCode = versionCode;
+                        AssetDatabase.DeleteAsset(BuildStampPath); // the checkout stays as committed
+                        EditorUserBuildSettings.buildAppBundle = bundle;
+                        PlayerSettings.Android.splitApplicationBinary = split;
+                    }
+                    finally { RemoveKeyPasswords(GradleProject, signing.storePassword, signing.keyPassword); }
+                }
             }
         }
 
@@ -415,6 +472,115 @@ namespace AreArpg.EditorTools
             return File.ReadAllBytes(QualitySourcePath);
         }
 
+
+        // A native hosted experiment proved that GUID-scoped SaveAssetIfDirty
+        // does not persist this ProjectSettings object, while OnWillSaveAssets
+        // can isolate it. Keep the scope exact and fail closed on any loss of
+        // that proof. Neither passwords nor unrelated paths are logged.
+        private sealed class QualityPersistenceFailure : InvalidOperationException
+        {
+            public QualityPersistenceFailure(Exception inner) :
+                base("Scoped quality persistence failed; explicit recovery required.", inner) { }
+        }
+
+        internal static QualitySettingsSaveScope.Observation SaveQualitySettingsOnly(string expectedExcludedPath = null)
+        {
+            try
+            {
+                RequireEmptyAndroidSigningPasswords();
+                var settings = QualitySettingsObject();
+                if (!EditorUtility.IsDirty(settings))
+                    throw new InvalidOperationException("Expected a dirty native QualitySettings object before scoped persistence.");
+                var otherBefore = HashOtherProjectSettings();
+                QualitySettingsSaveScope.Observation observation = null;
+                Exception saveError = null, verifyError = null;
+                try { observation = QualitySettingsSaveScope.Save(expectedExcludedPath); }
+                catch (Exception error) { saveError = error; }
+                try
+                {
+                    // Verify unrelated project-setting files even after a
+                    // failed native save, without reading their content aloud
+                    // or overwriting anything for recovery.
+                    var otherAfter = HashOtherProjectSettings();
+                    if (otherBefore.Count != otherAfter.Count ||
+                        otherBefore.Any(pair => !otherAfter.TryGetValue(pair.Key, out string hash) || hash != pair.Value))
+                        throw new InvalidDataException("An unrelated ProjectSettings file changed during quality persistence.");
+                    RequireEmptyAndroidSigningPasswords();
+                    if (saveError == null)
+                    {
+                        if (settings != QualitySettingsObject() || EditorUtility.IsDirty(settings))
+                            throw new InvalidDataException("Native QualitySettings did not become clean after scoped persistence.");
+                        VerifyPersistedQualitySource(settings);
+                    }
+                }
+                catch (Exception error) { verifyError = error; }
+                ThrowQualityFailures(saveError, verifyError);
+                return observation;
+            }
+            catch (Exception error) { throw new QualityPersistenceFailure(error); }
+        }
+
+        private static System.Collections.Generic.Dictionary<string, string> HashOtherProjectSettings()
+        {
+            var result = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal);
+            var pending = new System.Collections.Generic.Stack<DirectoryInfo>();
+            pending.Push(new DirectoryInfo("ProjectSettings"));
+            string quality = Path.GetFullPath(QualitySourcePath);
+            long totalBytes = 0;
+            while (pending.Count != 0)
+            {
+                var directory = pending.Pop();
+                if (!directory.Exists || (directory.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidDataException("Refuse missing or linked ProjectSettings directory.");
+                foreach (var item in directory.EnumerateFileSystemInfos())
+                {
+                    if ((item.Attributes & FileAttributes.ReparsePoint) != 0)
+                        throw new InvalidDataException("Refuse linked ProjectSettings input.");
+                    if (item is DirectoryInfo child) { pending.Push(child); continue; }
+                    if (!(item is FileInfo file)) throw new InvalidDataException("Unexpected ProjectSettings entry.");
+                    if (string.Equals(file.FullName, quality, StringComparison.Ordinal)) continue;
+                    totalBytes += file.Length;
+                    if (totalBytes > 64L * 1024 * 1024 || result.Count >= 4096)
+                        throw new InvalidDataException("ProjectSettings isolation proof exceeds its safe bound.");
+                    using var input = File.OpenRead(file.FullName);
+                    using var sha = System.Security.Cryptography.SHA256.Create();
+                    result.Add(file.FullName, BitConverter.ToString(sha.ComputeHash(input)));
+                }
+            }
+            return result;
+        }
+
+        private static void VerifyPersistedQualitySource(UnityEngine.Object settings)
+        {
+            using var serialized = new SerializedObject(settings);
+            serialized.Update();
+            int expectedLevel = QualityCurrentLevel(serialized).intValue;
+            var expected = ReadQualityDefaults(serialized).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+            string text = System.Text.Encoding.UTF8.GetString(ReadQualitySource()).Replace("\r\n", "\n");
+            var level = System.Text.RegularExpressions.Regex.Matches(text, @"(?m)^  m_CurrentQuality: ([0-9]+)$");
+            var header = System.Text.RegularExpressions.Regex.Matches(text, @"(?m)^  m_PerPlatformDefaultQuality:(?: \{\})?$");
+            if (level.Count != 1 || header.Count != 1 ||
+                !int.TryParse(level[0].Groups[1].Value, System.Globalization.NumberStyles.None,
+                    System.Globalization.CultureInfo.InvariantCulture, out int actualLevel) || actualLevel != expectedLevel)
+                throw new InvalidDataException("Persisted QualitySettings current level or map header is invalid.");
+            var actual = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
+            bool empty = header[0].Value.EndsWith("{}", StringComparison.Ordinal);
+            string tail = text.Substring(header[0].Index + header[0].Length);
+            foreach (string line in tail.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var pair = System.Text.RegularExpressions.Regex.Match(line, @"^    ([^:]+): ([0-9]+)$");
+                if (empty || !pair.Success ||
+                    !int.TryParse(pair.Groups[2].Value, System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out int value) ||
+                    actual.ContainsKey(pair.Groups[1].Value))
+                    throw new InvalidDataException("Persisted QualitySettings platform map is invalid.");
+                actual.Add(pair.Groups[1].Value, value);
+            }
+            if (actual.Count != expected.Count || expected.Any(pair =>
+                !actual.TryGetValue(pair.Key, out int value) || value != pair.Value))
+                throw new InvalidDataException("Persisted QualitySettings platform map differs from the native object.");
+        }
+
         private static void WriteQualityEvidence(string path, byte[] bytes)
         {
             using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
@@ -453,7 +619,7 @@ namespace AreArpg.EditorTools
                 }
             }
 
-            public void Restore()
+            public void Restore(bool persist)
             {
                 if (settings != QualitySettingsObject() || !names.SequenceEqual(QualitySettings.names))
                     throw new InvalidDataException("The quality settings object or level names changed during the build.");
@@ -477,9 +643,9 @@ namespace AreArpg.EditorTools
                     }
                     QualityCurrentLevel(serialized).intValue = serializedLevel;
                     serialized.ApplyModifiedPropertiesWithoutUndo();
-                    EditorUtility.SetDirty(settings);
-                    AssetDatabase.SaveAssetIfDirty(settings);
                 }
+                EditorUtility.SetDirty(settings);
+                if (persist) SaveQualitySettingsOnly();
             }
 
             public void Verify(byte[] after)
@@ -514,6 +680,7 @@ namespace AreArpg.EditorTools
             if (operation == null) throw new ArgumentNullException(nameof(operation));
             if (File.Exists(QualityPending))
                 throw new InvalidOperationException("Unfinished Android quality journal requires explicit recovery: " + QualityPending);
+            RequireEmptyAndroidSigningPasswords();
             var snapshot = new AndroidQualitySnapshot();
             string journal = QualityJournalRoot + "/" + Guid.NewGuid().ToString("N");
             Directory.CreateDirectory(journal);
@@ -521,6 +688,7 @@ namespace AreArpg.EditorTools
             WriteQualityEvidence(journal + "/before.asset", snapshot.source);
             WriteQualityEvidence(QualityPending, pendingBytes);
             Exception operationError = null, finalError = null;
+            bool unsafePersistence = false;
             void BuildAndRestore()
             {
                 Exception buildError = null, restoreError = null;
@@ -536,10 +704,17 @@ namespace AreArpg.EditorTools
                     operation();
                 }
                 catch (Exception error) { buildError = error; }
+                if (buildError is QualityPersistenceFailure) unsafePersistence = true;
                 if (projectionStarted)
                 {
-                    try { snapshot.Restore(); }
-                    catch (Exception error) { restoreError = error; }
+                    // An unsafe scoped save is never retried. Restore only the
+                    // in-memory snapshot in that case and retain the journal.
+                    try { snapshot.Restore(!unsafePersistence); }
+                    catch (Exception error)
+                    {
+                        restoreError = error;
+                        if (error is QualityPersistenceFailure) unsafePersistence = true;
+                    }
                 }
                 ThrowQualityFailures(buildError, restoreError);
             }
@@ -558,6 +733,8 @@ namespace AreArpg.EditorTools
                 byte[] after = ReadQualitySource();
                 WriteQualityEvidence(journal + "/after.asset", after);
                 snapshot.Verify(after);
+                if (unsafePersistence)
+                    throw new InvalidDataException("Scoped persistence proof was unsafe; retain the recovery journal.");
                 if (!File.ReadAllBytes(journal + "/before.asset").SequenceEqual(snapshot.source) ||
                     !File.ReadAllBytes(journal + "/after.asset").SequenceEqual(after) ||
                     !File.ReadAllBytes(QualityPending).SequenceEqual(pendingBytes))
@@ -585,56 +762,51 @@ namespace AreArpg.EditorTools
             // Set the current Editor level and the independent persistent platform default.
             QualitySettings.SetQualityLevel(medium, true);
             var settings = QualitySettingsObject();
-            using var serialized = new SerializedObject(settings);
-            serialized.Update();
-            var defaults = serialized.FindProperty("m_PerPlatformDefaultQuality");
-            if (defaults == null || !defaults.isArray)
-                throw new InvalidDataException("QualitySettings platform default map is unavailable.");
             var before = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
-            int found = -1;
-            for (int i = 0; i < defaults.arraySize; i++)
+            using (var serialized = new SerializedObject(settings))
             {
-                var pair = defaults.GetArrayElementAtIndex(i);
-                var key = pair.FindPropertyRelative("first");
-                var value = pair.FindPropertyRelative("second");
-                if (key == null || value == null || key.propertyType != SerializedPropertyType.String ||
-                    value.propertyType != SerializedPropertyType.Integer || before.ContainsKey(key.stringValue))
-                    throw new InvalidDataException("QualitySettings platform default pair is invalid or duplicated.");
-                before.Add(key.stringValue, value.intValue);
-                if (key.stringValue == platform) found = i;
+                serialized.Update();
+                var defaults = QualityDefaultMap(serialized);
+                int found = -1;
+                for (int i = 0; i < defaults.arraySize; i++)
+                {
+                    var pair = defaults.GetArrayElementAtIndex(i);
+                    var key = pair.FindPropertyRelative("first");
+                    var value = pair.FindPropertyRelative("second");
+                    if (key == null || value == null || key.propertyType != SerializedPropertyType.String ||
+                        value.propertyType != SerializedPropertyType.Integer || before.ContainsKey(key.stringValue))
+                        throw new InvalidDataException("QualitySettings platform default pair is invalid or duplicated.");
+                    before.Add(key.stringValue, value.intValue);
+                    if (key.stringValue == platform) found = i;
+                }
+                if (found < 0)
+                {
+                    found = defaults.arraySize;
+                    defaults.arraySize = found + 1;
+                }
+                var android = defaults.GetArrayElementAtIndex(found);
+                var androidKey = android.FindPropertyRelative("first");
+                var androidValue = android.FindPropertyRelative("second");
+                if (androidKey == null || androidValue == null || androidKey.propertyType != SerializedPropertyType.String ||
+                    androidValue.propertyType != SerializedPropertyType.Integer)
+                    throw new InvalidDataException("Android quality default pair could not be created.");
+                androidKey.stringValue = platform;
+                androidValue.intValue = medium;
+                QualityCurrentLevel(serialized).intValue = medium;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
             }
-            if (found < 0)
-            {
-                found = defaults.arraySize;
-                defaults.arraySize = found + 1;
-            }
-            var android = defaults.GetArrayElementAtIndex(found);
-            var androidKey = android.FindPropertyRelative("first");
-            var androidValue = android.FindPropertyRelative("second");
-            if (androidKey == null || androidValue == null || androidKey.propertyType != SerializedPropertyType.String ||
-                androidValue.propertyType != SerializedPropertyType.Integer)
-                throw new InvalidDataException("Android quality default pair could not be created.");
-            androidKey.stringValue = platform;
-            androidValue.intValue = medium;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(settings);
-            AssetDatabase.SaveAssetIfDirty(settings);
-            serialized.Update();
-            defaults = serialized.FindProperty("m_PerPlatformDefaultQuality");
+            SaveQualitySettingsOnly();
             before[platform] = medium;
-            var after = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
-            for (int i = 0; i < defaults.arraySize; i++)
+            using (var serialized = new SerializedObject(settings))
             {
-                var pair = defaults.GetArrayElementAtIndex(i);
-                var key = pair.FindPropertyRelative("first").stringValue;
-                var value = pair.FindPropertyRelative("second").intValue;
-                if (after.ContainsKey(key)) throw new InvalidDataException("Duplicate quality default after save.");
-                after.Add(key, value);
+                serialized.Update();
+                var after = ReadQualityDefaults(serialized).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+                if (after.Count != before.Count) throw new InvalidDataException("Unexpected quality map size after save.");
+                foreach (var pair in before)
+                    if (!after.TryGetValue(pair.Key, out int value) || value != pair.Value)
+                        throw new InvalidDataException("Unexpected quality map entry after save: " + pair.Key);
             }
-            if (after.Count != before.Count) throw new InvalidDataException("Unexpected quality map size after save.");
-            foreach (var pair in before)
-                if (!after.TryGetValue(pair.Key, out int value) || value != pair.Value)
-                    throw new InvalidDataException("Unexpected quality map entry after save: " + pair.Key);
             VerifyAndroidMediumQuality();
         }
 
@@ -658,13 +830,19 @@ namespace AreArpg.EditorTools
         }
 
         private static UnityEditor.Build.Reporting.BuildReport BuildPlayerPreservingUrpSources(string[] scenes, string output,
-            BuildTarget target, BuildOptions options)
+            BuildTarget target, BuildOptions options, Action<Action> signedOperation = null)
         {
             UnityEditor.Build.Reporting.BuildReport report = null;
             // Signed Android AAB only. Do not change other targets or APK smoke profiles.
             bool shippingAndroid = target == BuildTarget.Android && EditorUserBuildSettings.buildAppBundle &&
                 output.EndsWith(".aab", StringComparison.OrdinalIgnoreCase);
             Action build = () => report = BuildPipeline.BuildPlayer(scenes, output, target, options);
+            if (signedOperation != null)
+            {
+                if (!shippingAndroid) throw new InvalidOperationException("Signing operation requires the canonical Android bundle.");
+                Action actualBuild = build;
+                build = () => signedOperation(actualBuild);
+            }
             if (shippingAndroid) RunWithAndroidMediumQuality(build, true);
             else UrpBuildProjectionGuard.Run(build);
             return report;
@@ -681,6 +859,73 @@ namespace AreArpg.EditorTools
 
         // In a licensed Unity CI runner: -batchmode -quit -executeMethod AreArpg.EditorTools.ArpgBuildTools.BuildAndroidApk
         // Google Play: ARE_ANDROID_SIGNING=<signing file outside the project> ... -executeMethod AreArpg.EditorTools.ArpgBuildTools.BuildAndroidAppBundle
+    }
+
+    // Exact one-path native save filter, inactive for every normal editor save.
+    // Unity's callback must actually present the quality path exactly once.
+    internal sealed class QualitySettingsSaveScope : AssetModificationProcessor
+    {
+        private const string QualityPath = "ProjectSettings/QualitySettings.asset";
+
+        internal sealed class Observation
+        {
+            public int Calls, QualityReturned;
+            public bool QualitySeen, SentinelSeen, Invalid;
+        }
+        private static Observation active;
+        private static string activeExpectedExcludedPath;
+
+        internal static Observation Save(string expectedExcludedPath)
+        {
+            if (active != null || expectedExcludedPath == QualityPath)
+                throw new InvalidOperationException("Invalid or reentrant quality-only save.");
+            if (!string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) ||
+                !string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+                throw new InvalidOperationException("Android signing passwords must be empty outside the build operation.");
+            var row = new Observation();
+            activeExpectedExcludedPath = expectedExcludedPath;
+            active = row;
+            try
+            {
+                AssetDatabase.SaveAssets();
+                if (row.Calls < 1 || !row.QualitySeen || row.QualityReturned != 1 || row.Invalid ||
+                    (expectedExcludedPath != null && !row.SentinelSeen))
+                    throw new InvalidDataException("Unity did not prove the exact quality-only save callback.");
+                return row;
+            }
+            finally
+            {
+                active = null;
+                activeExpectedExcludedPath = null;
+                Debug.Log("ARE_ANDROID_QUALITY_PERSISTENCE callbackCalls=" + row.Calls +
+                    " qualitySeen=" + row.QualitySeen + " qualityReturned=" + row.QualityReturned +
+                    " invalid=" + row.Invalid);
+            }
+        }
+
+        private static string[] OnWillSaveAssets(string[] paths)
+        {
+            if (active == null) return paths;
+            active.Calls++;
+            if (paths == null || !string.IsNullOrEmpty(PlayerSettings.Android.keystorePass) ||
+                !string.IsNullOrEmpty(PlayerSettings.Android.keyaliasPass))
+            {
+                active.Invalid = true;
+                return Array.Empty<string>();
+            }
+            if (activeExpectedExcludedPath != null)
+                active.SentinelSeen |= Array.Exists(paths, p => p == activeExpectedExcludedPath);
+            var allowed = Array.FindAll(paths, p => p == QualityPath);
+            active.QualitySeen |= allowed.Length != 0;
+            if (allowed.Length > 1 || Array.Exists(paths, string.IsNullOrEmpty) ||
+                active.QualityReturned + allowed.Length > 1)
+            {
+                active.Invalid = true;
+                return Array.Empty<string>();
+            }
+            active.QualityReturned += allowed.Length;
+            return allowed;
+        }
     }
 }
 #endif
