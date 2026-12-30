@@ -132,6 +132,77 @@ namespace AreArpg.PlayMode.Tests
             finally { Object.DestroyImmediate(frame); }
         }
 
+        // The game removes the exterior transform for each native update and
+        // reapplies it before LateUpdate. A stop has to survive that round trip.
+        [TestCase(.9f, 90f, 10, false)]
+        [TestCase(2.5f, 180f, 10, false)]
+        [TestCase(.9f, 0f, 60, true)]
+        public void StoppedWalkerStaysInViewAcrossExteriorUpdates(float clearance, float turn, int hz, bool delayedWall)
+        {
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic;
+            var begin = typeof(ArenaRuntime).GetMethod("BeginExteriorUpdate", hidden);
+            var attach = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin", hidden);
+            Assert.IsNotNull(begin);
+            Assert.IsNotNull(attach);
+            var host = new GameObject("Exterior update owner");
+            host.SetActive(false); // Only exercise the projection. Never open a save slot.
+            var origin = new GameObject("Exterior stop frame").transform;
+            try
+            {
+                var runtime = host.AddComponent<ArenaRuntime>();
+                typeof(ArenaRuntime).GetField("_cameraRig", hidden).SetValue(runtime, _rig);
+                typeof(ArenaRuntime).GetField("_exteriorOrigin", hidden).SetValue(runtime, origin);
+                var lens = _camera.GetComponent<Camera>();
+                lens.fieldOfView = 48f;
+                lens.nearClipPlane = .12f;
+                lens.aspect = 1.6f;
+                var wall = new Bounds(new Vector3(0, 1, -clearance - .5f), new Vector3(5, 9, 1));
+                var position = new Vector3(45, 5, -32);
+                var rotation = Quaternion.Euler(0, turn, 0);
+                _hero.transform.SetParent(origin, false);
+                void Display()
+                {
+                    origin.SetPositionAndRotation(position, rotation);
+                    attach.Invoke(_rig, new object[] { origin });
+                }
+                Display();
+                if (!delayedWall) _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+
+                for (int i = 0; i <= 3 * hz; i++)
+                {
+                    begin.Invoke(runtime, null);
+                    Assert.AreEqual(Vector3.zero, origin.position);
+                    Assert.AreEqual(Quaternion.identity, origin.rotation);
+                    if (i == 0) _hero.transform.position = Vector3.right * .12f;
+                    if (delayedWall && i == 2 * hz) _rig.SetOccluders(new[] { wall });
+                    _rig.SetContext(i == 0, false, false, Vector3.zero);
+                    Display();
+                    _rig.AdvancePresentation(1f / hz);
+
+                    var eye = origin.InverseTransformPoint(lens.transform.position);
+                    if (!delayedWall || i >= 2 * hz) Assert.Greater(eye.z, wall.max.z, "Wall crossed");
+                    Assert.Less(Mathf.Abs(Mathf.DeltaAngle(0f, _rig.ViewYaw)), .01f);
+                    foreach (float height in new[] { -1.05f, 0f, ArenaCameraRig.HeadHeight })
+                    {
+                        var point = lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height);
+                        string detail = $"Exterior update {i}, height {height}, {_rig.Framing}, view {point:F4}";
+                        Assert.Greater(point.z, lens.nearClipPlane, detail);
+                        Assert.That(point.x, Is.InRange(.039f, .961f), detail);
+                        Assert.That(point.y, Is.InRange(.039f, .961f), detail);
+                    }
+                }
+                Assert.AreEqual(HeroFraming.Idle, _rig.Framing);
+            }
+            finally
+            {
+                _hero.transform.SetParent(null, true);
+                Object.DestroyImmediate(origin.gameObject);
+                Object.DestroyImmediate(host);
+            }
+        }
+
         [TestCase(10)]
         [TestCase(60)]
         public void StationaryExteriorWalkerRechecksTheViewWhenOccludersRefresh(int hz)
