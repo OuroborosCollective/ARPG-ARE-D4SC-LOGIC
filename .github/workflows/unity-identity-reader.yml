@@ -1,0 +1,119 @@
+name: Unity identity reader EditMode (licensed runner)
+
+# Exact #881 reader gate. Separate from the 33-case quality/URP gate.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/unity-identity-reader.yml'
+      - 'scripts/ci/validate_unity_identity_reader.py'
+      - 'scripts/ci/validate_unity_build_editmode.py'
+      - 'scripts/ci/validate_unity_playmode.py'
+      - 'Tests/Preflight/test_unity_identity_reader.py'
+      - 'scripts/ci/build_identity.py'
+      - 'Assets/Editor/ArpgBuildTools.cs*'
+      - 'Assets/Tests/EditMode/EditorBuildStamp881Tests.cs*'
+      - 'Assets/Scripts/Runtime/ReleaseDiagnostics.cs*'
+      - 'Assets/Editor/*.asmdef*'
+      - 'Assets/Tests/EditMode/*.asmdef*'
+      - 'Assets/Scripts/Runtime/*.asmdef*'
+      - 'ProjectSettings/ProjectVersion.txt'
+      - 'Packages/manifest.json'
+      - 'Packages/packages-lock.json'
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: read
+
+jobs:
+  unity-identity-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    concurrency:
+      group: unity-personal-license
+      cancel-in-progress: false
+      queue: max
+    env:
+      SOURCE_SHA: ${{ github.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Stop superseded PR before Unity activation
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha 2>/dev/null) || latest=''
+          if [[ ! "$latest" =~ ^[0-9a-f]{40}$ || "$latest" != "$HEAD_SHA" ]]; then
+            echo 'Current PR head not verified or superseded; no Unity activation.' >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validate gate fixtures before acquiring Unity
+        run: python3 -m unittest Tests.Preflight.test_unity_identity_reader
+
+      - name: Fail closed if Unity credentials are missing
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo 'Unity reader unavailable: UNITY_EMAIL and UNITY_PASSWORD required.' >&2
+            exit 1
+          fi
+
+      - name: Seal checked-out source and require fresh artifact path
+        run: |
+          python3 scripts/ci/validate_unity_identity_reader.py capture \
+            --source reader-source.json --artifact-dir artifacts-identity-reader \
+            --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - name: Run real focused reader EditMode tests
+        id: unity
+        continue-on-error: true
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GAME_CI_COVERAGE_ENABLED: 'false'
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4, exact reviewed action
+        with:
+          unityVersion: '6000.7.1f1'
+          testMode: editmode
+          cliVersion: 'v0.1.86'
+          artifactsPath: artifacts-identity-reader
+          checkName: Focused identity reader EditMode NUnit results
+          customParameters: >-
+            -testFilter "AreArpg.EditMode.Tests.EditorBuildStamp881Tests"
+
+      # Only complete native evidence can tolerate a Personal-license return failure.
+      - name: Require strict native reader result and source-bound receipt
+        env:
+          ACTION_OUTCOME: ${{ steps.unity.outcome }}
+        run: |
+          python3 scripts/ci/validate_unity_identity_reader.py validate \
+            --source reader-source.json --receipt reader-receipt.json \
+            --artifact-dir artifacts-identity-reader --action-outcome "$ACTION_OUTCOME" \
+            --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-identity-reader-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            reader-source.json
+            reader-receipt.json
+            artifacts-identity-reader/**/editmode-results.xml
+            artifacts-identity-reader/**/editmode.log
+          if-no-files-found: error
