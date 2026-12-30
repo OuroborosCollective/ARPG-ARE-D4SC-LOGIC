@@ -14,6 +14,11 @@ identifies the initial active scene. It cannot enumerate preloaded scenes.
 Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
 between successive render records, including any wait, not GPU duration.
 Verify the initial scene inventory, clean exit and build receipt separately.
+For a separate stop-and-reverse take, use --spaces 1 (village) or 18 (court)
+and --pilgrim-turn-mm Z_MIN Z_MAX with the independently surveyed gate bounds.
+Start and end outside the pilgrim strip on the departure side. Release all
+touches in the gate for at least two stationary step frames, then walk back.
+Touch count and direction of travel do not establish finger or actor facing.
 Editor timings are never device measurements.
 """
 import argparse
@@ -106,7 +111,87 @@ def read_trace(stream, out):
     writer.writerows(records(stream))
 
 
-def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None):
+class PilgrimTurn:
+    """One marked approach, release and retreat, in the departure space."""
+
+    def __init__(self, spaces, bounds):
+        # OpenWorldPilotPilgrimWalk edges and the 90 cm SouthWallTests lane.
+        # The gate itself must be measured separately on the tested map.
+        court, village = -43000, -26400
+        if (list(spaces) not in ([1], [18]) or len(bounds) != 2
+                or not court < bounds[0] < bounds[1] < village):
+            raise ValueError('gate requires one departure space (1 or 18) and ordered pilgrim Z bounds')
+        self.bounds = list(bounds)
+        self.edge, self.sign = (village, -1) if spaces[0] == 1 else (court, 1)
+        self.near, self.far = sorted(self.sign * (z - self.edge) for z in bounds)
+        self.core = self.shown = None
+        self.step_point = self.hero_point = None
+        self.stepped = self.moved = self.advanced = False
+        self.last_frame = self.stop_first = self.stop_last = None
+        self.stop_z = None
+        self.core_touch = [False, False]
+        self.shown_touch = [False, False]
+
+    def progress(self, frame, point, previous):
+        x, z = point
+        depth = self.sign * (z - self.edge)
+        if previous is None and depth >= 0:
+            raise ValueError(f'frame {frame}: start on the departure side')
+        if depth > self.far:
+            raise ValueError(f'frame {frame}: passed the marked gate')
+        if depth >= 0 and abs(x) > 450:
+            raise ValueError(f'frame {frame}: outside the pilgrim lane')
+        if previous is not None and max(depth, previous) >= 0:
+            if self.stop_last is None and depth < previous:
+                raise ValueError(f'frame {frame}: reversed without a stationary stop in the gate')
+            if self.stop_last is not None and depth > previous:
+                raise ValueError(f'frame {frame}: turned away from the departure side again')
+        return depth
+
+    def step(self, frame, point):
+        if frame == self.last_frame:
+            raise ValueError(f'frame {frame}: gate step after render')
+        depth = self.progress(frame, point, self.core)
+        self.moved |= self.step_point != point
+        self.advanced |= self.core != depth
+        self.step_point, self.core = point, depth
+        self.stepped = True
+
+    def render(self, frame, hero, touches):
+        # Round binary32 metres to the Core's integer millimetre grid.
+        point = tuple(round(value * 1000) for value in hero)
+        depth = self.progress(frame, point, self.shown)
+        leg = int(self.stop_last is not None)
+        if touches and min(depth, self.core) >= 0:
+            self.core_touch[leg] |= self.advanced
+            self.shown_touch[leg] |= depth != self.shown
+        # CurrentTick is parked on this path. Require two separate release
+        # frames with actual step records, not two renders of one stale step.
+        if self.stop_last is None:
+            if (touches or self.moved or self.core < self.near or point != self.hero_point
+                    or point != self.step_point):
+                self.stop_first = None
+            elif self.stepped:
+                if self.stop_first is None:
+                    self.stop_first = frame
+                else:
+                    self.stop_last, self.stop_z = frame, self.step_point[1]
+        self.last_frame, self.shown, self.hero_point = frame, depth, point
+        self.stepped = self.moved = self.advanced = False
+
+    def result(self):
+        if self.stop_last is None:
+            raise ValueError('missing stationary stop at the gate')
+        if max(self.core, self.shown) >= 0:
+            raise ValueError('missing return to the departure side')
+        if not all(self.core_touch + self.shown_touch):
+            raise ValueError('missing touch during approach or retreat')
+        return dict(stop_first=self.stop_first, stop_last=self.stop_last,
+                    z_mm=self.stop_z, requested_z_mm=self.bounds)
+
+
+def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None,
+                   pilgrim_turn_mm=None):
     """Check a marked outdoor interval. This does not verify pixels or sign a build."""
     meta = read_header(stream)
     if source not in ('touch', 'scripted'):
@@ -114,7 +199,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     if source == 'touch' or build is not None:
         if not re.fullmatch(r'ac1-[0-9a-f]{16}', build or '') or build != meta['build']:
             raise ValueError('missing or mismatched build ID')
-    if not (0 <= first < last and max_step_mm > 0 and len(spaces) >= 2):
+    turn = PilgrimTurn(spaces, pilgrim_turn_mm) if pilgrim_turn_mm is not None else None
+    if not (0 <= first < last and max_step_mm > 0 and (turn is not None or len(spaces) >= 2)):
         raise ValueError('provide an inclusive frame interval, a positive step limit and a route')
 
     active = hero = previous_step = previous_render = None
@@ -163,6 +249,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
                 fail('unbound world position')
             if previous_step is not None and math.dist(pos, previous_step) > max_step_mm:
                 fail('world step exceeds limit')
+            if turn:
+                turn.step(frame, pos)
             previous_step = pos
             steps += 1
             if not route or route[-1] != row['space']:
@@ -205,6 +293,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         gap = math.dist((1000 * pos[0], 1000 * pos[1]), previous_step)
         if gap > max_step_mm + 1:  # same interpolation bound as the gate walk
             fail('hero outside Core projection bound')
+        if turn:
+            turn.render(frame, pos, row['touches'])
         peak_gap = max(peak_gap, gap)
         paired += 1
         if not visible_route or visible_route[-1] != route[-1]:
@@ -237,6 +327,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         summary[f'p{p}_ms'] = durations[(len(durations) * p + 99) // 100 - 1]
     for ms in (33.3, 50, 100):
         summary[f'over_{ms}_ms'] = sum(value > ms for value in durations)
+    if turn:
+        summary['pilgrim_turn'] = turn.result()
     return summary
 
 
@@ -248,8 +340,11 @@ def main():
     parser.add_argument("--spaces", type=int, nargs="+", help="ordered numeric space IDs")
     parser.add_argument("--max-step-mm", type=int, help="one movement step at the tested speed")
     parser.add_argument("--build", help="expected ac1 ID, required for touch")
+    parser.add_argument("--pilgrim-turn-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
+                        help="single-space retreat through the measured gate interval in world mm")
     args = parser.parse_args()
-    if not args.audit and any(v is not None for v in (args.frames, args.spaces, args.max_step_mm, args.build)):
+    window = args.frames, args.spaces, args.max_step_mm, args.build, args.pilgrim_turn_mm
+    if not args.audit and any(v is not None for v in window):
         parser.error("window arguments require --audit")
     if args.audit and not (args.frames and args.spaces and args.max_step_mm):
         parser.error("--audit requires --frames, --spaces and --max-step-mm")
@@ -258,7 +353,8 @@ def main():
             if args.audit:
                 result = audit_exterior(stream, first=args.frames[0], last=args.frames[1],
                                         spaces=args.spaces, max_step_mm=args.max_step_mm,
-                                        source=args.audit, build=args.build)
+                                        source=args.audit, build=args.build,
+                                        pilgrim_turn_mm=args.pilgrim_turn_mm)
                 print(json.dumps(result, allow_nan=False))
             else:
                 read_trace(stream, sys.stdout)

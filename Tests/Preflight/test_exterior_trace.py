@@ -335,3 +335,19 @@ class ExteriorWindowTests(unittest.TestCase):
             run = subprocess.run(args, capture_output=True, text=True, check=False)
             self.assertEqual(run.returncode, 0, run.stderr)
             self.assertEqual(json.loads(run.stdout)['pilgrim_turn']['z_mm'], -27900)
+
+    def test_lateral_motion_in_both_projections_is_not_a_stationary_stop(self):
+        for offsets in ({7: 120, 8: 160}, {8: 12}):
+            with self.subTest(offsets=offsets), self.assertRaisesRegex(ValueError, 'stop'):
+                self.turn(self.retreat(lateral=offsets))
+
+    def test_step_after_last_camera_does_not_count_as_a_return(self):
+        rows = self.retreat()
+        rows.insert(-1, self.event(5, 12, struct.pack('<QB?qqq', 42, 1, True, 0, 178, -25800)))
+        with self.assertRaisesRegex(ValueError, 'frame 12.*after render'):
+            self.turn(rows)
+
+    def test_south_gate_marker_cannot_be_reached_without_motion_input_in_the_lane(self):
+        lifts = tuple(range(3, 12))
+        with self.assertRaisesRegex(ValueError, 'touch'):
+            self.turn(self.retreat(lifts=lifts))
