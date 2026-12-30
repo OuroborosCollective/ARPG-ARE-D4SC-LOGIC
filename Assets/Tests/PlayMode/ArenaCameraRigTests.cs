@@ -71,6 +71,7 @@ namespace AreArpg.PlayMode.Tests
         [TestCase(.15f, 0f)]
         [TestCase(.9f, 90f)]
         [TestCase(1.7f, 180f)]
+        [TestCase(2.5f, 270f)]
         public void ReleasingTravelInputAtAWallKeepsTheWalkerVisibleThroughIdle(float clearance, float turn)
         {
             var lens = _camera.GetComponent<Camera>();
@@ -127,6 +128,59 @@ namespace AreArpg.PlayMode.Tests
                 for (int i = 0; i < 30; i++) _rig.AdvancePresentation(.1f);
                 Assert.Less(origin.InverseTransformPoint(lens.transform.position).z, -3.5f,
                     "A cleared wall must release the close view");
+            }
+            finally { Object.DestroyImmediate(frame); }
+        }
+
+        [TestCase(10)]
+        [TestCase(60)]
+        public void StationaryExteriorWalkerRechecksTheViewWhenOccludersRefresh(int hz)
+        {
+            var lens = _camera.GetComponent<Camera>();
+            lens.fieldOfView = 48f;
+            lens.nearClipPlane = .12f;
+            lens.aspect = 1.6f;
+            var frame = new GameObject("Exterior occluder refresh");
+            try
+            {
+                var setFrame = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.IsNotNull(setFrame);
+                setFrame.Invoke(_rig, new object[] { frame.transform });
+                var wall = new Bounds(new Vector3(0, 1, -1.4f), new Vector3(5, 9, 1));
+                _rig.SetOccluders(new[] { wall });
+                _rig.SnapToTarget();
+                _rig.SetContext(true, false, false, Vector3.zero);
+                _hero.transform.position = Vector3.right * .12f;
+                _rig.AdvancePresentation(1f / hz);
+                _rig.SetContext(false, false, false, Vector3.zero);
+
+                void Hold(string phase, bool obstructed)
+                {
+                    for (int i = 0; i < 3 * hz; i++)
+                    {
+                        _rig.AdvancePresentation(1f / hz);
+                        if (obstructed) Assert.Greater(lens.transform.position.z, wall.max.z);
+                        var body = _hero.transform.position;
+                        foreach (float h in new[] { -1.05f, 0f, ArenaCameraRig.HeadHeight })
+                        {
+                            var v = lens.WorldToViewportPoint(body + Vector3.up * h);
+                            var message = $"{phase} at {hz} Hz, frame {i}, height {h}, {_rig.Framing}";
+                            Assert.Greater(v.z, lens.nearClipPlane, message);
+                            Assert.That(v.x, Is.InRange(.039f, .961f), message);
+                            Assert.That(v.y, Is.InRange(.039f, .961f), message);
+                        }
+                    }
+                    Assert.AreEqual(HeroFraming.Idle, _rig.Framing);
+                    Assert.Less(Mathf.Abs(Mathf.DeltaAngle(0f, _rig.ViewYaw)), .01f);
+                }
+
+                Hold("blocked", true);
+                _rig.SetOccluders(null);
+                Hold("unobstructed", false);
+                Assert.Less(lens.transform.position.z, -3.3f, "Idle must release the elevated view");
+                _rig.SetOccluders(new[] { wall });
+                Hold("blocked again without input", true);
             }
             finally { Object.DestroyImmediate(frame); }
         }
