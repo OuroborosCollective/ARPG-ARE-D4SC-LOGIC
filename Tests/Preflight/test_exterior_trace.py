@@ -58,9 +58,9 @@ class ExteriorWindowTests(unittest.TestCase):
         return self.event(5, frame, struct.pack('<QB?qqq', frame, space, world, x, 0, 0))
 
     def render(self, frame, x, *, scene=12, hero=22, fade=0, touch=1, scripted=False,
-               collider=32, ground=0, duration=.031):
+               collider=32, ground=0, duration=.031, feet=0):
         return self.event(6, frame, struct.pack(
-            '<QQ12fi?Qf', scene, hero, x, 1.05, 0, 0, 2, -3, 0, 0, 0, 1,
+            '<QQ12fi?Qf', scene, hero, x, 1.05 + feet, 0, 0, 2, -3, 0, 0, 0, 1,
             fade, duration, touch, scripted, collider, ground))
 
     def rows(self):
@@ -426,3 +426,57 @@ class ExteriorWindowTests(unittest.TestCase):
                 with self.subTest(space=space, delta=delta):
                     audit = self.turn(self.retreat(space, foot_mm={5: 178 + delta}), space)
                     self.assertAlmostEqual(audit['pilgrim_turn']['max_height_gap_mm'], 25, places=3)
+
+    def test_raised_hero_and_collision_together_cannot_clear_a_court_crossing(self):
+        for space in (1, 18):
+            for height in (50, -50):
+                with self.subTest(space=space, height=height):
+                    rows = self.rows()
+                    if space == 18:
+                        rows[1], rows[3], rows[5] = self.step(2, 1, 0), self.step(3, 18, 620), self.step(4, 1, 0)
+                    rows[4] = self.render(3, .62, ground=height, feet=height, duration=.071)
+                    route = [18, 1, 18] if space == 1 else [1, 18, 1]
+                    with self.assertRaisesRegex(ValueError, 'frame 3.*height'):
+                        self.audit(rows, spaces=route)
+
+    def test_court_grade_may_follow_either_endpoint_of_the_displayed_step(self):
+        for y in (0, .4, .8):
+            rows = self.rows()
+            rows[3] = self.event(5, 3, struct.pack('<QB?qqq', 3, 18, True, 620, 800, 0))
+            rows[4] = self.render(3, .62, feet=y, ground=y)
+            rows[5] = self.step(4, 1, 0)
+            self.assertEqual(self.audit(rows, spaces=[18, 1])['renders'], 3)
+
+    def test_trace_touch_only_while_stationary_does_not_prove_a_walk(self):
+        rows = self.rows()
+        rows[4] = self.render(3, .62, touch=0, duration=.071)
+        rows[6] = self.render(4, 0, touch=0)
+        with self.assertRaisesRegex(ValueError, 'frame 3.*touch'):
+            self.audit(rows)
+
+    def test_touch_on_the_first_leg_cannot_cover_the_return(self):
+        rows = self.rows()
+        rows[6] = self.render(4, 0, touch=0)
+        with self.assertRaisesRegex(ValueError, 'frame 4.*touch'):
+            self.audit(rows)
+
+    def test_touch_on_moving_approach_allows_release_at_crossing(self):
+        rows = [self.scene(), self.step(2, 18, 0), self.render(2, 0, touch=0),
+                self.step(3, 18, 300), self.render(3, .3),
+                self.step(4, 1, 620), self.render(4, .62, touch=0),
+                self.step(5, 1, 300), self.render(5, .3),
+                self.step(6, 18, 0), self.render(6, 0, touch=0), self.event(7, 7)]
+        self.assertEqual(self.audit(rows, last=6)['touch_frames'], 2)
+
+    def test_step_after_camera_cannot_supply_touch_coverage_on_next_frame(self):
+        rows = self.rows()
+        rows.insert(3, self.step(2, 18, 300))
+        with self.assertRaisesRegex(ValueError, 'frame 2.*after render'):
+            self.audit(rows)
+
+    def test_initial_village_frame_must_already_be_on_its_floor(self):
+        rows = self.rows()
+        rows[1] = self.step(2, 1, 0)
+        rows[2] = self.render(2, 0, feet=50, ground=50)
+        with self.assertRaisesRegex(ValueError, 'frame 2.*height'):
+            self.audit(rows, spaces=[1, 18])

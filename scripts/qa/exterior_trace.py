@@ -15,6 +15,10 @@ Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
 between successive render records, including any wait, not GPU duration.
 Vertical peaks compare consecutive samples within each stream in millimetres.
 The Core plane can change at an approach while the feet stay on the same mesh.
+For court and village, bracket the displayed height by both Core endpoints
+and the local floor probe range. Other areas have their own height systems.
+Multi-space touch audits require a moving Core sample with touch on each
+leg up to its crossing. ACW1 cannot identify the finger that drove movement.
 Verify the initial scene inventory, clean exit and build receipt separately.
 For a separate stop-and-reverse take, use --spaces 1 (village) or 18 (court)
 and --pilgrim-turn-mm Z_MIN Z_MAX with the independently surveyed gate bounds.
@@ -131,7 +135,7 @@ class PilgrimTurn:
         self.step_y = self.max_height_gap = None
         self.step_point = self.hero_point = None
         self.stepped = self.moved = self.advanced = False
-        self.last_frame = self.stop_first = self.stop_last = None
+        self.stop_first = self.stop_last = None
         self.stop_z = None
         self.parked_tick = None
         self.core_touch = [False, False]
@@ -154,8 +158,6 @@ class PilgrimTurn:
         return depth
 
     def step(self, frame, point, tick, y_mm):
-        if frame == self.last_frame:
-            raise ValueError(f'frame {frame}: gate step after render')
         depth = self.progress(frame, point, self.core)
         # The straight section belongs to the walk. Outside it ordinary
         # district simulation may still advance before or after the turn.
@@ -202,7 +204,7 @@ class PilgrimTurn:
                     self.stop_first = frame
                 else:
                     self.stop_last, self.stop_z = frame, self.step_point[1]
-        self.last_frame, self.shown, self.hero_point = frame, depth, point
+        self.shown, self.hero_point = depth, point
         self.stepped = self.moved = self.advanced = False
 
     def result(self):
@@ -232,6 +234,9 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
 
     active = hero = previous_step = previous_render = None
     scene = scene_path = path = None
+    prior_floor = current_floor = None
+    rendered_step = None
+    touched_leg = False
     loaded = set()
     paused = closed = False
     prior_frame, prior_time = -1, 0
@@ -284,6 +289,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         if not active or loaded != {active}:
             fail('unexpected loaded scene set')
         if event == 'step':
+            if frame < first + len(durations):
+                fail('Core step after render')
             pos = row['x_mm'], row['z_mm']
             if not row['has_world']:
                 fail('unbound world position')
@@ -292,6 +299,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             if turn:
                 turn.step(frame, pos, row['tick'], row['y_mm'])
             measure_height('core', row['y_mm'])
+            prior_floor, current_floor = current_floor, (row['space'], row['y_mm'])
             previous_step = pos
             steps += 1
             if not route or route[-1] != row['space']:
@@ -337,8 +345,28 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         feet_mm = (row['hero_y'] - 1.05) * 1000
         measure_height('feet', feet_mm)
         measure_height('ground', row['ground_y'] * 1000)
+        # A collider carried along with the hero can keep a perfect foot
+        # gap. In the court and village use the independent step heights.
+        # VillageFootHeight probes from +0.5 m, CourtFootOffset within
+        # 0.2 m. Retain both endpoints for interpolation, including ramps.
+        if current_floor[0] in (1, 18) and (prior_floor is None or prior_floor[0] in (1, 18)):
+            lo = hi = current_floor[1]
+            if prior_floor is not None:
+                lo, hi = sorted((prior_floor[1], current_floor[1]))
+            if not lo - 500 <= round(feet_mm, 3) <= hi + 500:
+                fail('height outside court/village step and floor range')
         if turn:
             turn.render(frame, pos, row['touches'], feet_mm)
+        elif source == 'touch':
+            # A stationary initial tap cannot authorize the walk, and an
+            # outward touch must not be counted for the return leg too.
+            if rendered_step is not None and rendered_step != previous_step and row['touches']:
+                touched_leg = True
+            if visible_route and visible_route[-1] != route[-1]:
+                if not touched_leg:
+                    fail('no touch during motion on this route leg')
+                touched_leg = False
+            rendered_step = previous_step
         peak_gap = max(peak_gap, gap)
         paired += 1
         if not visible_route or visible_route[-1] != route[-1]:
