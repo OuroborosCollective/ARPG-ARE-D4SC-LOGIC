@@ -1024,6 +1024,14 @@ namespace AreArpg.Core
             SlidePlayer(dx, dz);
         }
 
+        // Walking is continuous beyond both gate bands, including the return
+        // from the mill. Keep interiors and separate expeditions on their rules.
+        private bool OnContinuousStreet =>
+            ChapterId == 1 && !InNordwechselRift && !InDungeon && !InJourney &&
+            !InWoodlandRegion && !InRavenRefuge && !InKilnYard && !InPilotRedCryptTechnical &&
+            (Progression.EntryAct == 2 && IsVillage && InsidePlace == VillagePlace.None ||
+             Progression.EntryAct == 3 || Progression.EntryAct == 4);
+
         // Only for a normalized walking step that exceeded the squared budget
         // through integer rounding. Keep the lateral lane correction unchanged.
         internal static void TrimWalkingDiagonal(ref long dx, ref long dz, long limit)
@@ -1046,12 +1054,7 @@ namespace AreArpg.Core
             // Trim only the larger component. Combat actions keep their own rules.
             long limit = FixedMath.Square(WalkingStepMm);
             if (dx * dx + dz * dz > limit && ActionKind == CombatActionKind.None &&
-                (InCourt ||
-                 Progression.EntryAct == 2 && IsVillage &&
-                    (ResourceLandExpedition.NearVillageGate(PlayerXmm, PlayerZmm) ||
-                     DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
-                     DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)) ||
-                 Progression.EntryAct == 3 && DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)))
+                (InCourt || OnContinuousStreet))
             {
                 TrimWalkingDiagonal(ref dx, ref dz, limit);
             }
