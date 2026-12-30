@@ -69,7 +69,7 @@ namespace AreArpg.PlayMode.Tests
                         faces.AddRange(active);
                     }
                 }
-                EntryJourneyRuntimeTests.CheckCourtVerges331(faces, stage, faults);
+                EntryJourneyRuntimeTests.CheckCourtVerges331(root, faces, stage, faults);
             }
 
             Check("village", false);
