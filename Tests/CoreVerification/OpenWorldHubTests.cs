@@ -87,6 +87,47 @@ internal static class OpenWorldHubTests
         }
     }
 
+    // Reach the real narrow exit from off its centreline, with no guest interior
+    // privileges. Reopen the parked station so each approach has independent state.
+    static void CheckFjordSeam(JourneyMapCatalog maps, string checkpoint, int side, string gear,
+        Action<bool,string> check)
+    {
+        if (!CharacterProgression.TryLoad(checkpoint, maps, out var p) || p.SaveString() != checkpoint)
+            throw new Exception("fjord seam station save");
+        var game = new ArenaSimulation(71, p, 1, LootCatalog.Version1, maps);
+        if (!game.TryBeginPilotHiddenFjordTechnicalVisit())
+            throw new Exception("fjord seam entry");
+        var start = p.PilotHiddenFjordVisit.Value;
+        long pace = ArenaSimulation.PlayerSpeedMmPerTick * p.MoveSpeedBp / 10000;
+        ulong tick = game.CurrentTick;
+        string key = "fjord-seam-878-" + gear + "-" + side;
+        long worst = 0;
+        void Step(int x, int z)
+        {
+            var a = p.PilotHiddenFjordVisit.Value;
+            game.SetMoveInput(x, z);
+            game.Step();
+            var b = p.PilotHiddenFjordVisit.Value;
+            long dx = b.WorldXmm - a.WorldXmm, dz = b.WorldZmm - a.WorldZmm;
+            worst = Math.Max(worst, dx * dx + dz * dz);
+            if (!b.Valid || tick != game.CurrentTick) throw new Exception(key + "-anchor");
+        }
+        Step(-10000, 0);
+        Step(-10000, 0);
+        Step(0, side * 10000);
+        Step(0, side * 10000);
+        var turn = p.PilotHiddenFjordVisit.Value;
+        check(turn.WorldXmm < OpenWorldPilotHiddenFjordLayout.EntryX &&
+            side * (turn.WorldZmm - start.AnchorZmm) == 2 * pace, key + "-off-axis");
+        Step(0, 0);
+        check(turn.Token() == p.PilotHiddenFjordVisit.Value.Token(), key + "-stopped");
+        for (int i = 0; i < 8 && !p.PilotHiddenFjordVisit.Value.AtAnchor; i++) Step(10000, 0);
+        check(worst <= pace * pace, key + "-budget-" + pace + "-worst2-" + worst);
+        var end = p.PilotHiddenFjordVisit.Value;
+        check(end.WorldXmm == start.AnchorXmm && end.WorldZmm == start.AnchorZmm &&
+            game.TryCancelPilotHiddenFjordTechnicalVisit() && game.CurrentTick == tick, key + "-returned");
+    }
+
     static void CheckEquippedBranch(JourneyMapCatalog maps, bool fjord, Action<bool,string> check)
     {
         var start = AschenzollTests.Station();
@@ -107,8 +148,15 @@ internal static class OpenWorldHubTests
             for (int i = 0; i < 30 && world.PlayerXmm > -13000; i++) world.Step();
         }
         world.SetMoveInput(0, 0);
+        if (fjord) CheckFjordSeam(maps, world.SaveHealthCheckpoint(), 1, "unarmed", check);
         if (!world.TryEquipWeapon(WeaponMasteryTests.Give(p, WeaponFamily.Shield).KillOrdinal))
             throw new Exception("branch shield");
+        if (fjord)
+        {
+            string equipped = world.SaveHealthCheckpoint();
+            CheckFjordSeam(maps, equipped, -1, "shield", check);
+            CheckFjordSeam(maps, equipped, 1, "shield", check);
+        }
         string key = fjord ? "hidden-fjord" : "station-road";
         if (!(fjord ? world.TryBeginPilotHiddenFjordTechnicalVisit() : world.TryBeginPilotRoadTransit()))
             throw new Exception($"branch {key} {world.PlayerXmm},{world.PlayerZmm} passage {world.JourneyPassage} map {maps.Primary.ContentHash:X}");
