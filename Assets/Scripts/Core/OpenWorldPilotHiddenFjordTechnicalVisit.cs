@@ -130,8 +130,9 @@ namespace AreArpg.Core
                 (Math.Abs(s.WorldZmm - s.AnchorZmm) > 350 || s.WorldXmm + dx >= s.AnchorXmm) &&
                 s.WorldZmm != s.AnchorZmm)
             {
-                dx = 0;
                 dz = FixedMath.Clamp(s.AnchorZmm - s.WorldZmm, -pace, pace);
+                // A diagonal retrace can already reach the anchor in one tick.
+                if (dx * dx + dz * dz > pace * pace) dx = 0;
             }
             // Clamp only toward the exact original station boundary; the only branch exit returns to its parked source.
             if(dx>0&&s.WorldXmm+dx>s.AnchorXmm)dx=Math.Max(0,s.AnchorXmm-s.WorldXmm);
