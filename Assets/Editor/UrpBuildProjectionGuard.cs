@@ -28,6 +28,10 @@ namespace AreArpg.EditorTools
         private const string Pending = JournalRoot + "/pending.json";
         private const int MaximumAssetBytes = 1024 * 1024;
         private const string Preamble = "%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n";
+        // URP/Core 17.7's build owner normalizes the enabled default SSAO
+        // component's override flags. Preserve every authored value.
+        private const string SsaoType = "UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusionVolumeOverride";
+        private const string SsaoIdentifier = "  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::" + SsaoType + "\n";
         private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
         private static readonly string[] Paths = {
             Rendering + "AreUrpDefaultVolumeProfile.asset",
@@ -49,7 +53,8 @@ namespace AreArpg.EditorTools
             "m_PrefilterScreenCoord", "m_PrefilterScreenSpaceIrradiance", "m_PrefilterNativeRenderPass",
             "m_PrefilterUseLegacyLightmaps", "m_PrefilterBicubicLightmapSampling", "m_PrefilterReflectionProbeRotation",
             "m_PrefilterReflectionProbeBlending", "m_PrefilterReflectionProbeBoxProjection", "m_PrefilterReflectionProbeAtlas",
-            "m_PrefilterPointSamplingUpsampling", "m_Light2DPrefilteringMode"
+            "m_PrefilterPointSamplingUpsampling", "m_Light2DPrefilteringMode",
+            "m_PrefilterSSAOKeywords", "m_PrefilterExposure", "m_PrefilterVolumetricFog"
         }, StringComparer.Ordinal);
         private static bool active;
         public static string LastReceiptDirectory { get; private set; }
@@ -71,6 +76,9 @@ namespace AreArpg.EditorTools
             public bool restorationComplete, archivesComplete;
             public List<FileRecord> files = new List<FileRecord>();
             public List<DefaultRecord> packageDefaults = new List<DefaultRecord>();
+            // Separate from the missing-component count: this is an installed
+            // constructor control for an existing authored default component.
+            public DefaultRecord authoredSsaoDefault;
             public List<string> errors = new List<string>();
         }
         private sealed class Snapshot
@@ -103,6 +111,7 @@ namespace AreArpg.EditorTools
             private readonly Receipt receipt;
             private readonly List<Snapshot> snapshots = new List<Snapshot>();
             private readonly HashSet<string> defaultBodies = new HashSet<string>(StringComparer.Ordinal);
+            private string authoredSsaoDefaultBody;
 
             public Transaction(bool synthetic)
             {
@@ -159,6 +168,23 @@ namespace AreArpg.EditorTools
                             sha256 = HashFile(path)
                         });
                     }
+                    var authoredSsao = profile.components.SingleOrDefault(c => c != null && c.GetType().FullName == SsaoType);
+                    if (authoredSsao != null)
+                    {
+                        // Compare disabled authored values with the actual installed
+                        // constructor. Do not copy values from the source or the build.
+                        var component = temporary.Add(authoredSsao.GetType(), true);
+                        const string relative = "defaults/authored-ssao.asset";
+                        string path = directory + "/" + relative;
+                        InternalEditorUtility.SaveToSerializedFileAndForget(new UnityEngine.Object[] { component }, path, true);
+                        var documents = Documents(Utf8.GetString(ReadBounded(path)));
+                        if (documents.Count != 1) throw new InvalidDataException("Ambiguous authored SSAO default control.");
+                        authoredSsaoDefaultBody = documents.Single().Value;
+                        receipt.authoredSsaoDefault = new DefaultRecord {
+                            componentType = authoredSsao.GetType().AssemblyQualifiedName,
+                            serializedFile = relative, sha256 = HashFile(path)
+                        };
+                    }
                 }
                 finally
                 {
@@ -184,7 +210,7 @@ namespace AreArpg.EditorTools
                         row.generatedSha256 = HashFile(archive); row.generatedArchived = true;
                         byte[] generated = ReadBounded(archive);
                         string before = Utf8.GetString(snapshot.before), after = Utf8.GetString(generated);
-                        if (row.path == Paths[0]) ValidateVolume(before, after, defaultBodies, operationError == null);
+                        if (row.path == Paths[0]) ValidateVolume(before, after, defaultBodies, authoredSsaoDefaultBody, operationError == null);
                         else if (!generated.SequenceEqual(snapshot.before))
                         {
                             if (row.path == Paths[1]) ValidateRuntimeList(before, after);
@@ -252,7 +278,8 @@ namespace AreArpg.EditorTools
                     }
                     catch (Exception error) { receipt.archivesComplete = false; failures.Add(error); receipt.errors.Add(row.path + ": archive: " + error.Message); }
                 }
-                foreach (var item in receipt.packageDefaults)
+                foreach (var item in receipt.packageDefaults.Concat(receipt.authoredSsaoDefault == null
+                    ? Enumerable.Empty<DefaultRecord>() : new[] { receipt.authoredSsaoDefault }))
                 {
                     try
                     {
@@ -330,7 +357,41 @@ namespace AreArpg.EditorTools
             }
             return result;
         }
-        private static void ValidateVolume(string before, string after, HashSet<string> expected, bool requireComplete)
+        private static Dictionary<string, Match> SsaoParameters(string body)
+        {
+            // The pinned SSAO component uses scalar VolumeParameters. Reject
+            // unknown/nested layouts rather than normalizing arbitrary YAML.
+            var matches = Regex.Matches(body, @"(?m)^  ([A-Za-z0-9_]+):\n    m_OverrideState: ([01])\n    m_Value: ([^\r\n]*)\n")
+                .Cast<Match>().ToArray();
+            if (matches.Length == 0 || matches.Length != Regex.Matches(body, @"(?m)^    m_OverrideState:").Count ||
+                matches.Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).Count() != matches.Length)
+                return null;
+            return matches.ToDictionary(m => m.Groups[1].Value, m => m, StringComparer.Ordinal);
+        }
+        private static bool AllowsAuthoredSsaoProjection(string before, string after, string installedDefault)
+        {
+            // TryEnsureAllOverridesForDefaultProfile in installed Core 17.7
+            // sets disabled parameters to constructor values and enables their
+            // overrides. Only accept that exact default-component projection.
+            if (installedDefault == null || !before.Contains("\n" + SsaoIdentifier) ||
+                !installedDefault.Contains("\n" + SsaoIdentifier) ||
+                !before.Contains("\n  active: 1\n") || !installedDefault.Contains("\n  active: 1\n")) return false;
+            var old = SsaoParameters(before);
+            var baseline = SsaoParameters(installedDefault);
+            if (old == null || baseline == null ||
+                !new HashSet<string>(old.Keys, StringComparer.Ordinal).SetEquals(baseline.Keys) ||
+                baseline.Values.Any(m => m.Groups[2].Value != "1")) return false;
+            bool changed = false;
+            foreach (var item in old)
+            {
+                if (item.Value.Groups[2].Value != "0") continue;
+                changed = true;
+                if (item.Value.Groups[3].Value != baseline[item.Key].Groups[3].Value) return false;
+            }
+            return changed && after == Regex.Replace(before, @"(?m)^    m_OverrideState: 0\n", "    m_OverrideState: 1\n");
+        }
+        private static void ValidateVolume(string before, string after, HashSet<string> expected,
+            string authoredSsaoDefault, bool requireComplete)
         {
             var old = Documents(before); var current = Documents(after);
             const string main = "11400000";
@@ -343,7 +404,8 @@ namespace AreArpg.EditorTools
                 !new HashSet<string>(newIds, StringComparer.Ordinal).SetEquals(current.Keys.Where(id => id != main)))
                 throw new InvalidDataException("Unexpected volume profile structure.");
             foreach (var item in old.Where(p => p.Key != main))
-                if (!current.TryGetValue(item.Key, out string body) || body != item.Value)
+                if (!current.TryGetValue(item.Key, out string body) ||
+                    (body != item.Value && !AllowsAuthoredSsaoProjection(item.Value, body, authoredSsaoDefault)))
                     throw new InvalidDataException("An authored volume component changed.");
             var consumed = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in current.Where(p => !old.ContainsKey(p.Key)))

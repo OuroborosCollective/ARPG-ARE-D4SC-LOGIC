@@ -193,16 +193,51 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(Game.AtWorldPassage);
             typeof(ArenaRuntime).GetMethod("AdvanceCrypt", Flags).Invoke(_runtime, null);
             Assert.IsTrue(Game.InCourt, "the crypt opens into Aschenwacht");
-            CrossCourt();
-            Assert.AreEqual(2, Game.Progression.EntryAct);
-            // This checkpoint test models a player who watched the arrival scene; its playback has its own test.
-            Assert.IsTrue(Game.CompleteArrivalScene());
             Assert.AreEqual(chosenCameraDistance, cameraRig.Distance);
-            Assert.LessOrEqual(Vector3.Distance(Camera.main.transform.position, cameraRig.FocusPoint), chosenCameraDistance + .01f,
-                "The region transition must retain the chosen zoom without snapping away");
             Assert.AreEqual(0f, Vector3.Distance(cameraRig.FocusPoint,
                 Find("Wanderer").transform.position + Vector3.up * ArenaCameraRig.HeadHeight), .01f,
-                "The camera arrives with the hero instead of gliding in from the old region");
+                "The instanced crypt exit must snap the camera to the new hero position");
+            CrossCourt(cameraRig);
+            Assert.AreEqual(2, Game.Progression.EntryAct);
+            // An exterior join preserves the moving camera. The scripted arrival
+            // owns the eventual camera snap; finish it through its real line API.
+            Assert.IsTrue(Game.ArrivalScenePending);
+            float priorClock = Time.captureDeltaTime;
+            try
+            {
+                _runtime.enabled = true;
+                UseFrameClock(.25f);
+                yield return null;
+                yield return null;
+                Assert.IsTrue(_runtime.SceneOpen);
+                var advance = typeof(ArenaRuntime).GetMethod("AdvanceArrivalScene", Flags);
+                Assert.IsNotNull(advance);
+                for (int line = 0; line < ArrivalScene.Lines.Length; line++)
+                {
+                    Assert.AreEqual(line, _runtime.SceneLineIndex);
+                    yield return new WaitForSeconds(.65f);
+                    advance.Invoke(_runtime, null);
+                    if (line + 1 < ArrivalScene.Lines.Length) yield return null;
+                }
+                Assert.IsFalse(_runtime.SceneOpen);
+                Assert.IsFalse(cameraRig.Cinematic);
+                Assert.IsFalse(Game.ArrivalScenePending);
+                Assert.AreEqual(chosenCameraDistance, cameraRig.Distance);
+                Assert.LessOrEqual(Vector3.Distance(Camera.main.transform.position, cameraRig.FocusPoint), chosenCameraDistance + .01f,
+                    "The region transition must retain the chosen zoom without snapping away");
+                Assert.AreEqual(0f, Vector3.Distance(cameraRig.FocusPoint,
+                    Find("Wanderer").transform.position + Vector3.up * ArenaCameraRig.HeadHeight), .01f,
+                    "The camera arrives with the hero instead of gliding in from the old region");
+                // The normal completed scene opens the journal; dismiss it through
+                // the same action before continuing this movement/checkpoint fixture.
+                Assert.IsTrue((bool)typeof(ArenaRuntime).GetField("_hungerJournalOpen", Flags).GetValue(_runtime));
+                typeof(ArenaRuntime).GetMethod("ToggleStoryJournal", Flags).Invoke(_runtime, null);
+            }
+            finally
+            {
+                _runtime.enabled = false;
+                Time.captureDeltaTime = priorClock;
+            }
             Assert.AreEqual(0, Game.Monsters.Count);
             Assert.AreEqual(3, Game.Npcs.Count);
             Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(_keys[0]), out var loaded));
@@ -1113,18 +1148,18 @@ namespace AreArpg.PlayMode.Tests
         /// Between the old crypt and the village lies the bell court: walk out of the nave, west past the two figures
         /// on the path and north to the path's end, then take the passage to the village.
         /// </summary>
-        private void CrossCourt()
+        private void CrossCourt(ArenaCameraRig continuityRig = null)
         {
             if (!Game.InCourt) return;
             Assert.IsTrue(WalkCourt(CourtLayout.ExitXmm, CourtLayout.ExitZmm, 1500), "the bell tower's door is reachable on foot: " + Game.PlayerXmm + "," + Game.PlayerZmm);
             Assert.IsTrue(Game.AtWorldPassage, "the passage waits at the bell tower's door: " + Game.PlayerXmm + "," + Game.PlayerZmm);
-            FollowPilgrimPassage(true);
+            FollowPilgrimPassage(true, continuityRig);
         }
 
         // Story fixtures are synchronous. Exercise the real input poll, gate,
         // walk and checkpoint transaction on the runtime's normal Core ticks.
         // Frame-by-frame touch and rendering are covered by the player runs.
-        private void FollowPilgrimPassage(bool fromCourt)
+        private void FollowPilgrimPassage(bool fromCourt, ArenaCameraRig continuityRig = null)
         {
 #if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
             var start = Game;
@@ -1135,13 +1170,45 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(100, ArenaSimulation.TickMs);
             var prior = ((long x, long z)?)WorldRuntimeField("_scriptedMove");
             long last = -1;
+            var cameraHero = continuityRig == null ? null : (Transform)WorldRuntimeField("_hero");
+            if (continuityRig != null) Assert.IsNotNull(cameraHero);
             try
             {
                 _runtime.ScriptMove(fromCourt ? (-10000L, 0L) : (0L, -10000L));
                 for (int input = 0; input < 100 && ReferenceEquals(Game, start); input++)
                 {
+                    Vector3 beforeFocus = continuityRig == null ? Vector3.zero : continuityRig.FocusPoint;
                     TickOnce();
                     Assert.IsFalse(Game.GameOver || (bool)WorldRuntimeField("_storageFault"));
+                    if (continuityRig != null)
+                    {
+                        Assert.AreSame(cameraHero, WorldRuntimeField("_hero"), "The exterior join keeps its hero");
+                        bool crossed = !ReferenceEquals(Game, start);
+                        // CommitPassage changes the native chart, not the physical
+                        // focus: destination * (turn * f + shift) = source * f.
+                        if (crossed)
+                            Assert.AreEqual(0f, Vector3.Distance(beforeFocus, continuityRig.FocusPoint), .01f,
+                                "The exterior join must preserve its world-space camera focus before LateUpdate");
+                        var target = cameraHero.position + Vector3.up * ArenaCameraRig.HeadHeight;
+                        var expected = Vector3.Lerp(continuityRig.FocusPoint, target, 1f - Mathf.Exp(-1f));
+                        Assert.IsFalse(continuityRig.Cinematic);
+                        // TickOnce invokes Update synchronously, not the camera's
+                        // LateUpdate. Use its actual presentation method once per tick.
+                        continuityRig.AdvancePresentation(.1f);
+                        Assert.AreEqual(0f, Vector3.Distance(expected, continuityRig.FocusPoint), .01f,
+                            "The real camera must follow the displayed hero on the presentation tick");
+                        if (crossed)
+                        {
+                            float pace = ArenaSimulation.PlayerSpeedMmPerTick * Game.Progression.MoveSpeedBp / 10000L * .001f;
+                            // One injected tick plus at most .25 s of frame catch-up:
+                            // at most three strides. The .1 s camera settles by e^-1,
+                            // giving a steady lag < 2 strides, not an old district.
+                            float lag = Vector2.Distance(new Vector2(continuityRig.FocusPoint.x, continuityRig.FocusPoint.z),
+                                new Vector2(target.x, target.z));
+                            Assert.LessOrEqual(lag, 2f * pace + .01f,
+                                "The advancing camera must stay with the hero across the seam");
+                        }
+                    }
                     if (Game.Progression.PilgrimWalk is OpenWorldPilotPilgrimWalk walk)
                     {
                         Assert.AreEqual(fromCourt, walk.FromCourt);

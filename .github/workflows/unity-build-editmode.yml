@@ -1,0 +1,248 @@
+name: Unity build EditMode (licensed runner)
+
+# Independent public-source gate; no Android publish, private art or VPS.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/unity-build-editmode.yml'
+      - 'scripts/ci/validate_unity_build_editmode.py'
+      - 'scripts/ci/validate_unity_playmode.py'
+      - 'Tests/Preflight/test_unity_build_editmode.py'
+      - 'Assets/Editor/ArpgBuildTools.cs'
+      - 'Assets/Editor/UrpBuildProjectionGuard.cs'
+      - 'Assets/Tests/EditMode/AndroidPlayBundleTests.cs'
+      - 'Assets/Tests/EditMode/UrpBuildProjectionTests.cs'
+      - 'Assets/Editor/ArpgBuildTools.cs.meta'
+      - 'Assets/Editor/UrpBuildProjectionGuard.cs.meta'
+      - 'Assets/Tests/EditMode/AndroidPlayBundleTests.cs.meta'
+      - 'Assets/Tests/EditMode/UrpBuildProjectionTests.cs.meta'
+      - 'Assets/Tests/EditMode/*.asmdef*'
+      - 'Assets/Editor/*.asmdef*'
+      - 'Assets/Settings/Rendering/**'
+      - 'ProjectSettings/QualitySettings.asset'
+      - 'ProjectSettings/ProjectVersion.txt'
+      - 'Packages/manifest.json'
+      - 'Packages/packages-lock.json'
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: read
+
+jobs:
+  unity-build-editmode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    concurrency:
+      group: unity-personal-license
+      cancel-in-progress: false
+      queue: max
+    env:
+      SOURCE_SHA: ${{ github.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Stop superseded PR before Unity activation
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha 2>/dev/null) || latest=''
+          if [[ "$latest" =~ ^[0-9a-f]{40}$ && "$latest" != "$HEAD_SHA" ]]; then
+            echo "Superseded PR head: $latest; its new run must test it."
+            exit 1
+          fi
+          if [[ ! "$latest" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::warning::Could not read current PR head; testing pinned checkout."
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate gate fixtures before acquiring Unity
+        run: python3 -m unittest Tests.Preflight.test_unity_build_editmode
+
+      - name: Fail closed if Unity credentials are missing
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo 'Unity EditMode unavailable: UNITY_EMAIL and UNITY_PASSWORD required.' >&2
+            exit 1
+          fi
+
+      - name: Seal checked-out source and require fresh artifact path
+        run: |
+          python3 scripts/ci/validate_unity_build_editmode.py capture \
+            --source editmode-source.json --artifact-dir artifacts-build-editmode \
+            --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - name: Run real focused Unity EditMode tests
+        id: unity
+        continue-on-error: true
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # v0.1.86 accepts this environment boolean; the action's explicit false
+          # input emits the unsupported --no-coverageEnabled flag.
+          GAME_CI_COVERAGE_ENABLED: 'false'
+        uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4, exact reviewed action
+        with:
+          unityVersion: '6000.7.1f1'
+          testMode: editmode
+          cliVersion: 'v0.1.86'
+          artifactsPath: artifacts-build-editmode
+          checkName: Focused build EditMode NUnit results
+          customParameters: >-
+            -testFilter "AreArpg.EditMode.Tests.UrpBuildProjectionTests;AreArpg.EditMode.Tests.AndroidPlayBundleTests"
+
+      # Even if the action encounters the known Personal-license return error,
+      # actual complete editor log, exact case set and unchanged inputs must pass.
+      - name: Require strict native result and source-bound receipt
+        env:
+          ACTION_OUTCOME: ${{ steps.unity.outcome }}
+        run: |
+          python3 scripts/ci/validate_unity_build_editmode.py validate \
+            --source editmode-source.json --receipt editmode-receipt.json \
+            --artifact-dir artifacts-build-editmode --action-outcome "$ACTION_OUTCOME" \
+            --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - name: Diagnose cold-import and fixture drift without changing source
+        if: ${{ always() && steps.unity.outcome != 'skipped' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import difflib, hashlib, json, pathlib, re, stat, subprocess
+          root = pathlib.Path.cwd().resolve()
+          max_bytes = 1024 * 1024
+          yaml_paths = (
+              "Assets/Settings/Rendering/AreUrpPipeline.asset",
+              "Assets/Settings/Rendering/AreUrpGlobalSettings.asset",
+              "Assets/Settings/Rendering/AreUrpDefaultVolumeProfile.asset",
+              "ProjectSettings/QualitySettings.asset",
+              "ProjectSettings/GraphicsSettings.asset",
+          )
+          package_paths = ("Packages/manifest.json", "Packages/packages-lock.json")
+          sdk = {"com.unity.sdk.linux-arm64", "com.unity.sdk.linux-x86_64",
+                 "com.unity.toolchain.linux-x86_64-linux", "com.unity.sysroot.base"}
+          sensitive = re.compile(r"(?i)(password|passwd|secret|credential|private.?key|"
+                                 r"access.?token|auth.?token|authorization|api.?key|"
+                                 r"bearer\s|https?://|ssh://|/home/|/root/|/var/|"
+                                 r"[A-Za-z]:\\)")
+          version_re = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]{1,48})?")
+          name_re = re.compile(r"com\.unity\.[a-z0-9_.-]{1,95}")
+
+          def bounded(path):
+              if not path.resolve().is_relative_to(root):
+                  return None
+              if not path.is_file() or path.is_symlink():
+                  return None
+              info = path.lstat()
+              if not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= max_bytes:
+                  return None
+              data = path.read_bytes()
+              return data if 1 <= len(data) <= max_bytes else None
+
+          def identity(data):
+              return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+          def package_delta(old, new):
+              try:
+                  a, b = json.loads(old), json.loads(new)
+                  da, db = a.get("dependencies", {}), b.get("dependencies", {})
+                  if not isinstance(da, dict) or not isinstance(db, dict):
+                      return {"status": "dependency map shape changed"}
+                  known, hidden = [], 0
+                  for key in sorted(da.keys() | db.keys()):
+                      if key in da and key in db and da[key] == db[key]:
+                          continue
+                      kind = "added" if key not in da else "removed" if key not in db else "changed"
+                      if not name_re.fullmatch(key):
+                          hidden += 1
+                          continue
+                      row = {"kind": kind, "name": key}
+                      if key in sdk:
+                          for side, source in (("before", da), ("after", db)):
+                              value = source.get(key)
+                              if isinstance(value, dict): value = value.get("version")
+                              if isinstance(value, str) and version_re.fullmatch(value):
+                                  row[side + "Version"] = value
+                      known.append(row)
+                  other = sum(a.get(k) != b.get(k) for k in a.keys() | b.keys() if k != "dependencies")
+                  return {"knownDependencyChanges": known[:128],
+                          "additionalKnownChanges": max(0, len(known) - 128),
+                          "unknownDependencyChanges": hidden, "otherTopLevelChanges": other}
+              except (ValueError, AttributeError, TypeError):
+                  return {"status": "JSON unavailable; content not emitted"}
+
+          def yaml_delta(old, new):
+              try:
+                  before = old.decode("utf-8").splitlines()
+                  after = new.decode("utf-8").splitlines()
+              except UnicodeError:
+                  return {"status": "not UTF-8; content not emitted"}
+              # No unchanged context; no absolute file paths, URLs or credential-like
+              # changes. Unknown/big/binary-looking lines keep only file hashes.
+              lines = list(difflib.unified_diff(before, after, fromfile="HEAD", tofile="observed", n=0, lineterm=""))
+              if (len(lines) > 1024 or sum(len(x) for x in lines) > 65536 or
+                  any(len(x) > 512 or sensitive.search(x) or
+                      any(ord(c) < 32 and c != "\t" for c in x) for x in lines)):
+                  return {"status": "diff exceeds safe bound or contains sensitive-looking data; content not emitted"}
+              return {"diff": lines}
+
+          receipt = bounded(root / "editmode-source.json")
+          if receipt is None:
+              raise ValueError("source receipt unavailable for diagnostic binding")
+          receipt_hash = hashlib.sha256(receipt).hexdigest()
+          records = []
+          for name in yaml_paths + package_paths:
+              old = subprocess.check_output(["git", "show", "HEAD:" + name])
+              if not 1 <= len(old) <= max_bytes:
+                  records.append({"path": name, "status": "committed source outside size bound"})
+                  continue
+              for stage in ("android-fixture", "urp-fixture", "final"):
+                  path = (root / name if stage == "final" else
+                          root / "Library/BuildEditModeColdImportDiagnostics" / receipt_hash / stage / pathlib.Path(name).name)
+                  row = {"path": name, "stage": stage, "committed": identity(old)}
+                  new = bounded(path)
+                  if new is None:
+                      row["status"] = "missing or outside safe bound"
+                  else:
+                      row["observed"] = identity(new)
+                      row["status"] = "unchanged" if old == new else "changed"
+                      if old != new:
+                          row.update(package_delta(old, new) if name in package_paths else yaml_delta(old, new))
+                  records.append(row)
+                  print(f"{stage} {name}: {row['status']} {row.get('observed', {})}")
+          # GameCI creates its artifact directory as the container user; the
+          # hosted runner cannot add files there. Use the runner-owned checkout.
+          artifact = root / "cold-import-evidence.json"
+          if artifact.is_symlink() or not artifact.resolve().is_relative_to(root):
+              raise ValueError("unsafe diagnostic output path")
+          with artifact.open("x", encoding="utf-8") as output:
+              json.dump({"scope": "diagnostic-only; never a gate receipt", "sourceReceiptSha256": receipt_hash, "records": records},
+                        output, indent=2, sort_keys=True)
+              output.write("\n")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-build-editmode-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            editmode-source.json
+            editmode-receipt.json
+            artifacts-build-editmode/**/editmode-results.xml
+            artifacts-build-editmode/**/editmode.log
+            cold-import-evidence.json
+          if-no-files-found: error

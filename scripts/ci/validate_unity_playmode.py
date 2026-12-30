@@ -58,7 +58,9 @@ LOG_SEGMENT_BOMS = re.compile(r"(?:\ufeff\s*)+")
 UNITY_EXIT_LINE = re.compile(rf"^{re.escape(UNITY_TEST_EXIT_PREFIX)}\s+([+-]?[0-9]+)")
 
 
-def _artifact_files(root: Path) -> tuple[Path, Path]:
+def _artifact_files(root: Path, *, mode: str = "playmode") -> tuple[Path, Path]:
+    if mode not in {"playmode", "editmode"}:
+        raise ValueError(f"Unknown Unity test mode {mode!r}")
     if root.is_symlink():
         raise ValueError(f"PlayMode attempt directory must not be a symbolic link: {root}")
 
@@ -69,7 +71,7 @@ def _artifact_files(root: Path) -> tuple[Path, Path]:
         # A partial scan cannot establish that each artifact is unique.
         raise error
 
-    names = ("playmode-results.xml", "playmode.log")
+    names = (f"{mode}-results.xml", f"{mode}.log")
     candidates: dict[str, list[Path]] = {name: [] for name in names}
     for directory, subdirectories, files in os.walk(root, onerror=fail_scan):
         # Match directory entries too, as the original glob did.
@@ -152,8 +154,8 @@ def _validate_suite_counts(suites: list[ET.Element]) -> None:
                                  f"{counter}={value}, expected {expected}")
 
 
-def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
-    result_path, log_path = _artifact_files(root)
+def validate(root: Path, action_outcome: str, *, mode: str = "playmode") -> dict[str, int | str]:
+    result_path, log_path = _artifact_files(root, mode=mode)
     if result_path.parent != log_path.parent:
         raise ValueError("PlayMode result and log must be in the same directory")
     try:
@@ -382,6 +384,8 @@ def validate(root: Path, action_outcome: str) -> dict[str, int | str]:
         raise ValueError("PlayMode log contains invalid UTF-8") from error
     if not has_log_content:
         raise ValueError("PlayMode log is empty or contains only whitespace")
+    if mode == "editmode" and not has_success_marker:
+        raise ValueError("EditMode requires Unity's successful test-run completion marker")
     if action_outcome == "failure" and not has_success_marker:
         raise ValueError("GameCI action failed without Unity's successful test-run completion marker; "
                          "not treating the failure as ULF cleanup-only")
