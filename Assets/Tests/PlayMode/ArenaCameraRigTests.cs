@@ -203,6 +203,104 @@ namespace AreArpg.PlayMode.Tests
             }
         }
 
+        // The viewport can contain a point that is behind stone. Use the real
+        // scenery scan and the cube's collider as an independent line-of-sight check.
+        [TestCase("parapet", 0f, 0)]
+        [TestCase("parapet", 90f, 16)]
+        [TestCase("pier", 180f, 0)]
+        [TestCase("pier", 270f, 16)]
+        [TestCase("solid", 90f, 0)]
+        [TestCase("hidden", 0f, 0)]
+        [TestCase("shadows", 90f, 0)]
+        [TestCase("excluded", 180f, 0)]
+        public void ExteriorCameraKeepsTheWalkerClearOfVisibleStone(string surface, float turn, int appear)
+        {
+            const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance |
+                System.Reflection.BindingFlags.NonPublic;
+            var begin = typeof(ArenaRuntime).GetMethod("BeginExteriorUpdate", hidden);
+            var refresh = typeof(ArenaRuntime).GetMethod("RefreshCameraOccluders", hidden);
+            var attach = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin", hidden);
+            var host = new GameObject("Exterior sight owner");
+            host.SetActive(false); // Bind only the camera projection, without opening a save.
+            var origin = new GameObject("Exterior sight frame").transform;
+            var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                var runtime = host.AddComponent<ArenaRuntime>();
+                var lens = _camera.GetComponent<Camera>();
+                lens.fieldOfView = 48f;
+                lens.nearClipPlane = .12f;
+                lens.aspect = 1.6f;
+                typeof(ArenaRuntime).GetField("_camera", hidden).SetValue(runtime, lens);
+                typeof(ArenaRuntime).GetField("_cameraRig", hidden).SetValue(runtime, _rig);
+                typeof(ArenaRuntime).GetField("_exteriorOrigin", hidden).SetValue(runtime, origin);
+                var scenery = (System.Collections.Generic.List<Transform>)typeof(ArenaRuntime)
+                    .GetField("_chapterScenery", hidden).GetValue(runtime);
+                scenery.Add(wall.transform);
+                var stone = wall.GetComponent<BoxCollider>();
+                var face = wall.GetComponent<MeshRenderer>();
+                float top = surface == "parapet" ? 1.6f : 4f;
+                wall.transform.SetParent(origin, false);
+                wall.transform.localPosition = new Vector3(surface == "pier" ? .46f : 0f, top * .5f, -1.35f);
+                wall.transform.localScale = new Vector3(surface == "pier" ? 1f : 4f, top, .32f);
+                if (surface == "hidden") face.forceRenderingOff = true;
+                if (surface == "shadows") face.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                if (surface == "excluded") lens.cullingMask &= ~(1 << wall.layer);
+                bool drawn = surface == "parapet" || surface == "pier" || surface == "solid";
+                _hero.transform.SetParent(origin, false);
+                _hero.transform.localPosition = Vector3.up * 1.05f;
+                wall.SetActive(false);
+                bool Hits(Vector3 from, Vector3 to)
+                {
+                    var delta = to - from;
+                    return stone.Raycast(new Ray(from, delta.normalized), out _, delta.magnitude);
+                }
+
+                for (int i = 0; i <= 21; i++)
+                {
+                    begin.Invoke(runtime, null);
+                    if (i == appear) wall.SetActive(true);
+                    if (i == 0 || i == appear) refresh.Invoke(runtime, null);
+                    if (i == 0) _rig.SnapToTarget();
+                    _rig.SetContext(i == 0, false, false, Vector3.zero);
+                    origin.SetPositionAndRotation(new Vector3(45, 5, -32), Quaternion.Euler(0, turn, 0));
+                    attach.Invoke(_rig, new object[] { origin });
+                    _rig.AdvancePresentation(.1f);
+                    if (i < appear) continue;
+                    Physics.SyncTransforms();
+                    var eye = lens.transform.position;
+                    var pivot = _hero.transform.position;
+                    var nominal = origin.TransformPoint(new Vector3(0f, 1.65f, 0f) +
+                        Quaternion.Euler(12f, 0f, 0f) * Vector3.back * 4.2f);
+                    Assert.IsTrue(Hits(nominal, pivot), "The control must put the cube between the eye and torso");
+                    if (!drawn)
+                    {
+                        Assert.Less(origin.InverseTransformPoint(eye).z, -3.25f, "Invisible stone moved the lens");
+                        continue;
+                    }
+                    Assert.IsFalse(stone.bounds.Contains(eye));
+                    Assert.Less(Mathf.Abs(Mathf.DeltaAngle(0f, _rig.ViewYaw)), .01f);
+                    foreach (float h in new[] { ArenaCameraRig.HeadHeight, 0f, -1.05f })
+                    {
+                        var landmark = pivot + Vector3.up * h;
+                        var point = lens.WorldToViewportPoint(landmark);
+                        string detail = $"{surface} at update {i}, height {h}, view {point:F4}";
+                        Assert.Greater(point.z, lens.nearClipPlane, detail);
+                        Assert.That(point.x, Is.InRange(.039f, .961f), detail);
+                        Assert.That(point.y, Is.InRange(.039f, .961f), detail);
+                        Assert.IsFalse(Hits(eye, landmark), "Stone hides " + detail);
+                    }
+                }
+                Assert.AreEqual(HeroFraming.Idle, _rig.Framing);
+            }
+            finally
+            {
+                _hero.transform.SetParent(null, true);
+                Object.DestroyImmediate(origin.gameObject);
+                Object.DestroyImmediate(host);
+            }
+        }
+
         [TestCase(10)]
         [TestCase(60)]
         public void StationaryExteriorWalkerRechecksTheViewWhenOccludersRefresh(int hz)
