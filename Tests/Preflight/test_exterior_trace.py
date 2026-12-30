@@ -572,3 +572,180 @@ class ExteriorWindowTests(unittest.TestCase):
             wrong = subprocess.run(args + ['-35000', '-34000'], capture_output=True, text=True)
             self.assertEqual(wrong.returncode, 2)
             self.assertIn('missing measured gate crossing', wrong.stderr)
+
+    # ACW2 extends the initial scene record. These are codec fixtures only.
+    @staticmethod
+    def initial2(scenes, *, editor=False, path='Path', handle=12):
+        def text(value):
+            raw = value.encode('utf-8')
+            assert len(raw) < 128
+            return bytes([len(raw)]) + raw
+
+        data = struct.pack('<Q', handle) + text(path) + struct.pack('<?i', editor, len(scenes))
+        for key, asset, name, loaded in scenes:
+            data += struct.pack('<Q', key) + text(asset) + text(name) + struct.pack('<?', loaded)
+        return ExteriorWindowTests.event(1, 1, data)
+
+    def audit2(self, rows, **changes):
+        options = dict(first=2, last=4, spaces=[18, 1, 18], max_step_mm=620,
+                       source='touch', build=self.build)
+        options.update(changes)
+        return trace.audit_exterior(io.BytesIO(b'ACW2' + self.stream(*rows).getvalue()[4:]), **options)
+
+    entry = (12, 'Path', 'AshenEntry', True)
+    runner = (77, '', 'TestRunner', True)
+
+    def editor_rows(self):
+        initial = self.initial2([self.runner, (12, '', 'AshenEntry', True)], editor=True, path='')
+        rows = self.rows()
+        rows[0] = initial
+        for i, x in ((2, 0), (4, .62), (6, 0)):
+            rows[i] = self.render(i // 2 + 1, x, scripted=True)
+        return rows
+
+    def test_legacy_walk_remains_readable_but_cannot_supply_an_inventory(self):
+        self.assertIsNone(self.audit(self.rows())['initial_scene_inventory'])
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            self.audit(self.rows(), require_inventory=True)
+
+    def test_initial_inventory_is_bound_to_the_recorded_scene(self):
+        rows = self.rows()
+        rows[0] = self.initial2([self.entry])
+        result = self.audit2(rows, require_inventory=True)
+        self.assertEqual(result['initial_scene_inventory'],
+                         [dict(scene=12, path='Path', name='AshenEntry', loaded=True)])
+        self.assertFalse(result['editor'])
+        self.assertEqual(result['alternate_renders'], 0)
+        self.assertEqual(result['format'], 'ACW2')
+
+    def test_preloaded_scene_is_detected_even_without_a_scene_change(self):
+        rows = self.rows()
+        rows[0] = self.initial2([self.entry, (77, 'Wood', 'Wildwood', True)])
+        with self.assertRaisesRegex(ValueError, 'loaded scene set'):
+            self.audit2(rows)
+        # A real unload before the selected window removes it from that set.
+        rows.insert(1, self.scene(3, 1, 77)[:-5] + b'\x04Wood')
+        self.assertEqual(len(self.audit2(rows)['initial_scene_inventory']), 2)
+
+    def test_malformed_or_different_initial_inventory_is_rejected(self):
+        for inventory in ([], [self.runner], [self.entry, self.entry], [self.entry, (0, '', 'Test', True)],
+                          [(12, 'Elsewhere', 'AshenEntry', True)]):
+            with self.subTest(inventory=inventory), self.assertRaisesRegex(ValueError, 'inventory'):
+                self.audit2([self.initial2(inventory)] + self.rows()[1:])
+        for count in (-1, 2147483647):
+            with self.assertRaisesRegex(ValueError, 'inventory'):
+                self.audit2([self.initial2([])[:-4] + struct.pack('<i', count)] + self.rows()[1:])
+        with self.assertRaisesRegex(ValueError, 'truncated'):
+            self.audit2([self.initial2([self.entry])[:-1]])
+
+    def test_pending_scene_must_finish_loading_before_the_walk(self):
+        rows = self.rows()
+        rows[0] = self.initial2([(12, 'Path', 'AshenEntry', False)])
+        with self.assertRaisesRegex(ValueError, 'loaded scene set'):
+            self.audit2(rows)
+        rows.insert(1, self.scene(2, 1, 12))
+        self.assertEqual(self.audit2(rows)['scene'], 12)
+
+    def test_editor_runner_requires_exact_separate_handle_and_scripted_source(self):
+        rows = self.editor_rows()
+        for handle in (None, 12, 50, 0):
+            with self.subTest(handle=handle), self.assertRaisesRegex(ValueError, 'runner|loaded scene set'):
+                self.audit2(rows, source='scripted', editor_runner=handle)
+        result = self.audit2(rows, source='scripted', editor_runner=77)
+        self.assertEqual(result['editor_runner'], 77)
+        self.assertEqual(result['path'], '')
+        self.assertEqual(len(result['initial_scene_inventory']), 2)
+        rows[0] = self.initial2([self.runner, (12, '', 'Wrong', True)], editor=True, path='')
+        with self.assertRaisesRegex(ValueError, 'scene'):
+            self.audit2(rows, source='scripted', editor_runner=77)
+
+    def test_no_editor_exception_for_device_or_legacy_files(self):
+        rows = self.rows()
+        rows[0] = self.initial2([self.entry, self.runner])
+        with self.assertRaisesRegex(ValueError, 'runner'):
+            self.audit2(rows, editor_runner=77)
+        rows[0] = self.initial2([self.entry], editor=True)
+        with self.assertRaisesRegex(ValueError, 'editor'):
+            self.audit2(rows)
+        with self.assertRaisesRegex(ValueError, 'runner'):
+            self.audit(self.rows(), editor_runner=77)
+        rows = self.editor_rows()
+        rows[0] = self.initial2([self.entry, self.runner])
+        with self.assertRaisesRegex(ValueError, 'runner'):
+            self.audit2(rows, source='scripted', editor_runner=77)
+
+    def test_alternate_target_cannot_replace_or_duplicate_a_gameplay_frame(self):
+        rows = self.editor_rows()
+        opts = dict(source='scripted', editor_runner=77)
+        other = b'\x0c' + rows[4][1:]
+        for index in (4, 5):
+            result = self.audit2(rows[:index] + [other] + rows[index:], **opts)
+            self.assertEqual((result['renders'], result['alternate_renders']), (3, 1))
+        for changed in (rows[:4] + [other] + rows[5:], rows[:4] + [rows[4]] + rows[4:]):
+            with self.assertRaisesRegex(ValueError, 'missing or duplicate'):
+                self.audit2(changed, **opts)
+        rows = self.rows()
+        rows[0] = self.initial2([self.entry])
+        with self.assertRaisesRegex(ValueError, 'alternate'):
+            self.audit2(rows[:4] + [b'\x0c' + rows[4][1:]] + rows[4:])
+        with self.assertRaisesRegex(ValueError, 'unknown record type'):
+            self.audit(self.rows()[:4] + [other] + self.rows()[4:])
+
+    def test_alternate_target_cannot_hide_a_changed_hero_or_scene(self):
+        rows = self.editor_rows()
+        for change in (dict(hero=23), dict(scene=33), dict(scripted=False)):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'alternate'):
+                other = b'\x0c' + self.render(3, .62, **dict({'scripted': True}, **change))[1:]
+                self.audit2(rows[:4] + [other] + rows[4:], source='scripted', editor_runner=77)
+
+    def test_csv_preserves_initial_inventory_and_alternate_pose(self):
+        import contextlib
+        import csv
+        import json
+        rows = self.editor_rows()
+        rows.insert(4, b'\x0c' + rows[4][1:])
+        out = io.StringIO()
+        with contextlib.redirect_stderr(io.StringIO()):
+            trace.read_trace(io.BytesIO(b'ACW2' + self.stream(*rows).getvalue()[4:]), out)
+        decoded = list(csv.DictReader(io.StringIO(out.getvalue())))
+        self.assertEqual(len(json.loads(decoded[0]['initial_scene_inventory'])), 2)
+        self.assertEqual(decoded[4]['event'], 'alternate')
+        self.assertAlmostEqual(float(decoded[4]['hero_x']), .62, places=5)
+
+    def test_runner_cannot_waive_an_arbitrary_exterior_or_a_reused_handle(self):
+        rows = self.editor_rows()
+        opts = dict(source='scripted', editor_runner=77)
+        rows[0] = self.initial2([self.runner, (12, 'Path', 'OtherExterior', True)], editor=True)
+        with self.assertRaisesRegex(ValueError, 'runner|scene'):
+            self.audit2(rows, **opts)
+        rows = self.editor_rows()
+        rows[1:1] = [self.scene(3, 1, 77), self.scene(2, 1, 77)]
+        with self.assertRaisesRegex(ValueError, 'runner'):
+            self.audit2(rows, **opts)
+
+    def test_pending_slot_cannot_switch_asset_before_the_window(self):
+        rows = self.rows()
+        rows[0] = self.initial2([(12, 'Path', 'AshenEntry', False)])
+        rows.insert(1, self.scene(2, 1, 12)[:-5] + b'\x04Wood')
+        with self.assertRaisesRegex(ValueError, 'scene'):
+            self.audit2(rows)
+
+    def test_cli_keeps_the_editor_control_separate_from_device_audits(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'editor.bin'
+            path.write_bytes(b'ACW2' + self.stream(*self.editor_rows()).getvalue()[4:])
+            args = [sys.executable, trace.__file__, str(path), '--frames', '2', '4',
+                    '--spaces', '18', '1', '18', '--build', self.build, '--max-step-mm', '620',
+                    '--require-inventory', '--editor-runner', '77']
+            ok = subprocess.run(args + ['--audit', 'scripted'], capture_output=True, text=True)
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertEqual(json.loads(ok.stdout)['editor_runner'], 77)
+            for rest in ([], ['--audit', 'touch']):
+                wrong = subprocess.run(args + rest, capture_output=True, text=True)
+                self.assertEqual(wrong.returncode, 2)
+                self.assertFalse(wrong.stdout)

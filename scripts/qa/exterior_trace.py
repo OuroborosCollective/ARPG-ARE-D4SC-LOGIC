@@ -9,8 +9,12 @@ For a closed take, --audit checks an inclusive interval against the expected
 OpenWorldPilotProjection.Space sequence, fixed movement limit and input source.
 Use --build from the independent receipt on device. A matching ID alone cannot
 prove signing, physical input, camera visibility or rendered ground.
-Start at a frame with a recorded Core step before the first render. ACW1 only
-identifies the initial active scene. It cannot enumerate preloaded scenes.
+Start at a frame with a recorded Core step before the first render. ACW2
+records all initial SceneManager slots. Use --require-inventory to exclude
+legacy ACW1 captures which only identify the active scene. Only for scripted
+Editor tests, supply --editor-runner with the separately observed decimal
+handle of the suspended Test Runner scene. Alternate targets in that fixture
+are reported separately. They cannot replace a gameplay camera submission.
 Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
 between successive render records, including any wait, not GPU duration.
 Vertical peaks compare consecutive samples within each stream in millimetres.
@@ -18,8 +22,8 @@ The Core plane can change at an approach while the feet stay on the same mesh.
 For court and village, bracket the displayed height by both Core endpoints
 and the local floor probe range. Other areas have their own height systems.
 Multi-space touch audits require a moving Core sample with touch on each
-leg up to its crossing. ACW1 cannot identify the finger that drove movement.
-Verify the initial scene inventory, clean exit and build receipt separately.
+leg up to its crossing. Touch counts cannot identify the finger that drove movement.
+Compare the inventory, clean exit and build receipt with independent evidence.
 Space labels at submission still come from the Core. To check the actual
 court/village crossing, use --pilgrim-crossing-mm Z_MIN Z_MAX with bounds
 surveyed on the tested map. Require each projection to pass both sides of
@@ -69,16 +73,35 @@ COLUMNS = ("event frame seconds scene path tick space has_world x_mm y_mm z_mm "
            "hero hero_x hero_y hero_z camera_x camera_y camera_z qx qy qz qw "
            "fade frame_seconds touches scripted collider ground_y").split()
 EVENTS = [None, "initial", "loaded", "unloaded", "active", "step", "render",
-          "closed", "size_limit", "capture_error", "paused", "resumed"]
+          "closed", "size_limit", "capture_error", "paused", "resumed", "alternate"]
 
 
 def read_header(stream):
-    if take(stream, 4) != b"ACW1":
+    magic = take(stream, 4)
+    if magic not in (b"ACW1", b"ACW2"):
         raise ValueError("unknown capture format")
-    return dict(zip(("build_guid", "build", "version", "device"), (string(stream) for _ in range(4))))
+    meta = dict(zip(("build_guid", "build", "version", "device"), (string(stream) for _ in range(4))))
+    return dict(meta, format=magic.decode('ascii'))
 
 
-def records(stream):
+def read_inventory(stream, initial):
+    editor, count = unpack(stream, 'Bi')
+    if editor > 1 or not 0 < count <= 65536:
+        raise ValueError('invalid scene inventory header')
+    entries = {}
+    for _ in range(count):
+        handle, = unpack(stream, 'Q')
+        path, name = string(stream), string(stream)
+        ready, = unpack(stream, 'B')
+        if not handle or handle in entries or ready > 1:
+            raise ValueError('invalid scene inventory slot')
+        entries[handle] = dict(scene=handle, path=path, name=name, loaded=bool(ready))
+    if initial['scene'] not in entries or entries[initial['scene']]['path'] != initial['path']:
+        raise ValueError('initial active scene disagrees with inventory')
+    return bool(editor), list(entries.values())
+
+
+def records(stream, version='ACW1'):
     paused = False
     while True:
         first = stream.read(1)
@@ -88,15 +111,17 @@ def records(stream):
             raise ValueError("capture ended without a pause or close record")
         kind = first[0]
         frame, seconds = unpack(stream, "id")
-        if not 1 <= kind < len(EVENTS):
+        if not 1 <= kind < len(EVENTS) or (kind == 12 and version != 'ACW2'):
             raise ValueError(f"unknown record type {kind}")
         row = dict(event=EVENTS[kind], frame=frame, seconds=seconds)
         if kind <= 4:
             row["scene"], = unpack(stream, "Q")
             row["path"] = string(stream)
+            if kind == 1 and version == 'ACW2':
+                row['editor'], row['initial_scene_inventory'] = read_inventory(stream, row)
         elif kind == 5:
             row.update(zip(COLUMNS[5:11], unpack(stream, "QB?qqq")))
-        elif kind == 6:
+        elif kind in (6, 12):
             values = unpack(stream, "QQ12fi?Qf")
             row["scene"] = values[0]
             row.update(zip(COLUMNS[11:], values[1:]))
@@ -116,9 +141,13 @@ def records(stream):
 def read_trace(stream, out):
     meta = read_header(stream)
     print(json.dumps(meta, ensure_ascii=False), file=sys.stderr)
-    writer = csv.DictWriter(out, COLUMNS)
+    extra = ['editor', 'initial_scene_inventory'] if meta['format'] == 'ACW2' else []
+    writer = csv.DictWriter(out, COLUMNS + extra)
     writer.writeheader()
-    writer.writerows(records(stream))
+    for row in records(stream, meta['format']):
+        if 'initial_scene_inventory' in row:
+            row['initial_scene_inventory'] = json.dumps(row['initial_scene_inventory'], ensure_ascii=False)
+        writer.writerow(row)
 
 
 class PilgrimTurn:
@@ -265,9 +294,14 @@ class PilgrimCrossings:
 
 
 def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None,
-                   pilgrim_turn_mm=None, pilgrim_crossing_mm=None):
+                   pilgrim_turn_mm=None, pilgrim_crossing_mm=None,
+                   require_inventory=False, editor_runner=None):
     """Check a marked outdoor interval. This does not verify pixels or sign a build."""
     meta = read_header(stream)
+    if require_inventory and meta['format'] != 'ACW2':
+        raise ValueError('missing initial scene inventory')
+    if editor_runner is not None and (meta['format'] != 'ACW2' or source != 'scripted' or editor_runner <= 0):
+        raise ValueError('runner requires a scripted ACW2 Editor capture and positive scene handle')
     if source not in ('touch', 'scripted'):
         raise ValueError('invalid input source')
     if source == 'touch' or build is not None:
@@ -286,7 +320,10 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     rendered_step = None
     touched_leg = displayed_motion = False
     first_display = None
-    loaded = set()
+    loaded, pending, scene_paths = set(), set(), {}
+    inventory = editor = None
+    fixture_scene = None
+    alternate_renders = 0
     paused = closed = False
     prior_frame, prior_time = -1, 0
     peak = peak_gap = steps = touches = paired = 0
@@ -309,7 +346,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     def fail(reason):
         raise ValueError(f'frame {frame}: {reason}')
 
-    for row in records(stream):
+    for row in records(stream, meta['format']):
         event, frame, seconds = row['event'], row['frame'], row['seconds']
 
         if frame < prior_frame or not math.isfinite(seconds) or seconds < prior_time:
@@ -319,10 +356,41 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         prior_frame, prior_time = frame, seconds
         if event == 'closed':
             closed = True
-        if event in ('initial', 'loaded'):
+        if editor_runner is not None and event in ('loaded', 'unloaded', 'active') and row['scene'] == editor_runner:
+            fail('runner scene changed during capture')
+        if inventory is not None and event in ('loaded', 'unloaded', 'active'):
+            handle = row['scene']
+            if not handle or (handle in scene_paths and scene_paths[handle] != row['path']):
+                fail('scene handle or path disagrees with capture')
+            if event == 'unloaded':
+                scene_paths.pop(handle, None)
+            else:
+                scene_paths[handle] = row['path']
+        if event == 'initial' and 'initial_scene_inventory' in row:
+            editor = row['editor']
+            inventory = row['initial_scene_inventory']
+            for slot in inventory:
+                scene_paths[slot['scene']] = slot['path']
+                (loaded if slot['loaded'] else pending).add(slot['scene'])
+            if editor and source == 'touch':
+                fail('editor capture cannot establish device input')
+            if editor_runner is not None:
+                if (not editor or len(inventory) != 2 or editor_runner not in loaded
+                        or editor_runner == row['scene']):
+                    fail('runner must be the separate loaded Editor scene')
+                # EntryJourneyRuntimeTests creates an in-memory AshenEntry.
+                # Keep its real (empty) asset path in the evidence.
+                if not any(s['scene'] == row['scene'] and s['name'] == 'AshenEntry' for s in inventory):
+                    fail('runner requires the AshenEntry fixture scene')
+                fixture_scene = row['scene']
+        elif event in ('initial', 'loaded'):
+            pending.discard(row['scene'])
             loaded.add(row['scene'])
         elif event == 'unloaded':
+            pending.discard(row['scene'])
             loaded.discard(row['scene'])
+        if fixture_scene is not None and event == 'unloaded' and row['scene'] == fixture_scene:
+            fail('runner fixture scene unloaded during capture')
         if event in ('initial', 'active'):
             active, path = row['scene'], row['path']
         if event == 'paused':
@@ -335,7 +403,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             continue
         if event in ('loaded', 'unloaded', 'active', 'paused', 'resumed') or paused:
             fail(f'{event} during exterior walk or pause')
-        if not active or loaded != {active}:
+        expected = {active} if editor_runner is None else {active, editor_runner}
+        if not active or pending or loaded != expected:
             fail('unexpected loaded scene set')
         if event == 'step':
             if frame < first + len(durations):
@@ -355,15 +424,26 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
                 route.append(row['space'])
             if crossing:
                 crossing.observe('core', len(route) - 1, frame, pos)
+        if event == 'alternate':
+            if (editor_runner is None or row['scene'] != active or not row['scripted']
+                    or not row['hero'] or (hero is not None and row['hero'] != hero)
+                    or not all(math.isfinite(row[key]) for key in COLUMNS[12:22])):
+                fail('unexpected alternate camera submission')
+            # An inspection may come first. Bind the hero even in that order.
+            if hero is None:
+                hero = row['hero']
+            alternate_renders += 1
+            continue
         if event != 'render':
             continue
         if frame != first + len(durations):
             fail('missing or duplicate gameplay frame')
-        if not path or row['scene'] != active:
+        if (not path and active != fixture_scene) or row['scene'] != active:
             fail('missing or changed scene')
+        if scene is None:
+            scene, scene_path = active, path
         if hero is None:
             hero = row['hero']
-            scene, scene_path = active, path
         if not hero or row['hero'] != hero:
             fail('missing or changed hero')
         if row['scripted'] != (source == 'scripted'):
@@ -452,7 +532,9 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
                    source=source, build=meta['build'], renders=len(durations), steps=steps,
                    spaces=route, touch_frames=touches, max_render_mm=peak,
                    paired_frames=paired, max_projection_gap_mm=peak_gap,
-                   initial_scene_inventory=None, render_gaps=elapsed, vertical=vertical)
+                   format=meta['format'], initial_scene_inventory=inventory, editor=editor,
+                   editor_runner=editor_runner, alternate_renders=alternate_renders,
+                   render_gaps=elapsed, vertical=vertical)
     for p in (50, 95, 99):
         elapsed[f'p{p}_ms'] = gaps[(len(gaps) * p + 99) // 100 - 1]
         summary[f'p{p}_ms'] = durations[(len(durations) * p + 99) // 100 - 1]
@@ -472,6 +554,8 @@ def main():
     parser.add_argument("--spaces", type=int, nargs="+", help="ordered numeric space IDs")
     parser.add_argument("--max-step-mm", type=int, help="one movement step at the tested speed")
     parser.add_argument("--build", help="expected ac1 ID, required for touch")
+    parser.add_argument("--require-inventory", action="store_true", help="require an ACW2 scene inventory")
+    parser.add_argument("--editor-runner", type=int, help="independently observed suspended Editor scene handle")
     parser.add_argument("--pilgrim-turn-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
                         help="single-space retreat through the measured gate interval in world mm")
     parser.add_argument("--pilgrim-crossing-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
@@ -479,7 +563,7 @@ def main():
     args = parser.parse_args()
     window = (args.frames, args.spaces, args.max_step_mm, args.build,
               args.pilgrim_turn_mm, args.pilgrim_crossing_mm)
-    if not args.audit and any(v is not None for v in window):
+    if not args.audit and (args.require_inventory or args.editor_runner is not None or any(v is not None for v in window)):
         parser.error("window arguments require --audit")
     if args.audit and not (args.frames and args.spaces and args.max_step_mm):
         parser.error("--audit requires --frames, --spaces and --max-step-mm")
@@ -490,7 +574,8 @@ def main():
                                         spaces=args.spaces, max_step_mm=args.max_step_mm,
                                         source=args.audit, build=args.build,
                                         pilgrim_turn_mm=args.pilgrim_turn_mm,
-                                        pilgrim_crossing_mm=args.pilgrim_crossing_mm)
+                                        pilgrim_crossing_mm=args.pilgrim_crossing_mm,
+                                        require_inventory=args.require_inventory, editor_runner=args.editor_runner)
                 print(json.dumps(result, allow_nan=False))
             else:
                 read_trace(stream, sys.stdout)
