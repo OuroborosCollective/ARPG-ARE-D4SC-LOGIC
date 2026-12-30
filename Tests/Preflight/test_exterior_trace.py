@@ -496,3 +496,79 @@ class ExteriorWindowTests(unittest.TestCase):
         rows[4] = self.render(3, .0001)
         with self.assertRaisesRegex(ValueError, 'stationary.*route'):
             self.audit(rows)
+
+    # Small ACW1 protocol cases on a measured Z interval, no device or scene data.
+    def crossing(self, *, start=18, shown=None, core=None, side=None):
+        steps = core or [-33400, -32900, -32400, -31900, -31900, -32400, -32900, -33400, -33400]
+        visible = shown or [-33400, -33400, -32900, -32400, -31900, -31900, -32400, -32900, -33400]
+        self.assertEqual(len(steps), len(visible))
+        rows = [self.scene()]
+        for frame, (z, hero) in enumerate(zip(steps, visible), 2):
+            if start == 1:
+                z, hero = -65300 - z, -65300 - hero
+            space = 19 - start if 5 <= frame < 9 else start
+            rows.append(self.event(5, frame, struct.pack('<QB?qqq', 42, space, True, 0, 178, z)))
+            x = (side or {}).get(frame, 0)
+            rows.append(self.event(6, frame, struct.pack(
+                '<QQ12fi?Qf', 12, 22, x / 1000, 1.228, hero / 1000, 0, 2, -3,
+                0, 0, 0, 1, 0, .1, 1, False, 32, .178)))
+        rows.append(self.event(7, 11))
+        return rows
+
+    def crossing_audit(self, rows, start=18, **changes):
+        options = dict(last=10, spaces=[start, 19 - start, start], pilgrim_crossing_mm=(-33000, -32300))
+        options.update(changes)
+        return self.audit(rows, **options)
+
+    def test_gate_crossings_observe_both_views_in_order_with_delayed_render(self):
+        for start in (18, 1):
+            with self.subTest(start=start):
+                result = self.crossing_audit(self.crossing(start=start), start)
+                proof = result['pilgrim_crossings']
+                self.assertEqual(proof['z_mm'], [-33000, -32300])
+                self.assertEqual([leg['from_space'] for leg in proof['legs']], [start, 19 - start])
+                self.assertEqual([leg['core'][1] for leg in proof['legs']], [5, 9])
+                self.assertEqual([leg['hero'][1] for leg in proof['legs']], [6, 10])
+        self.assertIsNone(self.audit(self.rows())['pilgrim_crossings'])
+
+    def test_nearby_visible_motion_cannot_replace_the_measured_far_side_or_return(self):
+        for shown in ([-33400, -32900, -32400, -32400, -32400, -32400, -32900, -33400, -33400],
+                      [-33400, -32900, -32400, -31900, -31900, -32400, -32900, -32900, -32900]):
+            with self.subTest(shown=shown), self.assertRaisesRegex(ValueError, 'hero.*crossing'):
+                self.crossing_audit(self.crossing(shown=shown))
+
+    def test_render_crossing_cannot_substitute_for_a_missing_core_crossing(self):
+        motion = [-33400, -32900, -32400, -32400, -32400, -32400, -32900, -33400, -33400]
+        with self.assertRaisesRegex(ValueError, 'core.*crossing'):
+            self.crossing_audit(self.crossing(core=motion))
+
+    def test_crossing_requires_the_measured_lane_in_both_views(self):
+        with self.assertRaisesRegex(ValueError, 'hero.*crossing'):
+            self.crossing_audit(self.crossing(shown=[-33400, -32900, -32400, -31900, -31900,
+                                                     -32400, -32900, -33400, -33400],
+                                              side=dict.fromkeys(range(2, 11), 451)))
+
+    def test_crossing_rejects_unrelated_spaces_reversed_limits_and_turn_mode(self):
+        for fields in (dict(spaces=[18, 2, 18]), dict(pilgrim_crossing_mm=(-32000, -33000)),
+                       dict(pilgrim_crossing_mm=(-43000, -31000)), dict(pilgrim_turn_mm=(-33000, -32300))):
+            with self.subTest(fields=fields), self.assertRaisesRegex(ValueError, 'gate|crossing'):
+                self.crossing_audit(self.crossing(), **fields)
+
+    def test_crossing_cli_accepts_a_surveyed_round_trip_and_rejects_wrong_arch(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'fixture.bin'
+            path.write_bytes(self.stream(*self.crossing()).getvalue())
+            args = [sys.executable, trace.__file__, str(path), '--audit', 'touch', '--frames', '2', '10',
+                    '--spaces', '18', '1', '18', '--build', self.build, '--max-step-mm', '620',
+                    '--pilgrim-crossing-mm']
+            run = subprocess.run(args + ['-33000', '-32300'], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(len(json.loads(run.stdout)['pilgrim_crossings']['legs']), 2)
+            wrong = subprocess.run(args + ['-35000', '-34000'], capture_output=True, text=True)
+            self.assertEqual(wrong.returncode, 2)
+            self.assertIn('missing measured gate crossing', wrong.stderr)

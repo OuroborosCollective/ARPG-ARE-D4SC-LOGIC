@@ -20,6 +20,10 @@ and the local floor probe range. Other areas have their own height systems.
 Multi-space touch audits require a moving Core sample with touch on each
 leg up to its crossing. ACW1 cannot identify the finger that drove movement.
 Verify the initial scene inventory, clean exit and build receipt separately.
+Space labels at submission still come from the Core. To check the actual
+court/village crossing, use --pilgrim-crossing-mm Z_MIN Z_MAX with bounds
+surveyed on the tested map. Require each projection to pass both sides of
+the arch in order in the 90 cm lane. This cannot prove visibility in pixels.
 For a separate stop-and-reverse take, use --spaces 1 (village) or 18 (court)
 and --pilgrim-turn-mm Z_MIN Z_MAX with the independently surveyed gate bounds.
 Start and end outside the pilgrim strip on the departure side. Release all
@@ -219,8 +223,49 @@ class PilgrimTurn:
                     max_height_gap_mm=self.max_height_gap)
 
 
+class PilgrimCrossings:
+    """Bracket the measured arch independently in Core and submitted hero positions."""
+
+    def __init__(self, spaces, bounds):
+        if len(bounds) != 2 or not -43000 < bounds[0] < bounds[1] < -26400:
+            raise ValueError('crossing requires ordered Z bounds inside the pilgrim path')
+        self.bounds = list(bounds)
+        self.legs = {i: dict(from_space=a, to_space=b, core=None, hero=None)
+                     for i, (a, b) in enumerate(zip(spaces, spaces[1:]))
+                     if (a, b) in ((18, 1), (1, 18))}
+        if not self.legs:
+            raise ValueError('no court/village crossing on requested route')
+        self.before = {}
+
+    def observe(self, stream, index, frame, point):
+        x, z = point
+        lo, hi = self.bounds
+        # The Core keeps the departure space on the path. A displayed step
+        # may finish later, including on a hold in the destination space.
+        for i in (index - 1, index):
+            leg = self.legs.get(i)
+            if leg is None or leg[stream] is not None:
+                continue
+            key = i, stream
+            if abs(x) > 450:
+                self.before.pop(key, None)
+                continue
+            before, after = (z < lo, z > hi) if leg['from_space'] == 18 else (z > hi, z < lo)
+            if before and index == i:
+                self.before[key] = frame
+            elif after and key in self.before:
+                leg[stream] = [self.before[key], frame]
+
+    def result(self):
+        for i, leg in self.legs.items():
+            for stream in ('core', 'hero'):
+                if leg[stream] is None:
+                    raise ValueError(f'{stream} missing measured gate crossing on leg {i + 1}')
+        return dict(z_mm=self.bounds, legs=list(self.legs.values()))
+
+
 def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None,
-                   pilgrim_turn_mm=None):
+                   pilgrim_turn_mm=None, pilgrim_crossing_mm=None):
     """Check a marked outdoor interval. This does not verify pixels or sign a build."""
     meta = read_header(stream)
     if source not in ('touch', 'scripted'):
@@ -228,6 +273,9 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     if source == 'touch' or build is not None:
         if not re.fullmatch(r'ac1-[0-9a-f]{16}', build or '') or build != meta['build']:
             raise ValueError('missing or mismatched build ID')
+    if pilgrim_turn_mm is not None and pilgrim_crossing_mm is not None:
+        raise ValueError('gate crossing and turn require separate windows')
+    crossing = PilgrimCrossings(spaces, pilgrim_crossing_mm) if pilgrim_crossing_mm is not None else None
     turn = PilgrimTurn(spaces, pilgrim_turn_mm) if pilgrim_turn_mm is not None else None
     if not (0 <= first < last and max_step_mm > 0 and (turn is not None or len(spaces) >= 2)):
         raise ValueError('provide an inclusive frame interval, a positive step limit and a route')
@@ -236,12 +284,13 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     scene = scene_path = path = None
     prior_floor = current_floor = None
     rendered_step = None
-    touched_leg = False
+    touched_leg = displayed_motion = False
+    first_display = None
     loaded = set()
     paused = closed = False
     prior_frame, prior_time = -1, 0
     peak = peak_gap = steps = touches = paired = 0
-    route, visible_route, durations = [], [], []
+    route, submitted_spaces, durations = [], [], []
     last_render_time, gaps = None, []
 
     # A step (including catch-up) and a render are independent samples.
@@ -304,6 +353,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             steps += 1
             if not route or route[-1] != row['space']:
                 route.append(row['space'])
+            if crossing:
+                crossing.observe('core', len(route) - 1, frame, pos)
         if event != 'render':
             continue
         if frame != first + len(durations):
@@ -355,6 +406,12 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
                 lo, hi = sorted((prior_floor[1], current_floor[1]))
             if not lo - 500 <= round(feet_mm, 3) <= hi + 500:
                 fail('height outside court/village step and floor range')
+        shown = tuple(round(value * 1000) for value in pos)
+        if first_display is None:
+            first_display = shown
+        displayed_motion |= shown != first_display
+        if crossing:
+            crossing.observe('hero', len(route) - 1, frame, shown)
         if turn:
             turn.render(frame, pos, row['touches'], feet_mm)
         elif source == 'touch':
@@ -362,15 +419,15 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             # outward touch must not be counted for the return leg too.
             if rendered_step is not None and rendered_step != previous_step and row['touches']:
                 touched_leg = True
-            if visible_route and visible_route[-1] != route[-1]:
+            if submitted_spaces and submitted_spaces[-1] != route[-1]:
                 if not touched_leg:
                     fail('no touch during motion on this route leg')
                 touched_leg = False
             rendered_step = previous_step
         peak_gap = max(peak_gap, gap)
         paired += 1
-        if not visible_route or visible_route[-1] != route[-1]:
-            visible_route.append(route[-1])
+        if not submitted_spaces or submitted_spaces[-1] != route[-1]:
+            submitted_spaces.append(route[-1])
         previous_render = pos
         last_render_time = seconds
         durations.append(row['frame_seconds'] * 1000)
@@ -379,10 +436,12 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         raise ValueError('capture was not closed')
     if len(durations) != last - first + 1:
         raise ValueError('incomplete frame interval')
-    if route != spaces or visible_route != spaces:
-        raise ValueError(f'expected route {spaces}, steps {route}, rendered {visible_route}')
+    if route != spaces or submitted_spaces != spaces:
+        raise ValueError(f'expected route {spaces}, steps {route}, rendered {submitted_spaces}')
     if not touches:
         raise ValueError('no touch input observed')
+    if not turn and not displayed_motion:
+        raise ValueError('stationary displayed hero throughout the route')
     # Consecutive frames were checked above, and last > first.
     worst = max(gaps)
     elapsed = dict(count=len(gaps), window_ms=math.fsum(gaps), max_ms=worst,
@@ -399,6 +458,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         summary[f'p{p}_ms'] = durations[(len(durations) * p + 99) // 100 - 1]
     for ms in (33.3, 50, 100):
         summary[f'over_{ms}_ms'] = sum(value > ms for value in durations)
+    summary['pilgrim_crossings'] = crossing.result() if crossing else None
     if turn:
         summary['pilgrim_turn'] = turn.result()
     return summary
@@ -414,8 +474,11 @@ def main():
     parser.add_argument("--build", help="expected ac1 ID, required for touch")
     parser.add_argument("--pilgrim-turn-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
                         help="single-space retreat through the measured gate interval in world mm")
+    parser.add_argument("--pilgrim-crossing-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
+                        help="verify both projections across each measured court/village gate passage in world mm")
     args = parser.parse_args()
-    window = args.frames, args.spaces, args.max_step_mm, args.build, args.pilgrim_turn_mm
+    window = (args.frames, args.spaces, args.max_step_mm, args.build,
+              args.pilgrim_turn_mm, args.pilgrim_crossing_mm)
     if not args.audit and any(v is not None for v in window):
         parser.error("window arguments require --audit")
     if args.audit and not (args.frames and args.spaces and args.max_step_mm):
@@ -426,7 +489,8 @@ def main():
                 result = audit_exterior(stream, first=args.frames[0], last=args.frames[1],
                                         spaces=args.spaces, max_step_mm=args.max_step_mm,
                                         source=args.audit, build=args.build,
-                                        pilgrim_turn_mm=args.pilgrim_turn_mm)
+                                        pilgrim_turn_mm=args.pilgrim_turn_mm,
+                                        pilgrim_crossing_mm=args.pilgrim_crossing_mm)
                 print(json.dumps(result, allow_nan=False))
             else:
                 read_trace(stream, sys.stdout)
