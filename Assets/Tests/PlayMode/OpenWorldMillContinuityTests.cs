@@ -11,6 +11,65 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class OpenWorldWalkThroughGateTests
     {
+        // Raycast with the gameplay camera's trace settings, then independently
+        // intersect the active render triangles. A bounds-only floor cannot pass.
+        [UnityTest, Timeout(120000), Category("PrivateArt")]
+        public IEnumerator Issue878StreetFootingMatchesVisibleStoneAndShoulder()
+        {
+            VillageOnly();
+            yield return null;
+            var camera = Read<Camera>("_camera");
+            var scenery = Read<List<Transform>>("_chapterScenery");
+            var failures = new List<string>();
+            Physics.SyncTransforms();
+
+            void Sample(float x, float z, string part)
+            {
+                float top = float.NegativeInfinity;
+                foreach (Transform piece in scenery)
+                {
+                    if (piece == null || piece.name != part || !piece.gameObject.activeInHierarchy) continue;
+                    foreach (var face in piece.GetComponentsInChildren<MeshRenderer>())
+                    {
+                        if (!face.enabled || face.forceRenderingOff || face.sharedMaterial == null ||
+                            face.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly ||
+                            (camera.cullingMask & (1 << face.gameObject.layer)) == 0) continue;
+                        var bounds = face.bounds;
+                        if (x < bounds.min.x || x > bounds.max.x || z < bounds.min.z || z > bounds.max.z) continue;
+                        EntryJourneyRuntimeTests.VisitGateTriangles878(face, (a, b, c) =>
+                        {
+                            var ab = b - a;
+                            var ac = c - a;
+                            float det = ab.x * ac.z - ab.z * ac.x;
+                            if (Mathf.Abs(det) < 1e-9f) return;
+                            float u = ((x - a.x) * ac.z - (z - a.z) * ac.x) / det;
+                            float v = (ab.x * (z - a.z) - ab.z * (x - a.x)) / det;
+                            if (u >= 0f && v >= 0f && u + v <= 1f)
+                                top = Mathf.Max(top, a.y + u * ab.y + v * ac.y);
+                        });
+                    }
+                }
+                var foot = new Vector3(x, OpenWorldPilotProjection.RoadGroundMm * .001f, z);
+                bool found = Physics.Raycast(foot + Vector3.up * 1.55f, Vector3.down,
+                    out var hit, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                string result = $"{part} ({x:F3},{z:F3}) mesh={top:F5} hit=" +
+                    (found ? $"{hit.point.y:F5} {hit.collider.name}" : "none");
+                TestContext.WriteLine(result);
+                if (!found || !(hit.normal.y > 0f) || !(Mathf.Abs(hit.point.y - top) <= .002f) ||
+                    !(Mathf.Abs(hit.point.y - foot.y) <= .075f)) failures.Add(result);
+            }
+
+            Sample(-.010f, 27.174f, "AshRoad_Paving");
+            Sample(-.008f, 29.652f, "AshRoad_Paving");
+            Sample(-.008f, 33.372f, "AshRoad_Paving");
+            Sample(-.008f, 37.092f, "AshRoad_Paving");
+            Sample(-.020f, 60.474f, "AshRoad_Paving");
+            Sample(1.45f, 63.2f, "AshRoad_Paving");
+            Sample(4.025f, 48.125f, "AshRoad_Ground");
+            Sample(-3.932f, 53.257f, "AshRoad_Ground");
+            Assert.IsEmpty(failures, string.Join("\n", failures));
+        }
+
         [UnityTest, Timeout(720000), Category("PlayerRun")]
         public IEnumerator Issue878MillAndReturnRoadKeepTheLastStepBeforeRegionalTravel()
         {

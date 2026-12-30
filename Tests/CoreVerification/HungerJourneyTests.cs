@@ -7,6 +7,7 @@ internal static class HungerJourneyTests
     /// <summary>Exercise actual travel, resource transactions and reloads; NPC positioning is a labelled contact fixture.</summary>
     public static void Run(Action<bool, string> check)
     {
+        CheckStreetStride(check);
         TrailMarkerStandsBesideTheAshRoad(check);
         foreach (long x in new long[] { -10500, -2500 })
             foreach (long z in new long[] { 2900, 7200 })
@@ -135,6 +136,46 @@ internal static class HungerJourneyTests
         while (p.Progression.Social.Provisions > 0) { p.Progression.Social.GetMemory(0).Hunger = 800; p.Progression.Social.Help(0); }
         string empty = p.Progression.SaveString();
         check(!p.ActOnHunger(HungerAction.Replace).Accepted && empty == p.Progression.SaveString(), "hunger-insufficient-rations-atomic");
+    }
+
+    // The seven-crossing trace recorded (+1, +620) millimetres just beyond
+    // the old gate band. Replay the near-axis input on each connected street.
+    private static void CheckStreetStride(Action<bool, string> check)
+    {
+        var violations = new System.Collections.Generic.List<string>();
+        foreach (int act in new[] { 3, 4, 2 })
+        {
+            var profile = CharacterProgression.CreateEntryProfile();
+            check(profile.EnterVillage(), "street-village-878-" + act);
+            profile.Social.EnableForge();
+            check(new ArenaSimulation(123, profile).CompleteArrivalScene(),
+                "street-arrival-878-" + act);
+            profile.UseCombatV2();
+            for (int clue = 2; clue < act; clue++) profile.DiscoverHungerClue();
+            if (act != 2) profile.TravelHunger(act, false);
+            string saved = profile.SaveString();
+            foreach (int sign in new[] { 1, -1 })
+            foreach (int side in new[] { 17, -17, 0 })
+            {
+                var game = new ArenaSimulation(123, Load(saved), BigInteger.One, LootCatalog.Version1);
+                Move(game, 0, -6000);
+                var before = OpenWorldPilotProjection.Capture(game);
+                ulong tick = game.CurrentTick;
+                game.SetMoveInput(side, sign * 10000);
+                game.Step();
+                var after = OpenWorldPilotProjection.Capture(game);
+                long x = after.WorldXmm - before.WorldXmm, z = after.WorldZmm - before.WorldZmm;
+                long speed = ArenaSimulation.PlayerSpeedMmPerTick * game.Progression.MoveSpeedBp / 10000;
+                string id = $"street-878-{act}-{sign}-{side}";
+                check(ArenaSimulation.TickMs == 100 && game.CurrentTick == tick + 1 &&
+                    before.HasWorldPose && before.Location == after.Location && game.Progression.EntryAct == act &&
+                    speed == 620 && x == Math.Sign(side) && z * sign >= speed - 1, id + "-actual-input");
+                if (x * x + z * z > speed * speed || (side == 0 && z != sign * speed))
+                    violations.Add($"{id} ({x},{z})");
+            }
+            check(Load(saved).SaveString() == saved, "street-878-unchanged-save-" + act);
+        }
+        check(violations.Count == 0, "street-878-equipped-stride " + string.Join(", ", violations));
     }
 
     /// <summary>Establish a village through the real kill, pickup and entry transition, using explicit enemy fixtures.</summary>
