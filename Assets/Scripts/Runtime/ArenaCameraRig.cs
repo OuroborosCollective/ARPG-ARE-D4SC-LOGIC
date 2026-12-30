@@ -24,6 +24,7 @@ namespace AreArpg.UnityClient
         private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold, _sidestep;
         private bool _entryProfile, _manual, _moving, _danger, _speaking;
         private Transform _walkingExterior;
+        private float _walkingElevation;
         private bool _lateralInput;
         // Isolated pilot only. Normal entry/combat/user manual framing is unchanged with no callback.
         private System.Func<Vector3,Vector3,Vector3> _scenicTerrain;
@@ -453,14 +454,50 @@ namespace AreArpg.UnityClient
                 return _walkerObstacles.Count == 0 || (Clear(body + HeadHeight * Vector3.up, from) &&
                     Clear(body, from) && Clear(body - 1.05f * Vector3.up, from));
             }
-            if (Visible(eye, shot)) return;
+            if (Visible(eye, shot))
+            {
+                _walkingElevation = 0f;
+                return;
+            }
 
+            bool TryElevation(float angle, out Vector3 position, out Quaternion orientation)
+            {
+                orientation = Quaternion.Euler(angle, _yaw, 0f);
+                position = body + (orientation * Vector3.back) * radius;
+                return Visible(position, orientation);
+            }
+
+            float previous = _walkingElevation;
+            if (previous > 0f && TryElevation(previous, out var heldEye, out var heldShot))
+            {
+                eye = heldEye;
+                shot = heldShot;
+                return;
+            }
+
+            _walkingElevation = 0f;
             for (int i = 0; i <= 10; i++)
             {
                 float angle = Mathf.Min(88f, 14f + i * 8f);
-                var elevation = Quaternion.Euler(angle, _yaw, 0f);
-                var candidate = body + (elevation * Vector3.back) * radius;
-                if (!Visible(candidate, elevation)) continue;
+                if (!TryElevation(angle, out var candidate, out var elevation)) continue;
+                // When a moving wall invalidates the last angle, find the first
+                // clear eye near it. Only tested, visible positions can be chosen.
+                if (previous > 0f && previous < angle)
+                {
+                    float low = previous;
+                    for (int pass = 0; pass < 7; pass++)
+                    {
+                        float mid = (low + angle) * .5f;
+                        if (TryElevation(mid, out var closer, out var orientation))
+                        {
+                            angle = mid;
+                            candidate = closer;
+                            elevation = orientation;
+                        }
+                        else low = mid;
+                    }
+                }
+                _walkingElevation = angle;
                 eye = candidate;
                 shot = elevation;
                 return;
@@ -488,6 +525,7 @@ namespace AreArpg.UnityClient
             bool trackWalker = _entryProfile && _exterior != null && (_moving || _walkingExterior == _exterior) &&
                 !_manual && _pitchOffset == 0f && _followHold <= 0f && _scenicTerrain == null &&
                 !_speaking && !_cinematic && (Framing == HeroFraming.Travel || Framing == HeroFraming.Idle);
+            if (!trackWalker || _walkingExterior != _exterior) _walkingElevation = 0f;
             _walkingExterior = trackWalker ? _exterior : null;
 
             // On a steep descent the feet can slip below the viewport even

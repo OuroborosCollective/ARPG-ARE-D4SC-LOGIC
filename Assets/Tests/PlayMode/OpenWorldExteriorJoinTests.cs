@@ -1243,7 +1243,8 @@ namespace AreArpg.PlayMode.Tests
 
             MeshFilter[] Sources(Collider collider)
             {
-                if (owners.TryGetValue(collider, out var found)) return found;
+                if (owners.TryGetValue(collider, out var found) && found.Length > 0 &&
+                    Array.TrueForAll(found, filter => filter != null)) return found;
                 if (collider is MeshCollider mesh && mesh.sharedMesh != null)
                 {
                     if (collider.TryGetComponent(out MeshFilter direct))
@@ -1263,7 +1264,7 @@ namespace AreArpg.PlayMode.Tests
                         .Where(f => !f.transform.IsChildOf(collider.transform)).ToArray();
                 }
                 else found = Array.Empty<MeshFilter>();
-                owners.Add(collider, found);
+                owners[collider] = found;
                 return found;
             }
 

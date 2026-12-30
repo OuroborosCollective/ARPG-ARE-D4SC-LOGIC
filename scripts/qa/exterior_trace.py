@@ -243,12 +243,12 @@ class PilgrimTurn:
         self.shown, self.hero_point = depth, point
         self.stepped = self.moved = self.advanced = False
 
-    def result(self):
+    def result(self, source):
         if self.stop_last is None:
             raise ValueError('missing stationary stop at the gate')
         if max(self.core, self.shown) >= 0:
             raise ValueError('missing return to the departure side')
-        if not all(self.core_touch + self.shown_touch):
+        if source == 'touch' and not all(self.core_touch + self.shown_touch):
             raise ValueError('missing touch during approach or retreat')
         return dict(stop_first=self.stop_first, stop_last=self.stop_last,
                     z_mm=self.stop_z, parked_tick=self.parked_tick, requested_z_mm=self.bounds,
@@ -547,7 +547,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         raise ValueError('incomplete frame interval')
     if route != spaces or submitted_spaces != spaces:
         raise ValueError(f'expected route {spaces}, steps {route}, rendered {submitted_spaces}')
-    if not touches:
+    if source == 'touch' and not touches:
         raise ValueError('no touch input observed')
     if not turn and not displayed_motion:
         raise ValueError('stationary displayed hero throughout the route')
@@ -571,7 +571,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         summary[f'over_{ms}_ms'] = sum(value > ms for value in durations)
     summary['pilgrim_crossings'] = crossing.result() if crossing else None
     if turn:
-        summary['pilgrim_turn'] = turn.result()
+        summary['pilgrim_turn'] = turn.result(source)
     return summary
 
 
