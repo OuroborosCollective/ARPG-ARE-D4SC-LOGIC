@@ -123,6 +123,16 @@ namespace AreArpg.Core
             if (dx * dx + dz * dz > pace * pace)
                 TrimWalkingDiagonal(ref dx, ref dz, pace * pace);
             if(dx==0&&dz==0)return;
+            // A lateral correction at the narrow exit is itself a walk. Align
+            // on the real floor before crossing, then meet the parked anchor
+            // exactly. Idle and westbound input never pull the hero home.
+            if (dx > 0 && s.WorldXmm + dx > OpenWorldPilotHiddenFjordLayout.EntryX &&
+                (Math.Abs(s.WorldZmm - s.AnchorZmm) > 350 || s.WorldXmm + dx >= s.AnchorXmm) &&
+                s.WorldZmm != s.AnchorZmm)
+            {
+                dx = 0;
+                dz = FixedMath.Clamp(s.AnchorZmm - s.WorldZmm, -pace, pace);
+            }
             // Clamp only toward the exact original station boundary; the only branch exit returns to its parked source.
             if(dx>0&&s.WorldXmm+dx>s.AnchorXmm)dx=Math.Max(0,s.AnchorXmm-s.WorldXmm);
             if(s.WorldXmm+dx>OpenWorldPilotHiddenFjordLayout.EntryX)
