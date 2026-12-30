@@ -11,6 +11,21 @@ internal static class LongRoadMovementTests
         {
             var road = new OpenWorldPilotRoadTransit(returning, 0, returning ? -112000 : 18000, 0, 0);
             var city = new OpenWorldPilotCityTransit(returning, returning ? 37250 : 0, returning ? 182250 : 112000, 0, 0);
+            foreach (var (along, across, reverse) in new[] {
+                (196, 60, true), (160, 120, true), (200, 0, true), (300, 10000, true),
+                (199, 10000, false), (159, 120, false), (0, 0, false), (-10000, 0, false) })
+            {
+                var route = road.ReadInput(across, returning ? along : -along);
+                var town = city.ReadInput(across, -along, false);
+                var hutInput = city.ReadInput(returning ? -along : along, across, true);
+                int sign = returning ? -1 : 1;
+                string key = "path-axes-878-" + returning + "-" + along + "-" + across;
+                require(route.X == across && route.Z == -sign * along && route.Reversing == reverse, key + "-road");
+                require(town.X == sign * across && town.Z == -sign * along && town.Reversing == reverse, key + "-city");
+                require(hutInput.X == along && hutInput.Z == sign * across && hutInput.Reversing == reverse, key + "-hut");
+                if (!returning)
+                    require(OpenWorldPilotHiddenFjordTechnicalVisit.WantsReturn(along, across) == reverse, key + "-fjord");
+            }
             Track(require, violations, "station-road-" + returning, road.LengthMm, (distance, step) =>
             {
                 var current = new OpenWorldPilotRoadTransit(returning, road.SourceXmm, road.SourceZmm, 0, distance);

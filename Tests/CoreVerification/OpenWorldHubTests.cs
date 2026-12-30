@@ -189,6 +189,25 @@ internal static class OpenWorldHubTests
             world.Step();
             check(Pose() == before, "equipped-path-878-fjord-retrace");
         }
+        if (!fjord)
+        {
+            foreach (var (x, z, expected) in new[] { (60, 196, 9607), (10000, 300, 299), (120, 159, 0) })
+            {
+                var road = world.Progression.PilotRoadTransit.Value;
+                var input = road.ReadInput(x, z);
+                world.SetMoveInput(input.X, input.Z);
+                world.Step();
+                long distance = world.Progression.PilotRoadTransit.Value.DistanceMm - road.DistanceMm;
+                long projected = pace * expected / 10000;
+                check(distance >= Math.Max(0, projected - 1) && distance <= projected &&
+                    world.CurrentTick == tick, "station-road-878-projection-" + x);
+                input = road.ReadInput(x, -z);
+                world.SetMoveInput(input.X, input.Z);
+                world.Step();
+                check(world.Progression.PilotRoadTransit.Value.DistanceMm == road.DistanceMm,
+                    "station-road-878-return-" + x);
+            }
+        }
         Walk(1);
         world.SetMoveInput(0, 0);
         string state = world.SaveHealthCheckpoint();

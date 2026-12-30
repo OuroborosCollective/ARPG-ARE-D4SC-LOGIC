@@ -173,18 +173,18 @@ namespace AreArpg.UnityClient
             if(_resourceTouch.IsCaptured&&!captured)_resourceTouch.Reset();_cameraRig?.EndTouchFrame();
             if(_scriptedMove.HasValue){x=_scriptedMove.Value.x;z=_scriptedMove.Value.z;}else CameraRelativeMove(ref x,ref z);
             if(SimulationPaused){x=z=0;_pilotCityAccumulator=0;}else _pilotCityAccumulator+=Mathf.Min(Time.deltaTime,.25f);
+            var movement = _game.Progression.PilotCityTransit.Value.ReadInput(x, z,
+                _game.Progression.PilotAlchemistHutVisit.HasValue);
             for(int i=0;i<CatchUpLimit&&_pilotCityAccumulator>=TickSeconds;i++)
             {
                 _pilotCityAccumulator-=TickSeconds;long before=_game.Progression.PilotCityTransit.Value.DistanceMm;
-                bool returning=_game.Progression.PilotCityTransit.Value.Returning;
-                long worldZ=returning?-z:z,worldX=returning?-x:x;
                 var side=_game.Progression.PilotAlchemistHutVisit;
-                _game.SetMoveInput(side.HasValue?worldX:0,side.HasValue?0:worldZ);StepObservedSimulation();
+                _game.SetMoveInput(movement.X, movement.Z);StepObservedSimulation();
                 if(side.HasValue)
                 {
                     var current=_game.Progression.PilotAlchemistHutVisit.Value;
                     _pilotCityMoved|=side.Value.DistanceMm!=current.DistanceMm;
-                    if(current.DistanceMm==0&&worldX>200&&_game.TryCancelPilotAlchemistHutVisit())
+                    if(current.DistanceMm==0&&movement.Reversing&&_game.TryCancelPilotAlchemistHutVisit())
                     { _pilotCityMoved=false;SaveCharacter();break; }
                 }
                 else _pilotCityMoved|=before!=_game.Progression.PilotCityTransit.Value.DistanceMm;
@@ -211,8 +211,7 @@ namespace AreArpg.UnityClient
                 _hero.rotation=Quaternion.Euler(0,180,0)*heading;_cameraRig?.RebaseHeading(180);
                 RefreshCameraOccluders();_cameraRig?.SnapToTarget();RefreshWorldSky();_regionFade=0;UpdateHud();return true;
             }
-            long progressInput=z;
-            if(state.DistanceMm==0&&progressInput< -200&&_game.TryCancelPilotCityTransit())
+            if(state.DistanceMm==0&&movement.Reversing&&_game.TryCancelPilotCityTransit())
             {
                 _pilotCityCancelled=true;SaveCharacter();ReleasePilotCitySurface();_resourceTouch.TransferTo(_movementTouch);_accumulator=0;
             }

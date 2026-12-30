@@ -26,6 +26,8 @@ namespace AreArpg.Core
             return x<=AnchorXmm&&Math.Abs(z-AnchorZmm)<=350;
         }
         internal bool Valid=>ValidAnchor&&Allows(WorldXmm,WorldZmm);
+        public static bool WantsReturn(long x, long z) => OpenWorldPilotBridge.WantsRetreat(-x, z);
+
         internal bool AtAnchor=>Math.Abs(WorldXmm-AnchorXmm)<=100&&Math.Abs(WorldZmm-AnchorZmm)<=100;
         internal OpenWorldPilotHiddenFjordTechnicalVisit WithPose(long x,long z)=>new OpenWorldPilotHiddenFjordTechnicalVisit(SourceXmm,SourceZmm,ParkedTick,x,z);
         internal string Token()

@@ -50,6 +50,16 @@ namespace AreArpg.Core
         }
         public long WorldXmm=>Position.X;
         public long WorldZmm=>Position.Z;
+        public (long X, long Z, bool Reversing) ReadInput(long x, long z, bool hut)
+        {
+            long worldX = Returning ? -x : x, worldZ = Returning ? -z : z;
+            // Preserve both axes until the simulation applies the radial dead zone.
+            // The city route follows the camera, the hut doorway faces world east.
+            bool reversing = hut ? OpenWorldPilotBridge.WantsRetreat(-worldX, worldZ)
+                                 : OpenWorldPilotBridge.WantsRetreat(z, x);
+            return (worldX, worldZ, reversing);
+        }
+
         internal bool ValidSource
         {
             get
