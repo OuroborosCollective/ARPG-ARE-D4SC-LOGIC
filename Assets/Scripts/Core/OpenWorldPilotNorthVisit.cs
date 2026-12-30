@@ -104,7 +104,7 @@ namespace AreArpg.Core
             var s=Progression.PilotNorthVisit.Value;if(PlayerXmm!=s.StationXmm||PlayerZmm!=s.StationZmm)return;long input=FixedMath.Clamp(s.Spoke==OpenWorldPilotSpoke.South?-worldZInput:worldZInput,-10000,10000);
             if(Math.Abs(input)<200)return;
             long d=OpenWorldPilotSpokeGeometry.Advance(s.Spoke,s.NorthXmm,s.NorthZmm,s.StationWorldXmm,s.StationWorldZmm,
-                s.DistanceMm,PlayerSpeedMmPerTick*input/10000);
+                s.DistanceMm,WalkingStepMm*input/10000);
             if(d!=s.DistanceMm)Progression.SetPilotNorthVisit(s.WithDistance(d));
         }
         public bool TryCancelPilotNorthReturn()

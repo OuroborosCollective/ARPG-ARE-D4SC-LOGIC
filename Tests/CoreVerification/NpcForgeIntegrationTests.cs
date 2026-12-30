@@ -61,6 +61,7 @@ internal static class NpcForgeIntegrationTests
         }
         VillageHeadingAfterReload(check);
         PilgrimAfterVillageMotion(check);
+        PilgrimGateReplayTests.Run(check);
         VillageHealingAndPilgrimRelicCheckpoint(check);
         PilgrimFieldPauldronCheckpoint(check);
     }

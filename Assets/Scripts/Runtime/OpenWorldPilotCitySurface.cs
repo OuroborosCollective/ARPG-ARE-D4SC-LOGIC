@@ -43,7 +43,9 @@ namespace AreArpg.UnityClient
                 byte[] bytes=asset.bytes;using(var sha=SHA256.Create())
                     if(BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant()!=SourceSha)throw new InvalidDataException("road-city terrain hash");
                 s._root=new GameObject("ARE OpenWorld Pilot road-city connector");s._root.transform.SetParent(parent,true);
-                s._root.transform.SetPositionAndRotation(s.WorldToLocal*(-s.Origin),s.WorldToLocal);
+                // The baked vertices already use exterior metres. Keep the collider
+                // fixed on both approaches, independent of the source of the stick.
+                s._root.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
                 using(var r=new BinaryReader(new MemoryStream(bytes)))
                 {
                     if(System.Text.Encoding.ASCII.GetString(r.ReadBytes(4))!="OWC1"||r.ReadInt32()!=4)throw new InvalidDataException("road-city terrain header");
@@ -147,7 +149,8 @@ namespace AreArpg.UnityClient
         {
             if(!visible){if(_alchemistActor!=null)_alchemistActor.gameObject.SetActive(false);return true;}
             if(!TryGround(worldX,worldZ,out float y))return false;
-            var at=LocalFromWorld(new Vector3(worldX,Origin.y,worldZ));at.y=y;
+            y+=Origin.y;
+            var at=new Vector3(worldX,y,worldZ);
             if(_alchemistActor==null)
             {
                 var prefab=Resources.Load<GameObject>(AlchemistVisualKey);
@@ -162,9 +165,9 @@ namespace AreArpg.UnityClient
         public bool TryGround(float worldX,float worldZ,out float y)
         {
             y=float.NegativeInfinity;
-            var at=LocalFromWorld(new Vector3(worldX,Origin.y,worldZ));at.y=1000;
+            var at=new Vector3(worldX,1000,worldZ);
             foreach(var c in _colliders)
-                if(c!=null&&c.Raycast(new Ray(at,Vector3.down),out var hit,2200f))y=Mathf.Max(y,hit.point.y);
+                if(c!=null&&c.Raycast(new Ray(at,Vector3.down),out var hit,2200f))y=Mathf.Max(y,hit.point.y-Origin.y);
             return !float.IsNegativeInfinity(y);
         }
         public void Dispose()

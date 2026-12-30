@@ -125,6 +125,44 @@ namespace AreArpg.PlayMode.Tests
             // Both active districts lay the same four-metre grid. Pick the last
             // complete road stone before the north trigger, also present on return.
             const long stoneZ = spacing + 20000;
+            // This exact slab is shared by all three views. Mesh and pose
+            // alone cannot distinguish a continuous road from a new copy.
+            Transform sharedStone = null;
+            MeshRenderer sharedFace = null;
+            Mesh sharedMesh = null;
+            Vector3 initialPosition = default;
+            void CheckSharedStone(string phase)
+            {
+                int count = 0;
+                Transform candidate = null;
+                MeshRenderer face = null;
+                foreach (var piece in Read<List<Transform>>("_chapterScenery"))
+                {
+                    if (piece == null || piece.name != "AshRoad_Paving" ||
+                        Mathf.Abs(piece.position.z - stoneZ * .001f) > .002f) continue;
+                    count++;
+                    candidate = piece;
+                    foreach (var r in piece.GetComponentsInChildren<MeshRenderer>())
+                        if (r.enabled && !r.forceRenderingOff && r.sharedMaterial != null &&
+                            (camera.cullingMask & (1 << r.gameObject.layer)) != 0 &&
+                            r.TryGetComponent(out MeshFilter f) && f.sharedMesh != null)
+                        { face = r; break; }
+                }
+                Assert.AreEqual(1, count, phase + " shared paving count");
+                Assert.IsNotNull(face, phase + " missing shared paving renderer");
+                if (ReferenceEquals(sharedStone, null))
+                {
+                    sharedStone = candidate;
+                    sharedFace = face;
+                    sharedMesh = face.GetComponent<MeshFilter>().sharedMesh;
+                    initialPosition = candidate.position;
+                }
+                bool same = sharedStone != null && sharedFace != null && sharedMesh != null &&
+                    sharedStone == candidate && sharedFace == face && sharedMesh == face.GetComponent<MeshFilter>().sharedMesh;
+                TestContext.WriteLine(phase + " shared slab=" + same + " at " + candidate.position.ToString("F4"));
+                if (!same || Vector3.Distance(candidate.position, initialPosition) > .002f)
+                    failures.Add(phase + " replaced or moved the shared road slab");
+            }
 
             IEnumerator Cross(string step, int direction, int lane, int expected)
             {
@@ -132,6 +170,7 @@ namespace AreArpg.PlayMode.Tests
                 int before = 0, after = 0;
                 long prevX = 0, prevZ = 0, worst = 0;
                 float stoneDrift = 0;
+                int missingStoneFrames = 0;
                 Transform stone = null;
                 ArenaSimulation owner = null;
                 witness.Observe = () =>
@@ -159,7 +198,12 @@ namespace AreArpg.PlayMode.Tests
                                     r.TryGetComponent(out MeshFilter f) && f.sharedMesh != null) stone = t;
                         }
                         Assert.IsNotNull(stone, step + " lost road paving in act " + act);
+                        CheckSharedStone(step + " act " + act);
                     }
+                    if (stone != sharedStone || sharedFace == null || !sharedFace.enabled || sharedFace.forceRenderingOff ||
+                        !sharedFace.gameObject.activeInHierarchy || sharedFace.gameObject.scene != village ||
+                        sharedFace.GetComponent<MeshFilter>().sharedMesh != sharedMesh)
+                        missingStoneFrames++;
                     float drift = new Vector2(stone.position.x, stone.position.z - stoneZ * .001f).magnitude;
                     stoneDrift = Mathf.Max(stoneDrift, drift);
                     long x = game.PlayerXmm, z = game.PlayerZmm + origin;
@@ -190,8 +234,10 @@ namespace AreArpg.PlayMode.Tests
                 if (witness.Failure != null) throw witness.Failure;
                 Assert.Greater(before, 0);
                 Assert.GreaterOrEqual(after, 4);
+                CheckSharedStone(step + " settled");
                 TestContext.WriteLine($"{step} before={before} after={after} maxStoneDrift={stoneDrift:F4} m maxWarpSquared={worst}");
                 if (worst != 0 || stoneDrift > .002f) failures.Add(step + " changed the fixed road frame under the player");
+                if (missingStoneFrames > 0) failures.Add(step + " original road paving missing for " + missingStoneFrames + " frames");
             }
 
             try
@@ -200,7 +246,9 @@ namespace AreArpg.PlayMode.Tests
                 PlayerDevice.Scripted = player.Phone;
                 yield return player.Story(HungerAction.HearIlyan, Ilyan, 1800, () => Game.Progression.HungerStage >= 1);
                 Assert.IsTrue(Game.HungerForwardOpen);
+                CheckSharedStone("village approach");
                 yield return player.Travel("Village to road", ArenaSimulation.PassageZmm, 3);
+                CheckSharedStone("village to road");
                 Assert.IsFalse(Game.HungerForwardOpen);
                 var clue = new Vector2Int((int)ArenaSimulation.AshRoadBandageXmm, (int)ArenaSimulation.AshRoadBandageZmm);
                 yield return player.Story(HungerAction.InspectTrail, () => clue, 1500, () => Game.Progression.HungerStage >= 2);

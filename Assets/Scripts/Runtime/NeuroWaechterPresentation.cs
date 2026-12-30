@@ -36,15 +36,17 @@ namespace AreArpg.UnityClient
                                 pose.HasWorldPose && _exteriorOrigin != null)
                                 expected = world;
                             break;
+                        case PilotSpace.AschenzollStation:
+                        case PilotSpace.RotwellenHarbour:
                         case PilotSpace.NorthTransit:
-                            if (_pilotNorthSurface != null) expected = _pilotNorthSurface.LocalFromWorld(world);
-                            break;
                         case PilotSpace.RoadTransit:
-                            if (_pilotRoadSurface != null) expected = _pilotRoadSurface.LocalFromWorld(world);
-                            break;
+                        case PilotSpace.Reisewald:
                         case PilotSpace.CityTransit:
+                        case PilotSpace.ImmergruenTown:
                         case PilotSpace.AlchemistHut:
-                            if (_pilotCitySurface != null) expected = _pilotCitySurface.LocalFromWorld(world);
+                            // Compare against the independent Core point, never a
+                            // conversion back through the surface under observation.
+                            if (pose.HasWorldPose && _entryProfile) expected = world;
                             break;
                         case PilotSpace.MansionInteriorInstance:
                             expected = ResourceLandOffset + new Vector3(pose.LocalXmm * .001f, 0f, pose.LocalZmm * .001f);

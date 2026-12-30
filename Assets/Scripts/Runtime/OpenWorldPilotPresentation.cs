@@ -200,7 +200,11 @@ namespace AreArpg.UnityClient
         private bool PollPilotBridge()
         {
             var layout=CurrentHudLayout();
-            if(PollPilotTravelMenu(layout,ref _pilotBridgeAccumulator))return true;
+            if (PollPilotTravelMenu(layout, ref _pilotBridgeAccumulator))
+            {
+                _cameraRig?.SetContext(false, false, false, Vector3.zero);
+                return true;
+            }
             if (!PresentBridgeOrReportFailure()) return true;
             long x=0,z=0;
             if(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow))x-=10000;
@@ -236,7 +240,7 @@ namespace AreArpg.UnityClient
             if(_pilotBridgeMoved&&x==0&&z==0){_pilotBridgeMoved=false;SaveCharacter();}
             var state=_game.Progression.OpenWorldPilotTransit.Value;
             if(state.DistanceMm!=state.LengthMm)_pilotBridgeLoadAttempted=false;
-            if(state.DistanceMm==0&&(state.Returning||x< -200||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
+            if(state.DistanceMm==0&&(state.Returning||OpenWorldPilotBridge.WantsRetreat(x,z)||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
             {
                 SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.TransferTo(_movementTouch);_pilotBridgeAccumulator=0;_accumulator=0;
                 // The parked Core checkpoint retains its genuine prior tick for replay.
@@ -250,7 +254,17 @@ namespace AreArpg.UnityClient
             }
             if(!PresentBridgeOrReportFailure())return true;
             var p=OpenWorldPilotProjection.Capture(_game);
-            AnimateActor(_hero,p.WorldXmm-_pilotBridgeLastX,p.WorldZmm-_pilotBridgeLastZ);
+            // Bridge travel parks the village Core pose. Between bridge
+            // steps retain the last accepted locomotion; neutral input stops
+            // both animation and automatic camera follow on this render.
+            long dx = p.WorldXmm - _pilotBridgeLastX, dz = p.WorldZmm - _pilotBridgeLastZ;
+            bool stopped = x == 0 && z == 0;
+            if (stepped || stopped)
+            {
+                if (stopped) dx = dz = 0;
+                _cameraRig?.SetContext(dx != 0 || dz != 0, false, false, Vector3.zero);
+                AnimateActor(_hero, dx, dz);
+            }
             _pilotBridgeLastX=p.WorldXmm;_pilotBridgeLastZ=p.WorldZmm;
             RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();UpdateHud();UpdateMenu();
             // The final step still belongs to the bridge. Publish it before

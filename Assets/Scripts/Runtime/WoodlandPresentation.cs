@@ -89,6 +89,20 @@ namespace AreArpg.UnityClient
         {
             var t=ChapterShape(PrimitiveType.Cylinder,"Woodland_Passage_"+name,new Vector3(x,GroundHeight(x,z)+.04f,z),new Vector3(3.6f,.02f,3.6f),new Color(.45f,.73f,.78f));
             _woodlandPortals.Add(t);
+            WoodlandSign(name, x, z);
+        }
+
+        // This return is walked. The map still needs an anchor, but no portal pad.
+        private void MarkResourcePath(float x, float z)
+        {
+            var mark = new GameObject("Woodland_Passage_Ressourcenland").transform;
+            mark.position = new Vector3(x, GroundHeight(x, z) + .04f, z);
+            _chapterScenery.Add(mark);
+            _woodlandPortals.Add(mark);
+        }
+
+        private void WoodlandSign(string name, float x, float z)
+        {
             var marker=ChapterShape(PrimitiveType.Cube,"Woodland_Sign_"+name,new Vector3(x+2,GroundHeight(x+2,z)+1.2f,z),new Vector3(.12f,2.4f,.12f),new Color(.27f,.21f,.15f));
             var label=new GameObject("Sign_Text").AddComponent<TextMesh>();label.transform.SetParent(marker,false);label.transform.localScale=new Vector3(1/.12f,1/2.4f,1/.12f)*.07f;label.transform.localPosition=Vector3.up*.35f;label.anchor=TextAnchor.MiddleCenter;RegisterLocalizedWorldSign(label,name);label.fontSize=35;label.color=new Color(.87f,.8f,.65f);
         }
@@ -195,22 +209,31 @@ namespace AreArpg.UnityClient
             {
                 // In the isolated south spoke the source harbour owns its own art.
                 // The old station across the new rock boundary is not rendered as a second path.
-                var gate=ChapterShape(PrimitiveType.Cylinder,"Woodland_Passage_Ressourcenland",new Vector3(-15,GroundHeight(-15,-4)+.04f,-4),new Vector3(3.6f,.02f,3.6f),new Color(.45f,.73f,.78f));
-                _woodlandPortals.Add(gate);
+                MarkResourcePath(-15, -4);
                 FreightSign("Pilot_SouthReturn","Ressourcenland",new Vector3(-16.6f,GroundHeight(-16.6f,-4)+1.2f,-4));
                 BuildFjordScenery();return;
             }
-            var floor=ChapterShape(PrimitiveType.Cube,cave?"BearCave_Floor":"Aschenzoll_Arrival_Ground",new Vector3(0,-.15f,0),new Vector3(cave?22:30,.3f,42),new Color(.3f,.29f,.27f));
-            if(!cave)FreightGroundMaterial(floor,"CryptSubfloor",new Vector2(7.5f,10.5f));
-            var earth=cave?Resources.Load<Material>("ARE/Visuals/WoodlandGround"):null;
-            if(earth!=null)
+            if (cave)
             {
-                var material=new Material(earth);material.mainTextureScale=new Vector2(5.5f,10.5f);material.color=new Color(.7f,.63f,.54f);
-                floor.GetComponent<Renderer>().sharedMaterial=material;floor.gameObject.AddComponent<WoodlandMeshOwner>().Material=material;
+                var floor = ChapterShape(PrimitiveType.Cube, "BearCave_Floor", new Vector3(0, -.15f, 0),
+                    new Vector3(22, .3f, 42), new Color(.3f, .29f, .27f));
+                var earth = Resources.Load<Material>("ARE/Visuals/WoodlandGround");
+                if (earth != null)
+                {
+                    var material = new Material(earth);
+                    material.mainTextureScale = new Vector2(5.5f, 10.5f);
+                    material.color = new Color(.7f, .63f, .54f);
+                    floor.GetComponent<Renderer>().sharedMaterial = material;
+                    floor.gameObject.AddComponent<WoodlandMeshOwner>().Material = material;
+                }
             }
-            if(pilot)WoodlandPortal("Ressourcenland",0,-15);
+            if (pilot)
+            {
+                MarkResourcePath(0, -15);
+                WoodlandSign("Ressourcenland", 0, -15);
+            }
             else WoodlandPortal("Zurück zum Wald",0,-18);
-            if(cave)
+            if (cave)
             {
                 var rock = Resources.Load<Texture2D>("ARE/Visuals/BearDenStone");
                 string key = rock != null && PassiveArtVisuals.Has("BearDenRockMobile") ? "BearDenRockMobile" : "AshRocks";
@@ -250,9 +273,7 @@ namespace AreArpg.UnityClient
             }
             else
             {
-                ChapterShape(PrimitiveType.Cube,"Aschenzoll_FreightShelter",new Vector3(-8,2,6),new Vector3(6,4,9),new Color(.34f,.27f,.19f),"AshRuin");
-                for(int i=0;i<6;i++)ChapterShape(PrimitiveType.Cube,"Aschenzoll_FreightCrate_"+i,new Vector3(5+(i%2)*2,.55f,2+(i/2)*3),new Vector3(1.5f,1.1f,1.5f),new Color(.43f,.3f,.17f),"AshCrate");
-                ChapterShape(PrimitiveType.Cube,"Aschenzoll_NoticeBoard",new Vector3(-5,1.3f,-12),new Vector3(2,2.6f,.2f),new Color(.41f,.3f,.21f));
+                InstallStationLandmarks(false);
                 FreightSign("Freight_NoticeSign","Aushang",new Vector3(-5,1.2f,-12.2f));
                 BuildFreightScenery();
                 BuildFjordScenery();

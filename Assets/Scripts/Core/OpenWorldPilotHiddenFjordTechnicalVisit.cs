@@ -26,6 +26,8 @@ namespace AreArpg.Core
             return x<=AnchorXmm&&Math.Abs(z-AnchorZmm)<=350;
         }
         internal bool Valid=>ValidAnchor&&Allows(WorldXmm,WorldZmm);
+        public static bool WantsReturn(long x, long z) => OpenWorldPilotBridge.WantsRetreat(-x, z);
+
         internal bool AtAnchor=>Math.Abs(WorldXmm-AnchorXmm)<=100&&Math.Abs(WorldZmm-AnchorZmm)<=100;
         internal OpenWorldPilotHiddenFjordTechnicalVisit WithPose(long x,long z)=>new OpenWorldPilotHiddenFjordTechnicalVisit(SourceXmm,SourceZmm,ParkedTick,x,z);
         internal string Token()
@@ -118,8 +120,22 @@ namespace AreArpg.Core
         {
             var visit=Progression.PilotHiddenFjordVisit;if(!visit.HasValue||!HiddenFjordAnchor(visit.Value))return;
             var s=visit.Value;
-            long dx=PlayerSpeedMmPerTick*dxBp/10000,dz=PlayerSpeedMmPerTick*dzBp/10000;
+            long pace = WalkingStepMm;
+            long dx = pace * dxBp / 10000, dz = pace * dzBp / 10000;
+            if (dx * dx + dz * dz > pace * pace)
+                TrimWalkingDiagonal(ref dx, ref dz, pace * pace);
             if(dx==0&&dz==0)return;
+            // A lateral correction at the narrow exit is itself a walk. Align
+            // on the real floor before crossing, then meet the parked anchor
+            // exactly. Idle and westbound input never pull the hero home.
+            if (dx > 0 && s.WorldXmm + dx > OpenWorldPilotHiddenFjordLayout.EntryX &&
+                (Math.Abs(s.WorldZmm - s.AnchorZmm) > 350 || s.WorldXmm + dx >= s.AnchorXmm) &&
+                s.WorldZmm != s.AnchorZmm)
+            {
+                dz = FixedMath.Clamp(s.AnchorZmm - s.WorldZmm, -pace, pace);
+                // A diagonal retrace can already reach the anchor in one tick.
+                if (dx * dx + dz * dz > pace * pace) dx = 0;
+            }
             // Clamp only toward the exact original station boundary; the only branch exit returns to its parked source.
             if(dx>0&&s.WorldXmm+dx>s.AnchorXmm)dx=Math.Max(0,s.AnchorXmm-s.WorldXmm);
             if(s.WorldXmm+dx>OpenWorldPilotHiddenFjordLayout.EntryX)

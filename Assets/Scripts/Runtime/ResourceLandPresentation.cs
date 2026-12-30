@@ -150,7 +150,23 @@ namespace AreArpg.UnityClient
 
         private void ResumeResourceLand()
         {
-            if (PilotBridgeActive) { if (!OpenWorldPilotBridge.TryRestore(_game) || !EnsurePilotBridgeSurface()) { FailResourceLand(() => UiText.T("Der gespeicherte Open-World-Weg ist nicht verfügbar.")); _storageFault = true; } return; }
+            if (PilotBridgeActive)
+            {
+                // A bridge checkpoint parks the village. Project the saved deck
+                // before the first render, without ticking or rewriting the save.
+                if (_storageFault) return;
+                if (!PresentBridgeOrReportFailure()) return;
+                var pose = OpenWorldPilotProjection.Capture(_game);
+                _pilotBridgeLastX = pose.WorldXmm;
+                _pilotBridgeLastZ = pose.WorldZmm;
+                if (_cameraRig != null)
+                {
+                    _cameraRig.SetContext(false, false, false, Vector3.zero);
+                    RefreshCameraOccluders();
+                    _cameraRig.SnapToTarget();
+                }
+                return;
+            }
             if (_storageFault || !_game.Progression.ResourceLandRoute.HasValue) return;
             if (ResourceLandAvailable) _resourceRequested = true;
             else FailResourceLand(() => UiText.T("Der gespeicherte Wildwood-Weg ist nicht verfügbar."));
@@ -378,7 +394,7 @@ namespace AreArpg.UnityClient
                 var step = _forestBridgeStep;
                 _forestBridgeStep = null;
                 _resourceBusy = false;
-                bool west = _pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z));
+                bool west = _pilotReturnRequested || OpenWorldPilotBridge.WantsWildwoodReturn(x, z);
                 _pilotReturnRequested = false;
                 if (west && _resourceLand == step && CanWalkToBridge && step.AtBridgeAnchor)
                 {
@@ -392,7 +408,7 @@ namespace AreArpg.UnityClient
             for (int i = 0; i < CatchUpLimit && _resourceAccumulator >= TickSeconds; i++)
             {
                 _resourceAccumulator -= TickSeconds;
-                bool align = (_pilotReturnRequested || (x <= -200 && -x > System.Math.Abs(z))) &&
+                bool align = (_pilotReturnRequested || OpenWorldPilotBridge.WantsWildwoodReturn(x, z)) &&
                     CanWalkToBridge && EnsurePilotBridgeSurface();
                 if (!align) _pilotReturnRequested = false;
                 bool ordinaryHubStep = !_wildwoodDodge && _resourceLand.ActiveEncounterIndex < 0;
@@ -779,6 +795,16 @@ namespace AreArpg.UnityClient
                 if(!ShowPilotCliffHero())
                     throw new InvalidOperationException("Saved cliff route cannot be displayed.");
             }
+            else if (coldEntry && PilotNorthActive && !PilotNorthReverse)
+            {
+                // The expedition is parked at the woodland edge while the
+                // saved traveller is partway across the connector. The lens
+                // must never acquire that parked pose, even for one frame.
+                PlaceOutdoorWildwood(ResourceLandOffset +
+                    new Vector3(layout.Xmm, layout.Ymm, layout.Zmm) * .001f);
+                if (!ShowPilotNorthHero())
+                    throw new InvalidOperationException("Saved north route cannot be displayed.");
+            }
             else ShowResourceLandHero();
             _hero.rotation = liveHubHeading ?? (OpenWorldPilotRuntimeEnabled && !resuming ? _resourceDepartureRotation : Quaternion.Euler(0, 90, 0));
             if (_cameraRig != null) { _cameraRig.SetOccluders(null); if (!OpenWorldPilotRuntimeEnabled || coldEntry) _cameraRig.SnapToTarget(); }
@@ -825,7 +851,12 @@ namespace AreArpg.UnityClient
                 _resourceDeparturePosition = ResourceVillageGatePose();
             }
             else if (!layout.AbandonToVillage()) ResourceLandExpedition.ForgetRoute(_game);
-            if(OpenWorldPilotRuntimeEnabled){ReleasePilotCliffSurface();ReleasePilotBridgeSurface();}
+            if (OpenWorldPilotRuntimeEnabled)
+            {
+                ReleasePilotCliffSurface();
+                ReleasePilotBridgeSurface();
+                ReleasePilotNorthSurface();
+            }
             ReleaseWildwoodViews();
             _resourceLand = null;
             _resourceExteriorRenderers.Clear();

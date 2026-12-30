@@ -124,13 +124,12 @@ namespace AreArpg.UnityClient
                     foreach (var renderer in land.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
             // This exact baked village-only far ridge (not an interactive asset) spans
             // the new neighbouring world and otherwise draws a bright floating slab.
-            if(OpenWorldPilotRuntimeEnabled && (PilotTravelActive || _game.ActiveResourceLand!=null))
-                foreach(var part in _chapterScenery)
-                {
-                    if(part==null)continue;
-                    var ridge=part.Find("Art_EntryVillageWorld/VillageRollingHorizonPass1");
-                    if(ridge!=null)foreach(var renderer in ridge.GetComponentsInChildren<Renderer>(true))HideExteriorRenderer(renderer);
-                }
+            if (_gateVillage != null && (PilotTravelActive || _game.ActiveResourceLand != null))
+            {
+                var ridge = _gateVillage.Find("Art_EntryVillageWorld/VillageRollingHorizonPass1");
+                if (ridge != null)
+                    foreach (var renderer in ridge.GetComponentsInChildren<Renderer>(true)) HideExteriorRenderer(renderer);
+            }
             // Under the mansion roof the Wildwood's own trees and terrain stay behind the walls as well.
             if (_game.ActiveResourceLand == null || outside || !_resourceScene.isLoaded || _mansionEntrance == null) return;
             foreach (var renderer in _resourceExteriorRenderers)

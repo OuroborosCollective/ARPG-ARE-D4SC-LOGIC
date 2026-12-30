@@ -161,10 +161,13 @@ namespace AreArpg.PlayMode.Tests
             var p=OpenWorldPilotProjection.Capture(Game(runtime));
             Assert.AreEqual(OpenWorldPilotProjection.Space.CityTransit,p.Location);Assert.IsTrue(p.HasWorldPose);
             var surface=(OpenWorldPilotCitySurface)Read(runtime,"_pilotCitySurface");Assert.IsNotNull(surface);
-            var world=surface.WorldFromLocal(Hero(runtime).position);
+            var actor=Hero(runtime);
+            var world=actor.position;
+            Assert.LessOrEqual(Vector3.Distance(world,surface.WorldFromLocal(actor.localPosition)),.0005f);
             Assert.AreEqual(p.WorldXmm*.001f,world.x,.15f);Assert.AreEqual(p.WorldZmm*.001f,world.z,.15f);
             Assert.IsTrue(surface.TryGround(world.x,world.z,out float actualGround));
-            Assert.AreEqual(actualGround+1.05f,Hero(runtime).position.y,.12f,"actual corridor ray and hero feet");
+            Assert.AreEqual(actualGround+1.05f,actor.localPosition.y,.12f,"actual corridor ray and hero feet");
+            Assert.AreEqual(actualGround+surface.Origin.y+1.05f,world.y,.12f,"exterior ground and submitted actor");
             Assert.AreNotEqual(0,((Camera)Read(runtime,"_camera")).cullingMask);
             Assert.IsTrue(((Canvas)Read(runtime,"_hudCanvas")).enabled);
         }

@@ -62,6 +62,114 @@ namespace AreArpg.PlayMode.Tests
             Assert.Contains(Key, Keys);
         }
 
+        // Rebuild the return checkpoint through the same parked village and
+        // Wildwood authorities. From reopening onward only the touch loop moves.
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878ColdReturnKeepsTheDeckAndMovingHeroInView()
+        {
+            Assert.IsTrue(CharacterProgression.TryLoad(Game.Progression.SaveString(), out var profile));
+            var source = new ArenaSimulation(9863, profile);
+            void Step(long x, long z) { source.SetMoveInput(x, z); source.Step(); }
+            // Walk around the house and reproduce the recorded east gate anchor.
+            for (int i = 0; i < 32; i++) Step(10000, 0);
+            for (int i = 0; i < 38; i++) Step(0, 10000);
+            Step(-6323, 7618);
+            Step(-9135, 3817);
+            Step(-9279, 3450);
+            Assert.AreEqual(18292L, source.PlayerXmm);
+            Assert.AreEqual(1492L, source.PlayerZmm);
+            Assert.IsTrue(OpenWorldPilotBridge.TryBeginDeparture(source));
+            for (int i = 0; i < 410 && !source.AtWildwoodBridgeEntry; i++) Step(10000, 0);
+            var outside = new ResourceLandExpedition(Resources.Load<TextAsset>("ARE/ResourceLand/Wildwood").bytes, true);
+            Assert.IsTrue(OpenWorldPilotBridge.TryCompleteDeparture(source, outside));
+            Assert.IsTrue(OpenWorldPilotBridge.TryBeginReturn(source));
+            for (int i = 0; i < 300 && source.Progression.OpenWorldPilotTransit.Value.Xmm > 72000; i++)
+                Step(-10000, 0);
+            var saved = source.Progression.OpenWorldPilotTransit.Value;
+            Assert.That(saved.Xmm, Is.InRange(71380L, 72000L));
+            var checkpoint = source.SaveHealthCheckpoint();
+            PlayerPrefs.SetString(Key, checkpoint);
+            PlayerPrefs.Save();
+
+            Camera lens = null;
+            Transform hero = null;
+            ArenaCameraRig rig = null;
+            RenderTexture prior = null;
+            var target = RenderTexture.GetTemporary(320, 200, 24);
+            int first = -1, last = -1, samples = 0, moving = 0, faults = 0;
+            long previous = saved.Xmm;
+            void Observe(Camera camera)
+            {
+                if (lens != camera || camera.targetTexture != target) return;
+                if (last != Time.frameCount) { samples++; last = Time.frameCount; }
+                var foot = hero.position - Vector3.up * 1.05f;
+                var view = lens.WorldToViewportPoint(foot);
+                var head = lens.WorldToViewportPoint(hero.position + Vector3.up * ArenaCameraRig.HeadHeight);
+                bool InView(Vector3 v) => v.z > lens.nearClipPlane && v.z < lens.farClipPlane &&
+                    v.x >= 0 && v.x <= 1 && v.y >= 0 && v.y <= 1;
+                if (!InView(view) || !InView(head) ||
+                    !Physics.Raycast(hero.position + Vector3.up * .5f, Vector3.down, out var hit,
+                        4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                    !(Mathf.Abs(hit.point.y - foot.y) <= .075f)) faults++;
+                if (!Bridge.HasValue) { faults++; return; }
+                long now = Bridge.Value.Xmm;
+                if (now != previous)
+                {
+                    moving++;
+                    if (rig.Framing != HeroFraming.Travel || now > previous ||
+                        previous - now > ArenaSimulation.PlayerSpeedMmPerTick) faults++;
+                }
+                previous = now;
+            }
+            void Submitted(UnityEngine.Rendering.ScriptableRenderContext _, Camera camera) => Observe(camera);
+            try
+            {
+                yield return ReopenWithView(c =>
+                {
+                    lens = c;
+                    prior = c.targetTexture;
+                    c.targetTexture = target;
+                    hero = Read<Transform>("_hero");
+                    rig = Read<ArenaCameraRig>("_cameraRig");
+                    Assert.AreEqual(saved, Bridge);
+                    Assert.AreEqual(checkpoint, PlayerPrefs.GetString(Key));
+                    // Awake may be rendered before the first Update.
+                    CheckPose(OpenWorldPilotProjection.Space.BridgeTransit);
+                    Assert.Less(Vector3.Distance(hero.position + Vector3.up * ArenaCameraRig.HeadHeight,
+                        rig.FocusPoint), .001f, "Camera still at the parked village or prefab origin");
+                    first = Time.frameCount;
+                    UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
+                    Camera.onPostRender += Observe;
+                });
+                Assert.AreEqual(saved, Bridge);
+                yield return StickUntil(Vector2.left, () => Bridge.Value.Xmm <= 60000, "West down the deck", 35);
+                phone.LiftAll();
+                var stopped = Bridge;
+                for (int i = 0; i < 18; i++)
+                {
+                    phone.Commit();
+                    yield return null;
+                    Assert.AreEqual(stopped, Bridge);
+                }
+                Assert.AreEqual(HeroFraming.Idle, rig.Framing);
+                Assert.AreSame(hero, Read<Transform>("_hero"));
+                Assert.AreEqual(village, SceneManager.GetActiveScene());
+                Assert.IsFalse(Read<bool>("_storageFault"));
+                Assert.Greater(moving, 12, "Outlast the idle timer while actually moving");
+                Assert.AreEqual(Time.frameCount - first, samples, "Missing gameplay camera frames");
+                Assert.AreEqual(0, faults, "Hero, ground, speed or framing mismatch");
+                TestContext.WriteLine($"DECK878 frames={samples} moving={moving} faults={faults}");
+            }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+                Camera.onPostRender -= Observe;
+                phone.LiftAll();
+                if (lens != null) lens.targetTexture = prior;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         [UnitySetUp]
         public IEnumerator StartVillage()
         {
@@ -155,7 +263,9 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(done(), phase + " at village " + Game.PlayerXmm + "/" + Game.PlayerZmm);
         }
 
-        IEnumerator Reopen()
+        IEnumerator Reopen() => ReopenWithView(null);
+
+        IEnumerator ReopenWithView(Action<Camera> onOpen)
         {
             Assert.IsFalse(Busy);
             Object.DestroyImmediate(runtime.gameObject);
@@ -164,6 +274,7 @@ namespace AreArpg.PlayMode.Tests
             do { yield return null; } while (Forest.isLoaded && Time.realtimeSinceStartup < end);
             Assert.IsFalse(Forest.isLoaded);
             Open();
+            onOpen?.Invoke(Read<Camera>("_camera"));
             yield return null;
         }
 
@@ -238,7 +349,18 @@ namespace AreArpg.PlayMode.Tests
             {
                 probe.SetValue(null, (Action)(() => { faults++; throw new InvalidOperationException(label); }));
                 LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
-                yield return Reopen();
+                string atRecovery = null;
+                ulong recoveryTick = 0;
+                // Awake writes the recovered checkpoint before the first village Update.
+                yield return ReopenWithView(_ =>
+                {
+                    Assert.AreEqual(1, faults, "The saved bridge must recover before its first frame");
+                    VillageOnly();
+                    recoveryTick = Game.CurrentTick;
+                    atRecovery = Game.Progression.SaveString();
+                    Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var atOpen));
+                    Assert.AreEqual(atRecovery, atOpen.SaveString(), "Checkpoint at cold-start recovery");
+                });
                 yield return Until(() => faults != 0, "Read saved bridge and preload resident landmarks");
                 yield return null;
                 VillageOnly();
@@ -249,7 +371,8 @@ namespace AreArpg.PlayMode.Tests
                 StringAssert.Contains("InvalidOperationException", Read<string>("_message"));
                 Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var recovered));
                 Assert.IsFalse(recovered.OpenWorldPilotTransit.HasValue || recovered.ResourceLandRoute.HasValue);
-                Assert.AreEqual(Game.Progression.SaveString(), recovered.SaveString());
+                Assert.AreEqual(atRecovery, recovered.SaveString(), "The stored recovery checkpoint changed");
+                TestContext.WriteLine($"Recovery saved at tick {recoveryTick}, verified again at {Game.CurrentTick}");
             }
             finally
             {
@@ -343,6 +466,43 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsFalse(Read<bool>("_storageFault"));
                 yield return null;
             }
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Issue878LightReturnRequiresTheStickAcrossTheLastForestStep()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            yield return Until(() => Busy || Land != null, "East to Wildwood", 180);
+            runtime.ScriptMove((0, 0));
+            yield return Until(() => !Busy && Land != null, "Wildwood landing", 180);
+            var forest = Land;
+            var hero = Read<Transform>("_hero");
+            Assert.IsTrue(forest.AtBridgeAnchor);
+            runtime.ScriptMove((-159, 120));
+            yield return null;
+            Assert.IsTrue(forest.AtBridgeAnchor && !Busy && !Bridge.HasValue);
+            runtime.ScriptMove((10000, 0));
+            yield return null;
+            Assert.IsTrue(forest.AtReturn && !forest.AtBridgeAnchor);
+            runtime.ScriptMove((-190, 95));
+            yield return null;
+            Assert.AreSame(forest, Read<ResourceLandExpedition>("_forestBridgeStep"));
+            runtime.ScriptMove((0, 0));
+            yield return null;
+            Assert.IsTrue(forest.AtBridgeAnchor && !Busy && !Bridge.HasValue);
+            Assert.AreSame(forest, Land);
+            runtime.ScriptMove((0, 10000));
+            yield return null;
+            Assert.IsTrue(forest.AtReturn && !forest.AtBridgeAnchor && !Busy);
+            runtime.ScriptMove((-190, 95));
+            yield return null;
+            Assert.AreSame(forest, Read<ResourceLandExpedition>("_forestBridgeStep"));
+            yield return Until(() => !Busy && Bridge.HasValue, "Held light west return", 10);
+            Assert.IsTrue(Bridge.Value.Returning);
+            Assert.AreSame(hero, Read<Transform>("_hero"));
+            Assert.AreEqual(village, SceneManager.GetActiveScene());
+            Assert.IsFalse(Forest.isLoaded || Read<bool>("_storageFault"));
         }
 
         [UnityTest, Timeout(900000)]

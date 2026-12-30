@@ -91,7 +91,7 @@ namespace AreArpg.Core
             long input=FixedMath.Clamp(s.Spoke==OpenWorldPilotSpoke.South?-worldZInput:worldZInput,-10000,10000);
             if(Math.Abs(input)<200)return;
             long d=OpenWorldPilotSpokeGeometry.Advance(s.Spoke,s.StartXmm,s.StartZmm,s.TargetXmm,s.TargetZmm,
-                s.DistanceMm,PlayerSpeedMmPerTick*input/10000);
+                s.DistanceMm,WalkingStepMm*input/10000);
             if(d!=s.DistanceMm)Progression.SetPilotNorthTransit(s.WithDistance(d));
         }
         public bool TryCancelPilotNorthTransit()
