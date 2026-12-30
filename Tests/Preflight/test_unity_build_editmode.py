@@ -10,9 +10,11 @@ from pathlib import Path
 from scripts.ci.validate_unity_build_editmode import (
     ANDROID_CASES, EXPECTED, PRIVATE_ART, PRIVATE_ART_REASON, QUALITY_CASES,
     SOURCE_FILES, URP_CASES, VERSION, main, sha256, source_snapshot, validate_cases,
+    QUALITY_PERSISTENCE_EXPERIMENT, QUALITY_PERSISTENCE_MARKER,
 )
 
-GREEN_LOG = f"Unity Editor version: {VERSION} (d6f3d73be958)\nTest run completed. Exiting with code 0 (Passed).\n"
+GREEN_LOG = (f"Unity Editor version: {VERSION} (d6f3d73be958)\n"
+             f"{QUALITY_PERSISTENCE_MARKER}\nTest run completed. Exiting with code 0 (Passed).\n")
 
 
 def result_xml(names=EXPECTED, skipped=(), skip_reason=PRIVATE_ART_REASON):
@@ -44,11 +46,14 @@ class FocusedEditModeValidatorTests(unittest.TestCase):
         ET.ElementTree(doc).write(self.xml, encoding="utf-8", xml_declaration=True)
 
     def test_exact_case_contract(self):
-        self.assertEqual((17, 5, 10, 32),
+        self.assertEqual((17, 5, 10, 33),
                          tuple(map(len, (URP_CASES, QUALITY_CASES, ANDROID_CASES, EXPECTED))))
+        self.assertIn(QUALITY_PERSISTENCE_EXPERIMENT, EXPECTED)
+        self.assertNotIn(QUALITY_PERSISTENCE_EXPERIMENT, URP_CASES | QUALITY_CASES | ANDROID_CASES)
         self.assertEqual(4, sum("SignedBundleQualityProjection" in x for x in QUALITY_CASES))
         report = validate_cases(self.root, "success")
-        self.assertEqual(32, report["summary"]["passed"])
+        self.assertEqual(33, report["summary"]["passed"])
+        self.assertTrue(report["qualityPersistenceExperimentPassed"])
         self.assertEqual(17, report["urpPassed"])
         self.assertEqual(5, report["qualityTransactionPassed"])
         self.assertFalse(report["privateArtSkipped"])
@@ -58,7 +63,7 @@ class FocusedEditModeValidatorTests(unittest.TestCase):
     def test_only_exact_private_art_skip_is_accepted(self):
         self.write(result_xml(skipped={PRIVATE_ART}))
         self.assertTrue(validate_cases(self.root, "success")["privateArtSkipped"])
-        for case in URP_CASES | QUALITY_CASES:
+        for case in URP_CASES | QUALITY_CASES | {QUALITY_PERSISTENCE_EXPERIMENT}:
             with self.subTest(case=case):
                 self.write(result_xml(skipped={case}))
                 with self.assertRaisesRegex(ValueError, "unexpected skipped"):
@@ -69,7 +74,9 @@ class FocusedEditModeValidatorTests(unittest.TestCase):
 
     def test_missing_extra_or_substituted_case_is_rejected(self):
         a = sorted(QUALITY_CASES)[0]
-        for names in (EXPECTED-{a}, EXPECTED|{"foreign"}, (EXPECTED-{a})|{"foreign"}):
+        for names in (EXPECTED-{a}, EXPECTED|{"foreign"}, (EXPECTED-{a})|{"foreign"},
+                      EXPECTED-{QUALITY_PERSISTENCE_EXPERIMENT},
+                      (EXPECTED-{QUALITY_PERSISTENCE_EXPERIMENT})|{"foreign"}):
             self.write(result_xml(names))
             with self.assertRaises(ValueError):
                 validate_cases(self.root, "success")
@@ -103,6 +110,11 @@ class FocusedEditModeValidatorTests(unittest.TestCase):
             for outcome in ("success", "failure"):
                 with self.subTest(log=log, outcome=outcome), self.assertRaises(ValueError):
                     validate_cases(self.root, outcome)
+
+    def test_scoped_persistence_native_marker_is_required(self):
+        self.log.write_text(GREEN_LOG.replace(QUALITY_PERSISTENCE_MARKER, "unrelated log"))
+        with self.assertRaisesRegex(ValueError, "scoped quality persistence native proof marker missing"):
+            validate_cases(self.root, "success")
 
     def test_personal_license_cleanup_failsafe_with_complete_native_evidence(self):
         report = validate_cases(self.root, "failure")
@@ -204,6 +216,20 @@ class FocusedSourceReceiptTests(unittest.TestCase):
         before = json.loads(self.source.read_text())
         before["runAttempt"] = "2"
         self.source.write_text(json.dumps(before))
+        self.assertEqual(1, self.finish())
+        self.assertFalse(self.receipt.exists())
+
+    def test_graphics_settings_drift_is_bound_before_and_after_editor(self):
+        path = self.root / "ProjectSettings/GraphicsSettings.asset"
+        original = path.read_bytes()
+        path.write_text("changed before editor")
+        self.assertEqual(1, main(["capture", *self.args]))
+        self.assertFalse(self.source.exists())
+        path.write_bytes(original)
+        self.capture()
+        self.assertEqual(sha256(original), json.loads(self.source.read_text())["inputSha256"]["ProjectSettings/GraphicsSettings.asset"])
+        self.populate()
+        path.write_text("changed after editor")
         self.assertEqual(1, self.finish())
         self.assertFalse(self.receipt.exists())
 

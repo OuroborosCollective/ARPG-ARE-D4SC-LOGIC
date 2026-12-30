@@ -43,6 +43,8 @@ QUALITY_CASES = {
       for a in ("False", "True") for b in ("False", "True")},
     ANDROID + "UnfinishedAndroidQualityJournalRefusesAnotherProjectionBeforeTouchingSettings",
 }
+QUALITY_PERSISTENCE_EXPERIMENT = ANDROID + "HostedQualitySettingsScopedPersistencePreservesUnrelatedDirtyAsset"
+QUALITY_PERSISTENCE_MARKER = "ARE_QUALITY_PERSISTENCE_EXPERIMENT result=passed qualityCallback=True sentinelExcluded=True originalBytesRestored=True"
 PRIVATE_ART = ANDROID + "TheLauncherIconComesFromTheGamesOwnArtWhenItIsPresent"
 PRIVATE_ART_REASON = "The launcher icon lives with the private art of the live workspace."
 ANDROID_CASES = {
@@ -58,7 +60,7 @@ ANDROID_CASES = {
         "TheBundleSizeWarningOnlyAppearsAboveThreeGigabytes")},
     PRIVATE_ART,
 }
-EXPECTED = URP_CASES | QUALITY_CASES | ANDROID_CASES
+EXPECTED = URP_CASES | QUALITY_CASES | ANDROID_CASES | {QUALITY_PERSISTENCE_EXPERIMENT}
 SOURCE_FILES = (
     "Assets/Editor/UrpBuildProjectionGuard.cs",
     "Assets/Editor/ArpgBuildTools.cs",
@@ -68,6 +70,7 @@ SOURCE_FILES = (
     "Assets/Settings/Rendering/AreUrpGlobalSettings.asset",
     "Assets/Settings/Rendering/AreUrpDefaultVolumeProfile.asset",
     "ProjectSettings/QualitySettings.asset",
+    "ProjectSettings/GraphicsSettings.asset",
     "ProjectSettings/ProjectVersion.txt",
     "Packages/manifest.json",
     "Packages/packages-lock.json",
@@ -131,8 +134,8 @@ def validate_cases(root: Path, action_outcome: str) -> dict:
     summary = validate(root, action_outcome, mode="editmode")
     xml, log = _artifact_files(root, mode="editmode")
     xml_bytes, log_bytes = read_regular(xml), read_regular(log)
-    if summary["total"] != len(EXPECTED) or len(EXPECTED) != 32:
-        raise ValueError(f"expected exactly 32 focused Editor cases, got {summary['total']}")
+    if summary["total"] != len(EXPECTED) or len(EXPECTED) != 33:
+        raise ValueError(f"expected exactly 33 focused Editor cases, got {summary['total']}")
     cases = {}
     for case in ET.fromstring(xml_bytes).iter("test-case"):
         name = case.get("fullname")
@@ -149,16 +152,20 @@ def validate_cases(root: Path, action_outcome: str) -> dict:
     if set(cases) != EXPECTED:
         raise ValueError(f"focused identities mismatch; missing={sorted(EXPECTED - cases.keys())}, "
                          f"unexpected={sorted(cases.keys() - EXPECTED)}")
-    if summary["passed"] not in (31, 32):
-        raise ValueError(f"expected 31 or 32 passing cases, got {summary['passed']}")
+    if summary["passed"] not in (32, 33):
+        raise ValueError(f"expected 32 or 33 passing cases, got {summary['passed']}")
     # Confirm the native log reports the approved engine version, not just
     # a directory name or the version selected in the action input.
     if not re.search(r"(?m)^[ \t]*(?:Unity Editor version:|Initialize engine version:"
                      r"|Unity version:)\s*" + re.escape(VERSION) + r"(?:\s|$)", log_bytes.decode("utf-8-sig")):
         raise ValueError(f"native editor version marker missing for {VERSION}")
+    if not re.search(r"(?m)^[ \t]*" + re.escape(QUALITY_PERSISTENCE_MARKER) + r"[ \t]*\r?$",
+                     log_bytes.decode("utf-8-sig")):
+        raise ValueError("scoped quality persistence native proof marker missing")
     return {
         "summary": summary, "caseResults": dict(sorted(cases.items())),
         "qualityTransactionPassed": len(QUALITY_CASES), "urpPassed": len(URP_CASES),
+        "qualityPersistenceExperimentPassed": cases[QUALITY_PERSISTENCE_EXPERIMENT] == "Passed",
         "privateArtSkipped": cases[PRIVATE_ART] == "Skipped",
         "actionOutcome": action_outcome,
         "result": {"path": xml.relative_to(root).as_posix(), "sha256": sha256(xml_bytes)},

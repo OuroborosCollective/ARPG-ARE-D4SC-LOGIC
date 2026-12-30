@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 namespace AreArpg.EditMode.Tests
@@ -90,15 +92,22 @@ namespace AreArpg.EditMode.Tests
             };
         }
 
+        private static int hostedCaseOrdinal;
+
         [OneTimeSetUp]
         public void CaptureHostedColdImportBeforeAndroidCases()
         {
+            hostedCaseOrdinal = 0;
             BuildEditModeColdImportDiagnostics.Snapshot("android-fixture");
             BuildEditModeColdImportDiagnostics.ReportQuality("android-fixture");
         }
 
         [SetUp]
-        public void ReportHostedQualityBeforeCase() => BuildEditModeColdImportDiagnostics.ReportQuality("android-case-before");
+        public void ReportHostedQualityBeforeCase()
+        {
+            System.Threading.Interlocked.Increment(ref hostedCaseOrdinal);
+            BuildEditModeColdImportDiagnostics.ReportQuality("android-case-before");
+        }
 
         [TearDown]
         public void ReportHostedQualityAfterCase() => BuildEditModeColdImportDiagnostics.ReportQuality("android-case-after");
@@ -134,6 +143,231 @@ namespace AreArpg.EditMode.Tests
             CollectionAssert.AreEqual(expected.defaults, actual.defaults, "Every key, value, absent key and order was restored");
             CollectionAssert.AreEqual(expected.source, actual.source, "QualitySettings.asset is byte-identical");
             Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()), "No unsaved quality mutation remains");
+        }
+
+
+        // This experiment is separate from the four production transaction cases.
+        // It must run first, and only in the disposable hosted test checkout.
+        [Test, Order(-100)]
+        public void HostedQualitySettingsScopedPersistencePreservesUnrelatedDirtyAsset()
+        {
+            if (!HostedQualityPersistenceScope.IsHosted)
+                Assert.Ignore("The scoped quality persistence experiment is restricted to the disposable hosted gate.");
+            lock (QualityFixtureGate)
+            {
+                Assert.AreEqual(1, System.Threading.Volatile.Read(ref hostedCaseOrdinal),
+                    "The hosted experiment must execute before any other Android fixture case");
+                Assert.IsFalse(File.Exists("Library/AndroidMediumBuildQuality/pending.txt"));
+                Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()),
+                    "Refuse a pre-existing native quality mutation");
+                var original = ReadQualityFixture();
+                var switch2 = Array.FindAll(original.defaults, p => p.Key == "Nintendo Switch 2");
+                Assert.AreEqual(1, switch2.Length);
+                Assert.AreEqual(5, switch2[0].Value);
+                var trackedBefore = ReadHostedTrackedSourceHashes();
+
+                string sentinelPath = "Assets/__AreQualityPersistenceExperiment_" + Guid.NewGuid().ToString("N") + ".anim";
+                Assert.IsFalse(File.Exists(sentinelPath) || File.Exists(sentinelPath + ".meta"));
+                var sentinel = new UnityEngine.AnimationClip { name = "Quality persistence sentinel", frameRate = 24 };
+                bool created = false, touched = false, safeRestore = false;
+                byte[] sentinelBefore = null, sentinelMetaBefore = null;
+                int sentinelDirtyCount = 0;
+                Exception operationFailure = null;
+                try
+                {
+                    UnityEditor.AssetDatabase.CreateAsset(sentinel, sentinelPath);
+                    created = true;
+                    UnityEditor.AssetDatabase.SaveAssetIfDirty(sentinel);
+                    Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(sentinel));
+                    sentinelBefore = File.ReadAllBytes(sentinelPath);
+                    sentinelMetaBefore = File.ReadAllBytes(sentinelPath + ".meta");
+                    sentinel.frameRate = 30;
+                    UnityEditor.EditorUtility.SetDirty(sentinel);
+                    sentinelDirtyCount = UnityEditor.EditorUtility.GetDirtyCount(sentinel);
+                    AssertSentinelUntouched(sentinel, sentinelPath, sentinelBefore, sentinelMetaBefore, sentinelDirtyCount);
+                    AssertTrackedSources(trackedBefore, false);
+
+                    touched = true;
+                    WriteQualityExperimentNative(5, 5, switch2);
+                    var projected = ReadQualityFixture();
+                    Assert.AreEqual(5, projected.editorLevel);
+                    Assert.AreEqual(5, projected.serializedLevel);
+                    CollectionAssert.AreEquivalent(switch2, projected.defaults);
+                    Assert.IsTrue(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()));
+                    var write = HostedQualityPersistenceScope.SaveOnlyQuality(sentinelPath);
+                    AssertScopedObservation("write", write);
+                    AssertSentinelUntouched(sentinel, sentinelPath, sentinelBefore, sentinelMetaBefore, sentinelDirtyCount);
+                    AssertTrackedSources(trackedBefore, true);
+                    // Only a measured scoped callback AND isolation permit a second
+                    // save. Do not retry the API after an unsafe or unobserved save.
+                    safeRestore = true;
+                    var persisted = ReadQualityFixture();
+                    Assert.AreEqual(5, persisted.editorLevel);
+                    Assert.AreEqual(5, persisted.serializedLevel);
+                    CollectionAssert.AreEquivalent(switch2, persisted.defaults);
+                    Assert.IsFalse(original.source.SequenceEqual(persisted.source),
+                        "The native project setting must really have been persisted");
+                    AssertPersistedQualityMap(persisted.source, switch2);
+                    Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()),
+                        "Native project setting remains dirty after scoped save");
+                }
+                catch (Exception error) { operationFailure = error; throw; }
+                finally
+                {
+                    var cleanupFailures = new List<Exception>();
+                    try
+                    {
+                        if (touched)
+                        {
+                            WriteQualityExperimentNative(original.editorLevel, original.serializedLevel, original.defaults);
+                            if (safeRestore)
+                            {
+                                var restore = HostedQualityPersistenceScope.SaveOnlyQuality(sentinelPath);
+                                AssertScopedObservation("restore", restore);
+                                AssertSentinelUntouched(sentinel, sentinelPath, sentinelBefore, sentinelMetaBefore, sentinelDirtyCount);
+                            }
+                            // On an unsafe/negative first save, do not call it again:
+                            // require exact restoration anyway and retain a dirty or
+                            // changed-source failure for explicit investigation.
+                            AssertQualityFixtureRestored(original);
+                        }
+                    }
+                    catch (Exception error) { cleanupFailures.Add(error); }
+                    try
+                    {
+                        // Only the randomly named, test-owned object may be deleted.
+                        if (created)
+                        {
+                            Assert.AreEqual(sentinelPath, UnityEditor.AssetDatabase.GetAssetPath(sentinel));
+                            UnityEngine.Debug.Log("ARE_QUALITY_PERSISTENCE_EXPERIMENT sentinelBeforeDeleteDirty=" +
+                                UnityEditor.EditorUtility.IsDirty(sentinel));
+                            Assert.IsTrue(UnityEditor.AssetDatabase.DeleteAsset(sentinelPath));
+                            Assert.IsFalse(File.Exists(sentinelPath) || File.Exists(sentinelPath + ".meta"));
+                        }
+                        else if (sentinel != null) UnityEngine.Object.DestroyImmediate(sentinel);
+                    }
+                    catch (Exception error) { cleanupFailures.Add(error); }
+                    try { AssertTrackedSources(trackedBefore, false); }
+                    catch (Exception error) { cleanupFailures.Add(error); }
+                    if (cleanupFailures.Count != 0)
+                    {
+                        if (operationFailure != null) cleanupFailures.Insert(0, operationFailure);
+                        throw new AggregateException("Scoped persistence experiment or cleanup failed.", cleanupFailures);
+                    }
+                }
+                UnityEngine.Debug.Log("ARE_QUALITY_PERSISTENCE_EXPERIMENT result=passed qualityCallback=True sentinelExcluded=True originalBytesRestored=True");
+            }
+        }
+
+        private static void WriteQualityExperimentNative(int editorLevel, int serializedLevel, KeyValuePair<string, int>[] values)
+        {
+            UnityEngine.QualitySettings.SetQualityLevel(editorLevel, true);
+            var settings = NativeQualitySettings();
+            using var serialized = new UnityEditor.SerializedObject(settings);
+            serialized.Update();
+            var map = serialized.FindProperty("m_PerPlatformDefaultQuality");
+            Assert.IsNotNull(map);
+            map.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++)
+            {
+                var pair = map.GetArrayElementAtIndex(i);
+                pair.FindPropertyRelative("first").stringValue = values[i].Key;
+                pair.FindPropertyRelative("second").intValue = values[i].Value;
+            }
+            serialized.FindProperty("m_CurrentQuality").intValue = serializedLevel;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            UnityEditor.EditorUtility.SetDirty(settings);
+        }
+
+        private static void AssertPersistedQualityMap(byte[] source, KeyValuePair<string, int>[] requested)
+        {
+            string text = System.Text.Encoding.UTF8.GetString(source).Replace("\r\n", "\n");
+            int start = text.IndexOf("  m_PerPlatformDefaultQuality:", StringComparison.Ordinal);
+            Assert.GreaterOrEqual(start, 0);
+            var lines = text.Substring(start).Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            Assert.AreEqual("  m_PerPlatformDefaultQuality:", lines[0]);
+            var expected = Array.ConvertAll(requested, p => "    " + p.Key + ": " +
+                p.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            CollectionAssert.AreEquivalent(expected, lines.Skip(1), "Persisted project setting has exactly the requested map");
+        }
+
+        private static void AssertScopedObservation(string phase, HostedQualityPersistenceScope.Observation observation)
+        {
+            UnityEngine.Debug.Log("ARE_QUALITY_PERSISTENCE_EXPERIMENT phase=" + phase +
+                " calls=" + observation.Calls + " qualitySeen=" + observation.QualitySeen +
+                " sentinelSeen=" + observation.SentinelSeen + " qualityReturned=" + observation.QualityReturned +
+                " invalid=" + observation.Invalid);
+            Assert.Greater(observation.Calls, 0, "Unity must actually invoke the scoped callback");
+            Assert.IsTrue(observation.QualitySeen, "Unity must present QualitySettings to the callback");
+            Assert.IsTrue(observation.SentinelSeen, "Unity must present the unrelated dirty sentinel for exclusion");
+            Assert.AreEqual(1, observation.QualityReturned, "Only the exact quality path may be returned once");
+            Assert.IsFalse(observation.Invalid, "Refuse malformed or duplicate callback paths");
+        }
+
+        private static void AssertSentinelUntouched(UnityEngine.AnimationClip sentinel, string path, byte[] bytes, byte[] meta, int dirtyCount)
+        {
+            Assert.AreEqual(path, UnityEditor.AssetDatabase.GetAssetPath(sentinel));
+            Assert.AreEqual(30f, sentinel.frameRate);
+            Assert.IsTrue(UnityEditor.EditorUtility.IsDirty(sentinel));
+            Assert.AreEqual(dirtyCount, UnityEditor.EditorUtility.GetDirtyCount(sentinel));
+            CollectionAssert.AreEqual(bytes, File.ReadAllBytes(path), "The unrelated dirty sentinel must not be persisted");
+            CollectionAssert.AreEqual(meta, File.ReadAllBytes(path + ".meta"), "The unrelated sentinel metadata must not change");
+        }
+
+        private static Dictionary<string, string> ReadHostedTrackedSourceHashes()
+        {
+            Assert.IsTrue(HostedQualityPersistenceScope.IsHosted);
+            const string root = "/github/workspace/";
+            // Read only the actual Git tracked file list. No Git restore, clean,
+            // checkout or persistent config. Hash files with streaming I/O.
+            var start = new System.Diagnostics.ProcessStartInfo("git", "-c safe.directory=/github/workspace ls-files -z")
+            {
+                WorkingDirectory = root,
+                UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            using var process = System.Diagnostics.Process.Start(start);
+            Assert.IsNotNull(process);
+            var stdout = process.StandardOutput.ReadToEndAsync();
+            var stderr = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(30000))
+            {
+                process.Kill();
+                throw new InvalidOperationException("Timed out reading hosted source identities");
+            }
+            string listing = stdout.GetAwaiter().GetResult();
+            stderr.GetAwaiter().GetResult();
+            Assert.AreEqual(0, process.ExitCode, "Git source identity read failed");
+            Assert.LessOrEqual(listing.Length, 8 * 1024 * 1024, "Tracked source list exceeds safe bound");
+            var result = new Dictionary<string, string>(StringComparer.Ordinal);
+            long totalBytes = 0;
+            foreach (string relative in listing.Split(new[] { '\0' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string full = Path.GetFullPath(Path.Combine(root, relative));
+                Assert.IsTrue(full.StartsWith(root, StringComparison.Ordinal), "Tracked path outside hosted checkout");
+                var info = new FileInfo(full);
+                Assert.IsTrue(info.Exists && (info.Attributes & FileAttributes.ReparsePoint) == 0,
+                    "Refuse missing/symlink tracked file");
+                totalBytes += info.Length;
+                Assert.LessOrEqual(totalBytes, 8L * 1024 * 1024 * 1024, "Tracked source evidence exceeds safe bound");
+                using var input = File.OpenRead(full);
+                using var sha = System.Security.Cryptography.SHA256.Create();
+                result.Add(relative, BitConverter.ToString(sha.ComputeHash(input)));
+            }
+            Assert.IsTrue(result.ContainsKey(QualitySettingsFile), "Actual QualitySettings source must be tracked");
+            return result;
+        }
+
+        private static void AssertTrackedSources(Dictionary<string, string> before, bool allowQuality)
+        {
+            var after = ReadHostedTrackedSourceHashes();
+            Assert.AreEqual(before.Count, after.Count, "Tracked source count must not change");
+            foreach (var item in before)
+            {
+                Assert.IsTrue(after.TryGetValue(item.Key, out string actual), "Tracked source identity missing");
+                if (!allowQuality || item.Key != QualitySettingsFile)
+                    Assert.AreEqual(item.Value, actual, "Unrelated tracked source bytes changed");
+            }
         }
 
         [TestCase(false, false)]
@@ -506,6 +740,87 @@ namespace AreArpg.EditMode.Tests
                 serialized.FindProperty("AndroidAppBundleSizeToValidate").intValue = before;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
+        }
+    }
+
+
+    // Test assembly only. Inactive for all normal editor saves. This is a probe
+    // of Unity's real OnWillSaveAssets contract, not production persistence.
+    internal sealed class HostedQualityPersistenceScope : UnityEditor.AssetModificationProcessor
+    {
+        private const string QualityPath = "ProjectSettings/QualitySettings.asset";
+        [Serializable]
+        private sealed class HostedSourceIdentity
+        {
+            public string schema, runId, runAttempt, sourceRevision, prHeadRevision, unityVersion;
+        }
+
+        internal static bool IsHosted
+        {
+            get
+            {
+                if (!UnityEngine.Application.isBatchMode ||
+                    !string.Equals(Path.GetFullPath(UnityEngine.Application.dataPath), "/github/workspace/Assets", StringComparison.Ordinal) ||
+                    !string.Equals(Path.GetFullPath(Directory.GetCurrentDirectory()), "/github/workspace", StringComparison.Ordinal))
+                    return false;
+                try
+                {
+                    var file = new FileInfo("/github/workspace/editmode-source.json");
+                    if (!file.Exists || file.Length < 1 || file.Length > 1024 * 1024 ||
+                        (file.Attributes & FileAttributes.ReparsePoint) != 0) return false;
+                    var receipt = UnityEngine.JsonUtility.FromJson<HostedSourceIdentity>(File.ReadAllText(file.FullName));
+                    return receipt != null && receipt.schema == "ashen-crypt.public-build-editmode.source.v1" &&
+                        receipt.unityVersion == "6000.7.1f1" &&
+                        System.Text.RegularExpressions.Regex.IsMatch(receipt.runId ?? "", "^[1-9][0-9]*$") &&
+                        System.Text.RegularExpressions.Regex.IsMatch(receipt.runAttempt ?? "", "^[1-9][0-9]*$") &&
+                        System.Text.RegularExpressions.Regex.IsMatch(receipt.sourceRevision ?? "", "^[0-9a-f]{40}$") &&
+                        System.Text.RegularExpressions.Regex.IsMatch(receipt.prHeadRevision ?? "", "^[0-9a-f]{40}$");
+                }
+                catch (Exception) { return false; }
+            }
+        }
+
+        internal sealed class Observation
+        {
+            public int Calls, QualityReturned;
+            public bool QualitySeen, SentinelSeen, Invalid;
+        }
+        private static Observation active;
+        private static string activeSentinel;
+
+        internal static Observation SaveOnlyQuality(string sentinel)
+        {
+            if (!IsHosted || active != null || !sentinel.StartsWith("Assets/__AreQualityPersistenceExperiment_", StringComparison.Ordinal) ||
+                !sentinel.EndsWith(".anim", StringComparison.Ordinal) || !File.Exists(sentinel))
+                throw new InvalidOperationException("Refuse scoped persistence outside the test-owned hosted experiment");
+            var row = new Observation();
+            activeSentinel = sentinel;
+            active = row;
+            try
+            {
+                // Global API is invoked ONLY in the isolated test. The scope
+                // filters the actual requested paths and the test checks isolation.
+                UnityEditor.AssetDatabase.SaveAssets();
+                return row;
+            }
+            finally { active = null; activeSentinel = null; }
+        }
+
+        private static string[] OnWillSaveAssets(string[] paths)
+        {
+            if (active == null) return paths;
+            active.Calls++;
+            if (paths == null) { active.Invalid = true; return Array.Empty<string>(); }
+            active.SentinelSeen |= Array.Exists(paths, p => p == activeSentinel);
+            var allowed = Array.FindAll(paths, p => p == QualityPath);
+            active.QualitySeen |= allowed.Length != 0;
+            if (allowed.Length > 1 || Array.Exists(paths, string.IsNullOrEmpty))
+            {
+                active.Invalid = true;
+                return Array.Empty<string>();
+            }
+            active.QualityReturned += allowed.Length;
+            return allowed;
         }
     }
 
