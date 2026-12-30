@@ -8,7 +8,12 @@ A killed Android process can leave a partial last record; this is reported.
 For a closed take, --audit checks an inclusive interval against the expected
 OpenWorldPilotProjection.Space sequence, fixed movement limit and input source.
 Use --build from the independent receipt on device. A matching ID alone cannot
-prove signing, physical input, camera visibility or rendered ground. Scripted
+prove signing, physical input, camera visibility or rendered ground.
+Start at a frame with a recorded Core step before the first render. ACW1 only
+identifies the initial active scene. It cannot enumerate preloaded scenes.
+Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
+between successive render records, including any wait, not GPU duration.
+Verify the initial scene inventory, clean exit and build receipt separately.
 Editor timings are never device measurements.
 """
 import argparse
@@ -119,6 +124,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     prior_frame, prior_time = -1, 0
     peak = peak_gap = steps = touches = paired = 0
     route, visible_route, durations = [], [], []
+    last_render_time, gaps = None, []
 
     def fail(reason):
         raise ValueError(f'frame {frame}: {reason}')
@@ -185,20 +191,26 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             fail('missing collision or foot gap above 75 mm')
         pos = row['hero_x'], row['hero_z']
         if previous_render is not None:
+            interval = (seconds - last_render_time) * 1000
+            if not (0 < interval < math.inf):
+                fail('invalid render timestamp gap')
+            gaps.append(interval)
             peak = max(peak, 1000 * math.dist(pos, previous_render))
             if peak > max_step_mm + .062:  # ExteriorStride878 binary32 allowance, in mm.
                 fail('displayed stride exceeds limit')
         # ACW1 stores projected Core X/Z in millimetres and the displayed
         # hero in metres. Keep both in the shared exterior frame.
-        if previous_step is not None:
-            gap = math.dist((1000 * pos[0], 1000 * pos[1]), previous_step)
-            if gap > max_step_mm + 1:  # same interpolation bound as the gate walk
-                fail('hero outside Core projection bound')
-            peak_gap = max(peak_gap, gap)
-            paired += 1
-            if not visible_route or visible_route[-1] != route[-1]:
-                visible_route.append(route[-1])
+        if previous_step is None:
+            fail('missing Core step before render in this interval')
+        gap = math.dist((1000 * pos[0], 1000 * pos[1]), previous_step)
+        if gap > max_step_mm + 1:  # same interpolation bound as the gate walk
+            fail('hero outside Core projection bound')
+        peak_gap = max(peak_gap, gap)
+        paired += 1
+        if not visible_route or visible_route[-1] != route[-1]:
+            visible_route.append(route[-1])
         previous_render = pos
+        last_render_time = seconds
         durations.append(row['frame_seconds'] * 1000)
 
     if not closed:
@@ -209,12 +221,19 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         raise ValueError(f'expected route {spaces}, steps {route}, rendered {visible_route}')
     if not touches:
         raise ValueError('no touch input observed')
+    # Consecutive frames were checked above, and last > first.
+    worst = max(gaps)
+    elapsed = dict(count=len(gaps), window_ms=math.fsum(gaps), max_ms=worst,
+                   max_at_frame=first + 1 + gaps.index(worst))
+    gaps.sort()
     durations.sort()
     summary = dict(first=first, last=last, scene=scene, path=scene_path, hero=hero,
                    source=source, build=meta['build'], renders=len(durations), steps=steps,
                    spaces=route, touch_frames=touches, max_render_mm=peak,
-                   paired_frames=paired, max_projection_gap_mm=peak_gap)
+                   paired_frames=paired, max_projection_gap_mm=peak_gap,
+                   initial_scene_inventory=None, render_gaps=elapsed)
     for p in (50, 95, 99):
+        elapsed[f'p{p}_ms'] = gaps[(len(gaps) * p + 99) // 100 - 1]
         summary[f'p{p}_ms'] = durations[(len(durations) * p + 99) // 100 - 1]
     for ms in (33.3, 50, 100):
         summary[f'over_{ms}_ms'] = sum(value > ms for value in durations)

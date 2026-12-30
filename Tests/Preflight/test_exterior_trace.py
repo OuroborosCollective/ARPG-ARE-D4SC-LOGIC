@@ -182,3 +182,33 @@ class ExteriorWindowTests(unittest.TestCase):
         rows = self.rows()
         rows[1:1] = [self.event(10, 1), self.event(11, 1)]
         self.assertEqual(self.audit(rows)['renders'], 3)
+
+    def test_first_render_needs_a_step_in_the_same_window(self):
+        rows = [self.scene(), self.step(1, 18, 100000), self.render(2, 0),
+                self.step(3, 18, 0), self.render(3, 0), self.step(4, 1, 620),
+                self.render(4, .62), self.step(5, 18, 0), self.render(5, 0),
+                self.event(7, 6)]
+        with self.assertRaisesRegex(ValueError, 'frame 2.*step'):
+            self.audit(rows, last=5)
+        self.assertEqual(self.audit(rows, first=3, last=5)['paired_frames'], 3)
+
+    def test_equal_camera_timestamps_cannot_show_elapsed_time(self):
+        rows = self.rows()
+        for index in (3, 4):
+            rows[index] = rows[index][:5] + struct.pack('<d', .2) + rows[index][13:]
+        with self.assertRaisesRegex(ValueError, 'frame 3.*timestamp'):
+            self.audit(rows)
+
+    def test_camera_gaps_are_independent_of_unscaled_frame_times(self):
+        rows = self.rows()
+        for index in (5, 6, 7):
+            rows[index] = rows[index][:5] + struct.pack('<d', 4.5) + rows[index][13:]
+        result = self.audit(rows)
+        self.assertAlmostEqual(result['p95_ms'], 71, places=3)
+        gaps = result['render_gaps']
+        self.assertEqual(gaps['count'], 2)
+        self.assertAlmostEqual(gaps['window_ms'], 4300)
+        self.assertAlmostEqual(gaps['p95_ms'], 4200)
+        self.assertAlmostEqual(gaps['max_ms'], 4200)
+        self.assertEqual(gaps['max_at_frame'], 4)
+        self.assertIsNone(result['initial_scene_inventory'])
