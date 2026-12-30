@@ -34,6 +34,27 @@ internal static class OpenWorldHubTests
         var border = new BorderlandMaps(Read("RegionalMaps/" + RegionNetwork.Aschenstrasse),
             Read("RegionalMaps/" + RegionNetwork.AlteMuehle), Read("RegionalMaps/" + BorderlandMaps.FjordAsset));
         var maps = new JourneyMapCatalog(border, new[] { Read("JourneyMaps/Wald_v1_731904") });
+        foreach (var (forward, lateral, moved, enters) in new[] {
+            (190, 95, 1, true), (160, -120, 1, true), (200, 0, 1, true), (159, 120, 1, false),
+            (200, 200, 1, false), (100, 300, 1, false), (10000, 0, 0, false),
+            (10000, 0, -1, false), (-10000, 0, 1, false), (0, 0, 0, false) })
+            check(OpenWorldPilotSpokeGeometry.ApproachingGate(forward, lateral, moved) == enters,
+                "hub-878-intent-" + forward + "-" + lateral + "-" + moved);
+        foreach (bool south in new[] { false, true })
+        foreach (bool returning in new[] { false, true })
+        {
+            int sign = (returning ? 1 : -1) * (south ? -1 : 1);
+            bool Reverse(int along, int across)
+            {
+                var axes = south && returning
+                    ? OpenWorldPilotSpokeGeometry.TravelAxes(sign * along, across, south, returning)
+                    : OpenWorldPilotSpokeGeometry.TravelAxes(across, sign * along, south, returning);
+                return OpenWorldPilotSpokeGeometry.IsReversing(axes, south, returning);
+            }
+            string key = "hub-878-turn-" + south + "-" + returning;
+            check(Reverse(190, 95) && Reverse(200, 0) && Reverse(10000, 0), key + "-live");
+            check(!Reverse(159, 120) && !Reverse(-10000, 0) && !Reverse(0, 10000) && !Reverse(0, 0), key + "-quiet");
+        }
         CheckEquippedReturn(maps.WithCentralHub(), false, check);
         CheckEquippedReturn(maps.WithCentralHub(), true, check);
         if (File.Exists(Wildwood))
@@ -97,6 +118,17 @@ internal static class OpenWorldHubTests
         check(pace > 0 && pace < ArenaSimulation.PlayerSpeedMmPerTick, label + "-pace");
         ulong tick = station.CurrentTick;
         int toward = south ? 10000 : -10000;
+        // Project the same light stick as PollPilotNorth before committing to the return.
+        int light = south ? 190 : -190;
+        var axes = OpenWorldPilotSpokeGeometry.TravelAxes(south ? light : 95, south ? 95 : light, south, true);
+        station.SetMoveInput(axes.Across, axes.Along);
+        long origin = station.Progression.PilotNorthVisit.Value.DistanceMm;
+        Step(station, -1, label + "-light");
+        long moved = origin - station.Progression.PilotNorthVisit.Value.DistanceMm;
+        // (190,95) has integer length 212. Only the longitudinal component
+        // drives this straight section, even after a change of axes at the Fjord.
+        long projected = pace * (190 * 10000 / 212) / 10000;
+        check(moved >= projected - 1 && moved <= projected, label + "-light-projection");
         station.SetMoveInput(0, toward);
         for (int i = 0; i < 4; i++) Step(station, -1, label + "-return-" + i);
         station.SetMoveInput(0, 0);
