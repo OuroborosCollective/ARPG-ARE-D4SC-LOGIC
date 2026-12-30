@@ -22,19 +22,38 @@ namespace AreArpg.EditMode.Tests
         private const string Volume = Root + "AreUrpDefaultVolumeProfile.asset";
         private Dictionary<string, byte[]> originals;
 
+        [OneTimeSetUp]
+        public void CaptureHostedColdImportBeforeUrpCases()
+        {
+            BuildEditModeColdImportDiagnostics.Snapshot("urp-fixture");
+            BuildEditModeColdImportDiagnostics.ReportUrp("urp-fixture");
+        }
+
         [SetUp]
-        public void CaptureFixtureSources() => originals = new[] { Pipeline, Global, Volume }.ToDictionary(p => p, File.ReadAllBytes);
+        public void CaptureFixtureSources()
+        {
+            originals = new[] { Pipeline, Global, Volume }.ToDictionary(p => p, File.ReadAllBytes);
+            BuildEditModeColdImportDiagnostics.ReportUrp("urp-case-before");
+        }
 
         [TearDown]
         public void RestoreFixtureEvenAfterAFailedAssertion()
         {
-            foreach (var item in originals)
+            BuildEditModeColdImportDiagnostics.ReportUrp("urp-case-after-operation");
+            try
             {
-                if (!File.Exists(item.Key) || !File.ReadAllBytes(item.Key).SequenceEqual(item.Value))
+                foreach (var item in originals)
                 {
-                    File.WriteAllBytes(item.Key, item.Value);
-                    AssetDatabase.ImportAsset(item.Key, ImportAssetOptions.ForceUpdate);
+                    if (!File.Exists(item.Key) || !File.ReadAllBytes(item.Key).SequenceEqual(item.Value))
+                    {
+                        File.WriteAllBytes(item.Key, item.Value);
+                        AssetDatabase.ImportAsset(item.Key, ImportAssetOptions.ForceUpdate);
+                    }
                 }
+            }
+            finally
+            {
+                BuildEditModeColdImportDiagnostics.ReportUrp("urp-case-after-cleanup");
             }
         }
 

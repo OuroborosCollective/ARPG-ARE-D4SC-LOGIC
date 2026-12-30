@@ -90,9 +90,23 @@ namespace AreArpg.EditMode.Tests
             };
         }
 
+        [OneTimeSetUp]
+        public void CaptureHostedColdImportBeforeAndroidCases()
+        {
+            BuildEditModeColdImportDiagnostics.Snapshot("android-fixture");
+            BuildEditModeColdImportDiagnostics.ReportQuality("android-fixture");
+        }
+
+        [SetUp]
+        public void ReportHostedQualityBeforeCase() => BuildEditModeColdImportDiagnostics.ReportQuality("android-case-before");
+
+        [TearDown]
+        public void ReportHostedQualityAfterCase() => BuildEditModeColdImportDiagnostics.ReportQuality("android-case-after");
+
         private static void WriteQualityFixture(int editorLevel, int serializedLevel,
             System.Collections.Generic.KeyValuePair<string, int>[] values)
         {
+            BuildEditModeColdImportDiagnostics.ReportQuality("quality-write-before");
             UnityEngine.QualitySettings.SetQualityLevel(editorLevel, true);
             var settings = NativeQualitySettings();
             using var serialized = new UnityEditor.SerializedObject(settings);
@@ -109,6 +123,7 @@ namespace AreArpg.EditMode.Tests
             serialized.ApplyModifiedPropertiesWithoutUndo();
             UnityEditor.EditorUtility.SetDirty(settings);
             UnityEditor.AssetDatabase.SaveAssetIfDirty(settings);
+            BuildEditModeColdImportDiagnostics.ReportQuality("quality-write-after");
         }
 
         private static void AssertQualityFixtureRestored(QualityFixtureState expected)
@@ -142,6 +157,7 @@ namespace AreArpg.EditMode.Tests
                     : Array.Empty<System.Collections.Generic.KeyValuePair<string, int>>();
                 var run = Tools().GetMethod("RunWithAndroidMediumQuality", QualityFlags);
                 Assert.IsNotNull(run);
+                Exception operationFailure = null;
                 try
                 {
                     WriteQualityFixture(5, 5, pairs);
@@ -179,6 +195,7 @@ namespace AreArpg.EditMode.Tests
                         CollectionAssert.AreEquivalent(expected, during.defaults, "Only the Android default may change during the projection");
                         if (operationThrows) throw sentinel;
                     };
+                    BuildEditModeColdImportDiagnostics.ReportQuality("quality-transaction-before");
                     if (operationThrows)
                     {
                         var error = Assert.Throws<TargetInvocationException>(() => run.Invoke(null, new object[] { operation, false }));
@@ -186,14 +203,30 @@ namespace AreArpg.EditMode.Tests
                     }
                     else Assert.DoesNotThrow(() => run.Invoke(null, new object[] { operation, false }));
                     Assert.AreEqual(1, calls, "The real transaction reached its operation exactly once");
+                    BuildEditModeColdImportDiagnostics.ReportQuality("quality-transaction-after");
                     AssertQualityFixtureRestored(fixture);
+                }
+                catch (Exception error)
+                {
+                    operationFailure = error;
+                    BuildEditModeColdImportDiagnostics.ReportQuality("quality-operation-failed");
+                    throw;
                 }
                 finally
                 {
-                    // Test setup itself changed native settings; restore the actual initial project.
+                    // Preserve both failures if restoration masks an operation assertion.
                     // Do not conceal a failed guard or erase its pending recovery journal.
-                    WriteQualityFixture(original.editorLevel, original.serializedLevel, original.defaults);
-                    AssertQualityFixtureRestored(original);
+                    try
+                    {
+                        WriteQualityFixture(original.editorLevel, original.serializedLevel, original.defaults);
+                        AssertQualityFixtureRestored(original);
+                    }
+                    catch (Exception cleanup)
+                    {
+                        if (operationFailure != null)
+                            throw new AggregateException("Quality fixture operation and cleanup both failed.", operationFailure, cleanup);
+                        throw;
+                    }
                 }
             }
         }
@@ -452,6 +485,116 @@ namespace AreArpg.EditMode.Tests
                 serialized.FindProperty("AndroidAppBundleSizeToValidate").intValue = before;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
+        }
+    }
+
+    // Hosted-gate diagnostics only: never normalize, save or clear native objects.
+    // Raw byte snapshots remain in Library and are NOT upload globs. The workflow
+    // emits bounded, sanitized diffs of the exact public settings allowlist.
+    internal static class BuildEditModeColdImportDiagnostics
+    {
+        private const int MaxBytes = 1024 * 1024;
+        private const string DirectoryPath = "Library/BuildEditModeColdImportDiagnostics";
+        private static readonly string[] Files = {
+            "Assets/Settings/Rendering/AreUrpPipeline.asset",
+            "Assets/Settings/Rendering/AreUrpGlobalSettings.asset",
+            "Assets/Settings/Rendering/AreUrpDefaultVolumeProfile.asset",
+            "ProjectSettings/QualitySettings.asset",
+            "ProjectSettings/GraphicsSettings.asset",
+            "Packages/manifest.json",
+            "Packages/packages-lock.json"
+        };
+        private static bool Enabled => UnityEngine.Application.isBatchMode && File.Exists("editmode-source.json");
+
+        private static string Hash(byte[] bytes)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
+        }
+
+        // All stage labels are fixture constants. No test parameters or actual
+        // source values are written into the Unity log.
+        private static void Log(string stage, string evidence)
+        {
+            UnityEngine.Debug.Log("BUILD_EDITMODE_DIAGNOSTIC " + stage + " " + evidence);
+        }
+
+        internal static void Snapshot(string stage)
+        {
+            if (!Enabled) return;
+            try
+            {
+                // Bind each snapshot to the exact source-receipt bytes so a cached
+                // Library cannot contribute stale diagnostics from another run.
+                byte[] receipt = File.ReadAllBytes("editmode-source.json");
+                if (receipt.Length < 1 || receipt.Length > MaxBytes)
+                {
+                    Log(stage, "source receipt outside bound");
+                    return;
+                }
+                string folder = Path.Combine(DirectoryPath, Hash(receipt), stage);
+                Directory.CreateDirectory(folder);
+                foreach (string path in Files)
+                {
+                    var info = new FileInfo(path);
+                    if (!info.Exists || info.Length < 1 || info.Length > MaxBytes ||
+                        (info.Attributes & FileAttributes.ReparsePoint) != 0)
+                    {
+                        Log(stage, path + " unavailable");
+                        continue;
+                    }
+                    byte[] bytes = File.ReadAllBytes(path);
+                    if (bytes.Length > MaxBytes) { Log(stage, path + " exceeds bound"); continue; }
+                    Log(stage, path + " bytes=" + bytes.Length + " sha256=" + Hash(bytes));
+                    using var output = new FileStream(Path.Combine(folder, Path.GetFileName(path)), FileMode.CreateNew);
+                    output.Write(bytes, 0, bytes.Length);
+                }
+            }
+            catch (Exception error) { Log(stage, "snapshot unavailable: " + error.GetType().FullName); }
+        }
+
+        internal static void ReportQuality(string stage)
+        {
+            if (!Enabled) return;
+            try
+            {
+                var getter = typeof(UnityEngine.QualitySettings).GetMethod("GetQualitySettings",
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                var value = getter?.Invoke(null, null) as UnityEngine.Object;
+                if (value == null) { Log(stage, "quality object unavailable"); return; }
+                string path = UnityEditor.AssetDatabase.GetAssetPath(value);
+                if (path != "ProjectSettings/QualitySettings.asset" && !string.IsNullOrEmpty(path)) path = "<other>";
+                Log(stage, "quality path=" + (string.IsNullOrEmpty(path) ? "<empty>" : path) +
+                    " persistent=" + UnityEditor.EditorUtility.IsPersistent(value) +
+                    " dirty=" + UnityEditor.EditorUtility.IsDirty(value) +
+                    " dirtyCount=" + UnityEditor.EditorUtility.GetDirtyCount(value));
+            }
+            catch (Exception error) { Log(stage, "quality observation unavailable: " + error.GetType().FullName); }
+        }
+
+        internal static void ReportUrp(string stage)
+        {
+            if (!Enabled) return;
+            try
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    // Same exact lookup as the production guard; no SaveAssets,
+                    // serialization or import operation is invoked by this probe.
+                    var objects = UnityEditor.AssetDatabase.LoadAllAssetsAtPath(Files[i]);
+                    int dirty = 0, unavailable = 0;
+                    long dirtyChanges = 0;
+                    foreach (var value in objects)
+                    {
+                        if (value == null) { unavailable++; continue; }
+                        if (UnityEditor.EditorUtility.IsDirty(value)) dirty++;
+                        dirtyChanges += UnityEditor.EditorUtility.GetDirtyCount(value);
+                    }
+                    Log(stage, Files[i] + " objects=" + objects.Length + " dirty=" + dirty +
+                        " unavailable=" + unavailable + " dirtyCountSum=" + dirtyChanges);
+                }
+            }
+            catch (Exception error) { Log(stage, "URP observation unavailable: " + error.GetType().FullName); }
         }
     }
 }

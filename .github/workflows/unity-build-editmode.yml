@@ -116,47 +116,122 @@ jobs:
             --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
 
-      - name: Diagnose package source drift without exposing package configuration
+      - name: Diagnose cold-import and fixture drift without changing source
         if: ${{ always() && steps.unity.outcome != 'skipped' }}
         continue-on-error: true
         shell: bash
         run: |
           python3 - <<'PY'
-          import hashlib, json, pathlib, subprocess
-          for name in ("Packages/manifest.json", "Packages/packages-lock.json"):
-              old = subprocess.check_output(["git", "show", "HEAD:" + name])
-              path = pathlib.Path(name)
-              if not path.is_file():
-                  print(name + ": missing after Unity")
-                  continue
-              new = path.read_bytes()
-              if old == new:
-                  print(name + ": unchanged")
-                  continue
-              print(f"{name}: before={hashlib.sha256(old).hexdigest()} ({len(old)} bytes) "
-                    f"after={hashlib.sha256(new).hexdigest()} ({len(new)} bytes)")
+          import difflib, hashlib, json, pathlib, re, stat, subprocess
+          root = pathlib.Path.cwd().resolve()
+          max_bytes = 1024 * 1024
+          yaml_paths = (
+              "Assets/Settings/Rendering/AreUrpPipeline.asset",
+              "Assets/Settings/Rendering/AreUrpGlobalSettings.asset",
+              "Assets/Settings/Rendering/AreUrpDefaultVolumeProfile.asset",
+              "ProjectSettings/QualitySettings.asset",
+              "ProjectSettings/GraphicsSettings.asset",
+          )
+          package_paths = ("Packages/manifest.json", "Packages/packages-lock.json")
+          sdk = {"com.unity.sdk.linux-arm64", "com.unity.sdk.linux-x86_64",
+                 "com.unity.toolchain.linux-x86_64-linux", "com.unity.sysroot.base"}
+          sensitive = re.compile(r"(?i)(password|passwd|secret|credential|private.?key|"
+                                 r"access.?token|auth.?token|authorization|api.?key|"
+                                 r"bearer\s|https?://|ssh://|/home/|/root/|/var/|"
+                                 r"[A-Za-z]:\\)")
+          version_re = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.-]{1,48})?")
+          name_re = re.compile(r"com\.unity\.[a-z0-9_.-]{1,95}")
+
+          def bounded(path):
+              if not path.resolve().is_relative_to(root):
+                  return None
+              if not path.is_file() or path.is_symlink():
+                  return None
+              info = path.lstat()
+              if not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= max_bytes:
+                  return None
+              data = path.read_bytes()
+              return data if 1 <= len(data) <= max_bytes else None
+
+          def identity(data):
+              return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+          def package_delta(old, new):
               try:
                   a, b = json.loads(old), json.loads(new)
                   da, db = a.get("dependencies", {}), b.get("dependencies", {})
                   if not isinstance(da, dict) or not isinstance(db, dict):
-                      print("dependency map shape changed")
-                      continue
-                  changes = []
-                  unknown = 0
+                      return {"status": "dependency map shape changed"}
+                  known, hidden = [], 0
                   for key in sorted(da.keys() | db.keys()):
                       if key in da and key in db and da[key] == db[key]:
                           continue
                       kind = "added" if key not in da else "removed" if key not in db else "changed"
-                      if key in da or key.startswith("com.unity."):
-                          changes.append(f"{kind}:{key}")
-                      else:
-                          unknown += 1
-                  print("known dependency changes:", ", ".join(changes) or "none",
-                        "; additional unknown dependency changes:", unknown)
+                      if not name_re.fullmatch(key):
+                          hidden += 1
+                          continue
+                      row = {"kind": kind, "name": key}
+                      if key in sdk:
+                          for side, source in (("before", da), ("after", db)):
+                              value = source.get(key)
+                              if isinstance(value, dict): value = value.get("version")
+                              if isinstance(value, str) and version_re.fullmatch(value):
+                                  row[side + "Version"] = value
+                      known.append(row)
                   other = sum(a.get(k) != b.get(k) for k in a.keys() | b.keys() if k != "dependencies")
-                  print("other changed top-level fields:", other)
+                  return {"knownDependencyChanges": known[:128],
+                          "additionalKnownChanges": max(0, len(known) - 128),
+                          "unknownDependencyChanges": hidden, "otherTopLevelChanges": other}
               except (ValueError, AttributeError, TypeError):
-                  print("package JSON unavailable or malformed; no content printed")
+                  return {"status": "JSON unavailable; content not emitted"}
+
+          def yaml_delta(old, new):
+              try:
+                  before = old.decode("utf-8").splitlines()
+                  after = new.decode("utf-8").splitlines()
+              except UnicodeError:
+                  return {"status": "not UTF-8; content not emitted"}
+              # No unchanged context; no absolute file paths, URLs or credential-like
+              # changes. Unknown/big/binary-looking lines keep only file hashes.
+              lines = list(difflib.unified_diff(before, after, fromfile="HEAD", tofile="observed", n=0, lineterm=""))
+              if (len(lines) > 1024 or sum(len(x) for x in lines) > 65536 or
+                  any(len(x) > 512 or sensitive.search(x) or
+                      any(ord(c) < 32 and c != "\t" for c in x) for x in lines)):
+                  return {"status": "diff exceeds safe bound or contains sensitive-looking data; content not emitted"}
+              return {"diff": lines}
+
+          receipt = bounded(root / "editmode-source.json")
+          if receipt is None:
+              raise ValueError("source receipt unavailable for diagnostic binding")
+          receipt_hash = hashlib.sha256(receipt).hexdigest()
+          records = []
+          for name in yaml_paths + package_paths:
+              old = subprocess.check_output(["git", "show", "HEAD:" + name])
+              if not 1 <= len(old) <= max_bytes:
+                  records.append({"path": name, "status": "committed source outside size bound"})
+                  continue
+              for stage in ("android-fixture", "urp-fixture", "final"):
+                  path = (root / name if stage == "final" else
+                          root / "Library/BuildEditModeColdImportDiagnostics" / receipt_hash / stage / pathlib.Path(name).name)
+                  row = {"path": name, "stage": stage, "committed": identity(old)}
+                  new = bounded(path)
+                  if new is None:
+                      row["status"] = "missing or outside safe bound"
+                  else:
+                      row["observed"] = identity(new)
+                      row["status"] = "unchanged" if old == new else "changed"
+                      if old != new:
+                          row.update(package_delta(old, new) if name in package_paths else yaml_delta(old, new))
+                  records.append(row)
+                  print(f"{stage} {name}: {row['status']} {row.get('observed', {})}")
+          artifact = root / "artifacts-build-editmode"
+          if artifact.is_symlink() or not artifact.resolve().is_relative_to(root):
+              raise ValueError("unsafe diagnostic output path")
+          artifact.mkdir(exist_ok=True)
+          with (artifact / "cold-import-evidence.json").open("x", encoding="utf-8") as output:
+              json.dump({"scope": "diagnostic-only; never a gate receipt", "sourceReceiptSha256": receipt_hash, "records": records},
+                        output, indent=2, sort_keys=True)
+              output.write("\n")
           PY
 
       - uses: actions/upload-artifact@v4
@@ -168,4 +243,5 @@ jobs:
             editmode-receipt.json
             artifacts-build-editmode/**/editmode-results.xml
             artifacts-build-editmode/**/editmode.log
+            artifacts-build-editmode/cold-import-evidence.json
           if-no-files-found: error
