@@ -13,6 +13,8 @@ Start at a frame with a recorded Core step before the first render. ACW1 only
 identifies the initial active scene. It cannot enumerate preloaded scenes.
 Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
 between successive render records, including any wait, not GPU duration.
+Vertical peaks compare consecutive samples within each stream in millimetres.
+The Core plane can change at an approach while the feet stay on the same mesh.
 Verify the initial scene inventory, clean exit and build receipt separately.
 For a separate stop-and-reverse take, use --spaces 1 (village) or 18 (court)
 and --pilgrim-turn-mm Z_MIN Z_MAX with the independently surveyed gate bounds.
@@ -124,7 +126,9 @@ class PilgrimTurn:
         self.bounds = list(bounds)
         self.edge, self.sign = (village, -1) if spaces[0] == 1 else (court, 1)
         self.near, self.far = sorted(self.sign * (z - self.edge) for z in bounds)
+        self.length = village - court
         self.core = self.shown = None
+        self.step_y = self.max_height_gap = None
         self.step_point = self.hero_point = None
         self.stepped = self.moved = self.advanced = False
         self.last_frame = self.stop_first = self.stop_last = None
@@ -149,7 +153,7 @@ class PilgrimTurn:
                 raise ValueError(f'frame {frame}: turned away from the departure side again')
         return depth
 
-    def step(self, frame, point, tick):
+    def step(self, frame, point, tick, y_mm):
         if frame == self.last_frame:
             raise ValueError(f'frame {frame}: gate step after render')
         depth = self.progress(frame, point, self.core)
@@ -160,15 +164,29 @@ class PilgrimTurn:
                 self.parked_tick = tick
             elif tick != self.parked_tick:
                 raise ValueError(f'frame {frame}: pilgrim departure tick changed')
+            if point == self.step_point and y_mm != self.step_y:
+                raise ValueError(f'frame {frame}: different Core height at the same paving point')
+        self.step_y = y_mm
         self.moved |= self.step_point != point
         self.advanced |= self.core != depth
         self.step_point, self.core = point, depth
         self.stepped = True
 
-    def render(self, frame, hero, touches):
+    def render(self, frame, hero, touches, feet_mm):
         # Round binary32 metres to the Core's integer millimetre grid.
         point = tuple(round(value * 1000) for value in hero)
         depth = self.progress(frame, point, self.shown)
+        # Match Issue878PilgrimPavingPersistsAcrossBothGateCrossings on
+        # the inner slabs. Neither projection may still be on the approach.
+        # At a settled stop both also refer to the same point near an edge.
+        on_slab = 500 < min(depth, self.core) and max(depth, self.core) < self.length - 500
+        if on_slab or (depth > 0 and point == self.step_point == self.hero_point):
+            # ACW1 stores the pivot as binary32 metres. Normalize to a
+            # micrometre before comparing either inclusive 25 mm boundary.
+            gap = round(abs(feet_mm - self.step_y), 3)
+            if gap > 25:
+                raise ValueError(f'frame {frame}: pilgrim height gap {gap:.3f} mm exceeds 25 mm')
+            self.max_height_gap = max(self.max_height_gap or 0, gap)
         leg = int(self.stop_last is not None)
         if touches and min(depth, self.core) >= 0:
             self.core_touch[leg] |= self.advanced
@@ -195,7 +213,8 @@ class PilgrimTurn:
         if not all(self.core_touch + self.shown_touch):
             raise ValueError('missing touch during approach or retreat')
         return dict(stop_first=self.stop_first, stop_last=self.stop_last,
-                    z_mm=self.stop_z, parked_tick=self.parked_tick, requested_z_mm=self.bounds)
+                    z_mm=self.stop_z, parked_tick=self.parked_tick, requested_z_mm=self.bounds,
+                    max_height_gap_mm=self.max_height_gap)
 
 
 def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None,
@@ -219,6 +238,19 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     peak = peak_gap = steps = touches = paired = 0
     route, visible_route, durations = [], [], []
     last_render_time, gaps = None, []
+
+    # A step (including catch-up) and a render are independent samples.
+    # Preserve the first largest change and its destination frame per stream.
+    heights = {}
+    vertical = {key: dict(max_mm=None, frame=None) for key in ('core', 'feet', 'ground')}
+
+    def measure_height(key, mm):
+        if key in heights:
+            delta = abs(mm - heights[key])
+            peak = vertical[key]['max_mm']
+            if peak is None or delta > peak:
+                vertical[key] = dict(max_mm=delta, frame=frame)
+        heights[key] = mm
 
     def fail(reason):
         raise ValueError(f'frame {frame}: {reason}')
@@ -258,7 +290,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             if previous_step is not None and math.dist(pos, previous_step) > max_step_mm:
                 fail('world step exceeds limit')
             if turn:
-                turn.step(frame, pos, row['tick'])
+                turn.step(frame, pos, row['tick'], row['y_mm'])
+            measure_height('core', row['y_mm'])
             previous_step = pos
             steps += 1
             if not route or route[-1] != row['space']:
@@ -301,8 +334,11 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         gap = math.dist((1000 * pos[0], 1000 * pos[1]), previous_step)
         if gap > max_step_mm + 1:  # same interpolation bound as the gate walk
             fail('hero outside Core projection bound')
+        feet_mm = (row['hero_y'] - 1.05) * 1000
+        measure_height('feet', feet_mm)
+        measure_height('ground', row['ground_y'] * 1000)
         if turn:
-            turn.render(frame, pos, row['touches'])
+            turn.render(frame, pos, row['touches'], feet_mm)
         peak_gap = max(peak_gap, gap)
         paired += 1
         if not visible_route or visible_route[-1] != route[-1]:
@@ -329,7 +365,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
                    source=source, build=meta['build'], renders=len(durations), steps=steps,
                    spaces=route, touch_frames=touches, max_render_mm=peak,
                    paired_frames=paired, max_projection_gap_mm=peak_gap,
-                   initial_scene_inventory=None, render_gaps=elapsed)
+                   initial_scene_inventory=None, render_gaps=elapsed, vertical=vertical)
     for p in (50, 95, 99):
         elapsed[f'p{p}_ms'] = gaps[(len(gaps) * p + 99) // 100 - 1]
         summary[f'p{p}_ms'] = durations[(len(durations) * p + 99) // 100 - 1]

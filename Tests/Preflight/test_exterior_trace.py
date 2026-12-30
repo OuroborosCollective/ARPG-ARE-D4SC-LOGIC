@@ -419,3 +419,10 @@ class ExteriorWindowTests(unittest.TestCase):
         self.assertAlmostEqual(result['vertical']['feet']['max_mm'], 178, places=3)
         self.assertEqual(result['vertical']['feet']['frame'], 3)
         self.assertEqual(result['vertical']['core']['max_mm'], 0)
+
+    def test_both_height_limits_survive_binary32_storage(self):
+        for space in (1, 18):
+            for delta in (-25, 25):
+                with self.subTest(space=space, delta=delta):
+                    audit = self.turn(self.retreat(space, foot_mm={5: 178 + delta}), space)
+                    self.assertAlmostEqual(audit['pilgrim_turn']['max_height_gap_mm'], 25, places=3)
