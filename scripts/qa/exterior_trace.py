@@ -129,6 +129,7 @@ class PilgrimTurn:
         self.stepped = self.moved = self.advanced = False
         self.last_frame = self.stop_first = self.stop_last = None
         self.stop_z = None
+        self.parked_tick = None
         self.core_touch = [False, False]
         self.shown_touch = [False, False]
 
@@ -148,10 +149,17 @@ class PilgrimTurn:
                 raise ValueError(f'frame {frame}: turned away from the departure side again')
         return depth
 
-    def step(self, frame, point):
+    def step(self, frame, point, tick):
         if frame == self.last_frame:
             raise ValueError(f'frame {frame}: gate step after render')
         depth = self.progress(frame, point, self.core)
+        # The straight section belongs to the walk. Outside it ordinary
+        # district simulation may still advance before or after the turn.
+        if depth > 0:
+            if self.parked_tick is None:
+                self.parked_tick = tick
+            elif tick != self.parked_tick:
+                raise ValueError(f'frame {frame}: pilgrim departure tick changed')
         self.moved |= self.step_point != point
         self.advanced |= self.core != depth
         self.step_point, self.core = point, depth
@@ -187,7 +195,7 @@ class PilgrimTurn:
         if not all(self.core_touch + self.shown_touch):
             raise ValueError('missing touch during approach or retreat')
         return dict(stop_first=self.stop_first, stop_last=self.stop_last,
-                    z_mm=self.stop_z, requested_z_mm=self.bounds)
+                    z_mm=self.stop_z, parked_tick=self.parked_tick, requested_z_mm=self.bounds)
 
 
 def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None,
@@ -250,7 +258,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             if previous_step is not None and math.dist(pos, previous_step) > max_step_mm:
                 fail('world step exceeds limit')
             if turn:
-                turn.step(frame, pos)
+                turn.step(frame, pos, row['tick'])
             previous_step = pos
             steps += 1
             if not route or route[-1] != row['space']:
