@@ -19,7 +19,26 @@ namespace AreArpg.Core
         public bool AtHut=>DistanceMm>=OpenWorldPilotAlchemistHutPath.LengthMm-600;
         internal bool Valid=>AnchorXmm==OpenWorldPilotAlchemistHutPath.EntryX&&Math.Abs(AnchorZmm-OpenWorldPilotAlchemistHutPath.EntryZ)<=450&&ConnectorDistanceMm>=0&&DistanceMm>=0&&DistanceMm<=OpenWorldPilotAlchemistHutPath.LengthMm;
         internal bool Matches(OpenWorldPilotCityTransit s)=>Valid&&s.Returning&&s.DistanceMm==ConnectorDistanceMm&&s.WorldXmm==AnchorXmm&&s.WorldZmm==AnchorZmm&&s.ParkedTick==ParkedTick;
-        internal OpenWorldPilotAlchemistHutVisit WithDistance(long d)=>new OpenWorldPilotAlchemistHutVisit(ConnectorDistanceMm,AnchorXmm,AnchorZmm,ParkedTick,d);
+        // The first metre converges monotonically from the entry's lateral
+        // offset. Spend one horizontal budget across both world axes.
+        internal OpenWorldPilotAlchemistHutVisit WithDistance(long requested)
+        {
+            long delta = requested - DistanceMm;
+            long limit = delta * delta;
+            long low = 0, high = Math.Abs(FixedMath.Clamp(requested, 0, OpenWorldPilotAlchemistHutPath.LengthMm) - DistanceMm);
+            int sign = Math.Sign(delta);
+            var best = this;
+            while (low < high)
+            {
+                long step = (low + high + 1) / 2;
+                var next = new OpenWorldPilotAlchemistHutVisit(ConnectorDistanceMm, AnchorXmm, AnchorZmm,
+                    ParkedTick, DistanceMm + sign * step);
+                long dz = next.WorldZmm - WorldZmm;
+                if (step * step + dz * dz <= limit) { best = next; low = step; }
+                else high = step - 1;
+            }
+            return best;
+        }
         internal string Token()
         {
             var c=CultureInfo.InvariantCulture;return Id+"|"+ConnectorDistanceMm.ToString(c)+"|"+AnchorXmm.ToString(c)+"|"+AnchorZmm.ToString(c)+"|"+ParkedTick.ToString(c)+"|"+DistanceMm.ToString(c)+"|"+OpenWorldPilotAlchemistHutPath.SourceSha;
@@ -94,8 +113,8 @@ namespace AreArpg.Core
             var v=Progression.PilotAlchemistHutVisit;if(!v.HasValue||!AlchemistVisitAnchor(v.Value))return;
             long input=FixedMath.Clamp(-xInput,-10000,10000);
             if(Math.Abs(input)<200)return;
-            long d=Math.Max(0,Math.Min(OpenWorldPilotAlchemistHutPath.LengthMm,v.Value.DistanceMm+PlayerSpeedMmPerTick*input/10000));
-            if(d!=v.Value.DistanceMm)Progression.SetPilotAlchemistHutVisit(v.Value.WithDistance(d));
+            var next = v.Value.WithDistance(v.Value.DistanceMm + WalkingStepMm * input / 10000);
+            if (next.DistanceMm != v.Value.DistanceMm) Progression.SetPilotAlchemistHutVisit(next);
         }
         public bool TryCancelPilotAlchemistHutVisit()
         {

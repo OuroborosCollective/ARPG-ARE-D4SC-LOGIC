@@ -389,15 +389,27 @@ namespace AreArpg.Core
             return true;
         }
 
+        private const long PilgrimAxisThresholdBp = 200;
+
+        // The controller has already applied its radial dead zone and normalized
+        // the vector. Gate ownership, travel readiness and motion are separate checks.
+        public bool HasPilgrimApproachInput =>
+            (InCourt ? _directionXbp : _directionZbp) <= -PilgrimAxisThresholdBp;
+
         private void StepPilgrimWalk()
         {
             var walk = Progression.PilgrimWalk.Value;
-            if (Math.Abs(_pilgrimInput) < 200 || !PilgrimAnchor(walk)) return;
+            if (Math.Abs(_pilgrimInput) < PilgrimAxisThresholdBp || !PilgrimAnchor(walk)) return;
             long speed = PlayerSpeedMmPerTick * Progression.MoveSpeedBp / 10000;
             long step = speed * FixedMath.Clamp(_pilgrimInput, -10000, 10000) / 10000;
             var moved = walk.Advance(step);
             if (moved.DistanceMm != walk.DistanceMm) Progression.SetPilgrimWalk(moved);
         }
+
+        // Use the same normalized axis as the step that returned to the origin.
+        // A neutral stick on a restored path must not cancel it.
+        public bool TryFinishPilgrimRetreat() =>
+            _pilgrimInput <= -PilgrimAxisThresholdBp && TryCancelPilgrimWalk();
 
         public bool TryCancelPilgrimWalk()
         {
