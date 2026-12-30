@@ -72,21 +72,9 @@ namespace AreArpg.UnityClient
         private bool CanStartPilotCliff=>OpenWorldPilotRuntimeEnabled&&_resourceLand!=null&&_game.CanBeginPilotCliffVisit;
         private bool TryWalkPilotCliffFromWildwood(long x,long z)
         {
-            if(x<200||SimulationPaused||_storageFault||_resourceBusy||!CanStartPilotCliff||
-                _resourceLand.Xmm<=_resourcePreviousXmm)return false;
-            // The authored lower path leaves Wildwood on the eastern side.
-            // Start only on a real approach toward its exact Core-validated join;
-            // proximity, westbound return, incidental lateral motion and idle are not departure.
-            long dx=OpenWorldPilotCliffPath.GateXmm-_resourceLand.Xmm;
-            long dz=OpenWorldPilotCliffPath.GateZmm-_resourceLand.Zmm;
-            long oldDx=OpenWorldPilotCliffPath.GateXmm-_resourcePreviousXmm;
-            long oldDz=OpenWorldPilotCliffPath.GateZmm-_resourcePreviousZmm;
-            // An east-side overshoot is intentionally not an automatic entry:
-            // its saved join points west, so the existing east input would reverse it.
-            // Keep the explicit original action and Core tangent unchanged.
-            if(dx<0||dx*dx+dz*dz>=oldDx*oldDx+oldDz*oldDz||
-                ((dx!=0||dz!=0)&&x*dx+z*dz<=0))return false;
-            return QueueResourceLand();
+            if (_resourceLand == null || SimulationPaused || _storageFault || _resourceBusy) return false;
+            return OpenWorldPilotCliffPath.ApproachingGate(x, z, _resourcePreviousXmm, _resourcePreviousZmm,
+                _resourceLand.Xmm, _resourceLand.Zmm) && CanStartPilotCliff && QueueResourceLand();
         }
         private bool EnsurePilotCliffSurface()
         {
@@ -198,8 +186,10 @@ namespace AreArpg.UnityClient
             }
             if(_pilotCliffMoved&&x==0&&z==0){_pilotCliffMoved=false;SaveCharacter();}
             var v=_game.Progression.PilotCliffVisit.Value;var u=_game.Progression.PilotUpperCliffVisit;var t=u.HasValue?u.Value.Tangent:v.Tangent;
-            if(!_game.Progression.PilotBlackCityTechnicalVisit.HasValue&&u.HasValue&&u.Value.DistanceMm==0&&(x*t.X+z*t.Z< -2000000||Input.GetKeyDown(KeyCode.J))&&FinishPilotUpperCliff())return true;
-            if(!u.HasValue&&v.DistanceMm==0&&(x*t.X+z*t.Z< -2000000||Input.GetKeyDown(KeyCode.J))&&FinishPilotCliff())return true;
+            if (!_game.Progression.PilotBlackCityTechnicalVisit.HasValue &&
+                (u.HasValue ? u.Value.DistanceMm : v.DistanceMm) == 0 &&
+                (OpenWorldPilotCliffPath.WantsReturn(x, z, t) || Input.GetKeyDown(KeyCode.J)) &&
+                (u.HasValue ? FinishPilotUpperCliff() : FinishPilotCliff())) return true;
             if(!ShowPilotCliffHero())return true;
             var p=OpenWorldPilotProjection.Capture(_game);
             long dx=p.WorldXmm-_pilotCliffLastX,dz=p.WorldZmm-_pilotCliffLastZ;

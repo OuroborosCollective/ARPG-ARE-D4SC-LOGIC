@@ -596,21 +596,26 @@ namespace AreArpg.Core
                 PreviousXmm = x, PreviousZmm = z, Health = health, MaxHealth = health };
         }
 
-        public void SetMoveInput(long xbp, long zbp)
+        internal static (long X, long Z) NormalizeMoveInput(long xbp, long zbp)
         {
             xbp = FixedMath.Clamp(xbp, -10000, 10000);
             zbp = FixedMath.Clamp(zbp, -10000, 10000);
             long squared = xbp * xbp + zbp * zbp;
+            if (squared < 40000) return (0, 0);
+            long magnitude = FixedMath.IntegerSqrt(squared);
+            return (xbp * 10000 / magnitude, zbp * 10000 / magnitude);
+        }
+
+        public void SetMoveInput(long xbp, long zbp)
+        {
+            var input = NormalizeMoveInput(xbp, zbp);
             if (Progression.PilgrimWalk.HasValue)
             {
-                long axis = Progression.PilgrimWalk.Value.FromCourt ? xbp : zbp;
-                _pilgrimInput = squared < 40000 ? 0 : -axis * 10000 / FixedMath.IntegerSqrt(squared);
+                _pilgrimInput = -(Progression.PilgrimWalk.Value.FromCourt ? input.X : input.Z);
                 return;
             }
-            if (squared < 40000) { _directionXbp = 0; _directionZbp = 0; return; }
-            long magnitude = FixedMath.IntegerSqrt(squared);
-            _directionXbp = xbp * 10000 / magnitude;
-            _directionZbp = zbp * 10000 / magnitude;
+            _directionXbp = input.X;
+            _directionZbp = input.Z;
         }
 
         public NpcAgent NearestNpc()
@@ -1006,6 +1011,9 @@ namespace AreArpg.Core
             return Math.Abs(Math.Abs(x) - 15500) < 1250 && (Math.Abs(z + 14000) < 1250 || Math.Abs(z) < 1250 || Math.Abs(z - 14000) < 1250);
         }
 
+        // One full ordinary step on foot or on the connecting deck.
+        internal long WalkingStepMm => PlayerSpeedMmPerTick * Progression.MoveSpeedBp / 10000L;
+
         private void MovePlayer()
         {
             // Sneaking lowers the base speed; the weapon and shield movement profile applies to both.
@@ -1016,6 +1024,16 @@ namespace AreArpg.Core
             SlidePlayer(dx, dz);
         }
 
+        // Only for a normalized walking step that exceeded the squared budget
+        // through integer rounding. Keep the lateral lane correction unchanged.
+        internal static void TrimWalkingDiagonal(ref long dx, ref long dz, long limit)
+        {
+            if (Math.Abs(dx) >= Math.Abs(dz))
+                dx = Math.Sign(dx) * FixedMath.IntegerSqrt(limit - dz * dz);
+            else
+                dz = Math.Sign(dz) * FixedMath.IntegerSqrt(limit - dx * dx);
+        }
+
         /// <summary>
         /// One collision-checked displacement with a slide along walls; legacy and combat v2 movement share it. Immergrün's
         /// ground has half-metre cells, shorter than one stride: there the stride is taken in quarters, each with its own slide,
@@ -1024,19 +1042,18 @@ namespace AreArpg.Core
         private void SlidePlayer(long dx, long dz)
         {
             // The input length is an integer square root. A near-axial walk can
-            // otherwise spend 620 mm plus a transverse correction in the same tick.
-            // Retain the lane correction and trim only the larger component. Combat
-            // actions (including the deliberately faster dodge) keep their own rules.
-            const long limit = PlayerSpeedMmPerTick * PlayerSpeedMmPerTick;
+            // otherwise spend the whole equipped stride plus a lateral correction.
+            // Trim only the larger component. Combat actions keep their own rules.
+            long limit = FixedMath.Square(WalkingStepMm);
             if (dx * dx + dz * dz > limit && ActionKind == CombatActionKind.None &&
                 (InCourt ||
-                 Progression.EntryAct == 2 && IsVillage && DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
+                 Progression.EntryAct == 2 && IsVillage &&
+                    (ResourceLandExpedition.NearVillageGate(PlayerXmm, PlayerZmm) ||
+                     DistanceSquared(PlayerXmm, PlayerZmm, 0, PassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick) ||
+                     DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)) ||
                  Progression.EntryAct == 3 && DistanceSquared(PlayerXmm, PlayerZmm, 0, ReturnPassageZmm) <= FixedMath.Square(11000 + PlayerSpeedMmPerTick)))
             {
-                if (Math.Abs(dx) >= Math.Abs(dz))
-                    dx = Math.Sign(dx) * FixedMath.IntegerSqrt(limit - dz * dz);
-                else
-                    dz = Math.Sign(dz) * FixedMath.IntegerSqrt(limit - dx * dx);
+                TrimWalkingDiagonal(ref dx, ref dz, limit);
             }
             int parts = InImmergruen ? 4 : 1;
             for (int i = 0; i < parts; i++)

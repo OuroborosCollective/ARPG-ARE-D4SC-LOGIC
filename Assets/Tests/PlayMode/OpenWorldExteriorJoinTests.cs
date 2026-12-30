@@ -184,8 +184,8 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(1, pieces.Length, "One authored bell tower at the court");
                 return pieces[0].GetComponent<MeshRenderer>().bounds;
             }
-            // ACW1 starts with the active scene only. Bind the complete starting
-            // inventory separately, including any test runner scene.
+            // Compare the full starting inventory against the recorder independently,
+            // including the suspended runner scene and its exact handle.
             int initialSceneCount = SceneManager.sceneCount;
             for (int i = 0; i < initialSceneCount; i++)
             {
@@ -227,6 +227,7 @@ namespace AreArpg.PlayMode.Tests
                     views.AutoFlush = true;
                     marker = System.IO.Path.Combine(directory, "exterior-trace.on");
                     using (System.IO.File.Open(marker, System.IO.FileMode.CreateNew)) { }
+                    TestContext.WriteLine($"TRACE878 runner={(ulong)_previous.handle.GetRawData()} active={(ulong)_scene.handle.GetRawData()}");
                     CallWorldInteraction("OpenExteriorTrace", directory);
                     trace = (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
                     Assert.IsNotNull(trace, "The real runtime recorder must be open before the first crossing");
@@ -575,6 +576,7 @@ namespace AreArpg.PlayMode.Tests
                 SceneManager.sceneLoaded += Loaded;
                 SceneManager.sceneUnloaded += Unloaded;
                 SceneManager.activeSceneChanged += Changed;
+                TestContext.WriteLine($"TRACE878 runner={(ulong)_previous.handle.GetRawData()} active={(ulong)_scene.handle.GetRawData()}");
                 if (!string.IsNullOrEmpty(evidenceRoot))
                 {
                     string dir878 = System.IO.Path.Combine(evidenceRoot, newJourney ? "from-crypt" : "from-court",
