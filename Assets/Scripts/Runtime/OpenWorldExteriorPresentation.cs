@@ -214,7 +214,6 @@ namespace AreArpg.UnityClient
             StepObservedSimulation();
             EndStepTiming(start);
             var walk = _game.Progression.PilgrimWalk.Value;
-            long input = walk.FromCourt ? _moveWorldX : _moveWorldZ;
             _pilgrimMoved = before.DistanceMm != walk.DistanceMm;
             var to = Exterior.Capture(_game);
             _pilgrimStepXmm = _pilgrimMoved ? to.LocalXmm - from.LocalXmm : 0;
@@ -228,7 +227,7 @@ namespace AreArpg.UnityClient
                     "Der Durchgang ist versperrt. Du kannst umkehren.");
                 return true;
             }
-            if (walk.DistanceMm == 0 && input > 200 && _game.TryCancelPilgrimWalk())
+            if (_game.TryFinishPilgrimRetreat())
             {
                 _pilgrimLandingTick = _game.CurrentTick;
                 SaveCharacter();
