@@ -349,7 +349,18 @@ namespace AreArpg.PlayMode.Tests
             {
                 probe.SetValue(null, (Action)(() => { faults++; throw new InvalidOperationException(label); }));
                 LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
-                yield return Reopen();
+                string atRecovery = null;
+                ulong recoveryTick = 0;
+                // Awake writes the recovered checkpoint before the first village Update.
+                yield return ReopenWithView(_ =>
+                {
+                    Assert.AreEqual(1, faults, "The saved bridge must recover before its first frame");
+                    VillageOnly();
+                    recoveryTick = Game.CurrentTick;
+                    atRecovery = Game.Progression.SaveString();
+                    Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var atOpen));
+                    Assert.AreEqual(atRecovery, atOpen.SaveString(), "Checkpoint at cold-start recovery");
+                });
                 yield return Until(() => faults != 0, "Read saved bridge and preload resident landmarks");
                 yield return null;
                 VillageOnly();
@@ -360,7 +371,8 @@ namespace AreArpg.PlayMode.Tests
                 StringAssert.Contains("InvalidOperationException", Read<string>("_message"));
                 Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var recovered));
                 Assert.IsFalse(recovered.OpenWorldPilotTransit.HasValue || recovered.ResourceLandRoute.HasValue);
-                Assert.AreEqual(Game.Progression.SaveString(), recovered.SaveString());
+                Assert.AreEqual(atRecovery, recovered.SaveString(), "The stored recovery checkpoint changed");
+                TestContext.WriteLine($"Recovery saved at tick {recoveryTick}, verified again at {Game.CurrentTick}");
             }
             finally
             {
@@ -454,6 +466,43 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsFalse(Read<bool>("_storageFault"));
                 yield return null;
             }
+        }
+
+        [UnityTest, Timeout(900000)]
+        public IEnumerator Issue878LightReturnRequiresTheStickAcrossTheLastForestStep()
+        {
+            yield return Approach();
+            yield return HeadEast();
+            yield return Until(() => Busy || Land != null, "East to Wildwood", 180);
+            runtime.ScriptMove((0, 0));
+            yield return Until(() => !Busy && Land != null, "Wildwood landing", 180);
+            var forest = Land;
+            var hero = Read<Transform>("_hero");
+            Assert.IsTrue(forest.AtBridgeAnchor);
+            runtime.ScriptMove((-159, 120));
+            yield return null;
+            Assert.IsTrue(forest.AtBridgeAnchor && !Busy && !Bridge.HasValue);
+            runtime.ScriptMove((10000, 0));
+            yield return null;
+            Assert.IsTrue(forest.AtReturn && !forest.AtBridgeAnchor);
+            runtime.ScriptMove((-190, 95));
+            yield return null;
+            Assert.AreSame(forest, Read<ResourceLandExpedition>("_forestBridgeStep"));
+            runtime.ScriptMove((0, 0));
+            yield return null;
+            Assert.IsTrue(forest.AtBridgeAnchor && !Busy && !Bridge.HasValue);
+            Assert.AreSame(forest, Land);
+            runtime.ScriptMove((0, 10000));
+            yield return null;
+            Assert.IsTrue(forest.AtReturn && !forest.AtBridgeAnchor && !Busy);
+            runtime.ScriptMove((-190, 95));
+            yield return null;
+            Assert.AreSame(forest, Read<ResourceLandExpedition>("_forestBridgeStep"));
+            yield return Until(() => !Busy && Bridge.HasValue, "Held light west return", 10);
+            Assert.IsTrue(Bridge.Value.Returning);
+            Assert.AreSame(hero, Read<Transform>("_hero"));
+            Assert.AreEqual(village, SceneManager.GetActiveScene());
+            Assert.IsFalse(Forest.isLoaded || Read<bool>("_storageFault"));
         }
 
         [UnityTest, Timeout(900000)]

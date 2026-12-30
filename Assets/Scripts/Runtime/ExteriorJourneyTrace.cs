@@ -16,7 +16,7 @@ namespace AreArpg.UnityClient
         private BinaryWriter _exteriorTrace;
         private const long TraceSessionLimit = 64L * 1024 * 1024;
         private long _traceLimit;
-        private int _lastTraceFrame = -1;
+        private RenderTexture _traceTarget;
 
         private void OpenExteriorTrace(string folder)
         {
@@ -32,19 +32,24 @@ namespace AreArpg.UnityClient
                 string path = Path.Combine(directory.FullName, "walk-" + Guid.NewGuid().ToString("N") + ".bin");
                 _exteriorTrace = new BinaryWriter(new FileStream(path, FileMode.CreateNew, FileAccess.Write,
                     FileShare.Read, 32768), Encoding.UTF8);
-                _exteriorTrace.Write(Encoding.ASCII.GetBytes("ACW1"));
-                _exteriorTrace.Write(Application.buildGUID);
-                _exteriorTrace.Write(CurrentBuildIdentity());
-                _exteriorTrace.Write(Application.version);
-                _exteriorTrace.Write(SystemInfo.deviceModel);
-                SceneManager.sceneLoaded += TraceSceneLoaded;
-                SceneManager.sceneUnloaded += TraceSceneUnloaded;
-                SceneManager.activeSceneChanged += TraceSceneChanged;
-                RenderPipelineManager.endCameraRendering += TraceRenderedCamera;
-                Camera.onPostRender += TraceCamera;
-                TraceScene(1, SceneManager.GetActiveScene());
+                AttachExteriorTrace();
             }
             catch (Exception e) { TraceFault(e); }
+        }
+
+        private void AttachExteriorTrace()
+        {
+            _exteriorTrace.Write(Encoding.ASCII.GetBytes("ACW2"));
+            _exteriorTrace.Write(Application.buildGUID);
+            _exteriorTrace.Write(CurrentBuildIdentity());
+            _exteriorTrace.Write(Application.version);
+            _exteriorTrace.Write(SystemInfo.deviceModel);
+            SceneManager.sceneLoaded += TraceSceneLoaded;
+            SceneManager.sceneUnloaded += TraceSceneUnloaded;
+            SceneManager.activeSceneChanged += TraceSceneChanged;
+            RenderPipelineManager.endCameraRendering += TraceRenderedCamera;
+            Camera.onPostRender += TraceCamera;
+            TraceScene(1, SceneManager.GetActiveScene());
         }
 
         private void StepObservedSimulation()
@@ -81,6 +86,28 @@ namespace AreArpg.UnityClient
                 if (!BeginTraceRecord(kind)) return;
                 _exteriorTrace.Write((ulong)scene.handle.GetRawData());
                 _exteriorTrace.Write(scene.path ?? "");
+                if (kind == 1)
+                {
+                    // A scene that was loaded earlier has no sceneLoaded event in
+                    // this trace. Include even slots still loading during Awake.
+                    _traceTarget = _camera != null ? _camera.targetTexture : null;
+                    _exteriorTrace.Write(Application.isEditor);
+                    int count = SceneManager.sceneCount;
+                    _exteriorTrace.Write(count);
+                    for (int i = 0; i < count; i++)
+                    {
+                        Scene slot = SceneManager.GetSceneAt(i);
+                        string path = slot.path ?? "", name = slot.name ?? "";
+                        // Two string prefixes, handle, loaded bit and closing record.
+                        if (_exteriorTrace.BaseStream.Position + 32 + Encoding.UTF8.GetByteCount(path)
+                            + Encoding.UTF8.GetByteCount(name) > _traceLimit)
+                            throw new IOException("Scene inventory exceeds trace capacity");
+                        _exteriorTrace.Write((ulong)slot.handle.GetRawData());
+                        _exteriorTrace.Write(path);
+                        _exteriorTrace.Write(name);
+                        _exteriorTrace.Write(slot.isLoaded);
+                    }
+                }
                 _exteriorTrace.Flush();
             }
             catch (Exception e) { TraceFault(e); }
@@ -89,11 +116,12 @@ namespace AreArpg.UnityClient
         private void TraceRenderedCamera(ScriptableRenderContext context, Camera camera) => TraceCamera(camera);
         private void TraceCamera(Camera camera)
         {
-            if (camera != _camera || _hero == null || _lastTraceFrame == Time.frameCount) return;
+            if (camera != _camera || _hero == null || _exteriorTrace == null) return;
             try
             {
-                if (!BeginTraceRecord(6)) return;
-                _lastTraceFrame = Time.frameCount;
+                // Keep every submission. The Editor may inspect the same camera
+                // on a second target. It cannot stand in for the gameplay view.
+                if (!BeginTraceRecord(camera.targetTexture == _traceTarget ? (byte)6 : (byte)12)) return;
                 var cameraTransform = camera.transform;
                 _exteriorTrace.Write((ulong)SceneManager.GetActiveScene().handle.GetRawData());
                 _exteriorTrace.Write(EntityId.ToULong(_hero.GetEntityId()));
@@ -111,7 +139,7 @@ namespace AreArpg.UnityClient
                     out var footing, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 _exteriorTrace.Write(hit ? EntityId.ToULong(footing.collider.GetEntityId()) : 0UL);
                 _exteriorTrace.Write(hit ? footing.point.y : float.NaN);
-                if ((_lastTraceFrame & 63) == 0) _exteriorTrace.Flush();
+                if ((Time.frameCount & 63) == 0) _exteriorTrace.Flush();
             }
             catch (Exception e) { TraceFault(e); }
         }
@@ -155,6 +183,7 @@ namespace AreArpg.UnityClient
             var output = _exteriorTrace;
             if (output == null) return;
             _exteriorTrace = null;
+            _traceTarget = null;
             SceneManager.sceneLoaded -= TraceSceneLoaded;
             SceneManager.sceneUnloaded -= TraceSceneUnloaded;
             SceneManager.activeSceneChanged -= TraceSceneChanged;

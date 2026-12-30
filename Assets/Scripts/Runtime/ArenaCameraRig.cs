@@ -23,6 +23,7 @@ namespace AreArpg.UnityClient
         private float _defaultDistance, _framingDistance, _pitch, _idleSeconds, _dangerHold;
         private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold, _sidestep;
         private bool _entryProfile, _manual, _moving, _danger, _speaking;
+        private Transform _walkingExterior;
         private bool _lateralInput;
         // Isolated pilot only. Normal entry/combat/user manual framing is unchanged with no callback.
         private System.Func<Vector3,Vector3,Vector3> _scenicTerrain;
@@ -32,6 +33,7 @@ namespace AreArpg.UnityClient
         private Bounds? _wardenPulse;
         private Bounds[] _occluders = new Bounds[0];
         private Bounds[] _lensBounds = new Bounds[0];
+        private readonly List<Bounds> _walkerObstacles = new List<Bounds>(16);
         public HeroFraming Framing { get; private set; }
         public bool Automatic { get { return !_manual; } }
         /// <summary>Heading the camera looks along, in degrees clockwise from world north (+Z).</summary>
@@ -223,7 +225,7 @@ namespace AreArpg.UnityClient
 
         private static bool Finite(float value) { return !float.IsNaN(value) && !float.IsInfinity(value); }
         private static float ClampPitch(float pitch) { return Mathf.Clamp(pitch, -5f, 70f); }
-        private void OnDisable() { ClearTouches(); }
+        private void OnDisable() { _walkingExterior = null; ClearTouches(); }
 
         private Vector3? _interactionFocus;
         private bool _interactionDialogue;
@@ -267,6 +269,7 @@ namespace AreArpg.UnityClient
         public void SnapToTarget()
         {
             if (_target == null) return;
+            _walkingExterior = null;
             _moving = _danger = _speaking = false; _idleSeconds = _dangerHold = 0;
             _wardenPulse = null;
             SetInteractionFocus(null, false);
@@ -409,6 +412,61 @@ namespace AreArpg.UnityClient
             return tilt > 0f ? rotation * Quaternion.AngleAxis(tilt, Vector3.right) : rotation;
         }
 
+        // A close wall can shorten the boom to less than the lag of the follow
+        // point. At that distance no tilt can show both the feet and head.
+        // Try an elevated, clear sight line in the same navigation heading.
+        private void KeepWalkerInView(ref Vector3 eye, ref Quaternion shot)
+        {
+            var body = NativeTarget;
+            float vertical = .92f * Mathf.Tan(.5f * _lens.fieldOfView * Mathf.Deg2Rad);
+            float horizontal = vertical * _lens.aspect;
+            float near = _lens.nearClipPlane;
+            // Filter once for the current eye and every fallback position.
+            // Use the full lens boxes, including the edges trimmed for boom
+            // movement. Keep the doorway exception shared with LensBlocked.
+            const float clearance = .12f;
+            float radius = Mathf.Min(3f, _framingDistance);
+            var region = new Bounds(body, Vector3.one * (2f * radius));
+            region.Encapsulate(eye);
+            region.Expand(2f * clearance);
+            _walkerObstacles.Clear();
+            foreach (var box in _lensBounds)
+                if (region.Intersects(box) && !box.Contains(_focus)) _walkerObstacles.Add(box);
+
+            bool Inside(Vector3 p) => p.z > near && Mathf.Abs(p.x) < horizontal * p.z && Mathf.Abs(p.y) < vertical * p.z;
+            bool Clear(Vector3 point, Vector3 from)
+            {
+                var towardEye = from - point;
+                var ray = new Ray(point, towardEye);
+                float reach = towardEye.magnitude + clearance;
+                foreach (var box in _walkerObstacles)
+                    if (box.Contains(from) || box.IntersectRay(ray, out float hit) && hit <= reach) return false;
+                return true;
+            }
+            bool Visible(Vector3 from, Quaternion orientation)
+            {
+                var inverse = Quaternion.Inverse(orientation);
+                Vector3 centre = inverse * (body - from);
+                Vector3 up = inverse * Vector3.up;
+                if (!Inside(centre - 1.05f * up) || !Inside(centre + HeadHeight * up)) return false;
+                // A parapet can hide the torso and feet below a clear head ray.
+                return _walkerObstacles.Count == 0 || (Clear(body + HeadHeight * Vector3.up, from) &&
+                    Clear(body, from) && Clear(body - 1.05f * Vector3.up, from));
+            }
+            if (Visible(eye, shot)) return;
+
+            for (int i = 0; i <= 10; i++)
+            {
+                float angle = Mathf.Min(88f, 14f + i * 8f);
+                var elevation = Quaternion.Euler(angle, _yaw, 0f);
+                var candidate = body + (elevation * Vector3.back) * radius;
+                if (!Visible(candidate, elevation)) continue;
+                eye = candidate;
+                shot = elevation;
+                return;
+            }
+        }
+
         private void PlaceCamera()
         {
             var rotation = Quaternion.Euler(_pitch, _yaw, 0);
@@ -423,10 +481,20 @@ namespace AreArpg.UnityClient
             if(_scenicTerrain!=null){var safe=_scenicTerrain(_focus,eye);scenicAdjusted=(safe-eye).sqrMagnitude>.0001f;eye=safe;}
             if ((_sidestep != 0f||scenicAdjusted) && (_focus - eye).sqrMagnitude > .0001f)
                 rotation = Quaternion.LookRotation(_focus - eye);
+            // Idle shortens the boom after 1.1 seconds. The view can start
+            // clipping then, or after the runtime refreshes its occluders.
+            // Update temporarily unbinds the origin before every LateUpdate.
+            // Carry a stop only between shots in the same exterior frame.
+            bool trackWalker = _entryProfile && _exterior != null && (_moving || _walkingExterior == _exterior) &&
+                !_manual && _pitchOffset == 0f && _followHold <= 0f && _scenicTerrain == null &&
+                !_speaking && !_cinematic && (Framing == HeroFraming.Travel || Framing == HeroFraming.Idle);
+            _walkingExterior = trackWalker ? _exterior : null;
+
             // On a steep descent the feet can slip below the viewport even
             // when the lens is clear. Preserve manual framing and the eye.
-            var shot = blocked || _pullIn > 0f || FrameWalkingSurface
+            var shot = blocked || _pullIn > 0f || FrameWalkingSurface || trackWalker
                 ? FrameAfterPullIn(eye, rotation) : rotation;
+            if (trackWalker) KeepWalkerInView(ref eye, ref shot);
             transform.SetPositionAndRotation(DisplayPoint(eye), DisplayRotation(shot));
             float left = _shakeUntil - Time.unscaledTime;
             if (left > 0f && _shakeSeconds > 0f)
@@ -461,6 +529,7 @@ namespace AreArpg.UnityClient
         {
             if ((focus - from).sqrMagnitude < .01f) return;
             if (!_cinematic) transform.SetPositionAndRotation(DisplayPoint(from), DisplayRotation(Quaternion.LookRotation(focus - from)));
+            _walkingExterior = null;
             _cinematic = true; _cinematicFocus = focus; _cinematicFrom = from;
         }
 

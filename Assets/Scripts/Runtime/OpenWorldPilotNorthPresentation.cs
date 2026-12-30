@@ -32,8 +32,8 @@ namespace AreArpg.UnityClient
             if(!OpenWorldPilotRuntimeEnabled||SimulationPaused||_storageFault||_resourceBusy||
                 _resourceLand==null||_resourceLand.InMansion||PilotNorthActive||PilotCliffActive)return false;
             long actualZ=_resourceLand.Zmm-_resourcePreviousZmm;
-            bool north=z>=200&&z>Math.Abs(x)&&actualZ>0&&CanStartPilotNorth;
-            bool south=z<=-200&&-z>Math.Abs(x)&&actualZ<0&&CanStartPilotSouth;
+            bool north=OpenWorldPilotSpokeGeometry.ApproachingGate(z,x,actualZ)&&CanStartPilotNorth;
+            bool south=OpenWorldPilotSpokeGeometry.ApproachingGate(-z,x,-actualZ)&&CanStartPilotSouth;
             return (north||south)&&QueueResourceLand();
         }
 
@@ -43,8 +43,8 @@ namespace AreArpg.UnityClient
                 _resourceLand!=null||PilotNorthActive||!_game.CanBeginPilotNorthReturn)return false;
             bool south=_game.Progression.PilotNorthVisit.Value.Spoke==OpenWorldPilotSpoke.South;
             bool outward=south
-                ? _moveWorldX>=200&&_moveWorldX>Math.Abs(_moveWorldZ)&&_game.PlayerXmm>oldX
-                : _moveWorldZ<=-200&&-_moveWorldZ>Math.Abs(_moveWorldX)&&_game.PlayerZmm<oldZ;
+                ? OpenWorldPilotSpokeGeometry.ApproachingGate(_moveWorldX,_moveWorldZ,_game.PlayerXmm-oldX)
+                : OpenWorldPilotSpokeGeometry.ApproachingGate(-_moveWorldZ,_moveWorldX,oldZ-_game.PlayerZmm);
             return outward&&QueueResourceLand();
         }
 
@@ -228,12 +228,12 @@ namespace AreArpg.UnityClient
             if(_resourceTouch.IsCaptured&&!captured)_resourceTouch.Reset();_cameraRig?.EndTouchFrame();
             if(_scriptedMove.HasValue){x=_scriptedMove.Value.x;z=_scriptedMove.Value.z;}else CameraRelativeMove(ref x,ref z);
             if(SimulationPaused){x=z=0;_pilotNorthAccumulator=0;}else _pilotNorthAccumulator+=Mathf.Min(Time.deltaTime,.25f);
+            var axes=OpenWorldPilotSpokeGeometry.TravelAxes(x,z,PilotSouth,PilotNorthReverse);
             for(int i=0;i<CatchUpLimit&&_pilotNorthAccumulator>=TickSeconds;i++)
             {
                 _pilotNorthAccumulator-=TickSeconds;
                 long before=PilotNorthReverse?_game.Progression.PilotNorthVisit.Value.DistanceMm:_game.Progression.PilotNorthTransit.Value.DistanceMm;
-                long worldZ=PilotSouth&&PilotNorthReverse?x:z;
-                _game.SetMoveInput(0,worldZ);StepObservedSimulation();
+                _game.SetMoveInput(axes.Across,axes.Along);StepObservedSimulation();
                 long after=PilotNorthReverse?_game.Progression.PilotNorthVisit.Value.DistanceMm:_game.Progression.PilotNorthTransit.Value.DistanceMm;
                 _pilotNorthMoved|=before!=after;
             }
@@ -241,13 +241,12 @@ namespace AreArpg.UnityClient
             if(!ShowPilotNorthHero())return true;
             RefreshWorldSky();FollowHeroLight();UpdateWorldCamera();
             if(_resourceLand!=null)RefreshResourceHud(layout);else{UpdateHud();UpdateMenu();}
-            long progressInput=PilotSouth?-(PilotNorthReverse?x:z):z;
             if(PilotNorthReverse)
             {
                 var rev=_game.Progression.PilotNorthVisit.Value;
                 if(rev.DistanceMm==0)
                 {SaveCharacter();if(!_storageFault){_resourceBusy=true;StartCoroutine(CommitPilotNorthWildwood());}return true;}
-                if(rev.DistanceMm==rev.LengthMm&&progressInput>200&&_game.TryCancelPilotNorthReturn())
+                if(rev.DistanceMm==rev.LengthMm&&OpenWorldPilotSpokeGeometry.IsReversing(axes,PilotSouth,true)&&_game.TryCancelPilotNorthReturn())
                 {SaveCharacter();ReleasePilotNorthSurface();_resourceTouch.TransferTo(_movementTouch);_accumulator=0;return true;}
             }
             else
@@ -255,7 +254,7 @@ namespace AreArpg.UnityClient
                 var north=_game.Progression.PilotNorthTransit.Value;
                 if(north.DistanceMm==north.LengthMm)
                 {SaveCharacter();if(!_storageFault){_resourceBusy=true;StartCoroutine(CommitPilotNorthStation());}return true;}
-                if(north.DistanceMm==0&&progressInput< -200&&_game.TryCancelPilotNorthTransit())
+                if(north.DistanceMm==0&&OpenWorldPilotSpokeGeometry.IsReversing(axes,PilotSouth,false)&&_game.TryCancelPilotNorthTransit())
                 {SaveCharacter();ReleasePilotNorthSurface();_resourceAccumulator=0;return true;}
             }
             return true;

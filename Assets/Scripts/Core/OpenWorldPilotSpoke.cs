@@ -7,6 +7,22 @@ namespace AreArpg.Core
     /// No visual collider can authorize a different route.</summary>
     public static class OpenWorldPilotSpokeGeometry
     {
+        public static bool ApproachingGate(long forward, long lateral, long travelled) =>
+            travelled > 0 && OpenWorldPilotBridge.WantsDeparture(forward, lateral);
+
+        // The Fjord station is rotated relative to its Wildwood exit. Keep
+        // both raw components so SetMoveInput normalizes the whole gesture once.
+        public static (long Across, long Along) TravelAxes(long x, long z, bool south, bool returning) =>
+            south && returning ? (z, x) : (x, z);
+
+        public static bool IsReversing((long Across, long Along) axes, bool south, bool returning)
+        {
+            long along = ArenaSimulation.NormalizeMoveInput(axes.Across, axes.Along).Z;
+            long progress = south ? -along : along;
+            return returning ? progress >= OpenWorldPilotBridge.AxisThresholdBp :
+                progress <= -OpenWorldPilotBridge.AxisThresholdBp;
+        }
+
         public static long LocalArrivalX(OpenWorldPilotSpoke s)=>s==OpenWorldPilotSpoke.South?-15000:0;
         public static long LocalArrivalZ(OpenWorldPilotSpoke s)=>s==OpenWorldPilotSpoke.South?-4000:-15000;
         public static long WorldX(OpenWorldPilotSpoke s,long localX,long localZ)=>s==OpenWorldPilotSpoke.South?558000-localZ:456000+localX;

@@ -250,6 +250,46 @@ namespace AreArpg.PlayMode.Tests
             Assert.IsTrue(ArenaHudLayout.ShowGameplayControls(false));
         }
 
+        [Test]
+        public void Issue878LightStickKeepsOutdoorIntentUntilRelease()
+        {
+            var layout = FullView(960f, 540f);
+            var stick = new ArenaHudTouchCapture();
+            var start = layout.MoveRect.center;
+            Assert.IsTrue(stick.TryMove(17, TouchPhase.Began, start, layout,
+                layout.HitTest(start, false, false, false, false), out var neutral));
+            Assert.AreEqual(Vector2.zero, neutral);
+            var tangent = OpenWorldPilotCliffPath.Tangent(0);
+
+            (long X, long Z) Move(float dx, float dz)
+            {
+                Assert.IsTrue(stick.TryMove(17, TouchPhase.Moved, start + new Vector2(dx, -dz),
+                    layout, ArenaHudControl.None, out var direction));
+                Assert.AreEqual(17, stick.FingerId);
+                return ((long)(direction.x * 10000), (long)(direction.y * 10000));
+            }
+
+            var light = Move(1.4f, .75f);
+            Assert.Less(light.X, 200L);
+            Assert.Greater(light.X * light.X + light.Z * light.Z, 40000L);
+            const int gateX = OpenWorldPilotCliffPath.GateXmm, gateZ = OpenWorldPilotCliffPath.GateZmm;
+            Assert.IsTrue(OpenWorldPilotCliffPath.ApproachingGate(light.X, light.Z, gateX - 500, gateZ, gateX, gateZ));
+            Assert.IsTrue(OpenWorldPilotBridge.WantsDeparture(light.X, light.Z));
+            Assert.IsTrue(OpenWorldPilotHiddenFjordTechnicalVisit.WantsReturn(light.X, light.Z));
+            var back = Move(-1.4f, -.75f);
+            Assert.IsTrue(OpenWorldPilotCliffPath.WantsReturn(back.X, back.Z, tangent));
+            Assert.IsTrue(OpenWorldPilotBridge.WantsWildwoodReturn(back.X, back.Z));
+            var quiet = Move(-1f, -.5f);
+            Assert.IsFalse(OpenWorldPilotCliffPath.WantsReturn(quiet.X, quiet.Z, tangent));
+            Assert.IsFalse(OpenWorldPilotBridge.WantsWildwoodReturn(quiet.X, quiet.Z));
+            var held = Move(-1.4f, -.75f);
+            Assert.IsTrue(OpenWorldPilotCliffPath.WantsReturn(held.X, held.Z, tangent));
+            Assert.IsFalse(stick.TryMove(17, TouchPhase.Ended, start, layout, ArenaHudControl.None, out var released));
+            Assert.IsFalse(stick.IsCaptured);
+            Assert.AreEqual(Vector2.zero, stick.Direction);
+            Assert.AreEqual(Vector2.zero, released);
+        }
+
         /// <summary>Retain movement ownership until the original finger ends or cancels.</summary>
         [Test] public void CapturedMoveContinuesOutsideVisibleRectUntilRelease()
         {
