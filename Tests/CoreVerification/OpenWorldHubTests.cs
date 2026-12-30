@@ -34,10 +34,14 @@ internal static class OpenWorldHubTests
         var border = new BorderlandMaps(Read("RegionalMaps/" + RegionNetwork.Aschenstrasse),
             Read("RegionalMaps/" + RegionNetwork.AlteMuehle), Read("RegionalMaps/" + BorderlandMaps.FjordAsset));
         var maps = new JourneyMapCatalog(border, new[] { Read("JourneyMaps/Wald_v1_731904") });
+        CheckEquippedReturn(maps.WithCentralHub(), false, check);
+        CheckEquippedReturn(maps.WithCentralHub(), true, check);
         if (File.Exists(Wildwood))
         {
             CheckParkedReturn(maps.WithCentralHub(), false, check);
             CheckParkedReturn(maps.WithCentralHub(), true, check);
+            CheckParkedReturn(maps.WithCentralHub(), false, check, shield: true);
+            CheckParkedReturn(maps.WithCentralHub(), true, check, shield: true);
         }
         foreach (bool central in new[] { false, true })
         {
@@ -57,7 +61,71 @@ internal static class OpenWorldHubTests
         }
     }
 
-    static void CheckParkedReturn(JourneyMapCatalog maps, bool south, Action<bool,string> check)
+    // A station checkpoint fixture uses the two authored landings. Start
+    // with a normal save/read cycle, not a bound Wildwood scene. Only
+    // CheckParkedReturn below exercises the actual expedition handoff.
+    static void CheckEquippedReturn(JourneyMapCatalog maps, bool south, Action<bool,string> check)
+    {
+        var start = AschenzollTests.Station();
+        var p = start.Progression;
+        p.Equipment.Enable(p);
+        if (!start.TryEquipWeapon(WeaponMasteryTests.Give(p, WeaponFamily.Shield).KillOrdinal))
+            throw new Exception("station shield");
+        var spoke = south ? OpenWorldPilotSpoke.South : OpenWorldPilotSpoke.North;
+        var route = new ResourceLandRouteState(false, south ? 362454 : 263999, south ? 1575 : 598999,
+            71, 0, 20000, 0, 301);
+        int x = (int)OpenWorldPilotSpokeGeometry.LocalArrivalX(spoke);
+        int z = (int)OpenWorldPilotSpokeGeometry.LocalArrivalZ(spoke);
+        p.SetPilotNorthVisit(new OpenWorldPilotNorthVisit(route, -1, x, z, spoke));
+        p.Woodland.SavedAct = 10;
+        p.Woodland.SavedX = x;
+        p.Woodland.SavedZ = z;
+        p.Woodland.SavedHealth = start.PlayerHealth;
+        p.Woodland.SavedResource = start.Resource;
+
+        ArenaSimulation Reload(string raw)
+        {
+            if (!CharacterProgression.TryLoad(raw, maps, out var save) || save.SaveString() != raw)
+                throw new Exception("station save " + spoke);
+            return new ArenaSimulation(71, save, 1, LootCatalog.Version1, maps);
+        }
+
+        var station = Reload(p.SaveString());
+        if (!station.TryBeginPilotNorthReturn()) throw new Exception("station exit " + spoke);
+        long pace = ArenaSimulation.PlayerSpeedMmPerTick * station.Progression.MoveSpeedBp / 10000;
+        string label = "station-gear-878-" + spoke;
+        check(pace > 0 && pace < ArenaSimulation.PlayerSpeedMmPerTick, label + "-pace");
+        ulong tick = station.CurrentTick;
+        int toward = south ? 10000 : -10000;
+        station.SetMoveInput(0, toward);
+        for (int i = 0; i < 4; i++) Step(station, -1, label + "-return-" + i);
+        station.SetMoveInput(0, 0);
+        var resumed = Reload(station.SaveHealthCheckpoint());
+        resumed.Step();
+        check(resumed.CurrentTick == tick && resumed.Progression.PilotNorthVisit.Value.DistanceMm ==
+            station.Progression.PilotNorthVisit.Value.DistanceMm, label + "-resume");
+        resumed.SetMoveInput(0, -toward);
+        for (int i = 0; i < 6; i++)
+        {
+            var at = resumed.Progression.PilotNorthVisit.Value;
+            if (at.DistanceMm == at.LengthMm) break;
+            Step(resumed, 1, label + "-reverse-" + i);
+        }
+        check(resumed.TryCancelPilotNorthReturn() && resumed.CurrentTick == tick &&
+            resumed.PlayerXmm == x && resumed.PlayerZmm == z, label + "-landing");
+
+        void Step(ArenaSimulation game, int sign, string name)
+        {
+            var a = game.Progression.PilotNorthVisit.Value;
+            game.Step();
+            var b = game.Progression.PilotNorthVisit.Value;
+            long dx = b.WorldXmm - a.WorldXmm, dz = b.WorldZmm - a.WorldZmm;
+            check(sign * (b.DistanceMm - a.DistanceMm) > 0 &&
+                dx * dx + dz * dz <= pace * pace && game.CurrentTick == tick, name);
+        }
+    }
+
+    static void CheckParkedReturn(JourneyMapCatalog maps, bool south, Action<bool,string> check, bool shield = false)
     {
         var p = AschenzollTests.Station().Progression;
         p.TravelHunger(2, false);
@@ -66,6 +134,13 @@ internal static class OpenWorldHubTests
         for (int i = 0; i < 52 && village.PlayerXmm < 19500; i++) village.Step();
         village.SetMoveInput(0, 10000);
         for (int i = 0; i < 52 && village.PlayerZmm < -350; i++) village.Step();
+        if (shield)
+        {
+            p.Equipment.Enable(p);
+            if (!village.TryEquipWeapon(WeaponMasteryTests.Give(p, WeaponFamily.Shield).KillOrdinal))
+                throw new Exception("hub outbound shield");
+        }
+        long pace = ArenaSimulation.PlayerSpeedMmPerTick * p.MoveSpeedBp / 10000;
         var route = new ResourceLandRouteState(false, south ? 362454 : 263999, south ? 1575 : 598999,
             71, village.CurrentTick, (int)village.PlayerXmm, (int)village.PlayerZmm, 301);
         p.ResourceLandRoute = route;
@@ -79,6 +154,10 @@ internal static class OpenWorldHubTests
             var v = p.PilotNorthTransit.Value;
             if (v.DistanceMm == v.LengthMm) break;
             village.Step();
+            var next = p.PilotNorthTransit.Value;
+            long dx = next.WorldXmm - v.WorldXmm, dz = next.WorldZmm - v.WorldZmm;
+            if (next.DistanceMm <= v.DistanceMm || dx * dx + dz * dz > pace * pace)
+                throw new Exception("hub outbound stride " + v.Spoke);
         }
         var arrival = village.TryPreparePilotNorthStation();
         if (arrival == null) throw new Exception("hub parked arrival " + south);
@@ -96,7 +175,7 @@ internal static class OpenWorldHubTests
         check(back != null && back.CurrentTick == route.ParkedTick && back.PlayerHealth == station.PlayerHealth &&
             back.Progression.ResourceLandRoute?.VillageSeed == 71 && land.Xmm == route.Xmm && land.Zmm == route.Zmm &&
             WorldSkyClock.CurrentLunarTicks(station) == WorldSkyClock.CurrentLunarTicks(back) &&
-            saved.PilotNorthVisit.Value.DistanceMm == 0, "hub-return-uses-parked-village-seed-" + south);
+            saved.PilotNorthVisit.Value.DistanceMm == 0, "hub-return-uses-parked-village-seed-" + south + (shield ? "-shield" : ""));
     }
 
     static void ProtectedWitness(CharacterProgression p)
