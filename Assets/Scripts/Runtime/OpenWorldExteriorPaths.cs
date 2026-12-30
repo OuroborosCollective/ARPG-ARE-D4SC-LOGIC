@@ -810,7 +810,49 @@ namespace AreArpg.UnityClient
         // Matching both ends distinguishes a clipped verge from a whole slab.
         private readonly List<(float start, float end, Transform slab)> _roadSlabs =
             new List<(float, float, Transform)>();
-        private Transform _streetGrid;
+        private Transform _streetGrid, _streetBed;
+        private bool UsesStreetGrid => OpenWorldPilotRuntimeEnabled && _entryProfile &&
+            _game.Progression.EntryAct >= 2 && _game.Progression.EntryAct <= 4;
+
+        private Transform StreetGrid()
+        {
+            if (_streetGrid != null) return _streetGrid;
+            _streetGrid = new GameObject("Ash road stone grid").transform;
+            _streetGrid.SetParent(transform, true);
+            return _streetGrid;
+        }
+
+        // Use the same fitted triangles as the visible surface. The fitting
+        // host is often disabled. Its full box would hide dips in the stone.
+        private static void BindStreetFloor(Transform part)
+        {
+            foreach (var filter in part.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!TryGetRenderableFloorMesh(filter, out var mesh)) continue;
+                var surface = new GameObject("Ground " + part.name) { layer = 29 };
+                surface.transform.SetParent(filter.transform, false);
+                surface.AddComponent<MeshCollider>().sharedMesh = mesh;
+            }
+        }
+
+        // One visible ash bed supports the bevels and the unpaved shoulders
+        // in world coordinates. It never follows the changing actor chart.
+        private void PlaceStreetBed(bool mill)
+        {
+            string label = mill ? "OldMill_Ground" : "AshRoad_Ground";
+            if (_streetBed != null)
+            {
+                _streetBed.name = label;
+                _chapterScenery.Add(_streetBed);
+                return;
+            }
+            const float first = 27f, last = 2f * RoadOffset + 28.5f;
+            _streetBed = ChapterShape(PrimitiveType.Cube, label,
+                new Vector3(0f, RoadRise - .035f - .3f, (first + last) * .5f),
+                new Vector3(57f, .6f, last - first), new Color(.42f, .42f, .43f));
+            _streetBed.SetParent(StreetGrid(), true);
+            BindStreetFloor(_streetBed);
+        }
 
         private bool IsStreetSlab(Transform part) =>
             _streetGrid != null && part != null && part.parent == _streetGrid;
@@ -842,8 +884,9 @@ namespace AreArpg.UnityClient
                 _roadSlabs.RemoveAt(i);
             }
             if (_streetGrid == null || _roadSlabs.Count != 0) return;
+            _streetGrid.gameObject.SetActive(false);
             Destroy(_streetGrid.gameObject);
-            _streetGrid = null;
+            _streetGrid = _streetBed = null;
         }
 
         // A single 4 m stone grid is shared by the road, mill and village.
@@ -851,26 +894,24 @@ namespace AreArpg.UnityClient
         private void BuildRoadTiles(float start, float end, float offset, float y, Material slate)
         {
             const float length = 4f;
-            bool shared = OpenWorldPilotRuntimeEnabled && _entryProfile &&
-                _game.Progression.EntryAct >= 2 && _game.Progression.EntryAct <= 4;
+            bool shared = UsesStreetGrid;
+            // Keep the full imported relief above the ash. In a thick slab
+            // individual triangles were as low as 25 mm in the world frame.
+            float thickness = shared ? .03f : .12f;
             for (float edge = Mathf.Floor((start + 2f) / length) * length - 2f; edge < end; edge += length)
             {
                 float a = Mathf.Max(edge, start), b = Mathf.Min(edge + length, end);
                 if (b - a < .001f) continue;
                 if (shared && TakeStreetSlab(a, b)) continue;
-                var centre = new Vector3(0, (shared ? RoadRise : y) - .08f,
+                var centre = new Vector3(0, shared ? RoadRise - thickness * .5f : y - .08f,
                     (a + b) * .5f + (shared ? RoadOffset : offset));
                 Transform slab = ChapterShape(PrimitiveType.Cube, "AshRoad_Paving", centre,
-                    new Vector3(ArenaSimulation.AshRoadPavingHalfWidthMm * .002f, .12f, b - a),
+                    new Vector3(ArenaSimulation.AshRoadPavingHalfWidthMm * .002f, thickness, b - a),
                     new Color(.4f, .38f, .34f), "AshStoneFloor");
                 ProjectRoadStone(slab, slate);
                 if (!shared) continue;
-                if (_streetGrid == null)
-                {
-                    _streetGrid = new GameObject("Ash road stone grid").transform;
-                    _streetGrid.SetParent(transform, true);
-                }
-                slab.SetParent(_streetGrid, true);
+                slab.SetParent(StreetGrid(), true);
+                BindStreetFloor(slab);
                 _roadSlabs.Add((a, b, slab));
             }
         }

@@ -667,6 +667,19 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(Game.IsVillage && Game.Progression.Road.FavorClaimed);
                 Assert.AreEqual(3, Game.Progression.HungerStage);
                 if (newJourney) yield return ContinueToWildwood878(player, faults);
+                // The handoff occurs after the departing simulation's step.
+                // Wait for a real village step and its camera submission before
+                // ending the short take. The arrival callback alone is too early.
+                else if (trace != null)
+                {
+                    var village = Game;
+                    ulong arrived = village.CurrentTick;
+                    for (int i = 0; i < 3 && village.CurrentTick == arrived; i++)
+                        yield return player.Frame();
+                    Assert.AreSame(village, Game);
+                    Assert.IsTrue(village.IsVillage && village.CurrentTick > arrived,
+                        "Missing recorded village step after returning from the road");
+                }
                 Assert.AreSame(trace, WorldRuntimeField("_exteriorTrace"));
                 if (trace != null)
                 {

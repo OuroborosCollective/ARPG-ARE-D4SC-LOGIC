@@ -346,6 +346,11 @@ namespace AreArpg.UnityClient
 
         private void PlaceStreetGround(bool mill, Vector3 centre)
         {
+            if (UsesStreetGrid)
+            {
+                PlaceStreetBed(mill);
+                return;
+            }
             ChapterShape(PrimitiveType.Cube, mill ? "OldMill_Ground" : "AshRoad_Ground", centre + new Vector3(0, -.4f, 0),
                 new Vector3(57, .6f, 57), new Color(.42f, .42f, .43f)); // ash snow, also without the private ground art
         }
