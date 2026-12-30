@@ -162,7 +162,11 @@ namespace AreArpg.UnityClient
                 var unused = same ? freshPier : stagedPier;
                 unused.gameObject.SetActive(false);
                 Destroy(unused.gameObject);
+                if (same) freshPier = null;
             }
+            // A cold station load has no approach. Keep the authored deck visible
+            // when RefreshFjordRooms hides the rest of the exterior at the station.
+            if (freshPier != null) freshPier.SetParent(_fjordGorge, true);
             if(_game.FjordBarrierSide.HasValue)
             {
                 // Match the source gorge's side rock masses; no invented gate, quest or physics owner.
