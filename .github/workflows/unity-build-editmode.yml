@@ -91,6 +91,9 @@ jobs:
         env:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # v0.1.86 accepts this environment boolean; the action's explicit false
+          # input emits the unsupported --no-coverageEnabled flag.
+          GAME_CI_COVERAGE_ENABLED: 'false'
         uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4, exact reviewed action
         with:
           unityVersion: '6000.7.1f1'
@@ -112,6 +115,49 @@ jobs:
             --artifact-dir artifacts-build-editmode --action-outcome "$ACTION_OUTCOME" \
             --expected-sha "$SOURCE_SHA" --head-sha "$HEAD_SHA" \
             --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+
+      - name: Diagnose package source drift without exposing package configuration
+        if: ${{ always() && steps.unity.outcome != 'skipped' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          for name in ("Packages/manifest.json", "Packages/packages-lock.json"):
+              old = subprocess.check_output(["git", "show", "HEAD:" + name])
+              path = pathlib.Path(name)
+              if not path.is_file():
+                  print(name + ": missing after Unity")
+                  continue
+              new = path.read_bytes()
+              if old == new:
+                  print(name + ": unchanged")
+                  continue
+              print(f"{name}: before={hashlib.sha256(old).hexdigest()} ({len(old)} bytes) "
+                    f"after={hashlib.sha256(new).hexdigest()} ({len(new)} bytes)")
+              try:
+                  a, b = json.loads(old), json.loads(new)
+                  da, db = a.get("dependencies", {}), b.get("dependencies", {})
+                  if not isinstance(da, dict) or not isinstance(db, dict):
+                      print("dependency map shape changed")
+                      continue
+                  changes = []
+                  unknown = 0
+                  for key in sorted(da.keys() | db.keys()):
+                      if key in da and key in db and da[key] == db[key]:
+                          continue
+                      kind = "added" if key not in da else "removed" if key not in db else "changed"
+                      if key in da or key.startswith("com.unity."):
+                          changes.append(f"{kind}:{key}")
+                      else:
+                          unknown += 1
+                  print("known dependency changes:", ", ".join(changes) or "none",
+                        "; additional unknown dependency changes:", unknown)
+                  other = sum(a.get(k) != b.get(k) for k in a.keys() | b.keys() if k != "dependencies")
+                  print("other changed top-level fields:", other)
+              except (ValueError, AttributeError, TypeError):
+                  print("package JSON unavailable or malformed; no content printed")
+          PY
 
       - uses: actions/upload-artifact@v4
         if: always()
