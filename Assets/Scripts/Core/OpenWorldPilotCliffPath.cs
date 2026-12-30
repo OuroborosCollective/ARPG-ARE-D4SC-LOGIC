@@ -2116,6 +2116,26 @@ namespace AreArpg.Core
             var c=Center(d);var t=Tangent(d);
             return(c.X-t.Z*offset/10000,c.Y,c.Z+t.X*offset/10000);
         }
+        // Called after an eligible Wildwood step. Only the expedition can grant entry.
+        public static bool ApproachingGate(long x, long z, long previousX, long previousZ, long currentX, long currentZ)
+        {
+            if (currentX <= previousX || currentX > GateXmm) return false;
+            var input = ArenaSimulation.NormalizeMoveInput(x, z);
+            if (input.X < OpenWorldPilotBridge.AxisThresholdBp) return false;
+            long dx = GateXmm - currentX, dz = GateZmm - currentZ;
+            long oldDx = GateXmm - previousX, oldDz = GateZmm - previousZ;
+            if (dx * dx + dz * dz >= oldDx * oldDx + oldDz * oldDz) return false;
+            // At the exact join the first authored segment points east.
+            return (dx == 0 && dz == 0) || x * dx + z * dz > 0;
+        }
+
+        public static bool WantsReturn(long x, long z, (long X, long Z) tangent)
+        {
+            var input = ArenaSimulation.NormalizeMoveInput(x, z);
+            long forward = (input.X * tangent.X + input.Z * tangent.Z) / 10000;
+            return forward <= -OpenWorldPilotBridge.AxisThresholdBp;
+        }
+
         public static bool ValidAnchor(long x,long z)
         {
             long dx=x-GateXmm,dz=z-GateZmm;

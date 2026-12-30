@@ -505,8 +505,39 @@ internal static class OpenWorldHubTests
             "hub-analog-rejoins-cliff-outside-window");
     }
 
+    static void CheckCliffInput(Action<bool, string> check)
+    {
+        const int gateX = OpenWorldPilotCliffPath.GateXmm, gateZ = OpenWorldPilotCliffPath.GateZmm;
+        var anchor = new OpenWorldPilotCliffVisit(gateX, gateZ, 0, 0);
+        check(OpenWorldPilotCliffPath.ValidAnchor(gateX, gateZ), "cliff-input-878-anchor");
+        foreach (var (x, z) in new[] { (190, 95), (160, -120), (200, 0), (1900, 950) })
+        {
+            string key = "cliff-input-878-" + x + "-" + z;
+            var delta = ResourceLandExpedition.MoveDelta(x, z, 10000, true);
+            long fromX = gateX - delta.X, fromZ = gateZ - delta.Z;
+            check(ResourceLandExpedition.ValidPosition(fromX, fromZ, false) &&
+                OpenWorldPilotCliffPath.ApproachingGate(x, z, fromX, fromZ, gateX, gateZ), key + "-enter");
+            var input = ArenaSimulation.NormalizeMoveInput(x, z);
+            var advanced = anchor.Advance(input.X, input.Z, ArenaSimulation.PlayerSpeedMmPerTick);
+            check(advanced.DistanceMm > 0 && !OpenWorldPilotCliffPath.WantsReturn(x, z, anchor.Tangent),
+                key + "-forward");
+            check(OpenWorldPilotCliffPath.WantsReturn(-x, -z, anchor.Tangent) &&
+                OpenWorldPilotCliffPath.WantsReturn(-z, x, (0, -10000)), key + "-return");
+        }
+
+        bool Enters(long x, long z, int dx, int dz, int oldX = -600, int oldZ = 0) =>
+            OpenWorldPilotCliffPath.ApproachingGate(x, z, gateX + oldX, gateZ + oldZ, gateX + dx, gateZ + dz);
+        check(!Enters(159, 120, 0, 0) && !Enters(0, 0, 0, 0) &&
+            !OpenWorldPilotCliffPath.WantsReturn(-159, -120, anchor.Tangent), "cliff-input-878-quiet");
+        check(!Enters(10000, 0, 1, 0) && !Enters(10000, 0, -600, 0) &&
+            !Enters(10000, 0, -601, 0) && !Enters(-10000, 0, 0, 0), "cliff-input-878-overshoot-or-backtrack");
+        check(!Enters(1000, 9000, -100, 300) && !Enters(10000, 0, -100, 600) &&
+            !Enters(0, 10000, 0, 0), "cliff-input-878-miss");
+    }
+
     internal static void Run(Action<bool, string> check)
     {
+        CheckCliffInput(check);
         CheckStation(check);
         Lesson(check);
         var original = CharacterProgression.CreateEntryProfile();
