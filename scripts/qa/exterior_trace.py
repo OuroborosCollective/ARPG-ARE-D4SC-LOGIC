@@ -18,6 +18,10 @@ also pass --editor-runner-scene with its Assets/InitTestScene<guid>.unity
 path from that job's independent Editor log. Without a path, only the
 in-memory TestRunner is eligible. Alternate targets are reported separately.
 They cannot replace a gameplay camera submission.
+For a dedicated route recording, --require-whole enforces ACW2 and a window
+covering every event between initialization and close. The first record in
+the walk must be a Core step and the last a gameplay render. Ordinary marked
+windows can still select one walk from a longer device recording.
 Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
 between successive render records, including any wait, not GPU duration.
 Vertical peaks compare consecutive samples within each stream in millimetres.
@@ -308,10 +312,11 @@ def runner_identity(asset):
 
 def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None,
                    pilgrim_turn_mm=None, pilgrim_crossing_mm=None,
-                   require_inventory=False, editor_runner=None, editor_runner_scene=None):
+                   require_inventory=False, editor_runner=None, editor_runner_scene=None,
+                   require_whole=False):
     """Check a marked outdoor interval. This does not verify pixels or sign a build."""
     meta = read_header(stream)
-    if require_inventory and meta['format'] != 'ACW2':
+    if (require_inventory or require_whole) and meta['format'] != 'ACW2':
         raise ValueError('missing initial scene inventory')
     if editor_runner is not None and (meta['format'] != 'ACW2' or source != 'scripted' or editor_runner <= 0):
         raise ValueError('runner requires a scripted ACW2 Editor capture and positive scene handle')
@@ -341,6 +346,7 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     alternate_renders = 0
     paused = closed = False
     seen_initial = False
+    last_sample = None
     prior_frame, prior_time = 0, 0
     peak = peak_gap = steps = touches = paired = 0
     route, submitted_spaces, durations = [], [], []
@@ -426,6 +432,15 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             paused = True
         elif event == 'resumed':
             paused = False
+        # The initial scene inventory can precede the first input frame.
+        # Every intervening event must survive the caller's frame selection.
+        if require_whole and event not in ('initial', 'closed'):
+            if not first <= frame <= last:
+                fail(f'{event} outside the whole capture interval')
+            if last_sample is None and event != 'step':
+                fail('opening boundary must be a Core step')
+            last_sample = event
+
         # Include events after the last render in the same frame. Consume the
         # whole stream even when the selected interval ends before the file.
         if not first <= frame <= last:
@@ -543,6 +558,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
 
     if not closed:
         raise ValueError('capture was not closed')
+    if require_whole and last_sample != 'render':
+        raise ValueError('closing boundary must be a gameplay render')
     if len(durations) != last - first + 1:
         raise ValueError('incomplete frame interval')
     if route != spaces or submitted_spaces != spaces:
@@ -569,6 +586,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         summary[f'p{p}_ms'] = durations[(len(durations) * p + 99) // 100 - 1]
     for ms in (33.3, 50, 100):
         summary[f'over_{ms}_ms'] = sum(value > ms for value in durations)
+    if require_whole:
+        summary['whole_capture'] = True
     summary['pilgrim_crossings'] = crossing.result() if crossing else None
     if turn:
         summary['pilgrim_turn'] = turn.result(source)
@@ -584,6 +603,8 @@ def main():
     parser.add_argument("--max-step-mm", type=int, help="one movement step at the tested speed")
     parser.add_argument("--build", help="expected ac1 ID, required for touch")
     parser.add_argument("--require-inventory", action="store_true", help="require an ACW2 scene inventory")
+    parser.add_argument("--require-whole", action="store_true",
+                        help="require ACW2 and all samples from the first Core step through the last gameplay render")
     parser.add_argument("--editor-runner", type=int, help="independently observed suspended Editor scene handle")
     parser.add_argument("--editor-runner-scene", help="generated test scene asset path from the Editor log")
     parser.add_argument("--pilgrim-turn-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
@@ -593,7 +614,7 @@ def main():
     args = parser.parse_args()
     window = (args.frames, args.spaces, args.max_step_mm, args.build, args.editor_runner,
               args.editor_runner_scene, args.pilgrim_turn_mm, args.pilgrim_crossing_mm)
-    if not args.audit and (args.require_inventory or any(v is not None for v in window)):
+    if not args.audit and (args.require_inventory or args.require_whole or any(v is not None for v in window)):
         parser.error("window arguments require --audit")
     if args.audit and not (args.frames and args.spaces and args.max_step_mm):
         parser.error("--audit requires --frames, --spaces and --max-step-mm")
@@ -605,7 +626,8 @@ def main():
                                         source=args.audit, build=args.build,
                                         pilgrim_turn_mm=args.pilgrim_turn_mm,
                                         pilgrim_crossing_mm=args.pilgrim_crossing_mm,
-                                        require_inventory=args.require_inventory, editor_runner=args.editor_runner,
+                                        require_inventory=args.require_inventory, require_whole=args.require_whole,
+                                        editor_runner=args.editor_runner,
                                         editor_runner_scene=args.editor_runner_scene)
                 print(json.dumps(result, allow_nan=False))
             else:

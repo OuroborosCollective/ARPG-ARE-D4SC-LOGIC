@@ -17,6 +17,47 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        // The coroutine resumes after Update but before the gameplay render.
+        // Open after the last warmup render so the first recorded view has a Core
+        // sample. Close after the recorder sees the final view of the return leg.
+        // Extra checkpoint cameras on another target cannot delimit the walk.
+        static IEnumerator AtGameplaySubmission878(Camera camera, RenderTexture target, Action boundary)
+        {
+            int frame = Time.frameCount, submitted = 0;
+            Exception failure = null;
+            void Observe(Camera actual)
+            {
+                if (actual != camera || actual.targetTexture != target) return;
+                if (++submitted != 1 || Time.frameCount != frame) return;
+                try { boundary(); }
+                catch (Exception ex) { failure = ex; }
+            }
+            void Submitted(UnityEngine.Rendering.ScriptableRenderContext _, Camera actual) => Observe(actual);
+            UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += Submitted;
+            Camera.onPostRender += Observe;
+            try { yield return null; }
+            finally
+            {
+                UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= Submitted;
+                Camera.onPostRender -= Observe;
+            }
+            if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+            Assert.AreEqual(1, submitted, $"Expected one gameplay submission at trace boundary {frame}");
+            Assert.AreEqual(frame + 1, Time.frameCount, "A trace boundary skipped a frame");
+        }
+
+        System.IO.BinaryWriter BeginWalkTrace878(string directory)
+        {
+            CallWorldInteraction("OpenExteriorTrace", directory);
+            return (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
+        }
+
+        void EndWalkTrace878(System.IO.BinaryWriter trace)
+        {
+            Assert.AreSame(trace, WorldRuntimeField("_exteriorTrace"), "The recorder must span the whole journey");
+            CallWorldInteraction("CloseExteriorTrace", (byte)7);
+        }
+
         // #878. No replacement world, direct passage calls, route flags or pose writes
         // during the outdoor journey. The real runtime receives stick and UI touches.
         [UnityTest, Timeout(3600000), Category("PlayerRun")]
@@ -228,8 +269,8 @@ namespace AreArpg.PlayMode.Tests
                     marker = System.IO.Path.Combine(directory, "exterior-trace.on");
                     using (System.IO.File.Open(marker, System.IO.FileMode.CreateNew)) { }
                     TestContext.WriteLine($"TRACE878 runner={(ulong)_previous.handle.GetRawData()} active={(ulong)_scene.handle.GetRawData()}");
-                    CallWorldInteraction("OpenExteriorTrace", directory);
-                    trace = (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
+                    yield return AtGameplaySubmission878(camera, target,
+                        () => trace = BeginWalkTrace878(directory));
                     Assert.IsNotNull(trace, "The real runtime recorder must be open before the first crossing");
                     TestContext.WriteLine("EXTERIOR_TRACE " + ((System.IO.FileStream)trace.BaseStream).Name);
                 }
@@ -245,6 +286,11 @@ namespace AreArpg.PlayMode.Tests
                 yield return Cross878(player, faults, "return-village-court", 0, ArenaSimulation.ReturnPassageZmm, 2);
                 yield return player.Settle();
                 yield return player.Frame();
+                if (marker != null)
+                {
+                    yield return AtGameplaySubmission878(camera, target, () => EndWalkTrace878(trace));
+                    Assert.IsNull(WorldRuntimeField("_exteriorTrace"));
+                }
                 var end = Tower();
                 Assert.LessOrEqual(Vector3.Distance(start.center, end.center), .02f, "Returned bell tower moved");
                 Assert.LessOrEqual(Vector3.Distance(start.size, end.size), .02f, "Returned bell tower changed scale");
@@ -277,8 +323,6 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(groundFrames, stride.Samples, "Missing player on the submitted exterior frame");
                 Assert.Zero(stride.Gaps, "Missing submitted frame on the exterior round trip");
                 if (stride.Overshoots > 0) faults.Add("Exterior movement skipped a step. " + stride);
-                if (marker != null)
-                    Assert.AreSame(trace, WorldRuntimeField("_exteriorTrace"), "The recorder must span all four legs");
                 Assert.IsEmpty(faults, string.Join("\n", faults));
             }
             finally
@@ -288,7 +332,8 @@ namespace AreArpg.PlayMode.Tests
                 UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= SubmittedGround;
                 Camera.onPostRender -= ObserveGround;
                 views?.Dispose();
-                if (trace != null) CallWorldInteraction("CloseExteriorTrace", (byte)7);
+                if (trace != null && ReferenceEquals(trace, WorldRuntimeField("_exteriorTrace")))
+                    CallWorldInteraction("CloseExteriorTrace", (byte)7);
                 if (marker != null) System.IO.File.Delete(marker);
                 SceneManager.activeSceneChanged -= ActiveChanged;
                 SceneManager.sceneLoaded -= Loaded;
@@ -586,8 +631,8 @@ namespace AreArpg.PlayMode.Tests
                     var trigger = System.IO.Path.Combine(dir878, "exterior-trace.on");
                     using (System.IO.File.Open(trigger, System.IO.FileMode.CreateNew)) { }
                     marker = trigger;
-                    CallWorldInteraction("OpenExteriorTrace", dir878);
-                    trace = (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
+                    yield return AtGameplaySubmission878(camera, walk,
+                        () => trace = BeginWalkTrace878(dir878));
                     Assert.IsNotNull(trace);
                 }
                 TestContext.WriteLine($"ROUTE878 BEGIN fresh={newJourney} handle={(ulong)initial.handle.GetRawData()} " +
@@ -623,6 +668,11 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(3, Game.Progression.HungerStage);
                 if (newJourney) yield return ContinueToWildwood878(player, faults);
                 Assert.AreSame(trace, WorldRuntimeField("_exteriorTrace"));
+                if (trace != null)
+                {
+                    yield return AtGameplaySubmission878(camera, walk, () => EndWalkTrace878(trace));
+                    Assert.IsNull(WorldRuntimeField("_exteriorTrace"));
+                }
                 Assert.AreSame(hero, WorldRuntimeField("_hero"));
                 Assert.AreSame(camera, WorldRuntimeField("_camera"));
                 Assert.AreEqual(initial, SceneManager.GetActiveScene());
@@ -643,7 +693,8 @@ namespace AreArpg.PlayMode.Tests
                 SceneManager.sceneUnloaded -= Unloaded;
                 SceneManager.activeSceneChanged -= Changed;
                 Environment.SetEnvironmentVariable("ARE_878_EVIDENCE_DIR", evidenceRoot);
-                if (trace != null) CallWorldInteraction("CloseExteriorTrace", (byte)7);
+                if (trace != null && ReferenceEquals(trace, WorldRuntimeField("_exteriorTrace")))
+                    CallWorldInteraction("CloseExteriorTrace", (byte)7);
                 if (marker != null) System.IO.File.Delete(marker);
                 foreach (string observed in sceneEvents) TestContext.WriteLine("ROUTE878 EVENT " + observed);
                 if (camera != null) camera.targetTexture = previous;
