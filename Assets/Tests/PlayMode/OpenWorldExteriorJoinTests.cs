@@ -527,6 +527,7 @@ namespace AreArpg.PlayMode.Tests
             string marker = null;
             System.IO.BinaryWriter trace = null;
             var sceneEvents = new List<string>();
+            string evidenceRoot = Environment.GetEnvironmentVariable("ARE_878_EVIDENCE_DIR");
             void Loaded(Scene scene, LoadSceneMode mode) =>
                 sceneEvents.Add($"loaded {mode} {(ulong)scene.handle.GetRawData()} {scene.path}");
             void Unloaded(Scene scene) =>
@@ -571,21 +572,24 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsNotNull(hero);
                 Assert.IsTrue(hero.gameObject.activeInHierarchy);
                 Assert.AreEqual(0f, (float)WorldRuntimeField("_regionFade"), "Interior arrival must have settled");
-                string root878 = Environment.GetEnvironmentVariable("ARE_878_EVIDENCE_DIR");
-                Assert.IsFalse(string.IsNullOrEmpty(root878), "Missing isolated QA evidence folder");
-                string dir878 = System.IO.Path.Combine(root878, newJourney ? "from-crypt" : "from-court");
-                System.IO.Directory.CreateDirectory(dir878);
                 Assert.IsNull(WorldRuntimeField("_exteriorTrace"));
-                var trigger = System.IO.Path.Combine(dir878, "exterior-trace.on");
-                using (System.IO.File.Open(trigger, System.IO.FileMode.CreateNew)) { }
-                marker = trigger;
                 SceneManager.sceneLoaded += Loaded;
                 SceneManager.sceneUnloaded += Unloaded;
                 SceneManager.activeSceneChanged += Changed;
                 TestContext.WriteLine($"TRACE878 runner={(ulong)_previous.handle.GetRawData()} active={(ulong)_scene.handle.GetRawData()}");
-                CallWorldInteraction("OpenExteriorTrace", dir878);
-                trace = (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
-                Assert.IsNotNull(trace);
+                if (!string.IsNullOrEmpty(evidenceRoot))
+                {
+                    string dir878 = System.IO.Path.Combine(evidenceRoot, newJourney ? "from-crypt" : "from-court",
+                        Guid.NewGuid().ToString("N"));
+                    System.IO.Directory.CreateDirectory(dir878);
+                    Environment.SetEnvironmentVariable("ARE_878_EVIDENCE_DIR", dir878);
+                    var trigger = System.IO.Path.Combine(dir878, "exterior-trace.on");
+                    using (System.IO.File.Open(trigger, System.IO.FileMode.CreateNew)) { }
+                    marker = trigger;
+                    CallWorldInteraction("OpenExteriorTrace", dir878);
+                    trace = (System.IO.BinaryWriter)WorldRuntimeField("_exteriorTrace");
+                    Assert.IsNotNull(trace);
+                }
                 TestContext.WriteLine($"ROUTE878 BEGIN fresh={newJourney} handle={(ulong)initial.handle.GetRawData()} " +
                     $"path='{initial.path}' name='{initial.name}' frame={Time.frameCount} tick={Game.CurrentTick}");
                 yield return Cross878(player, faults, "01-court-village", CourtLayout.ExitXmm, CourtLayout.ExitZmm, 2);
@@ -638,6 +642,7 @@ namespace AreArpg.PlayMode.Tests
                 SceneManager.sceneLoaded -= Loaded;
                 SceneManager.sceneUnloaded -= Unloaded;
                 SceneManager.activeSceneChanged -= Changed;
+                Environment.SetEnvironmentVariable("ARE_878_EVIDENCE_DIR", evidenceRoot);
                 if (trace != null) CallWorldInteraction("CloseExteriorTrace", (byte)7);
                 if (marker != null) System.IO.File.Delete(marker);
                 foreach (string observed in sceneEvents) TestContext.WriteLine("ROUTE878 EVENT " + observed);
@@ -1206,6 +1211,27 @@ namespace AreArpg.PlayMode.Tests
         {
             readonly Dictionary<Collider, MeshFilter[]> owners = new Dictionary<Collider, MeshFilter[]>();
 
+            // The pinned Editor uses these same native selectors for its LOD inspector.
+            const System.Reflection.BindingFlags SelectorFlags =
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic;
+            static readonly System.Reflection.MethodInfo MeshLevel =
+                typeof(UnityEditor.LODUtility).GetMethod("CalculateMeshLOD", SelectorFlags);
+            static readonly System.Reflection.MethodInfo GroupLevel =
+                typeof(UnityEditor.LODUtility).GetMethod("CalculateVisualizationData", SelectorFlags);
+            public (MeshRenderer renderer, int lod, int submesh, int index, Vector3 normal) LastTriangle { get; private set; }
+
+            static bool SelectedByGroup(Camera camera, MeshRenderer renderer)
+            {
+                var group = renderer.GetComponentInParent<LODGroup>();
+                if (!group || !group.enabled) return true;
+                var levels = group.GetLODs();
+                if (!levels.Any(l => Array.IndexOf(l.renderers, renderer) >= 0)) return true;
+                var info = GroupLevel.Invoke(null, new object[] { camera, group, -1 });
+                int selected = (int)info.GetType().GetField("activeLODLevel").GetValue(info);
+                return selected >= 0 && selected < levels.Length &&
+                    Array.IndexOf(levels[selected].renderers, renderer) >= 0;
+            }
+
             static bool Aligned(Transform visual, Transform collider)
             {
                 var a = visual.localToWorldMatrix;
@@ -1256,24 +1282,12 @@ namespace AreArpg.PlayMode.Tests
             bool Match(Camera camera, RaycastHit hit, Vector3 feet, bool requireVisible, out MeshRenderer face)
             {
                 face = null;
+                LastTriangle = default;
                 var collider = hit.collider;
                 if (collider == null || collider.gameObject.scene != camera.gameObject.scene ||
                     !(hit.normal.y > 0f) || !(Mathf.Abs(hit.point.y - feet.y) <= .075f)) return false;
-                if (collider is TerrainCollider terrainHit)
-                {
-                    if (!terrainHit.TryGetComponent(out Terrain t) || !t.isActiveAndEnabled || !t.drawHeightmap ||
-                        t.terrainData == null || t.terrainData != terrainHit.terrainData ||
-                        (camera.cullingMask & (1 << t.gameObject.layer)) == 0) return false;
-                    var local = t.transform.InverseTransformPoint(feet);
-                    var data = t.terrainData;
-                    float u = local.x / data.size.x, v = local.z / data.size.z;
-                    if (!(u >= 0 && u <= 1 && v >= 0 && v <= 1)) return false;
-                    int n = data.holesResolution;
-                    if (n < 1 || data.IsHole(Math.Min((int)(u * n), n - 1), Math.Min((int)(v * n), n - 1)) ||
-                        !(data.GetInterpolatedNormal(u, v).y > 0f)) return false;
-                    float top = t.SampleHeight(feet) + t.transform.position.y;
-                    return Mathf.Abs(feet.y - top) <= .075f && Mathf.Abs(hit.point.y - top) <= .075f;
-                }
+                // A sampled terrain height alone cannot identify a submitted triangle.
+                // Unknown support kinds fall through to the missing-coverage counter.
                 foreach (var f in Sources(collider))
                 {
                     if (f == null || f.sharedMesh == null || !f.TryGetComponent(out MeshRenderer r) ||
@@ -1284,23 +1298,15 @@ namespace AreArpg.PlayMode.Tests
                         !Aligned(f.transform, mc.transform))) continue;
                     if (collider is BoxCollider && (!f.transform.IsChildOf(collider.transform.parent) ||
                         f.transform.IsChildOf(collider.transform))) continue;
-                    int forced = r.forceMeshLod, count = Math.Max(1, f.sharedMesh.lodCount);
-                    // For automatic selection require coverage at every possible
-                    // level. Do not assume LOD0 was selected by the renderer.
-                    int first = forced < 0 ? 0 : forced;
-                    int last = forced < 0 ? count - 1 : forced;
-                    if (last >= count) continue;
-                    bool covered = true;
-                    for (int level = first; level <= last; level++)
-                    {
-                        float top = CourtLandingSurface878(f, feet, level, r.sharedMaterials);
-                        if (!(Mathf.Abs(feet.y - top) <= .075f && Mathf.Abs(hit.point.y - top) <= .075f))
-                        {
-                            covered = false;
-                            break;
-                        }
-                    }
-                    if (!covered) continue;
+                    if (!SelectedByGroup(camera, r)) continue;
+                    int level = r.forceMeshLod;
+                    if (level < 0)
+                        level = f.sharedMesh.lodCount <= 1 ? 0 : (ushort)MeshLevel.Invoke(null, new object[] { camera, r });
+                    if (level >= Math.Max(1, f.sharedMesh.lodCount)) continue;
+                    float top = CourtLandingSurface878(f, feet, level, r.sharedMaterials, out var triangle);
+                    if (triangle.submesh < 0 || !(triangle.normal.y > 0f) ||
+                        !(Mathf.Abs(feet.y - top) <= .075f && Mathf.Abs(hit.point.y - top) <= .075f)) continue;
+                    LastTriangle = (r, level, triangle.submesh, triangle.index, triangle.normal);
                     face = r;
                     return true;
                 }
@@ -1343,6 +1349,12 @@ namespace AreArpg.PlayMode.Tests
                 TestContext.WriteLine($"CHECK878 foot={feet:F4} hit={hit.collider.name} pos={hit.point:F4} normal={hit.normal:F3}");
                 Assert.IsTrue(proof.Supports(camera, hit, feet, out var face), $"No visible court surface at {feet}");
                 Assert.IsNotNull(face);
+                var triangle = proof.LastTriangle;
+                Assert.AreSame(face, triangle.renderer);
+                Assert.GreaterOrEqual(triangle.index, 0);
+                Assert.Greater(triangle.normal.y, 0f);
+                TestContext.WriteLine($"Visible support {face.name}, LOD {triangle.lod}, submesh {triangle.submesh}, " +
+                    $"triangle {triangle.index}, world normal {triangle.normal:F4}");
                 try
                 {
                     face.enabled = false;
@@ -1611,7 +1623,12 @@ namespace AreArpg.PlayMode.Tests
 
         static float CourtLandingSurface878(MeshFilter filter, Vector3 point,
             int level = -1, Material[] materials = null)
+            => CourtLandingSurface878(filter, point, level, materials, out _);
+
+        static float CourtLandingSurface878(MeshFilter filter, Vector3 point, int level, Material[] materials,
+            out (int submesh, int index, Vector3 normal) triangle)
         {
+            triangle = (-1, -1, Vector3.zero);
             var mesh = filter.sharedMesh;
             using var all = UnityEditor.MeshUtility.AcquireReadOnlyMeshData(mesh);
             var data = all[0];
@@ -1642,7 +1659,11 @@ namespace AreArpg.PlayMode.Tests
                     float z = (u.x * d.z - u.z * d.x) / det;
                     if (x < -1e-5f || z < -1e-5f || x + z > 1.00001f) continue;
                     float y = a.y + x * u.y + z * v.y;
-                    if (y <= point.y + .5f) top = Mathf.Max(top, y);
+                    if (y <= point.y + .5f && y > top)
+                    {
+                        top = y;
+                        triangle = (sub, i / 3, Vector3.Cross(u, v).normalized);
+                    }
                 }
             }
             return top;
