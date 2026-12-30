@@ -480,3 +480,19 @@ class ExteriorWindowTests(unittest.TestCase):
         rows[2] = self.render(2, 0, feet=50, ground=50)
         with self.assertRaisesRegex(ValueError, 'frame 2.*height'):
             self.audit(rows, spaces=[1, 18])
+
+    def test_core_crossing_cannot_certify_a_stationary_display(self):
+        for scripted in (False, True):
+            with self.subTest(scripted=scripted):
+                rows = self.rows()
+                for frame in (2, 3, 4):
+                    rows[2 * frame - 2] = self.render(frame, 0, scripted=scripted,
+                                                      duration=.071 if frame == 3 else .031)
+                with self.assertRaisesRegex(ValueError, 'stationary.*route'):
+                    self.audit(rows, source='scripted' if scripted else 'touch')
+
+    def test_submillimetre_pivot_noise_is_not_a_rendered_walk(self):
+        rows = self.rows()
+        rows[4] = self.render(3, .0001)
+        with self.assertRaisesRegex(ValueError, 'stationary.*route'):
+            self.audit(rows)
