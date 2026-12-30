@@ -280,6 +280,9 @@ namespace AreArpg.EditorTools
             if (source != File.Exists(WildwoodLayout))
                 throw new InvalidDataException("Install both the Wildwood scene and its matching terrain data.");
             RequireAndroidWorldProfile(symbols, compiled, source, bundle);
+#if ASHEN_OPEN_WORLD_PALLISADE
+            AreVillageMeshLods.RequirePlayableVillage();
+#endif
 #endif
         }
 
