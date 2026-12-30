@@ -262,6 +262,19 @@ class ExteriorWindowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'source'):
             self.turn(rows)
 
+    def test_scripted_traversal_and_gate_turn_accept_zero_touches(self):
+        rows = self.rows()
+        for index in (2, 4, 6):
+            rows[index] = self.render(index // 2 + 1, .62 if index == 4 else 0,
+                                      touch=0, scripted=True)
+        self.assertEqual(self.audit(rows, source='scripted', build=None)['touch_frames'], 0)
+        turn = self.turn(self.retreat(scripted=True, lifts=range(2, 13)), source='scripted', build=None)
+        self.assertEqual(turn['touch_frames'], 0)
+        self.assertEqual(turn['pilgrim_turn']['stop_last'], 8)
+        with self.assertRaisesRegex(ValueError, 'stop'):
+            self.turn(self.retreat(scripted=True, lifts=range(2, 13), missing=(7, 8)),
+                      source='scripted', build=None)
+
     def test_interpolated_frames_do_not_count_as_stationary_core_samples(self):
         for missing in ((7,), (8,), (7, 8)):
             with self.subTest(missing=missing), self.assertRaisesRegex(ValueError, 'stop'):

@@ -1369,6 +1369,20 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(proof.Supports(camera, hit, feet, out var restored));
                 Assert.AreSame(face, restored);
                 TestContext.WriteLine($"CHECK878 verified {face.name}, hidden with collider intact, restored");
+
+                // Rebuild the visual component on the real surface. The collider and
+                // the proof instance outlive the source, as on a return to the court.
+                var oldFilter = face.GetComponent<MeshFilter>();
+                var drawnMesh = oldFilter.sharedMesh;
+                Object.DestroyImmediate(oldFilter);
+                Assert.IsFalse(proof.HasSurface(camera, hit, feet, out _));
+                face.gameObject.AddComponent<MeshFilter>().sharedMesh = drawnMesh;
+                camera.Render();
+                Assert.IsTrue(Physics.Raycast(ray, out var rebuilt, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore));
+                Assert.AreSame(hit.collider, rebuilt.collider);
+                Assert.IsTrue(proof.Supports(camera, rebuilt, feet, out var rebuiltFace), "Rebuilt floor lost its support");
+                Assert.AreSame(face, rebuiltFace);
+
             }
             finally
             {

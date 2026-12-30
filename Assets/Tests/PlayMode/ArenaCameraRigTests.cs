@@ -26,6 +26,45 @@ namespace AreArpg.PlayMode.Tests
             Object.DestroyImmediate(_hero);
         }
 
+        [Test]
+        public void SlowWallApproachAndRetreatKeepTheElevatedEyeContinuous()
+        {
+            var lens = _camera.GetComponent<Camera>();
+            lens.fieldOfView = 48f;
+            lens.aspect = 1.6f;
+            lens.nearClipPlane = .12f;
+            var frame = new GameObject("Rear wall clearance");
+            try
+            {
+                var setFrame = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                setFrame.Invoke(_rig, new object[] { frame.transform });
+                var wall = new Bounds(new Vector3(0, 1, -2f), new Vector3(5, 9, 1));
+                _rig.SetOccluders(new[] { wall });
+                _hero.transform.position = Vector3.forward * .12f;
+                _rig.SnapToTarget();
+                _rig.SetContext(true, false, false, Vector3.zero);
+                for (int i = 0; i < 10; i++) _rig.AdvancePresentation(.1f);
+                var previous = lens.transform.position;
+                for (int i = 1; i <= 48; i++)
+                {
+                    _hero.transform.position = Vector3.forward * (.12f - Mathf.Min(i, 48 - i) * .01f);
+                    _rig.AdvancePresentation(.1f);
+                    var eye = lens.transform.position;
+                    Assert.Greater(eye.z, wall.max.z);
+                    foreach (float height in new[] { -1.05f, 0f, ArenaCameraRig.HeadHeight })
+                    {
+                        var point = lens.WorldToViewportPoint(_hero.transform.position + Vector3.up * height);
+                        Assert.Greater(point.z, lens.nearClipPlane);
+                        Assert.That(point.y, Is.InRange(.039f, .961f));
+                    }
+                    Assert.Less(Vector3.Distance(eye, previous), .10f, $"Camera jump on step {i}");
+                    previous = eye;
+                }
+            }
+            finally { Object.DestroyImmediate(frame); }
+        }
+
         [TestCase(.15f, 0f)]
         [TestCase(.9f, 90f)]
         [TestCase(1.7f, 180f)]
