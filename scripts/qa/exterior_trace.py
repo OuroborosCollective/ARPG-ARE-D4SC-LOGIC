@@ -19,9 +19,10 @@ path from that job's independent Editor log. Without a path, only the
 in-memory TestRunner is eligible. Alternate targets are reported separately.
 They cannot replace a gameplay camera submission.
 For a dedicated route recording, --require-whole enforces ACW2 and a window
-covering every event between initialization and close. The first record in
-the walk must be a Core step and the last a gameplay render. Ordinary marked
-windows can still select one walk from a longer device recording.
+covering every event between initialization and close. Inventory must be
+recorded on the first Core step's frame or the preceding warmup frame.
+The last record before close must be a gameplay render on the close frame.
+Ordinary marked windows can select one walk from a longer device recording.
 Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
 between successive render records, including any wait, not GPU duration.
 Vertical peaks compare consecutive samples within each stream in millimetres.
@@ -376,11 +377,15 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
         if event == 'initial':
             if seen_initial:
                 fail('expected exactly one initial scene')
+            if require_whole and frame not in (first - 1, first):
+                fail('initial frame must match or immediately precede the first Core step')
             seen_initial = True
         elif not seen_initial:
             fail('expected exactly one initial scene')
         prior_frame, prior_time = frame, seconds
         if event == 'closed':
+            if require_whole and frame != last:
+                fail('close frame must match the last gameplay render')
             closed = True
         if editor_runner is not None and event in ('loaded', 'unloaded', 'active') and row['scene'] == editor_runner:
             fail('runner scene changed during capture')
@@ -604,7 +609,7 @@ def main():
     parser.add_argument("--build", help="expected ac1 ID, required for touch")
     parser.add_argument("--require-inventory", action="store_true", help="require an ACW2 scene inventory")
     parser.add_argument("--require-whole", action="store_true",
-                        help="require ACW2 and all samples from the first Core step through the last gameplay render")
+                        help="require ACW2, adjacent capture boundaries and every sample of the walk")
     parser.add_argument("--editor-runner", type=int, help="independently observed suspended Editor scene handle")
     parser.add_argument("--editor-runner-scene", help="generated test scene asset path from the Editor log")
     parser.add_argument("--pilgrim-turn-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
