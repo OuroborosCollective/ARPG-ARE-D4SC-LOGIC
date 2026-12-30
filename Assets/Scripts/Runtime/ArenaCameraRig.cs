@@ -23,6 +23,7 @@ namespace AreArpg.UnityClient
         private float _defaultDistance, _framingDistance, _pitch, _idleSeconds, _dangerHold;
         private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold, _sidestep;
         private bool _entryProfile, _manual, _moving, _danger, _speaking;
+        private bool _wallViewActive;
         private bool _lateralInput;
         // Isolated pilot only. Normal entry/combat/user manual framing is unchanged with no callback.
         private System.Func<Vector3,Vector3,Vector3> _scenicTerrain;
@@ -223,7 +224,7 @@ namespace AreArpg.UnityClient
 
         private static bool Finite(float value) { return !float.IsNaN(value) && !float.IsInfinity(value); }
         private static float ClampPitch(float pitch) { return Mathf.Clamp(pitch, -5f, 70f); }
-        private void OnDisable() { ClearTouches(); }
+        private void OnDisable() { _wallViewActive = false; ClearTouches(); }
 
         private Vector3? _interactionFocus;
         private bool _interactionDialogue;
@@ -267,6 +268,7 @@ namespace AreArpg.UnityClient
         public void SnapToTarget()
         {
             if (_target == null) return;
+            _wallViewActive = false;
             _moving = _danger = _speaking = false; _idleSeconds = _dangerHold = 0;
             _wardenPulse = null;
             SetInteractionFocus(null, false);
@@ -414,9 +416,14 @@ namespace AreArpg.UnityClient
         // Try an elevated, clear sight line in the same navigation heading.
         private void KeepWalkerInView(ref Vector3 eye, ref Quaternion shot)
         {
-            if (!_entryProfile || _manual || _pitchOffset != 0f || _followHold > 0f ||
-                _exterior == null || _scenicTerrain != null || Framing != HeroFraming.Travel ||
-                _speaking || _cinematic || !_moving) return;
+            // Releasing the stick must not drop a safe shot while standing
+            // beside the same obstruction. Only a successful walking fallback
+            // can carry over. Recheck both the ordinary shot and clearance.
+            bool following = _moving || _wallViewActive;
+            _wallViewActive = false;
+            if (!following || !_entryProfile || _manual || _pitchOffset != 0f || _followHold > 0f ||
+                _exterior == null || _scenicTerrain != null || _speaking || _cinematic ||
+                (Framing != HeroFraming.Travel && Framing != HeroFraming.Idle)) return;
 
             var body = NativeTarget;
             float vertical = .92f * Mathf.Tan(.5f * _lens.fieldOfView * Mathf.Deg2Rad);
@@ -456,6 +463,7 @@ namespace AreArpg.UnityClient
                     }
                 }
                 if (blocked) continue;
+                _wallViewActive = true;
                 eye = candidate;
                 shot = elevation;
                 return;
@@ -515,6 +523,7 @@ namespace AreArpg.UnityClient
         {
             if ((focus - from).sqrMagnitude < .01f) return;
             if (!_cinematic) transform.SetPositionAndRotation(DisplayPoint(from), DisplayRotation(Quaternion.LookRotation(focus - from)));
+            _wallViewActive = false;
             _cinematic = true; _cinematicFocus = focus; _cinematicFrom = from;
         }
 
