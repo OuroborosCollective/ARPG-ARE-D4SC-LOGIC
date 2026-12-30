@@ -11,8 +11,11 @@ internal static class PilgrimGateReplayTests
     public static void Run(Action<bool, string> check)
     {
         Require(ArenaSimulation.TickMs == 100, "unexpected simulation tick");
+        CheckVillageApproachStride(check);
         CheckReturnInput(false, check);
         CheckReturnInput(true, check);
+        CheckApproachInput(false, check);
+        CheckApproachInput(true, check);
         foreach (bool fromCourt in new[] { false, true })
         foreach (bool retreat in new[] { true, false })
         {
@@ -67,6 +70,26 @@ internal static class PilgrimGateReplayTests
         }
     }
 
+    private static void CheckApproachInput(bool fromCourt, Action<bool, string> check)
+    {
+        var start = Depart(fromCourt).SaveHealthCheckpoint();
+        foreach (var (axis, lateral, enters) in new[]
+        {
+            (0, 0, false), (199, 0, false), (-200, 0, false), (199, 21, true),
+            (196, 60, true), (200, 0, true), (201, 0, true), (10000, 0, true)
+        })
+        {
+            var game = Restore(start);
+            Require(game.TryCancelPilgrimWalk(), "restore gate before approach");
+            Move(game, fromCourt ? -axis : lateral, fromCourt ? lateral : -axis);
+            long moved = fromCourt ? game.PrevPlayerXmm - game.PlayerXmm : game.PrevPlayerZmm - game.PlayerZmm;
+            check(game.HasPilgrimApproachInput == enters &&
+                (!enters || moved > 0 && game.AtAnyPassage && game.TryBeginPilgrimWalk() &&
+                    game.Progression.PilgrimWalk.Value.FromCourt == fromCourt),
+                $"pilgrim-approach-{(fromCourt ? "court" : "village")}-{axis}-{lateral}");
+        }
+    }
+
     private static void CheckReturnInput(bool fromCourt, Action<bool, string> check)
     {
         var start = Depart(fromCourt).SaveHealthCheckpoint();
@@ -106,14 +129,32 @@ internal static class PilgrimGateReplayTests
         }
     }
 
-    private static ArenaSimulation Depart(bool fromCourt)
+    private static void CheckVillageApproachStride(Action<bool, string> check)
+    {
+        foreach (int lateral in new[] { -60, 60 })
+        {
+            var game = VillageStart();
+            Require(!game.AtVillageCourtGate, "start outside gate");
+            long prior = game.PlayerZmm;
+            Move(game, lateral, -196);
+            check(game.AtVillageCourtGate && game.PlayerZmm < prior && Math.Sign(game.PlayerXmm) == Math.Sign(lateral),
+                $"pilgrim-stride-approach-{lateral}");
+        }
+    }
+
+    private static ArenaSimulation VillageStart()
     {
         var profile = CharacterProgression.CreateEntryProfile();
         Require(profile.EnterVillage(), "village entry");
         profile.Social.EnableForge();
         Require(new ArenaSimulation(Seed, profile).CompleteArrivalScene(), "village arrival");
         profile.UseCombatV2();
-        var game = Restore(profile.SaveString());
+        return Restore(profile.SaveString());
+    }
+
+    private static ArenaSimulation Depart(bool fromCourt)
+    {
+        var game = VillageStart();
         for (int i = 0; i < 25 && !game.AtVillageCourtGate; i++) Move(game, 0, -10000);
         Require(game.AtVillageCourtGate && game.TryBeginPilgrimWalk(), "village departure");
         if (fromCourt)

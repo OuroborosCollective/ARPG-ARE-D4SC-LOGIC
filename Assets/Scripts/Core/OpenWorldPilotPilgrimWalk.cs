@@ -391,6 +391,11 @@ namespace AreArpg.Core
 
         private const long PilgrimAxisThresholdBp = 200;
 
+        // The controller has already applied its radial dead zone and normalized
+        // the vector. Gate ownership, travel readiness and motion are separate checks.
+        public bool HasPilgrimApproachInput =>
+            (InCourt ? _directionXbp : _directionZbp) <= -PilgrimAxisThresholdBp;
+
         private void StepPilgrimWalk()
         {
             var walk = Progression.PilgrimWalk.Value;

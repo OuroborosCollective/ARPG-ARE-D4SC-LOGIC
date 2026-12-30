@@ -183,8 +183,8 @@ namespace AreArpg.UnityClient
             }
             // No entry on an idle load or while turning back out of the trigger.
             long moved = village ? _game.PrevPlayerZmm - _game.PlayerZmm : _game.PrevPlayerXmm - _game.PlayerXmm;
-            long input = village ? -_moveWorldZ : -_moveWorldX;
-            if (moved <= 0 || input < 200 || _game.ActionKind != CombatActionKind.None || SimulationPaused) return true;
+            if (moved <= 0 || !_game.HasPilgrimApproachInput ||
+                _game.ActionKind != CombatActionKind.None || SimulationPaused) return true;
             if (!_game.TryBeginPilgrimWalk())
             {
                 SetMessage(() => UiText.English ? "Follow the path between the tower and the village." :
