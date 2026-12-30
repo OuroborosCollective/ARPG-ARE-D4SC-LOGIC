@@ -749,3 +749,74 @@ class ExteriorWindowTests(unittest.TestCase):
                 wrong = subprocess.run(args + rest, capture_output=True, text=True)
                 self.assertEqual(wrong.returncode, 2)
                 self.assertFalse(wrong.stdout)
+
+    def test_initial_frame_must_be_nonnegative_even_if_a_second_initial_follows(self):
+        for version in ('ACW1', 'ACW2'):
+            rows = self.rows()
+            if version == 'ACW2':
+                rows[0] = self.initial2([self.entry])
+            audit = self.audit2 if version == 'ACW2' else self.audit
+            negative = rows[0][:1] + struct.pack('<id', -1, 0) + rows[0][13:]
+            for rest in (rows, rows[1:]):
+                with self.subTest(version=version, duplicate=len(rest)), self.assertRaisesRegex(ValueError, 'frame -1'):
+                    audit([negative] + rest)
+            with self.assertRaisesRegex(ValueError, 'exactly one initial'):
+                audit([rows[0]] + rows)
+
+    def test_acw2_unload_requires_an_observed_scene_even_outside_the_interval(self):
+        rows = self.rows()
+        rows[0] = self.initial2([self.entry])
+        for idx, frame in ((1, 1), (-1, 5)):
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, 'unload'):
+                self.audit2(rows[:idx] + [self.scene(3, frame, 77)] + rows[idx:])
+        pair = [self.scene(2, 1, 77), self.scene(3, 1, 77)]
+        self.assertEqual(self.audit2(rows[:1] + pair + rows[1:])['scene'], 12)
+        with self.assertRaisesRegex(ValueError, 'unload'):
+            self.audit2(rows[:1] + pair + [pair[-1]] + rows[1:])
+        # ACW1 could never enumerate the scenes present before recording.
+        self.assertIsNone(self.audit(self.rows()[:1] + [pair[-1]] + rows[1:])['initial_scene_inventory'])
+
+    def test_runner_handle_cannot_hide_a_preloaded_world_asset(self):
+        opts = dict(source='scripted', editor_runner=77)
+        for path, name in (('Assets/Scenes/Wildwood.unity', 'Wildwood'), ('', 'Wildwood'),
+                           ('Assets/Scenes/Wildwood.unity', 'TestRunner'), ('', ''),
+                           ('Assets/TestRunner.unity', 'TestRunner')):
+            rows = self.editor_rows()
+            rows[0] = self.initial2([(77, path, name, True), (12, '', 'AshenEntry', True)], editor=True, path='')
+            with self.subTest(path=path, name=name), self.assertRaisesRegex(ValueError, 'runner'):
+                self.audit2(rows, **opts)
+        rows[0] = self.initial2([self.runner, (12, 'Wildwood', 'AshenEntry', True)],
+                                editor=True, path='Wildwood')
+        with self.assertRaisesRegex(ValueError, 'fixture scene'):
+            self.audit2(rows, **opts)
+
+    def test_generated_runner_must_match_its_independent_unity_log_path_and_name(self):
+        opts = dict(source='scripted', editor_runner=77)
+        name = 'InitTestScene10adde67-5db2-4e83-931f-56830adfb76a'
+        asset = 'Assets/' + name + '.unity'
+        rows = self.editor_rows()
+        rows[0] = self.initial2([(77, asset, name, True), (12, '', 'AshenEntry', True)], editor=True, path='')
+        with self.assertRaisesRegex(ValueError, 'runner'):
+            self.audit2(rows, **opts)
+        self.assertEqual(self.audit2(rows, editor_runner_scene=asset, **opts)['editor_runner'], 77)
+        with self.assertRaisesRegex(ValueError, 'runner'):
+            self.audit2(rows, editor_runner_scene=asset.replace('10adde67', '10adde68'), **opts)
+        for path, actual in ((asset, 'Wildwood'), (asset, name + 'Extra'),
+                             ('Assets/Scenes/Wildwood.unity', 'Wildwood'), ('Assets/InitTestScene1.unity', 'InitTestScene1'),
+                             (asset.replace('Assets/', 'Assets/Other/'), name)):
+            rows[0] = self.initial2([(77, path, actual, True), (12, '', 'AshenEntry', True)], editor=True, path='')
+            with self.subTest(path=path, name=actual), self.assertRaisesRegex(ValueError, 'runner'):
+                self.audit2(rows, editor_runner_scene=path, **opts)
+        with self.assertRaisesRegex(ValueError, 'runner'):
+            self.audit2(self.editor_rows(), source='scripted', editor_runner_scene=asset)
+
+    def test_active_change_alone_cannot_make_an_observed_scene_disappear(self):
+        rows = self.rows()
+        rows[0] = self.initial2([self.entry])
+        switch = [self.scene(4, 1, 77), self.scene(4, 1, 12)]
+        with self.assertRaisesRegex(ValueError, 'loaded scene set'):
+            self.audit2(rows[:1] + switch + rows[1:])
+        # An active-scene callback can precede its load callback. Both the
+        # actual load and the subsequent unload still belong to the history.
+        complete = switch[:1] + [self.scene(2, 1, 77)] + switch[1:] + [self.scene(3, 1, 77)]
+        self.assertEqual(self.audit2(rows[:1] + complete + rows[1:])['scene'], 12)

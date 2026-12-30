@@ -13,8 +13,11 @@ Start at a frame with a recorded Core step before the first render. ACW2
 records all initial SceneManager slots. Use --require-inventory to exclude
 legacy ACW1 captures which only identify the active scene. Only for scripted
 Editor tests, supply --editor-runner with the separately observed decimal
-handle of the suspended Test Runner scene. Alternate targets in that fixture
-are reported separately. They cannot replace a gameplay camera submission.
+handle of the suspended Test Runner scene. For the generated Unity runner,
+also pass --editor-runner-scene with its Assets/InitTestScene<guid>.unity
+path from that job's independent Editor log. Without a path, only the
+in-memory TestRunner is eligible. Alternate targets are reported separately.
+They cannot replace a gameplay camera submission.
 Top-level timings use Unity unscaled delta. render_gaps measure elapsed time
 between successive render records, including any wait, not GPU duration.
 Vertical peaks compare consecutive samples within each stream in millimetres.
@@ -293,15 +296,27 @@ class PilgrimCrossings:
         return dict(z_mm=self.bounds, legs=list(self.legs.values()))
 
 
+def runner_identity(asset):
+    """Match only an in-memory test runner or Unity's generated test scene."""
+    if asset is None:
+        return '', 'TestRunner'
+    match = re.fullmatch(r'Assets/(InitTestScene[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.unity', asset)
+    if not match:
+        raise ValueError('invalid generated editor runner path')
+    return asset, match.group(1)
+
+
 def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=None,
                    pilgrim_turn_mm=None, pilgrim_crossing_mm=None,
-                   require_inventory=False, editor_runner=None):
+                   require_inventory=False, editor_runner=None, editor_runner_scene=None):
     """Check a marked outdoor interval. This does not verify pixels or sign a build."""
     meta = read_header(stream)
     if require_inventory and meta['format'] != 'ACW2':
         raise ValueError('missing initial scene inventory')
     if editor_runner is not None and (meta['format'] != 'ACW2' or source != 'scripted' or editor_runner <= 0):
         raise ValueError('runner requires a scripted ACW2 Editor capture and positive scene handle')
+    if editor_runner_scene is not None and editor_runner is None:
+        raise ValueError('runner scene requires an independent runner handle')
     if source not in ('touch', 'scripted'):
         raise ValueError('invalid input source')
     if source == 'touch' or build is not None:
@@ -325,7 +340,8 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
     fixture_scene = None
     alternate_renders = 0
     paused = closed = False
-    prior_frame, prior_time = -1, 0
+    seen_initial = False
+    prior_frame, prior_time = 0, 0
     peak = peak_gap = steps = touches = paired = 0
     route, submitted_spaces, durations = [], [], []
     last_render_time, gaps = None, []
@@ -351,7 +367,11 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
 
         if frame < prior_frame or not math.isfinite(seconds) or seconds < prior_time:
             fail('capture order')
-        if (prior_frame < 0) != (event == 'initial'):
+        if event == 'initial':
+            if seen_initial:
+                fail('expected exactly one initial scene')
+            seen_initial = True
+        elif not seen_initial:
             fail('expected exactly one initial scene')
         prior_frame, prior_time = frame, seconds
         if event == 'closed':
@@ -363,8 +383,14 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
             if not handle or (handle in scene_paths and scene_paths[handle] != row['path']):
                 fail('scene handle or path disagrees with capture')
             if event == 'unloaded':
+                if handle not in loaded and handle not in pending:
+                    fail('unload of an unobserved scene')
                 scene_paths.pop(handle, None)
             else:
+                # An activation proves presence even if the load callback
+                # follows later. Changing focus back does not unload it.
+                if event == 'active' and handle not in loaded:
+                    pending.add(handle)
                 scene_paths[handle] = row['path']
         if event == 'initial' and 'initial_scene_inventory' in row:
             editor = row['editor']
@@ -378,9 +404,12 @@ def audit_exterior(stream, *, first, last, spaces, max_step_mm, source, build=No
                 if (not editor or len(inventory) != 2 or editor_runner not in loaded
                         or editor_runner == row['scene']):
                     fail('runner must be the separate loaded Editor scene')
+                runner = next(s for s in inventory if s['scene'] == editor_runner)
+                if (runner['path'], runner['name']) != runner_identity(editor_runner_scene):
+                    fail('runner handle does not match the expected scene path and name')
                 # EntryJourneyRuntimeTests creates an in-memory AshenEntry.
-                # Keep its real (empty) asset path in the evidence.
-                if not any(s['scene'] == row['scene'] and s['name'] == 'AshenEntry' for s in inventory):
+                entry = next(s for s in inventory if s['scene'] == row['scene'])
+                if entry['path'] or entry['name'] != 'AshenEntry':
                     fail('runner requires the AshenEntry fixture scene')
                 fixture_scene = row['scene']
         elif event in ('initial', 'loaded'):
@@ -556,14 +585,15 @@ def main():
     parser.add_argument("--build", help="expected ac1 ID, required for touch")
     parser.add_argument("--require-inventory", action="store_true", help="require an ACW2 scene inventory")
     parser.add_argument("--editor-runner", type=int, help="independently observed suspended Editor scene handle")
+    parser.add_argument("--editor-runner-scene", help="generated test scene asset path from the Editor log")
     parser.add_argument("--pilgrim-turn-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
                         help="single-space retreat through the measured gate interval in world mm")
     parser.add_argument("--pilgrim-crossing-mm", type=int, nargs=2, metavar=("Z_MIN", "Z_MAX"),
                         help="verify both projections across each measured court/village gate passage in world mm")
     args = parser.parse_args()
-    window = (args.frames, args.spaces, args.max_step_mm, args.build,
-              args.pilgrim_turn_mm, args.pilgrim_crossing_mm)
-    if not args.audit and (args.require_inventory or args.editor_runner is not None or any(v is not None for v in window)):
+    window = (args.frames, args.spaces, args.max_step_mm, args.build, args.editor_runner,
+              args.editor_runner_scene, args.pilgrim_turn_mm, args.pilgrim_crossing_mm)
+    if not args.audit and (args.require_inventory or any(v is not None for v in window)):
         parser.error("window arguments require --audit")
     if args.audit and not (args.frames and args.spaces and args.max_step_mm):
         parser.error("--audit requires --frames, --spaces and --max-step-mm")
@@ -575,7 +605,8 @@ def main():
                                         source=args.audit, build=args.build,
                                         pilgrim_turn_mm=args.pilgrim_turn_mm,
                                         pilgrim_crossing_mm=args.pilgrim_crossing_mm,
-                                        require_inventory=args.require_inventory, editor_runner=args.editor_runner)
+                                        require_inventory=args.require_inventory, editor_runner=args.editor_runner,
+                                        editor_runner_scene=args.editor_runner_scene)
                 print(json.dumps(result, allow_nan=False))
             else:
                 read_trace(stream, sys.stdout)
