@@ -349,7 +349,18 @@ namespace AreArpg.PlayMode.Tests
             {
                 probe.SetValue(null, (Action)(() => { faults++; throw new InvalidOperationException(label); }));
                 LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex(label));
-                yield return Reopen();
+                string atRecovery = null;
+                ulong recoveryTick = 0;
+                // Awake writes the recovered checkpoint before the first village Update.
+                yield return ReopenWithView(_ =>
+                {
+                    Assert.AreEqual(1, faults, "The saved bridge must recover before its first frame");
+                    VillageOnly();
+                    recoveryTick = Game.CurrentTick;
+                    atRecovery = Game.Progression.SaveString();
+                    Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var atOpen));
+                    Assert.AreEqual(atRecovery, atOpen.SaveString(), "Checkpoint at cold-start recovery");
+                });
                 yield return Until(() => faults != 0, "Read saved bridge and preload resident landmarks");
                 yield return null;
                 VillageOnly();
@@ -360,7 +371,8 @@ namespace AreArpg.PlayMode.Tests
                 StringAssert.Contains("InvalidOperationException", Read<string>("_message"));
                 Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key), out var recovered));
                 Assert.IsFalse(recovered.OpenWorldPilotTransit.HasValue || recovered.ResourceLandRoute.HasValue);
-                Assert.AreEqual(Game.Progression.SaveString(), recovered.SaveString());
+                Assert.AreEqual(atRecovery, recovered.SaveString(), "The stored recovery checkpoint changed");
+                TestContext.WriteLine($"Recovery saved at tick {recoveryTick}, verified again at {Game.CurrentTick}");
             }
             finally
             {
