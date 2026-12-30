@@ -23,7 +23,7 @@ namespace AreArpg.UnityClient
         private float _defaultDistance, _framingDistance, _pitch, _idleSeconds, _dangerHold;
         private float _yaw, _pitchOffset, _followHold, _pullIn, _releaseHold, _sidestep;
         private bool _entryProfile, _manual, _moving, _danger, _speaking;
-        private bool _trackingExteriorWalker;
+        private Transform _walkingExterior;
         private bool _lateralInput;
         // Isolated pilot only. Normal entry/combat/user manual framing is unchanged with no callback.
         private System.Func<Vector3,Vector3,Vector3> _scenicTerrain;
@@ -63,7 +63,6 @@ namespace AreArpg.UnityClient
                 p = _exterior.InverseTransformPoint(p);
                 q = Quaternion.Inverse(_exterior.rotation) * q;
             }
-            if (next == null) _trackingExteriorWalker = false;
             _exterior = next;
             transform.SetPositionAndRotation(DisplayPoint(p), DisplayRotation(q));
         }
@@ -225,7 +224,7 @@ namespace AreArpg.UnityClient
 
         private static bool Finite(float value) { return !float.IsNaN(value) && !float.IsInfinity(value); }
         private static float ClampPitch(float pitch) { return Mathf.Clamp(pitch, -5f, 70f); }
-        private void OnDisable() { _trackingExteriorWalker = false; ClearTouches(); }
+        private void OnDisable() { _walkingExterior = null; ClearTouches(); }
 
         private Vector3? _interactionFocus;
         private bool _interactionDialogue;
@@ -269,7 +268,7 @@ namespace AreArpg.UnityClient
         public void SnapToTarget()
         {
             if (_target == null) return;
-            _trackingExteriorWalker = false;
+            _walkingExterior = null;
             _moving = _danger = _speaking = false; _idleSeconds = _dangerHold = 0;
             _wardenPulse = null;
             SetInteractionFocus(null, false);
@@ -477,16 +476,18 @@ namespace AreArpg.UnityClient
                 rotation = Quaternion.LookRotation(_focus - eye);
             // Idle shortens the boom after 1.1 seconds. The view can start
             // clipping then, or after the runtime refreshes its occluders.
-            // Remember automatic walking, never a particular camera position.
-            _trackingExteriorWalker = (_moving || _trackingExteriorWalker) && _entryProfile && _exterior != null &&
+            // Update temporarily unbinds the origin before every LateUpdate.
+            // Carry a stop only between shots in the same exterior frame.
+            bool trackWalker = _entryProfile && _exterior != null && (_moving || _walkingExterior == _exterior) &&
                 !_manual && _pitchOffset == 0f && _followHold <= 0f && _scenicTerrain == null &&
                 !_speaking && !_cinematic && (Framing == HeroFraming.Travel || Framing == HeroFraming.Idle);
+            _walkingExterior = trackWalker ? _exterior : null;
 
             // On a steep descent the feet can slip below the viewport even
             // when the lens is clear. Preserve manual framing and the eye.
-            var shot = blocked || _pullIn > 0f || FrameWalkingSurface
+            var shot = blocked || _pullIn > 0f || FrameWalkingSurface || trackWalker
                 ? FrameAfterPullIn(eye, rotation) : rotation;
-            if (_trackingExteriorWalker && (_moving || blocked || _pullIn > 0f || _sidestep != 0f))
+            if (trackWalker && (_moving || blocked || _pullIn > 0f || _sidestep != 0f))
                 KeepWalkerInView(ref eye, ref shot);
             transform.SetPositionAndRotation(DisplayPoint(eye), DisplayRotation(shot));
             float left = _shakeUntil - Time.unscaledTime;
@@ -522,7 +523,7 @@ namespace AreArpg.UnityClient
         {
             if ((focus - from).sqrMagnitude < .01f) return;
             if (!_cinematic) transform.SetPositionAndRotation(DisplayPoint(from), DisplayRotation(Quaternion.LookRotation(focus - from)));
-            _trackingExteriorWalker = false;
+            _walkingExterior = null;
             _cinematic = true; _cinematicFocus = focus; _cinematicFrom = from;
         }
 
