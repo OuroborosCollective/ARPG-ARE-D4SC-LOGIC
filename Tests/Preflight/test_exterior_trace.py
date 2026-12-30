@@ -763,6 +763,55 @@ class ExteriorWindowTests(unittest.TestCase):
                 self.assertEqual(wrong.returncode, 2)
                 self.assertFalse(wrong.stdout)
 
+    def test_whole_capture_cannot_trim_a_leading_render_or_trailing_step(self):
+        options = dict(source='scripted', editor_runner=77)
+        rows = self.editor_rows()
+        proof = self.audit2(rows, require_whole=True, **options)
+        self.assertTrue(proof['whole_capture'])
+        self.assertEqual(proof['paired_frames'], 3)
+        # A selected sub-window can be valid even when the recorder opened
+        # after the first tick or remained attached for one more Update.
+        for bad in (rows[:1] + [self.render(1, 0, scripted=True)] + rows[1:],
+                    rows[:-1] + [self.step(5, 18, 0), rows[-1]],
+                    rows[:1] + [self.event(10, 1), self.event(11, 1)] + rows[1:]):
+            with self.subTest(size=len(bad)):
+                self.assertEqual(self.audit2(bad, **options)['paired_frames'], 3)
+                with self.assertRaisesRegex(ValueError, 'outside the whole capture'):
+                    self.audit2(bad, require_whole=True, **options)
+
+    def test_whole_capture_needs_inventory_and_bound_gameplay_views(self):
+        with self.assertRaisesRegex(ValueError, 'inventory'):
+            self.audit(self.rows(), require_whole=True)
+        rows = self.editor_rows()
+        for index, frame in ((1, 2), (-1, 4)):
+            other = bytes([12]) + self.render(frame, 0, scripted=True)[1:]
+            with self.subTest(frame=frame), self.assertRaisesRegex(ValueError, 'boundary'):
+                self.audit2(rows[:index] + [other] + rows[index:], require_whole=True,
+                            source='scripted', editor_runner=77)
+
+    def test_cli_reports_complete_capture_and_rejects_the_cut_window(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'walk.bin'
+            args = [sys.executable, trace.__file__, str(path), '--audit', 'scripted',
+                    '--frames', '2', '4', '--spaces', '18', '1', '18', '--max-step-mm', '620',
+                    '--editor-runner', '77', '--require-whole']
+            rows = self.editor_rows()
+            path.write_bytes(b'ACW2' + self.stream(*rows).getvalue()[4:])
+            ok = subprocess.run(args, capture_output=True, text=True)
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertTrue(json.loads(ok.stdout)['whole_capture'])
+            rows.insert(-1, self.step(5, 18, 0))
+            path.write_bytes(b'ACW2' + self.stream(*rows).getvalue()[4:])
+            bad = subprocess.run(args, capture_output=True, text=True)
+            self.assertEqual(bad.returncode, 2)
+            self.assertIn('outside the whole capture', bad.stderr)
+            self.assertFalse(bad.stdout)
+
     def test_initial_frame_must_be_nonnegative_even_if_a_second_initial_follows(self):
         for version in ('ACW1', 'ACW2'):
             rows = self.rows()
