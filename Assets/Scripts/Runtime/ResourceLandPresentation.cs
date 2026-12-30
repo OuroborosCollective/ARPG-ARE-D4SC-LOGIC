@@ -155,13 +155,7 @@ namespace AreArpg.UnityClient
                 // A bridge checkpoint parks the village. Project the saved deck
                 // before the first render, without ticking or rewriting the save.
                 if (_storageFault) return;
-                if (!ShowPilotBridgeHero(out var fault))
-                {
-                    if (fault != null) Debug.LogException(fault);
-                    FailResourceLand(() => UiText.T("Der gespeicherte Open-World-Weg ist nicht verfügbar."));
-                    _storageFault = true;
-                    return;
-                }
+                if (!PresentBridgeOrReportFailure()) return;
                 var pose = OpenWorldPilotProjection.Capture(_game);
                 _pilotBridgeLastX = pose.WorldXmm;
                 _pilotBridgeLastZ = pose.WorldZmm;
@@ -809,12 +803,7 @@ namespace AreArpg.UnityClient
                 PlaceOutdoorWildwood(ResourceLandOffset +
                     new Vector3(layout.Xmm, layout.Ymm, layout.Zmm) * .001f);
                 if (!ShowPilotNorthHero())
-                {
-                    // A missing surface must leave the saved journey intact.
-                    FailResourceLand(() => UiText.T("Der gespeicherte Nordweg kann nicht dargestellt werden."));
-                    UpdateHud();
-                    return;
-                }
+                    throw new InvalidOperationException("Saved north route cannot be displayed.");
             }
             else ShowResourceLandHero();
             _hero.rotation = liveHubHeading ?? (OpenWorldPilotRuntimeEnabled && !resuming ? _resourceDepartureRotation : Quaternion.Euler(0, 90, 0));
@@ -862,7 +851,12 @@ namespace AreArpg.UnityClient
                 _resourceDeparturePosition = ResourceVillageGatePose();
             }
             else if (!layout.AbandonToVillage()) ResourceLandExpedition.ForgetRoute(_game);
-            if(OpenWorldPilotRuntimeEnabled){ReleasePilotCliffSurface();ReleasePilotBridgeSurface();}
+            if (OpenWorldPilotRuntimeEnabled)
+            {
+                ReleasePilotCliffSurface();
+                ReleasePilotBridgeSurface();
+                ReleasePilotNorthSurface();
+            }
             ReleaseWildwoodViews();
             _resourceLand = null;
             _resourceExteriorRenderers.Clear();

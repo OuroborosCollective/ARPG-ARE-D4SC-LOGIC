@@ -18,7 +18,7 @@ namespace AreArpg.PlayMode.Tests
         // Revisit all sixteen obstructed positions of the original private walk
         // (85dfa68e), in fixed court coordinates, even when an NPC changes the
         // detour. The full live walk still checks every kind of obstruction.
-        internal static void CheckCourtVerges331(IEnumerable<MeshRenderer> faces, string stage, List<string> failures)
+        internal static void CheckCourtVerges331(Transform liveCourt, IEnumerable<MeshRenderer> faces, string stage, List<string> failures)
         {
             var frame = Matrix4x4.TRS(new Vector3(OpenWorldPilotProjection.CourtOriginXmm,
                 OpenWorldPilotProjection.CourtOffsetYmm, OpenWorldPilotProjection.CourtOriginZmm) * .001f,
@@ -35,6 +35,12 @@ namespace AreArpg.PlayMode.Tests
             };
             var bands = points.Select(p => new CourtPathBand331(frame, frame.MultiplyPoint3x4(
                 new Vector3(p.x, CourtLayout.HeightMm(p.x, p.z), p.z) * .001f))).ToArray();
+            foreach (var p in points)
+            {
+                var local = new Vector3(p.x, CourtLayout.HeightMm(p.x, p.z), p.z) * .001f;
+                Assert.LessOrEqual(Vector3.Distance(frame.MultiplyPoint3x4(local), liveCourt.TransformPoint(local)),
+                    .002f, $"{stage}: corridor band ({p.x},{p.z}) differs from the live court by more than 2 mm");
+            }
             int checkedMeshes = 0;
             foreach (var face in faces)
             {
