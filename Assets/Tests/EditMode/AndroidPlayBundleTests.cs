@@ -148,13 +148,20 @@ namespace AreArpg.EditMode.Tests
                 // No fake Unity APIs, no signed bundle or private art needed in this Editor test.
                 Assert.IsFalse(UnityEditor.EditorUtility.IsDirty(NativeQualitySettings()));
                 var original = ReadQualityFixture();
+                // Unity 6000.7.1f1's hosted native map re-inserts this original
+                // platform entry when asked to remove all entries. Preserve only
+                // that measured entry explicitly; every other unexpected key fails.
+                var switch2 = Array.FindAll(original.defaults, p => p.Key == "Nintendo Switch 2");
+                Assert.AreEqual(1, switch2.Length, "The original native platform map has exactly one Nintendo Switch 2 entry");
+                Assert.AreEqual(5, switch2[0].Value, "Preserve the measured original platform default");
                 var pairs = multiplePlatforms
                     ? new[] {
                         new System.Collections.Generic.KeyValuePair<string, int>("WebGL", 3),
                         new System.Collections.Generic.KeyValuePair<string, int>("Android", 4),
-                        new System.Collections.Generic.KeyValuePair<string, int>("Standalone", 5)
+                        new System.Collections.Generic.KeyValuePair<string, int>("Standalone", 5),
+                        switch2[0]
                     }
-                    : Array.Empty<System.Collections.Generic.KeyValuePair<string, int>>();
+                    : new[] { switch2[0] };
                 var run = Tools().GetMethod("RunWithAndroidMediumQuality", QualityFlags);
                 Assert.IsNotNull(run);
                 Exception operationFailure = null;
@@ -177,7 +184,21 @@ namespace AreArpg.EditMode.Tests
                         StringAssert.Contains("\n    Standalone: 5\n", sourceMap);
                         StringAssert.Contains("\n    WebGL: 3\n", sourceMap);
                     }
-                    else StringAssert.Contains("m_PerPlatformDefaultQuality: {}", sourceMap);
+                    else
+                    {
+                        Assert.IsFalse(Array.Exists(fixture.defaults, p => p.Key == "Android"),
+                            "The missing-Android fixture must not have an Android default");
+                        StringAssert.DoesNotContain("\n    Android:", sourceMap);
+                    }
+                    StringAssert.Contains("\n    Nintendo Switch 2: 5\n", sourceMap);
+                    var sourceLines = sourceMap.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                    Assert.AreEqual("  m_PerPlatformDefaultQuality:", sourceLines[0]);
+                    var actualSourcePairs = new string[sourceLines.Length - 1];
+                    Array.Copy(sourceLines, 1, actualSourcePairs, 0, actualSourcePairs.Length);
+                    var expectedSourcePairs = Array.ConvertAll(pairs, p => "    " + p.Key + ": " +
+                        p.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    CollectionAssert.AreEquivalent(expectedSourcePairs, actualSourcePairs,
+                        "The persisted source contains exactly the requested platform map, no extra keys");
                     int calls = 0;
                     var sentinel = new InvalidOperationException("intentional quality transaction fixture failure");
                     Action operation = () =>
@@ -564,7 +585,10 @@ namespace AreArpg.EditMode.Tests
                 if (value == null) { Log(stage, "quality object unavailable"); return; }
                 string path = UnityEditor.AssetDatabase.GetAssetPath(value);
                 if (path != "ProjectSettings/QualitySettings.asset" && !string.IsNullOrEmpty(path)) path = "<other>";
+                bool guidLookup = UnityEditor.AssetDatabase.TryGetGUIDAndLocalFileIdentifier(value,
+                    out string guid, out long _);
                 Log(stage, "quality path=" + (string.IsNullOrEmpty(path) ? "<empty>" : path) +
+                    " guidLookup=" + guidLookup + " guidNonempty=" + !string.IsNullOrEmpty(guid) +
                     " persistent=" + UnityEditor.EditorUtility.IsPersistent(value) +
                     " dirty=" + UnityEditor.EditorUtility.IsDirty(value) +
                     " dirtyCount=" + UnityEditor.EditorUtility.GetDirtyCount(value));

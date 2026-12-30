@@ -224,11 +224,12 @@ jobs:
                           row.update(package_delta(old, new) if name in package_paths else yaml_delta(old, new))
                   records.append(row)
                   print(f"{stage} {name}: {row['status']} {row.get('observed', {})}")
-          artifact = root / "artifacts-build-editmode"
+          # GameCI creates its artifact directory as the container user; the
+          # hosted runner cannot add files there. Use the runner-owned checkout.
+          artifact = root / "cold-import-evidence.json"
           if artifact.is_symlink() or not artifact.resolve().is_relative_to(root):
               raise ValueError("unsafe diagnostic output path")
-          artifact.mkdir(exist_ok=True)
-          with (artifact / "cold-import-evidence.json").open("x", encoding="utf-8") as output:
+          with artifact.open("x", encoding="utf-8") as output:
               json.dump({"scope": "diagnostic-only; never a gate receipt", "sourceReceiptSha256": receipt_hash, "records": records},
                         output, indent=2, sort_keys=True)
               output.write("\n")
@@ -243,5 +244,5 @@ jobs:
             editmode-receipt.json
             artifacts-build-editmode/**/editmode-results.xml
             artifacts-build-editmode/**/editmode.log
-            artifacts-build-editmode/cold-import-evidence.json
+            cold-import-evidence.json
           if-no-files-found: error
