@@ -95,7 +95,7 @@ jobs:
         with:
           unityVersion: '6000.7.1f1'
           testMode: editmode
-          coverageEnabled: false
+          cliVersion: 'v0.1.86'
           artifactsPath: artifacts-build-editmode
           checkName: Focused build EditMode NUnit results
           customParameters: >-
