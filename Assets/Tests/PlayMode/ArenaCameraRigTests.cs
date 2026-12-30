@@ -131,6 +131,100 @@ namespace AreArpg.PlayMode.Tests
             finally { Object.DestroyImmediate(frame); }
         }
 
+        [TestCase("manual")]
+        [TestCase("orbit")]
+        [TestCase("dialogue")]
+        [TestCase("combat")]
+        [TestCase("cinematic")]
+        [TestCase("snap")]
+        public void AStoppedWalkerYieldsTheCameraToTheNextShot(string owner)
+        {
+            var lens = _camera.GetComponent<Camera>();
+            lens.fieldOfView = 48f;
+            lens.nearClipPlane = .12f;
+            lens.aspect = 1.6f;
+            var frame = new GameObject("Exterior camera control");
+            try
+            {
+                var setFrame = typeof(ArenaCameraRig).GetMethod("SetExteriorOrigin",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                Assert.IsNotNull(setFrame);
+                setFrame.Invoke(_rig, new object[] { frame.transform });
+                _rig.SetOccluders(new[] { new Bounds(new Vector3(0, 1, -1.4f), new Vector3(5, 9, 1)) });
+                _rig.SnapToTarget();
+                _rig.SetContext(true, false, false, Vector3.zero);
+                _rig.AdvancePresentation(.1f);
+                _rig.SetContext(false, false, false, Vector3.zero);
+                _rig.AdvancePresentation(.1f);
+                Assert.Greater(lens.transform.position.y, 2f, "Exercise the elevated stop");
+
+                var expected = HeroFraming.Travel;
+                switch (owner)
+                {
+                    case "manual":
+                        _rig.ZoomSteps(1f);
+                        expected = HeroFraming.Manual;
+                        break;
+                    case "orbit":
+                        _rig.Orbit(new Vector2(12, 0));
+                        break;
+                    case "dialogue":
+                        _rig.SetContext(false, false, true, Vector3.right);
+                        expected = HeroFraming.Dialogue;
+                        break;
+                    case "combat":
+                        _rig.SetContext(false, true, false, Vector3.zero);
+                        expected = HeroFraming.Combat;
+                        break;
+                    case "cinematic":
+                        var eye = new Vector3(2, 1, 1);
+                        _rig.SetCinematic(Vector3.zero, eye);
+                        _rig.AdvancePresentation(.1f);
+                        Assert.Less(Vector3.Distance(lens.transform.position, eye), .001f);
+                        _rig.ClearCinematic();
+                        break;
+                    case "snap":
+                        _rig.SnapToTarget();
+                        break;
+                    default: Assert.Fail(owner); break;
+                }
+                _rig.AdvancePresentation(.1f);
+                Assert.AreEqual(expected, _rig.Framing);
+                Assert.Less(lens.transform.position.y, 1.5f, "Previous wall view leaked into " + owner);
+                Assert.Greater(lens.transform.position.z, -.9f, "Lens crossed the wall");
+            }
+            finally { Object.DestroyImmediate(frame); }
+        }
+
+        [Test]
+        public void AVisibleGroundPointCannotCertifyTheWholeWalkingHero()
+        {
+            var lens = _camera.GetComponent<Camera>();
+            lens.fieldOfView = 48f;
+            lens.aspect = 1.6f;
+            lens.nearClipPlane = .12f;
+            lens.farClipPlane = 40f;
+            var pivot = _hero.transform.position;
+            var foot = pivot - Vector3.up * 1.05f;
+            var head = pivot + Vector3.up * ArenaCameraRig.HeadHeight;
+            var left = foot + Vector3.left * .2f;
+            var right = foot + Vector3.right * .2f;
+            lens.transform.SetPositionAndRotation(pivot + new Vector3(0, -.75f, -2), Quaternion.identity);
+            Assert.IsTrue(ExteriorBodyFrame878.Contains(lens, lens.WorldToViewportPoint(foot)));
+            Assert.IsTrue(ExteriorBodyFrame878.Contains(lens, lens.WorldToViewportPoint(pivot)));
+            Assert.Greater(lens.WorldToViewportPoint(head).y, 1f);
+            Assert.IsFalse(ExteriorBodyFrame878.Fits(lens, foot, pivot, head, left, right));
+
+            lens.transform.position = pivot + new Vector3(0, -.25f, -3);
+            Assert.IsTrue(ExteriorBodyFrame878.Fits(lens, foot, pivot, head, left, right));
+            var eye = lens.transform.position;
+            Assert.IsFalse(ExteriorBodyFrame878.Fits(lens, foot, pivot, eye - Vector3.forward, left, right));
+            Assert.IsFalse(ExteriorBodyFrame878.Fits(lens, foot, eye + Vector3.forward * .02f, head, left, right));
+            Assert.IsFalse(ExteriorBodyFrame878.Fits(lens, foot, pivot, head, left + Vector3.left * 20, right));
+            Assert.IsFalse(ExteriorBodyFrame878.Fits(lens, foot, pivot, head, left, eye + Vector3.forward * 41));
+            Assert.IsFalse(ExteriorBodyFrame878.Contains(lens, new Vector3(.5f, float.NaN, 1)));
+        }
+
         [Test] public void NearbyWallCannotPushCameraPastItsFirstIntersection()
         {
             var wall = new Bounds(new Vector3(0, 1, -.6f), new Vector3(2, 6, .1f));
@@ -652,5 +746,21 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(layout.BlocksCameraGesture(panel.center, false, true, true, true, true));
             Assert.IsFalse(layout.BlocksCameraGesture(new Vector2(layout.Width * .55f, 340f), false, false, false, false));
         }
+    }
+
+    // Projection only. Per-pixel visibility still needs the real character and scene.
+    internal static class ExteriorBodyFrame878
+    {
+        internal static bool Contains(Camera camera, Vector3 viewport) =>
+            viewport.z >= camera.nearClipPlane && viewport.z <= camera.farClipPlane &&
+            viewport.x >= 0f && viewport.x <= 1f && viewport.y >= 0f && viewport.y <= 1f;
+
+        internal static bool Fits(Camera camera, Vector3 contact, Vector3 pivot, Vector3 head,
+            Vector3 leftFoot, Vector3 rightFoot) =>
+            Contains(camera, camera.WorldToViewportPoint(contact)) &&
+            Contains(camera, camera.WorldToViewportPoint(pivot)) &&
+            Contains(camera, camera.WorldToViewportPoint(head)) &&
+            Contains(camera, camera.WorldToViewportPoint(leftFoot)) &&
+            Contains(camera, camera.WorldToViewportPoint(rightFoot));
     }
 }

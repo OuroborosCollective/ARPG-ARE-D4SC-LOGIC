@@ -43,6 +43,9 @@ namespace AreArpg.PlayMode.Tests
             var hero = (Transform)WorldRuntimeField("_hero");
             var screen = ArenaRuntime.HudScreenOverride;
             var input = PlayerDevice.Scripted;
+            var bones = HeroSkeleton();
+            Assert.AreSame(hero, bones.Root);
+            Assert.IsNotNull(bones.Head);
             var previousTarget = camera.targetTexture;
             var target = RenderTexture.GetTemporary(320, 200, 24);
             var faults = new List<string>();
@@ -63,9 +66,16 @@ namespace AreArpg.PlayMode.Tests
             int submittedStory = 0, submittedWalking = 0, otherView = 0;
             int offStory = 0, offWalking = 0;
             var arrival = new ArrivalCoverage878();
+            int pendingFrame = -1, started = 0;
+            RenderTexture pendingTarget = null;
             void BeginSample(Camera actual)
             {
-                if (actual == camera && views != null)
+                if (actual != camera) return;
+                if (pendingFrame >= 0) faults.Add($"Unfinished camera frame {pendingFrame}");
+                pendingFrame = Time.frameCount;
+                pendingTarget = actual.targetTexture;
+                started++;
+                if (views != null)
                     views.WriteLine($"{Time.frameCount},{timer.ElapsedMilliseconds},start,{(camera.targetTexture == target ? 1 : 0)}");
             }
             void BeginScriptable(UnityEngine.Rendering.ScriptableRenderContext context, Camera actual) => BeginSample(actual);
@@ -77,6 +87,10 @@ namespace AreArpg.PlayMode.Tests
                 // InspectJoin renders extra views into another target. Observe
                 // those too, but only the gameplay view advances the stride.
                 int frame = Time.frameCount;
+                if (pendingFrame != frame || pendingTarget != actual.targetTexture)
+                    faults.Add($"Unpaired camera submission at {frame} after {pendingFrame}");
+                pendingFrame = -1;
+                pendingTarget = null;
                 if (actual.targetTexture == target)
                 {
                     if (frame == lastGroundFrame) faults.Add($"Duplicate gameplay submission at frame {frame}");
@@ -104,12 +118,32 @@ namespace AreArpg.PlayMode.Tests
                     var feet = hero.position - Vector3.up * 1.05f;
                     Vector3 vp = actual.WorldToViewportPoint(feet);
                     Vector3 head = actual.WorldToViewportPoint(hero.position + Vector3.up * ArenaCameraRig.HeadHeight);
-                    bool inside = vp.x >= 0f && vp.x <= 1f && vp.y >= 0f && vp.y <= 1f &&
-                        vp.z >= actual.nearClipPlane && vp.z <= actual.farClipPlane;
+                    bool inside = ExteriorBodyFrame878.Contains(actual, vp);
                     bool story = _runtime.SceneOpen && followLens.Cinematic;
                     if (actual.targetTexture != target) otherView++;
                     else if (story) { submittedStory++; if (!inside) offStory++; }
-                    else { submittedWalking++; if (!inside) offWalking++; }
+                    else
+                    {
+                        // Dialogue has its own speaker checks. In normal play use the
+                        // moving rig itself, including both feet, on every submission.
+                        submittedWalking++;
+                        if (bones.Rig == null || !bones.Rig.gameObject.activeInHierarchy ||
+                            !bones.Rig.transform.IsChildOf(hero) || bones.Head == null ||
+                            bones.LeftFoot == null || bones.RightFoot == null)
+                        {
+                            if (offWalking++ == 0) faults.Add($"Missing walking rig at frame {frame}");
+                        }
+                        else if (!ExteriorBodyFrame878.Fits(actual, feet, hero.position, bones.Head.position,
+                            bones.LeftFoot.position, bones.RightFoot.position))
+                        {
+                            if (offWalking++ == 0)
+                                faults.Add($"Clipped walker at {frame}: ground {vp:F4}, " +
+                                    $"pivot {actual.WorldToViewportPoint(hero.position):F4}, " +
+                                    $"head {actual.WorldToViewportPoint(bones.Head.position):F4}, " +
+                                    $"left {actual.WorldToViewportPoint(bones.LeftFoot.position):F4}, " +
+                                    $"right {actual.WorldToViewportPoint(bones.RightFoot.position):F4}");
+                        }
+                    }
                     bool matches = proof.Supports(actual, hit, feet, out var face);
                     if (actual.targetTexture == target && (story || arrival.AwaitingReturn))
                     {
@@ -150,6 +184,17 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(1, pieces.Length, "One authored bell tower at the court");
                 return pieces[0].GetComponent<MeshRenderer>().bounds;
             }
+            // ACW1 starts with the active scene only. Bind the complete starting
+            // inventory separately, including any test runner scene.
+            int initialSceneCount = SceneManager.sceneCount;
+            for (int i = 0; i < initialSceneCount; i++)
+            {
+                var loaded = SceneManager.GetSceneAt(i);
+                if (!loaded.isLoaded || (loaded != _scene && loaded != _previous))
+                    faults.Add($"Unexpected initial scene {loaded.handle} {loaded.path} {loaded.name}");
+                TestContext.WriteLine($"EXTERIOR_START index={i} count={initialSceneCount} " +
+                    $"handle={loaded.handle} loaded={loaded.isLoaded} path={loaded.path} name={loaded.name}");
+            }
             void ActiveChanged(Scene prior, Scene next) => faults.Add("Exterior scene changed to " + next.path);
             void Loaded(Scene scene, LoadSceneMode mode) => faults.Add("Exterior loaded " + scene.path);
             void Unloaded(Scene scene) => faults.Add("Exterior unloaded " + scene.path);
@@ -159,6 +204,9 @@ namespace AreArpg.PlayMode.Tests
             try
             {
                 Assert.AreEqual(_scene, SceneManager.GetActiveScene());
+                Assert.IsTrue(_previous.isLoaded && _previous != _scene && _scene.isLoaded);
+                Assert.AreEqual(2, initialSceneCount, "Expected the suspended runner scene and the playable exterior");
+                Assert.IsEmpty(faults, string.Join("\n", faults));
                 PlayerDevice.Scripted = player.Phone;
                 ArenaRuntime.HudScreenOverride = new Vector2(1280, 800);
                 UseFrameClock(PlayerRunFrame);
@@ -203,6 +251,10 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreSame(camera, WorldRuntimeField("_camera"));
                 Assert.AreEqual(_scene, SceneManager.GetActiveScene());
                 Assert.IsTrue(Game.InCourt);
+                Assert.IsTrue(_previous.isLoaded && _scene.isLoaded);
+                Assert.AreEqual(initialSceneCount, SceneManager.sceneCount, "Loaded scene inventory changed");
+                Assert.AreEqual(-1, pendingFrame, "Final camera render did not finish");
+                Assert.AreEqual(started, submissions, "Camera begin/end count");
                 Assert.AreEqual(0, player.Deaths);
                 TestContext.WriteLine($"ROUNDTRIP_GROUND frames={groundFrames} missing={missingGround} above75mm={highGround} maxMetres={worstGround}");
                 TestContext.WriteLine($"VIEW878 walking={submittedWalking} story={submittedStory} additional={otherView} walkingOff={offWalking} storyOff={offStory}");
@@ -216,7 +268,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsTrue(arrival.Returned && !arrival.AwaitingReturn, "Missing first visible frame after arrival");
                 Assert.AreEqual(ArrivalScene.Lines.Length, arrival.Lines, "Every arrival line must be visible");
                 Assert.AreEqual(offStory, arrival.BehindCamera, "Only the paused, off-camera arrival anchor may be unseen");
-                Assert.Zero(offWalking, "The walking hero must remain visible");
+                Assert.Zero(offWalking, "The walking hero must remain visible. " + string.Join("\n", faults.Take(5)));
                 Assert.Greater(supported, 0);
                 if (supported + arrival.BehindCamera != submissions)
                     faults.Add($"Drawn {supported}, paused anchor {arrival.BehindCamera}, total {submissions}");
