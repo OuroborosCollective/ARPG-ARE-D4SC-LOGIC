@@ -82,6 +82,32 @@ namespace AreArpg.EditorTools
             }
         }
 
+        // The source prefab deliberately keeps the artist's meshes. A private
+        // build must use the prepared village that was exercised in Play Mode.
+        // Do not bake, save or replace assets as a side effect of validation.
+        internal static void RequirePlayableVillage()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<GameObject>(Village);
+            if (!root) throw new InvalidOperationException("The playable village prefab is missing.");
+            var filters = root.GetComponentsInChildren<MeshFilter>(true);
+            foreach (string name in Required)
+            {
+                var baked = AssetDatabase.LoadAssetAtPath<Mesh>(Output + "/" + name + ".asset");
+                if (!baked || baked.name != name || baked.lodCount != 6)
+                    throw new InvalidOperationException("Prepare the private village mesh LODs before building: " + name);
+                bool assigned = false;
+                foreach (var filter in filters)
+                {
+                    var mesh = filter.sharedMesh;
+                    if (!mesh || mesh.name != name || !filter.GetComponent<MeshRenderer>()) continue;
+                    if (mesh != baked)
+                        throw new InvalidOperationException("The village still points to an unprepared mesh: " + name);
+                    assigned = true;
+                }
+                if (!assigned) throw new InvalidOperationException("Missing village landmark: " + name);
+            }
+        }
+
         [MenuItem("ARE ARPG/Art/Bake Village Exterior Mesh LODs")]
         public static void Bake()
         {

@@ -335,7 +335,7 @@ namespace AreArpg.UnityClient
             public Bounds NativeBounds;
             public UnityEngine.Rendering.ShadowCastingMode Casting;
             public int LastBand, Levels;
-            public bool FixedBuilding;
+            public bool FixedBuilding, DistantHouse, OpenArch;
         }
 
         private readonly System.Collections.Generic.List<VillageDetail> _villageDetails =
@@ -367,12 +367,16 @@ namespace AreArpg.UnityClient
                     renderer.forceMeshLod >= 0 || !renderer.TryGetComponent(out MeshFilter filter) ||
                     filter.sharedMesh == null) continue;
                 int levels = filter.sharedMesh.lodCount;
+                string model = levels == 6 ? filter.sharedMesh.name : null;
                 if (levels < 2 && renderer.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) continue;
                 _villageDetails.Add(new VillageDetail
                 {
                     Renderer = renderer, FixedBuilding = fixedBuilding, Casting = renderer.shadowCastingMode,
                     NativeBounds = fixedBuilding ? GateBuildingBounds(renderer.bounds) : renderer.bounds,
-                    Levels = levels, LastBand = -1
+                    Levels = levels, LastBand = -1,
+                    DistantHouse = model == "SM_HouseBuilding_001_a_LOD0" ||
+                        model == "SM_HouseBuilding_002_a_LOD0",
+                    OpenArch = model == "SM_FCK_Lrg_Wall_Archway_6m"
                 });
             }
             _villageRenderers.Clear();
@@ -398,6 +402,10 @@ namespace AreArpg.UnityClient
                     // The six-level village meshes still submit both colour and
                     // shadow passes on approach. Keep the two closest bands intact.
                     int level = band >= 2 && item.Levels == 6 ? band + 1 : band;
+                    // Levels 4 and 5 fill the stone arch with triangles. Keep
+                    // the opening and recover the cost on the two distant houses.
+                    if (item.OpenArch) level = Mathf.Min(level, 3);
+                    if (item.DistantHouse && band >= 2) level++;
                     item.Renderer.forceMeshLod = (short)Mathf.Min(level, item.Levels - 1);
                 }
                 if (item.Casting != UnityEngine.Rendering.ShadowCastingMode.Off)
