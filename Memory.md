@@ -4485,3 +4485,5 @@ Der 200-ms-Ansatz blieb wegen des Eingabetakts verworfen; PR #864 drosselt nur d
 - 2026-12-29 · #878 · An der Kapellenwand hält die Außenkamera Kopf und Brust im Bild, wenn die ganze Figur nicht hineinpasst. Der Dorftrace vergleicht jedes Kamerabild mit der Aufzeichnung. Auf c1e9d724 plus 193c5e0f bestanden 32/32 native Fälle, bei Tick 198 waren 20.566 Brustpixel sichtbar. Core je zweimal 37.983 und 38.637. Gesamtweg und Lenovo bleiben offen.
 
 - 2026-12-30 · #878 · Nach dem Anhalten prüft die Außenkamera den Bildausschnitt erneut, wenn der Abstand im Leerlauf sinkt oder ein Hindernis zurückkehrt. Auf 7d501c14 traten drei Fehler zweimal auf. Auf 5e320ad5 bestanden mit unveränderten Tests 46/46 Kamerafälle und 388/540 PlayMode-Fälle, 152 übersprungen. Core 37.983. Nativer Rundweg und Lenovo bleiben offen.
+
+- 2026-12-30 · #878 · Hof und Dorf prüfen beim Aufbau des Bodens dieselben sichtbaren Quellen wie die Wegbiegung. Deaktivierte Eltern, reine Schatten und Materiallücken erzeugten in neun Fällen unsichtbare Kollisionsflächen. Auf 58714e3f bestanden 20/20 Bindungsfälle und 408/560 PlayMode-Fälle, 152 übersprungen. Die echte Außenstrecke bleibt offen.
