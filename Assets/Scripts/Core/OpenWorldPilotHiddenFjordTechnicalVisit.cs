@@ -118,7 +118,10 @@ namespace AreArpg.Core
         {
             var visit=Progression.PilotHiddenFjordVisit;if(!visit.HasValue||!HiddenFjordAnchor(visit.Value))return;
             var s=visit.Value;
-            long dx=PlayerSpeedMmPerTick*dxBp/10000,dz=PlayerSpeedMmPerTick*dzBp/10000;
+            long pace = WalkingStepMm;
+            long dx = pace * dxBp / 10000, dz = pace * dzBp / 10000;
+            if (dx * dx + dz * dz > pace * pace)
+                TrimWalkingDiagonal(ref dx, ref dz, pace * pace);
             if(dx==0&&dz==0)return;
             // Clamp only toward the exact original station boundary; the only branch exit returns to its parked source.
             if(dx>0&&s.WorldXmm+dx>s.AnchorXmm)dx=Math.Max(0,s.AnchorXmm-s.WorldXmm);

@@ -24,6 +24,17 @@ internal static class LongRoadMovementTests
                 return (next.DistanceMm, next.WorldXmm - current.WorldXmm, next.WorldZmm - current.WorldZmm);
             });
         }
+        foreach (int offset in new[] { -450, -1, 0, 1, 450 })
+        {
+            var hut = new OpenWorldPilotAlchemistHutVisit(0, OpenWorldPilotAlchemistHutPath.EntryX,
+                OpenWorldPilotAlchemistHutPath.EntryZ + offset, 0, 0);
+            Track(require, violations, "hut-approach-" + offset, OpenWorldPilotAlchemistHutPath.LengthMm, (distance, step) =>
+            {
+                var current = new OpenWorldPilotAlchemistHutVisit(0, hut.AnchorXmm, hut.AnchorZmm, 0, distance);
+                var next = current.WithDistance(Math.Max(0, Math.Min(OpenWorldPilotAlchemistHutPath.LengthMm, distance + step)));
+                return (next.DistanceMm, next.WorldXmm - current.WorldXmm, next.WorldZmm - current.WorldZmm);
+            });
+        }
         if (violations.Count > 0) throw new Exception(string.Join(Environment.NewLine, violations));
     }
 
@@ -31,7 +42,7 @@ internal static class LongRoadMovementTests
         Func<long, long, (long Distance, long X, long Z)> advance)
     {
         long speed = ArenaSimulation.PlayerSpeedMmPerTick;
-        foreach (long step in new[] { speed, -speed, speed / 2, -speed / 2, 12, -12 })
+        foreach (long step in new[] { speed, -speed, 533, -533, speed / 2, -speed / 2, 12, -12 })
         {
             long distance = step > 0 ? 0 : length;
             long target = step > 0 ? length : 0;

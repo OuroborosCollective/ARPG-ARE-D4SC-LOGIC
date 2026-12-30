@@ -124,7 +124,7 @@ namespace AreArpg.Core
             var s=Progression.PilotRoadTransit.Value;if(!PilotRoadAnchor(s))return;
             long input=FixedMath.Clamp(s.Returning?-worldZInput:worldZInput,-10000,10000);
             if(Math.Abs(input)<200)return;
-            var next = s.WithDistance(s.DistanceMm + PlayerSpeedMmPerTick * input / 10000);
+            var next = s.WithDistance(s.DistanceMm + WalkingStepMm * input / 10000);
             if (next.DistanceMm != s.DistanceMm) Progression.SetPilotRoadTransit(next);
         }
         public bool TryCancelPilotRoadTransit()

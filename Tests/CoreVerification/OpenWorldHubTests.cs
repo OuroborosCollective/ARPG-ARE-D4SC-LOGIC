@@ -55,6 +55,11 @@ internal static class OpenWorldHubTests
             check(Reverse(190, 95) && Reverse(200, 0) && Reverse(10000, 0), key + "-live");
             check(!Reverse(159, 120) && !Reverse(-10000, 0) && !Reverse(0, 10000) && !Reverse(0, 0), key + "-quiet");
         }
+        // Match LoadJourneyMaps' current primary while keeping the historical cases below.
+        var live = new JourneyMapCatalog(border, new[] { Read("JourneyMaps/Wald_256_731906"),
+            Read("JourneyMaps/Wald_v1_731904"), Read("JourneyMaps/Wald_v1_731905") }).WithCentralHub();
+        CheckEquippedBranch(live, false, check);
+        CheckEquippedBranch(live, true, check);
         CheckEquippedReturn(maps.WithCentralHub(), false, check);
         CheckEquippedReturn(maps.WithCentralHub(), true, check);
         if (File.Exists(Wildwood))
@@ -80,6 +85,74 @@ internal static class OpenWorldHubTests
             check(game.PlayerZmm >= 17100 && (game.JourneyPassage == 1) == !central &&
                 (game.TryTraversePassage() != null) == !central, "hub-station-exit-" + central);
         }
+    }
+
+    static void CheckEquippedBranch(JourneyMapCatalog maps, bool fjord, Action<bool,string> check)
+    {
+        var start = AschenzollTests.Station();
+        var p = start.Progression;
+        p.Freight.Clues = 7;
+        p.Freight.Choice = FreightChoice.Secured;
+        p.Freight.OriginalCollected = p.Freight.Reported = true;
+        p.RememberAlchemistCurfewHint();
+        p.Equipment.Enable(p);
+        var route = new ResourceLandRouteState(false, 263999, 598999, 71, 0, 20000, 0, 301);
+        p.SetPilotNorthVisit(new OpenWorldPilotNorthVisit(route, -1));
+        var world = new ArenaSimulation(71, p, 1, LootCatalog.Version1, maps);
+        world.SetMoveInput(0, 10000);
+        for (int i = 0; i < 80 && world.PlayerZmm < 17651; i++) world.Step();
+        if (fjord)
+        {
+            world.SetMoveInput(-10000, 0);
+            for (int i = 0; i < 30 && world.PlayerXmm > -13000; i++) world.Step();
+        }
+        world.SetMoveInput(0, 0);
+        if (!world.TryEquipWeapon(WeaponMasteryTests.Give(p, WeaponFamily.Shield).KillOrdinal))
+            throw new Exception("branch shield");
+        string key = fjord ? "hidden-fjord" : "station-road";
+        if (!(fjord ? world.TryBeginPilotHiddenFjordTechnicalVisit() : world.TryBeginPilotRoadTransit()))
+            throw new Exception($"branch {key} {world.PlayerXmm},{world.PlayerZmm} passage {world.JourneyPassage} map {maps.Primary.ContentHash:X}");
+        long pace = ArenaSimulation.PlayerSpeedMmPerTick * p.MoveSpeedBp / 10000;
+        ulong tick = world.CurrentTick;
+        (long X, long Z) Pose() => fjord
+            ? (world.Progression.PilotHiddenFjordVisit.Value.WorldXmm, world.Progression.PilotHiddenFjordVisit.Value.WorldZmm)
+            : (world.Progression.PilotRoadTransit.Value.WorldXmm, world.Progression.PilotRoadTransit.Value.WorldZmm);
+        void Walk(int direction)
+        {
+            var a = Pose();
+            world.SetMoveInput(fjord ? -10000 * direction : 0, fjord ? 0 : 10000 * direction);
+            world.Step();
+            var b = Pose();
+            long dx = b.X - a.X, dz = b.Z - a.Z;
+            check(pace < ArenaSimulation.PlayerSpeedMmPerTick && (fjord ? -dx : dz) * direction > 0 &&
+                dx * dx + dz * dz <= pace * pace && world.CurrentTick == tick,
+                "equipped-path-878-" + key + "-" + direction);
+        }
+        if (fjord)
+        {
+            var before = Pose();
+            world.SetMoveInput(-196, 60);
+            world.Step();
+            var after = Pose();
+            long dx = after.X - before.X, dz = after.Z - before.Z;
+            check(dx < 0 && dz > 0 && dx * dx + dz * dz <= pace * pace && world.CurrentTick == tick,
+                "equipped-path-878-fjord-diagonal");
+            world.SetMoveInput(196, -60);
+            world.Step();
+            check(Pose() == before, "equipped-path-878-fjord-retrace");
+        }
+        Walk(1);
+        world.SetMoveInput(0, 0);
+        string state = world.SaveHealthCheckpoint();
+        if (!CharacterProgression.TryLoad(state, maps, out var loaded) || loaded.SaveString() != state)
+            throw new Exception("branch save " + key);
+        var stopped = Pose();
+        world = new ArenaSimulation(71, loaded, 1, LootCatalog.Version1, maps);
+        world.Step();
+        check(Pose() == stopped && world.CurrentTick == tick, "equipped-stop-878-" + key);
+        Walk(-1);
+        check(fjord ? world.TryCancelPilotHiddenFjordTechnicalVisit() : world.TryCancelPilotRoadTransit(),
+            "equipped-cancel-878-" + key);
     }
 
     // A station checkpoint fixture uses the two authored landings. Start
