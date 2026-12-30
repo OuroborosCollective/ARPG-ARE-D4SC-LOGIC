@@ -82,10 +82,11 @@ namespace AreArpg.UnityClient
             if(_resourceTouch.IsCaptured&&!captured)_resourceTouch.Reset();_cameraRig?.EndTouchFrame();
             if(_scriptedMove.HasValue){x=_scriptedMove.Value.x;z=_scriptedMove.Value.z;}else CameraRelativeMove(ref x,ref z);
             if(SimulationPaused){x=z=0;_pilotRoadAccumulator=0;}else _pilotRoadAccumulator+=Mathf.Min(Time.deltaTime,.25f);
+            var movement = _game.Progression.PilotRoadTransit.Value.ReadInput(x, z);
             for(int i=0;i<CatchUpLimit&&_pilotRoadAccumulator>=TickSeconds;i++)
             {
                 _pilotRoadAccumulator-=TickSeconds;long before=_game.Progression.PilotRoadTransit.Value.DistanceMm;
-                _game.SetMoveInput(0,z);StepObservedSimulation();_pilotRoadMoved|=before!=_game.Progression.PilotRoadTransit.Value.DistanceMm;
+                _game.SetMoveInput(movement.X, movement.Z);StepObservedSimulation();_pilotRoadMoved|=before!=_game.Progression.PilotRoadTransit.Value.DistanceMm;
             }
             if(_pilotRoadMoved&&x==0&&z==0){_pilotRoadMoved=false;SaveCharacter();}
             if(!ShowPilotRoadHero())return true;
@@ -104,8 +105,7 @@ namespace AreArpg.UnityClient
                 _hero.position=new Vector3(hx,1.05f+GroundHeight(hx,hz)+WalkSurfaceHeight(hx,hz),hz);
                 RefreshCameraOccluders();_cameraRig?.SnapToTarget();RefreshWorldSky();_regionFade=0;UpdateHud();return true;
             }
-            long progressInput=state.Returning?-z:z;
-            if(state.DistanceMm==0&&progressInput< -200&&_game.TryCancelPilotRoadTransit())
+            if(state.DistanceMm==0&&movement.Reversing&&_game.TryCancelPilotRoadTransit())
             {
                 _pilotRoadCancelled=true;SaveCharacter();ReleasePilotRoadSurface();_resourceTouch.TransferTo(_movementTouch);_accumulator=0;
             }

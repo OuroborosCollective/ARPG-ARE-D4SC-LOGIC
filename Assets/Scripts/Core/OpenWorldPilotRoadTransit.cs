@@ -22,6 +22,9 @@ namespace AreArpg.Core
         public long LengthMm=>FixedMath.IntegerSqrt((TargetXmm-StartXmm)*(TargetXmm-StartXmm)+(TargetZmm-StartZmm)*(TargetZmm-StartZmm));
         public long WorldXmm=>StartXmm+(TargetXmm-StartXmm)*DistanceMm/LengthMm;
         public long WorldZmm=>StartZmm+(TargetZmm-StartZmm)*DistanceMm/LengthMm;
+        public (long X, long Z, bool Reversing) ReadInput(long x, long z) =>
+            (x, z, OpenWorldPilotBridge.WantsRetreat(Returning ? -z : z, x));
+
         internal bool ValidSource
         {
             get{long dx=SourceXmm,dz=(long)SourceZmm-(Returning?-112000:18000);return Math.Abs(dx)<=1800&&Math.Abs(dz)<=1800&&dx*dx+dz*dz<=1800L*1800;}
@@ -124,7 +127,7 @@ namespace AreArpg.Core
             var s=Progression.PilotRoadTransit.Value;if(!PilotRoadAnchor(s))return;
             long input=FixedMath.Clamp(s.Returning?-worldZInput:worldZInput,-10000,10000);
             if(Math.Abs(input)<200)return;
-            var next = s.WithDistance(s.DistanceMm + PlayerSpeedMmPerTick * input / 10000);
+            var next = s.WithDistance(s.DistanceMm + WalkingStepMm * input / 10000);
             if (next.DistanceMm != s.DistanceMm) Progression.SetPilotRoadTransit(next);
         }
         public bool TryCancelPilotRoadTransit()

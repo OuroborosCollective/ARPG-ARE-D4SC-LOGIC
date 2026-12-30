@@ -240,7 +240,7 @@ namespace AreArpg.UnityClient
             if(_pilotBridgeMoved&&x==0&&z==0){_pilotBridgeMoved=false;SaveCharacter();}
             var state=_game.Progression.OpenWorldPilotTransit.Value;
             if(state.DistanceMm!=state.LengthMm)_pilotBridgeLoadAttempted=false;
-            if(state.DistanceMm==0&&(state.Returning||x< -200||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
+            if(state.DistanceMm==0&&(state.Returning||OpenWorldPilotBridge.WantsRetreat(x,z)||Input.GetKeyDown(KeyCode.J))&&OpenWorldPilotBridge.TryFinishAtVillage(_game))
             {
                 SaveCharacter();ReleasePilotBridgeSurface();_resourceTouch.TransferTo(_movementTouch);_pilotBridgeAccumulator=0;_accumulator=0;
                 // The parked Core checkpoint retains its genuine prior tick for replay.

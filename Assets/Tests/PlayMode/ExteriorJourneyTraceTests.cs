@@ -1,14 +1,189 @@
-#if UNITY_EDITOR && ASHEN_OPEN_WORLD_PALLISADE
+#if UNITY_EDITOR
 using System.Collections;
 using System.IO;
 using System.Linq;
 using AreArpg.UnityClient;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace AreArpg.PlayMode.Tests
 {
+    // Exercise the actual binary callbacks on the live entry fixture even
+    // without the private world. Calling a callback is not a rendered frame.
+    public sealed partial class EntryJourneyRuntimeTests
+    {
+        private void InspectTraceRecords(System.Action<BinaryReader, long> check)
+        {
+            var output = typeof(ArenaRuntime).GetField("_exteriorTrace", Flags);
+            var limit = typeof(ArenaRuntime).GetField("_traceLimit", Flags);
+            Assert.IsNull(output.GetValue(_runtime));
+            long saved = (long)limit.GetValue(_runtime);
+            using var stream = new MemoryStream();
+            using var writer = new BinaryWriter(stream);
+            using var reader = new BinaryReader(stream);
+            try
+            {
+                output.SetValue(_runtime, writer);
+                limit.SetValue(_runtime, 65536L);
+                CallWorldInteraction("TraceScene", (byte)1, _scene);
+                Assert.AreSame(writer, output.GetValue(_runtime));
+                long afterInitial = stream.Position;
+                stream.Position = 0;
+                Assert.AreEqual(1, reader.ReadByte());
+                Assert.AreEqual(Time.frameCount, reader.ReadInt32());
+                reader.ReadDouble();
+                Assert.AreEqual((ulong)_scene.handle.GetRawData(), reader.ReadUInt64());
+                Assert.AreEqual(_scene.path, reader.ReadString());
+                check(reader, afterInitial);
+                Assert.AreSame(writer, output.GetValue(_runtime));
+            }
+            finally
+            {
+                output.SetValue(_runtime, null);
+                limit.SetValue(_runtime, saved);
+            }
+        }
+
+        [Test]
+        public void Issue878InitialTraceBindsEverySceneAlreadyPresent()
+        {
+            Assert.IsTrue(_previous.isLoaded && _scene.isLoaded && _previous != _scene);
+            InspectTraceRecords((reader, end) =>
+            {
+                Assert.Less(reader.BaseStream.Position, end, "Active scene alone omits the preloaded runner");
+                Assert.AreEqual(Application.isEditor, reader.ReadBoolean());
+                int count = reader.ReadInt32();
+                Assert.AreEqual(SceneManager.sceneCount, count);
+                for (int i = 0; i < count; i++)
+                {
+                    var scene = SceneManager.GetSceneAt(i);
+                    Assert.AreEqual((ulong)scene.handle.GetRawData(), reader.ReadUInt64());
+                    Assert.AreEqual(scene.path, reader.ReadString());
+                    Assert.AreEqual(scene.name, reader.ReadString());
+                    Assert.AreEqual(scene.isLoaded, reader.ReadBoolean());
+                }
+                Assert.AreEqual(end, reader.BaseStream.Position);
+            });
+        }
+
+        [Test]
+        public void Issue878RecorderKeepsRepeatedCameraCallbacksAndAlternateTargets()
+        {
+            var camera = (Camera)WorldRuntimeField("_camera");
+            var target = camera.targetTexture;
+            var other = new RenderTexture(8, 8, 0);
+            var eye = camera.transform.position;
+            try
+            {
+                InspectTraceRecords((reader, start) =>
+                {
+                    var stream = reader.BaseStream;
+                    stream.Position = start;
+                    CallWorldInteraction("TraceCamera", camera);
+                    long record = stream.Position - start;
+                    Assert.Greater(record, 0L);
+                    camera.transform.position = eye + Vector3.right;
+                    CallWorldInteraction("TraceCamera", camera);
+                    Assert.AreEqual(start + 2 * record, stream.Position, "Second camera pose lost in the same frame");
+                    camera.targetTexture = other;
+                    CallWorldInteraction("TraceCamera", camera);
+                    Assert.AreEqual(start + 3 * record, stream.Position);
+                    for (int i = 0; i < 3; i++)
+                    {
+                        stream.Position = start + i * record;
+                        Assert.AreEqual(i == 2 ? 12 : 6, reader.ReadByte());
+                        Assert.AreEqual(Time.frameCount, reader.ReadInt32());
+                        reader.ReadDouble();
+                        Assert.AreEqual((ulong)_scene.handle.GetRawData(), reader.ReadUInt64());
+                        reader.ReadUInt64();
+                        reader.ReadSingle(); reader.ReadSingle(); reader.ReadSingle();
+                        Assert.AreEqual(i == 0 ? eye.x : eye.x + 1f, reader.ReadSingle(), .0001f);
+                    }
+                });
+            }
+            finally
+            {
+                camera.targetTexture = target;
+                camera.transform.position = eye;
+                Object.Destroy(other);
+            }
+        }
+
+        // Observe the real scene manager on an isolated test scene. No authored
+        // exterior, transition or gameplay input is asserted by this control.
+        [UnityTest]
+        public IEnumerator Issue878TraceRecordsRealSceneChangesAndUnloads()
+        {
+            var output = typeof(ArenaRuntime).GetField("_exteriorTrace", Flags);
+            var limit = typeof(ArenaRuntime).GetField("_traceLimit", Flags);
+            Assert.IsNull(output.GetValue(_runtime));
+            long previousLimit = (long)limit.GetValue(_runtime);
+            _runtime.enabled = false;
+            using var data = new MemoryStream();
+            var witness = SceneManager.CreateScene("SceneInventoryControl878");
+            ulong key = (ulong)witness.handle.GetRawData();
+            try
+            {
+                output.SetValue(_runtime, new BinaryWriter(data));
+                limit.SetValue(_runtime, 1024L * 1024L);
+                CallWorldInteraction("AttachExteriorTrace");
+                Assert.IsTrue(SceneManager.SetActiveScene(witness));
+                Assert.IsTrue(SceneManager.SetActiveScene(_scene));
+                yield return SceneManager.UnloadSceneAsync(witness);
+                Assert.IsFalse(witness.isLoaded);
+                Assert.IsNotNull(output.GetValue(_runtime));
+            }
+            finally
+            {
+                CallWorldInteraction("CloseExteriorTrace", (byte)7);
+                limit.SetValue(_runtime, previousLimit);
+                if (SceneManager.GetActiveScene() != _scene) SceneManager.SetActiveScene(_scene);
+                if (witness.isLoaded) SceneManager.UnloadSceneAsync(witness);
+            }
+
+            using var reader = new BinaryReader(new MemoryStream(data.ToArray()));
+            CollectionAssert.AreEqual(new byte[] { 65, 67, 87, 50 }, reader.ReadBytes(4));
+            for (int i = 0; i < 4; i++) reader.ReadString();
+            var events = new System.Collections.Generic.List<(byte, ulong)>();
+            bool preloaded = false;
+            while (true)
+            {
+                byte kind = reader.ReadByte();
+                reader.ReadInt32();
+                reader.ReadDouble();
+                if (kind == 7) break;
+                if (kind == 6 || kind == 12)
+                {
+                    // The graphical Editor may have rendered during unload.
+                    Assert.AreEqual(81, reader.ReadBytes(81).Length);
+                    continue;
+                }
+                Assert.That(kind, Is.InRange((byte)1, (byte)4));
+                events.Add((kind, reader.ReadUInt64()));
+                reader.ReadString();
+                if (kind != 1) continue;
+                Assert.IsTrue(reader.ReadBoolean());
+                int count = reader.ReadInt32();
+                for (int i = 0; i < count; i++)
+                {
+                    ulong handle = reader.ReadUInt64();
+                    reader.ReadString();
+                    string name = reader.ReadString();
+                    bool loaded = reader.ReadBoolean();
+                    if (key == handle && loaded && name == "SceneInventoryControl878") preloaded = true;
+                }
+            }
+            Assert.IsTrue(preloaded, "The extra scene was loaded before the recorder subscribed");
+            ulong active = (ulong)_scene.handle.GetRawData();
+            CollectionAssert.AreEqual(new (byte, ulong)[] { (1, active), (4, key), (4, active), (3, key) }, events);
+            TestContext.WriteLine($"TRACE878 ACW2 preloaded={preloaded} sceneEvents={events.Count} bytes={reader.BaseStream.Length}");
+            Assert.AreEqual(reader.BaseStream.Length, reader.BaseStream.Position);
+        }
+    }
+
+#if ASHEN_OPEN_WORLD_PALLISADE
     public sealed partial class OpenWorldWalkThroughGateTests
     {
         [UnityTest]
@@ -58,7 +233,7 @@ namespace AreArpg.PlayMode.Tests
                 }
                 using (var reader = new BinaryReader(File.OpenRead(Directory.GetFiles(Path.Combine(root, "ExteriorTrace")).Single())))
                 {
-                    CollectionAssert.AreEqual(new byte[] { 65,67,87,49 }, reader.ReadBytes(4));
+                    CollectionAssert.AreEqual(new byte[] { 65,67,87,50 }, reader.ReadBytes(4));
                     for (int i = 0; i < 4; i++) reader.ReadString();
                     int steps = 0, frames = 0;
                     while (true)
@@ -68,7 +243,20 @@ namespace AreArpg.PlayMode.Tests
                         switch (kind)
                         {
                             case 1:
-                                Assert.AreEqual((ulong)village.handle.GetRawData(), reader.ReadUInt64()); reader.ReadString(); break;
+                                Assert.AreEqual((ulong)village.handle.GetRawData(), reader.ReadUInt64());
+                                Assert.AreEqual(village.path, reader.ReadString());
+                                Assert.IsTrue(reader.ReadBoolean());
+                                int count = reader.ReadInt32();
+                                Assert.AreEqual(SceneManager.sceneCount, count);
+                                for (int i = 0; i < count; i++)
+                                {
+                                    var slot = SceneManager.GetSceneAt(i);
+                                    Assert.AreEqual((ulong)slot.handle.GetRawData(), reader.ReadUInt64());
+                                    Assert.AreEqual(slot.path, reader.ReadString());
+                                    Assert.AreEqual(slot.name, reader.ReadString());
+                                    Assert.AreEqual(slot.isLoaded, reader.ReadBoolean());
+                                }
+                                break;
                             case 5:
                                 steps++;
                                 Assert.AreEqual(start + (ulong)steps, reader.ReadUInt64());
@@ -114,5 +302,6 @@ namespace AreArpg.PlayMode.Tests
             }
         }
     }
+#endif
 }
 #endif

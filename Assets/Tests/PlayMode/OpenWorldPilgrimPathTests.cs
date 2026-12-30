@@ -109,6 +109,60 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878LightDiagonalStickCanEnterPilgrimPath()
+        {
+            VillageOnly();
+            var origin = Game;
+            var hero = Read<Transform>("_hero");
+            yield return StickUntil(new Vector2(.006f, -.0196f), () => Game.Progression.PilgrimWalk.HasValue,
+                "Enter the path with a light diagonal input", 12);
+            Assert.That(Read<long>("_moveWorldZ"), Is.InRange(-199L, -1L));
+            Assert.IsFalse(Game.Progression.PilgrimWalk.Value.FromCourt);
+            Assert.AreSame(origin, Game);
+            Assert.AreSame(hero, Read<Transform>("_hero"));
+            yield return StickUntil(Vector2.down, () => Game.Progression.PilgrimWalk?.DistanceMm >= 1000,
+                "Keep walking after the approach", 10);
+            phone.LiftAll();
+            for (int i = 0; i < 3; i++) { phone.Commit(); yield return null; }
+            Assert.IsTrue(Game.Progression.PilgrimWalk.HasValue);
+            Assert.IsFalse(Read<bool>("_storageFault"));
+            Assert.AreEqual(0, phone.TapCount);
+        }
+
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator Issue878LightDiagonalStickCompletesPilgrimRetreat()
+        {
+            VillageOnly();
+            var origin = Game;
+            var hero = Read<Transform>("_hero");
+            yield return StickUntil(Vector2.down, () => Game.Progression.PilgrimWalk?.DistanceMm >= 1600,
+                "Enter the pilgrim path", 35);
+            phone.LiftAll();
+            for (int i = 0; i < 3; i++) { phone.Commit(); yield return null; }
+            var parked = Game.Progression.PilgrimWalk.Value;
+            Assert.IsFalse(parked.FromCourt);
+            Assert.IsFalse(phone.StickDown);
+            Assert.Greater(parked.DistanceMm, 0L);
+
+            // The complete vector clears the stick dead zone. Its return axis
+            // alone stays below 200 bp until the handoff to the village.
+            yield return StickUntil(new Vector2(.03f, .01f), () => !Game.Progression.PilgrimWalk.HasValue,
+                "Leave the path on a light diagonal input", 40);
+            Assert.That(Read<long>("_moveWorldZ"), Is.InRange(1L, 199L));
+            Assert.AreEqual(parked.ParkedTick, Game.CurrentTick);
+            Assert.AreSame(origin, Game);
+            Assert.AreSame(hero, Read<Transform>("_hero"));
+            VillageOnly();
+            Assert.IsFalse(Read<bool>("_storageFault"));
+            Assert.IsTrue(CharacterProgression.TryLoad(PlayerPrefs.GetString(Key, ""), out var saved));
+            Assert.IsFalse(saved.PilgrimWalk.HasValue);
+            phone.LiftAll();
+            for (int i = 0; i < 3; i++) { phone.Commit(); yield return null; }
+            Assert.IsFalse(Game.Progression.PilgrimWalk.HasValue);
+            Assert.AreEqual(0, phone.TapCount);
+        }
+
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
         public IEnumerator Issue878PilgrimAnimationRetainsMotionBetweenCoreTicks()
         {
             VillageOnly();

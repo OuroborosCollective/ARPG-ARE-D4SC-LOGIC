@@ -1849,7 +1849,7 @@ namespace AreArpg.UnityClient
             {
                 var step = _villageBridgeStep.Value;
                 _villageBridgeStep = null;
-                if (_moveWorldX >= 200 && _moveWorldX > Math.Abs(_moveWorldZ) &&
+                if (OpenWorldPilotBridge.WantsDeparture(_moveWorldX, _moveWorldZ) &&
                     _game == step.source && _game.CurrentTick == step.tick && !SimulationPaused &&
                     _resourceLand == null && ResourceLandExpedition.CanDepart(_game) && QueueResourceLand())
                 {
@@ -2032,8 +2032,8 @@ namespace AreArpg.UnityClient
                 else if (!_storageFault && _game.Progression.Jewelry.Count != _savedJewelryCount) SaveCharacter();
                 // Only an actual eastbound step can enter. Loading, idling or approaching the sign from the side cannot.
                 if (OpenWorldPilotRuntimeEnabled && !_storageFault && _game.IsVillage && _game.InsidePlace == VillagePlace.None &&
-                    _moveWorldX >= 200 && _moveWorldX > Math.Abs(_moveWorldZ) && _game.PlayerXmm > oldX &&
-                    ResourceLandExpedition.IsVillageGate(_game.PlayerXmm, _game.PlayerZmm))
+                    _game.PlayerXmm > oldX && ResourceLandExpedition.IsVillageGate(_game.PlayerXmm, _game.PlayerZmm) &&
+                    OpenWorldPilotBridge.WantsDeparture(_moveWorldX, _moveWorldZ))
                 {
                     if (_game.LootOnGround)
                         SetMessage(() => UiText.English ? "Collect the loot before leaving." : "Vor dem Aufbruch die Beute einsammeln.");

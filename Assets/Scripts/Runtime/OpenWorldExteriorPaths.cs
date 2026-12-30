@@ -89,6 +89,23 @@ namespace AreArpg.UnityClient
 
         private Transform _villageFloor, _villageFeather;
 
+        // Collision is created as a sibling, so a disabled ancestor of the
+        // source cannot hide it. Apply the same eligibility check to each
+        // binding. Coverage at the selected LOD is a separate route check.
+        private static bool TryGetRenderableFloorMesh(MeshFilter filter, out Mesh mesh)
+        {
+            mesh = filter.sharedMesh;
+            if (mesh == null || !filter.gameObject.activeInHierarchy ||
+                !filter.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff ||
+                face.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) return false;
+            int count = mesh.subMeshCount;
+            var materials = face.sharedMaterials;
+            if (count == 0 || materials.Length < count) return false;
+            for (int i = 0; i < count; i++)
+                if (materials[i] == null) return false;
+            return true;
+        }
+
         // Use the dressed street, not its bounding box. Its highest vertex can
         // be 15 cm above the ground at the foot of a player near the edge.
         // The colliders are siblings of the passive art in the fixed frame.
@@ -109,16 +126,14 @@ namespace AreArpg.UnityClient
 
             Transform AddSurface(Transform piece)
             {
-                if (piece == null || !piece.gameObject.activeSelf ||
-                    !piece.TryGetComponent(out MeshFilter filter) || filter.sharedMesh == null ||
-                    !piece.TryGetComponent(out MeshRenderer face) || !face.enabled ||
-                    face.forceRenderingOff || face.sharedMaterial == null) return null;
+                if (piece == null || !piece.TryGetComponent(out MeshFilter filter) ||
+                    !TryGetRenderableFloorMesh(filter, out var mesh)) return null;
                 var surface = new GameObject("Ground " + piece.name) { layer = 29 };
                 var t = surface.transform;
                 t.SetPositionAndRotation(piece.position, piece.rotation);
                 t.localScale = piece.lossyScale;
                 t.SetParent(_villageFloor, true);
-                surface.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                surface.AddComponent<MeshCollider>().sharedMesh = mesh;
                 return t;
             }
         }
@@ -583,18 +598,7 @@ namespace AreArpg.UnityClient
                     part.position += Vector3.back * .06f;
                 foreach (var filter in part.GetComponentsInChildren<MeshFilter>())
                 {
-                    // The collider is a sibling. It cannot inherit a hidden
-                    // child's state, or infer missing material slots from it.
-                    var mesh = filter.sharedMesh;
-                    if (mesh == null || !filter.gameObject.activeInHierarchy ||
-                        !filter.TryGetComponent(out MeshRenderer r) || !r.enabled || r.forceRenderingOff ||
-                        r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) continue;
-                    var materials = r.sharedMaterials;
-                    if (mesh.subMeshCount == 0 || materials.Length < mesh.subMeshCount) continue;
-                    bool complete = true;
-                    for (int i = 0; i < mesh.subMeshCount; i++)
-                        if (materials[i] == null) { complete = false; break; }
-                    if (!complete) continue;
+                    if (!TryGetRenderableFloorMesh(filter, out var mesh)) continue;
                     var surface = new GameObject("Ground " + piece.name) { layer = 29 };
                     var t = surface.transform;
                     t.SetPositionAndRotation(filter.transform.position, filter.transform.rotation);
@@ -649,15 +653,15 @@ namespace AreArpg.UnityClient
                 if (group == null) return;
                 foreach (var filter in group.GetComponentsInChildren<MeshFilter>())
                 {
-                    if (filter.sharedMesh == null || !filter.name.StartsWith(prefix, System.StringComparison.Ordinal) ||
-                        !filter.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff) continue;
+                    if (!filter.name.StartsWith(prefix, System.StringComparison.Ordinal) ||
+                        !TryGetRenderableFloorMesh(filter, out var mesh)) continue;
                     var piece = filter.transform;
                     var surface = new GameObject("Ground " + piece.name) { layer = 29 };
                     var t = surface.transform;
                     t.SetParent(_courtFloor, false);
                     t.SetLocalPositionAndRotation(piece.position, piece.rotation);
                     t.localScale = piece.lossyScale;
-                    surface.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                    surface.AddComponent<MeshCollider>().sharedMesh = mesh;
                 }
             }
         }

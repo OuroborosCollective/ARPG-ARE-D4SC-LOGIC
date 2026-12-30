@@ -50,6 +50,16 @@ namespace AreArpg.Core
         }
         public long WorldXmm=>Position.X;
         public long WorldZmm=>Position.Z;
+        public (long X, long Z, bool Reversing) ReadInput(long x, long z, bool hut)
+        {
+            long worldX = Returning ? -x : x, worldZ = Returning ? -z : z;
+            // Preserve both axes until the simulation applies the radial dead zone.
+            // The city route follows the camera, the hut doorway faces world east.
+            bool reversing = hut ? OpenWorldPilotBridge.WantsRetreat(-worldX, worldZ)
+                                 : OpenWorldPilotBridge.WantsRetreat(z, x);
+            return (worldX, worldZ, reversing);
+        }
+
         internal bool ValidSource
         {
             get
@@ -158,7 +168,7 @@ namespace AreArpg.Core
             var s=Progression.PilotCityTransit.Value;if(!PilotCityAnchor(s))return;
             long input=FixedMath.Clamp(s.Returning?-worldZInput:worldZInput,-10000,10000);
             if(Math.Abs(input)<200)return;
-            var next = s.WithDistance(s.DistanceMm + PlayerSpeedMmPerTick * input / 10000);
+            var next = s.WithDistance(s.DistanceMm + WalkingStepMm * input / 10000);
             if (next.DistanceMm != s.DistanceMm) Progression.SetPilotCityTransit(next);
         }
         public bool TryCancelPilotCityTransit()

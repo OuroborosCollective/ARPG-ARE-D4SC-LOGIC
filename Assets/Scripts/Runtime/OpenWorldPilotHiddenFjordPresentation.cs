@@ -133,7 +133,7 @@ namespace AreArpg.UnityClient
                 _game.SetMoveInput(x,z);StepObservedSimulation();
                 var after=_game.Progression.PilotHiddenFjordVisit.Value;
                 _pilotHiddenFjordMoved|=before.WorldXmm!=after.WorldXmm||before.WorldZmm!=after.WorldZmm;
-                if(x>200&&_game.TryCancelPilotHiddenFjordTechnicalVisit())
+                if(OpenWorldPilotHiddenFjordTechnicalVisit.WantsReturn(x,z)&&_game.TryCancelPilotHiddenFjordTechnicalVisit())
                 {
                     ClearHiddenFjordPendingActions();SaveCharacter();ReleasePilotHiddenFjordSurface();_resourceTouch.Reset();_accumulator=0;
                     float hx=_game.PlayerXmm*.001f,hz=_game.PlayerZmm*.001f;
