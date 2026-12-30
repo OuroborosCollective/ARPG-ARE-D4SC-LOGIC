@@ -216,7 +216,7 @@ class ExteriorWindowTests(unittest.TestCase):
     # The Core parks the departure clock and keeps its Space until arrival.
     # These are ACW1 fixtures, independent of the authored gate dimensions.
     def retreat(self, start=1, *, distances=None, shown=None, lifts=(7, 8),
-                missing=(), lateral=None, scripted=False, ticks=None):
+                missing=(), lateral=None, scripted=False, ticks=None, core_mm=None, foot_mm=None):
         origin, sign = (-26400, -1) if start == 1 else (-43000, 1)
         if distances is None:
             distances = [-500, 0, 500, 1000, 1500, 1500, 1500, 1000, 500, 0, -500]
@@ -226,12 +226,14 @@ class ExteriorWindowTests(unittest.TestCase):
         for frame, distance in enumerate(distances, 2):
             x = (lateral or {}).get(frame, 0)
             if frame not in missing:
+                y = (core_mm or {}).get(frame, 178)
                 rows.append(self.event(5, frame, struct.pack(
-                    '<QB?qqq', (ticks or {}).get(frame, 42), start, True, x, 178, origin + sign * distance)))
+                    '<QB?qqq', (ticks or {}).get(frame, 42), start, True, x, y, origin + sign * distance)))
             z = origin + sign * shown[frame - 2]
+            floor = (foot_mm or {}).get(frame, 178) / 1000
             rows.append(self.event(6, frame, struct.pack(
-                '<QQ12fi?Qf', 12, 22, x / 1000, 1.228, z / 1000, 0, 2, -3,
-                0, 0, 0, 1, 0, .1, int(frame not in lifts), scripted, 32, .178)))
+                '<QQ12fi?Qf', 12, 22, x / 1000, 1.05 + floor, z / 1000, 0, 2, -3,
+                0, 0, 0, 1, 0, .1, int(frame not in lifts), scripted, 32, floor)))
         rows.append(self.event(7, len(distances) + 2))
         return rows
 
@@ -372,3 +374,48 @@ class ExteriorWindowTests(unittest.TestCase):
         for space in (1, 18):
             rows = self.retreat(space, ticks={2: 41, 12: 43})
             self.assertEqual(self.turn(rows, space)['pilgrim_turn']['stop_last'], 8)
+
+    def test_moving_hero_and_floor_together_cannot_hide_a_vertical_jump(self):
+        for space in (1, 18):
+            for frame in (5, 7, 9):
+                for delta in (-178, -26, 26, 178):
+                    with self.subTest(space=space, frame=frame, delta=delta), self.assertRaisesRegex(
+                            ValueError, f'frame {frame}.*height'):
+                        self.turn(self.retreat(space, foot_mm={frame: 178 + delta}), space)
+
+    def test_turn_checks_height_on_interpolated_frames_too(self):
+        distances = [-500, 0, 500, 1000, 1500, 1500, 1500, 1500, 1000, 500, 0, -500]
+        rows = self.retreat(distances=distances, missing=(8,), lifts=(7, 8, 9), foot_mm={8: 0})
+        with self.assertRaisesRegex(ValueError, 'frame 8.*height'):
+            self.turn(rows)
+
+    def test_same_paving_point_has_one_core_height_even_between_renders(self):
+        for space, z in ((1, -27900), (18, -41500)):
+            rows = self.retreat(space)
+            idle = next(i for i, row in enumerate(rows)
+                        if row[0] == 5 and struct.unpack_from('<i', row, 1)[0] == 8)
+            rows.insert(idle, self.event(5, 8, struct.pack('<QB?qqq', 42, space, True, 0, 0, z)))
+            with self.subTest(space=space), self.assertRaisesRegex(ValueError, 'frame 8.*height'):
+                self.turn(rows, space)
+
+    def test_village_plane_change_is_distinct_from_a_displayed_step(self):
+        # Outside the strip the village uses a flat Core plane and the feet
+        # follow the measured surface. Only the Core rises by 178 mm here.
+        rows = self.retreat(core_mm={2: 0, 12: 0}, foot_mm={5: 202})
+        audit = self.turn(rows)
+        vertical = audit['vertical']
+        self.assertEqual(vertical['core']['max_mm'], 178)
+        self.assertEqual(vertical['core']['frame'], 3)
+        for key in ('feet', 'ground'):
+            self.assertAlmostEqual(vertical[key]['max_mm'], 24, places=3)
+            self.assertEqual(vertical[key]['frame'], 5)
+        self.assertAlmostEqual(audit['pilgrim_turn']['max_height_gap_mm'], 24, places=3)
+
+    def test_route_reports_vertical_changes_without_assuming_a_flat_world(self):
+        rows = self.rows()
+        rows[4] = self.event(6, 3, struct.pack(
+            '<QQ12fi?Qf', 12, 22, .62, 1.228, 0, 0, 2, -3, 0, 0, 0, 1, 0, .1, 1, False, 32, .178))
+        result = self.audit(rows)
+        self.assertAlmostEqual(result['vertical']['feet']['max_mm'], 178, places=3)
+        self.assertEqual(result['vertical']['feet']['frame'], 3)
+        self.assertEqual(result['vertical']['core']['max_mm'], 0)
