@@ -21,6 +21,37 @@ using Object=UnityEngine.Object;
 
 namespace AreArpg.PlayMode.Tests
 {
+    // Two distinct evidence roles: recorder-only ordering, conservative combined cap.
+    internal static class ProfileTriangleEvidence
+    {
+        internal static long ConservativePeak(long recorderPeak,long editorPeak)=>Math.Max(recorderPeak,editorPeak);
+        internal static bool WithinCeiling(long recorderPeak,long editorPeak)=>recorderPeak>0&&
+            ConservativePeak(recorderPeak,editorPeak)<=AndroidGraphicsSettings.RenderedTriangleCeiling;
+        internal static bool Ordered(long low,long medium,long high,bool strict=false)=>strict
+            ? low<medium&&medium<high : low<=medium&&medium<=high;
+    }
+
+    public sealed class ProfileTriangleEvidenceTests
+    {
+        [Test]
+        public void EditorStatsCannotInventOrReverseRecorderOrdering()
+        {
+            Assert.IsTrue(ProfileTriangleEvidence.Ordered(ProfileTriangleEvidence.ConservativePeak(120,140),
+                ProfileTriangleEvidence.ConservativePeak(100,150),ProfileTriangleEvidence.ConservativePeak(130,160),true),
+                "combined maxima would falsely pass");
+            Assert.IsFalse(ProfileTriangleEvidence.Ordered(120,100,130),"recorder-only failure must be retained");
+            Assert.IsFalse(ProfileTriangleEvidence.Ordered(ProfileTriangleEvidence.ConservativePeak(100,160),
+                ProfileTriangleEvidence.ConservativePeak(120,140),ProfileTriangleEvidence.ConservativePeak(130,130)),
+                "combined maxima would falsely fail");
+            Assert.IsTrue(ProfileTriangleEvidence.Ordered(100,120,130,true),"recorder-only success must be retained");
+            Assert.IsFalse(ProfileTriangleEvidence.Ordered(100,100,130,true),"strict aggregate cannot pass a flat tier");
+            Assert.IsTrue(ProfileTriangleEvidence.WithinCeiling(100,2530000));
+            Assert.IsFalse(ProfileTriangleEvidence.WithinCeiling(100,2530001),"secondary safety counter can still reject");
+            Assert.IsFalse(ProfileTriangleEvidence.WithinCeiling(2530001,100),"recorder safety counter can reject");
+            Assert.IsFalse(ProfileTriangleEvidence.WithinCeiling(0,100),"editor stats alone are not native evidence");
+        }
+    }
+
     public sealed class OpenWorldFixedWildwoodQualityTests
     {
         readonly PilotQaSaveSlot qaSlot=new PilotQaSaveSlot();
@@ -89,7 +120,8 @@ namespace AreArpg.PlayMode.Tests
             }
             return total;
         }
-        IEnumerator Sample(int trip,string place,float yaw,bool releaseProfile=false)
+        IEnumerator Sample(int trip,string place,float yaw,bool releaseProfile=false,
+            Vector3? profileHero=null,float? profileFov=null,int? profileMask=null)
         {
             var camera=(Camera)Read(runtime,"_camera");
             Assert.AreNotEqual(0,camera.cullingMask);
@@ -99,43 +131,117 @@ namespace AreArpg.PlayMode.Tests
             rig.enabled=false;
             Quaternion fixedRotation=Quaternion.Euler(12,yaw,0);
             Vector3 offset=Vector3.up*.6f-fixedRotation*Vector3.forward*4.2f;
-            Vector3 fixedPosition=hero.position+offset;
+            Vector3 fixedPosition=(profileHero??hero.position)+offset;
             camera.transform.SetPositionAndRotation(fixedPosition,fixedRotation);
             RenderTexture prior=camera.targetTexture;
             Rect priorRect=camera.rect;float priorAspect=camera.aspect;
             camera.targetTexture=target;camera.rect=new Rect(0,0,1,1);camera.aspect=960f/540f;
+            ProfilerRecorder profileRecorder=default;
+            int pending=-1,rendered=-1,renders=0;
+            bool matchedRender=false;
+            int expectedQuality=QualitySettings.GetQualityLevel(),expectedMip=QualitySettings.globalTextureMipmapLimit;
+            var expectedPipeline=GraphicsSettings.currentRenderPipeline;
+            float expectedFov=profileFov??camera.fieldOfView,expectedAspect=camera.aspect;
+            int expectedMask=profileMask??camera.cullingMask;
+            float expectedLod=QualitySettings.lodBias;
+            var expectedUrp=expectedPipeline as UniversalRenderPipelineAsset;
+            float expectedScale=expectedUrp!=null?expectedUrp.renderScale:0f,expectedShadows=expectedUrp!=null?expectedUrp.shadowDistance:0f;
+            void ObserveProfile(ScriptableRenderContext context,Camera actual)
+            {
+                if(actual!=camera||pending<0)return;
+                rendered=Time.frameCount;renders++;
+                matchedRender=rendered==pending&&camera==(Camera)Read(runtime,"_camera")&&
+                    camera.enabled&&camera.targetTexture==target&&target.IsCreated()&&camera.pixelWidth==960&&camera.pixelHeight==540&&
+                    camera.cullingMask==expectedMask&&camera.rect==new Rect(0,0,1,1)&&
+                    Mathf.Abs(camera.fieldOfView-expectedFov)<.01f&&Mathf.Abs(camera.aspect-expectedAspect)<.001f&&
+                    Vector3.Distance(camera.transform.position,fixedPosition)<.03f&&
+                    Vector3.Distance(camera.transform.position-hero.position,offset)<.03f&&
+                    Quaternion.Angle(camera.transform.rotation,fixedRotation)<.1f&&
+                    QualitySettings.GetQualityLevel()==expectedQuality&&QualitySettings.globalTextureMipmapLimit==expectedMip&&
+                    GraphicsSettings.currentRenderPipeline==expectedPipeline&&Mathf.Abs(QualitySettings.lodBias-expectedLod)<.001f&&
+                    expectedUrp!=null&&Mathf.Abs(expectedUrp.renderScale-expectedScale)<.001f&&
+                    Mathf.Abs(expectedUrp.shadowDistance-expectedShadows)<.001f;
+            }
             try
             {
                 yield return new WaitForSecondsRealtime(1.0f);
                 var frustum=FrustumTriangles(camera);
                 var pos=camera.transform.position-hero.position;var rot=camera.transform.rotation.eulerAngles;
                 TestContext.WriteLine("PERFPOSE "+Mode+" "+trip+" "+place+" local="+(Land(runtime)==null?Game(runtime).PlayerXmm+","+Game(runtime).PlayerZmm:Land(runtime).Xmm+","+Land(runtime).Zmm)+" relativeEye="+pos.ToString("F3")+" rot="+rot.ToString("F3")+" fov="+camera.fieldOfView+" quality="+QualitySettings.GetQualityLevel()+" screen="+Screen.width+"x"+Screen.height+" target="+target.width+"x"+target.height+" frustumMeshTriangles="+frustum+" farClip="+camera.farClipPlane+" terrainTiles="+Terrain.activeTerrains.Length);
-                var samples=new List<double>();long maxTri=0,maxDraw=0;int validTri=0,validDraw=0;
+                var samples=new List<double>();long maxTri=0,maxDraw=0,recorderPeak=0,editorPeak=0;int validTri=0,validDraw=0;
+                int initialCount=0;
+                if(releaseProfile)
+                {
+                    Assert.IsTrue(profileHero.HasValue&&profileFov.HasValue&&profileMask.HasValue,place+" shared profile pose required");
+                    // Count stays below Capacity: 45 frames, at most one initial sample, one spare.
+                    profileRecorder=ProfilerRecorder.StartNew(ProfilerCategory.Render,"Triangles Count",47,
+                        ProfilerRecorderOptions.StartImmediately|ProfilerRecorderOptions.SumAllSamplesInFrame);
+                    Assert.IsTrue(profileRecorder.Valid,place+" real profile recorder unavailable");
+                    Assert.IsFalse(profileRecorder.WrappedAround,place+" recorder unexpectedly wrapped at start");
+                    initialCount=profileRecorder.Count;
+                    Assert.LessOrEqual(initialCount,1,place+" unexpected initial recorder samples");
+                    RenderPipelineManager.endCameraRendering+=ObserveProfile;
+                }
                 for(int f=0;f<45;f++)
                 {
+                    if(releaseProfile)
+                    {
+                        pending=Time.frameCount;rendered=-1;renders=0;matchedRender=false;
+                        Assert.AreEqual(initialCount+f,profileRecorder.Count,place+" unexpected recorder sample before frame "+pending);
+                    }
                     yield return null;
                     Assert.Less(Vector3.Distance(camera.transform.position-hero.position,offset),.03f,"actual fixed relative eye");
                     Assert.Less(Quaternion.Angle(camera.transform.rotation,fixedRotation),.1f,"actual fixed heading");
                     samples.Add(Time.unscaledDeltaTime*1000.0);
-                    if(triangles.Valid&&triangles.LastValue>0){validTri++;maxTri=Math.Max(maxTri,triangles.LastValue);}
+                    if(releaseProfile)
+                    {
+                        Assert.AreEqual(pending+1,Time.frameCount,place+" unobserved gameplay frame");
+                        Assert.AreEqual(pending,rendered,place+" gameplay camera missing from pending frame");
+                        Assert.AreEqual(1,renders,place+" gameplay camera submissions per pending frame");
+                        Assert.IsTrue(matchedRender,place+" camera target, pose or active tier changed in submission");
+                        Assert.IsTrue(profileRecorder.Valid,place+" profile recorder lost during sample");
+                        Assert.IsFalse(profileRecorder.WrappedAround,place+" profile recorder wrapped during sample");
+                        Assert.AreEqual(initialCount+f+1,profileRecorder.Count,place+" completed-frame recorder count at "+pending);
+                        long observed=profileRecorder.LastValue;
+                        long secondary=UnityStats.triangles;
+                        Assert.Greater(observed,0,place+" completed-frame recorder value at "+pending);
+                        validTri++;recorderPeak=Math.Max(recorderPeak,observed);editorPeak=Math.Max(editorPeak,secondary);
+                        Assert.IsTrue(ProfileTriangleEvidence.WithinCeiling(observed,secondary),
+                            place+" frame="+pending+" recorder="+observed+" editor="+secondary+" exceeds full frame ceiling");
+                        maxTri=ProfileTriangleEvidence.ConservativePeak(recorderPeak,editorPeak);
+                        TestContext.WriteLine("PROFILEFRAME "+place+" frame="+pending+" recorderCount="+profileRecorder.Count+
+                            " renders="+renders+" recorder="+observed+" editor="+secondary+" quality="+expectedQuality);
+                        pending=-1;
+                    }
+                    else
+                    {
+                        // Preserve the historical 5/2 observations unchanged.
+                        if(triangles.Valid&&triangles.LastValue>0){validTri++;maxTri=Math.Max(maxTri,triangles.LastValue);}
+                        maxTri=Math.Max(maxTri,UnityStats.triangles);
+                    }
                     if(draws.Valid&&draws.LastValue>0){validDraw++;maxDraw=Math.Max(maxDraw,draws.LastValue);}
-                    maxTri=Math.Max(maxTri,UnityStats.triangles);maxDraw=Math.Max(maxDraw,UnityStats.drawCalls);
+                    maxDraw=Math.Max(maxDraw,UnityStats.drawCalls);
                     if(f%10==0)Memory();
                     Assert.AreNotEqual(0,camera.cullingMask);
                 }
                 if(releaseProfile)
                 {
                     Assert.AreEqual(45,validTri,place+" every frame has a real renderer triangle observation");
-                    Assert.Greater(maxTri,0,place+" nonzero rendered frame evidence");
-                    Assert.LessOrEqual(maxTri,AndroidGraphicsSettings.RenderedTriangleCeiling,place+" full frame ceiling");
-                    profileTriangles.Add(place,maxTri);
+                    Assert.IsTrue(ProfileTriangleEvidence.WithinCeiling(recorderPeak,editorPeak),place+" full frame ceiling");
+                    profileTriangles.Add(place,recorderPeak);
+                    TestContext.WriteLine("PROFILEPEAK "+place+" recorder="+recorderPeak+" editor="+editorPeak+" safety="+maxTri);
                 }
                 samples.Sort();
                 double Quant(double p)=>samples[Math.Max(0,(int)Math.Ceiling(p*samples.Count)-1)];
                 process.Refresh();
                 TestContext.WriteLine("PERFSAMPLE "+Mode+" "+trip+" "+place+" p50ms="+Number(Quant(.50))+" p95ms="+Number(Quant(.95))+" p99ms="+Number(Quant(.99))+" rss="+process.WorkingSet64+" unityAllocated="+Profiler.GetTotalAllocatedMemoryLong()+" unityReserved="+Profiler.GetTotalReservedMemoryLong()+" textureBytes="+Texture.currentTextureMemory+" trianglesCounterMax="+maxTri+" drawCallsCounterMax="+maxDraw+" validTriFrames="+validTri+" validDrawFrames="+validDraw+" samples="+string.Join(",",samples.Select(Number)));
             }
-            finally{camera.targetTexture=prior;camera.rect=priorRect;camera.aspect=priorAspect;camera.transform.SetPositionAndRotation(previousPosition,previousRotation);rig.enabled=rigWasEnabled;rig.SnapToTarget();}
+            finally
+            {
+                if(releaseProfile)RenderPipelineManager.endCameraRendering-=ObserveProfile;
+                if(profileRecorder.Valid)profileRecorder.Dispose();
+                camera.targetTexture=prior;camera.rect=priorRect;camera.aspect=priorAspect;camera.transform.SetPositionAndRotation(previousPosition,previousRotation);rig.enabled=rigWasEnabled;rig.SnapToTarget();
+            }
         }
         [UnityTearDown]
         public IEnumerator Clean()
@@ -195,6 +301,9 @@ namespace AreArpg.PlayMode.Tests
                 // release profiles at the same fixed poses with the simulation clock frozen.
                 float previousScale=Time.timeScale;int previousMip=QualitySettings.globalTextureMipmapLimit;
                 ulong worldHash=Game(runtime).ComputeWorldHash();
+                var commonHero=((Transform)Read(runtime,"_hero")).position;
+                var commonCamera=(Camera)Read(runtime,"_camera");
+                float commonFov=commonCamera.fieldOfView;int commonMask=commonCamera.cullingMask;
                 profileTriangles.Clear();Time.timeScale=0;
                 try
                 {
@@ -203,6 +312,7 @@ namespace AreArpg.PlayMode.Tests
                         int index=AndroidGraphicsSettings.FindQualityIndex(QualitySettings.names,mode);
                         Assert.GreaterOrEqual(index,0,mode+" actual authored preset");
                         QualitySettings.SetQualityLevel(index,true);
+                        Assert.AreEqual(index,QualitySettings.GetQualityLevel(),mode+" actual active quality");
                         int mip=AndroidGraphicsSettings.TextureMipLimit(mode,3789,QualitySettings.globalTextureMipmapLimit);
                         QualitySettings.globalTextureMipmapLimit=mip;
                         var previousPipeline=QualitySettings.renderPipeline;
@@ -217,9 +327,11 @@ namespace AreArpg.PlayMode.Tests
                             QualitySettings.renderPipeline=profilePipeline;
                             yield return new WaitForSecondsRealtime(1.0f);
                             Assert.AreSame(profilePipeline,GraphicsSettings.currentRenderPipeline);
+                            Assert.AreEqual(ArenaRuntime.WorldRenderScaleFor(960,540,mode),profilePipeline.renderScale,.001f,"actual profile render scale");
+                            Assert.AreEqual(AndroidGraphicsSettings.ShadowDistance(mode),profilePipeline.shadowDistance,.001f,"actual profile shadows");
                             Assert.AreEqual(1,QualitySettings.globalTextureMipmapLimit,"4GB texture floor on every manual tier");
-                            yield return Sample(trip,"profile"+mode+"_180",180,true);
-                            yield return Sample(trip,"profile"+mode+"_90",90,true);
+                            yield return Sample(trip,"profile"+mode+"_180",180,true,commonHero,commonFov,commonMask);
+                            yield return Sample(trip,"profile"+mode+"_90",90,true,commonHero,commonFov,commonMask);
                             Assert.AreEqual(worldHash,Game(runtime).ComputeWorldHash(),"matched frozen Core state");
                         }
                         finally { QualitySettings.renderPipeline=previousPipeline;Object.DestroyImmediate(profilePipeline); }
@@ -228,12 +340,12 @@ namespace AreArpg.PlayMode.Tests
                     foreach(int yaw in new[]{180,90})
                     {
                         long l=profileTriangles["profileLow_"+yaw],m=profileTriangles["profileMedium_"+yaw],h=profileTriangles["profileHigh_"+yaw];
-                        Assert.LessOrEqual(l,m,"Low must not render more triangles than Medium at the matched heading");
-                        Assert.LessOrEqual(m,h,"Medium must not render more triangles than High at the matched heading");
+                        Assert.IsTrue(ProfileTriangleEvidence.Ordered(l,m,h),"recorder-only matched heading "+yaw+
+                            " must be nondecreasing: low="+l+" medium="+m+" high="+h);
                         low+=l;medium+=m;high+=h;
                     }
-                    Assert.Less(low,medium,"Low must reduce observed rendered triangles at the matched poses");
-                    Assert.Less(medium,high,"High must increase observed rendered triangles at the matched poses without exceeding the per-frame ceiling");
+                    Assert.IsTrue(ProfileTriangleEvidence.Ordered(low,medium,high,true),"recorder-only matched aggregate must increase: low="+
+                        low+" medium="+medium+" high="+high);
                 }
                 finally
                 {
