@@ -36,6 +36,32 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
+        public void LowMemoryAndroidStartupSkipsTheHighestTextureMip()
+        {
+            Assert.AreEqual(1, AndroidStartupTextureBudget.RequiredMipLimit(3789, 0), "Lenovo physical memory tier");
+            Assert.AreEqual(1, AndroidStartupTextureBudget.RequiredMipLimit(4096, 0), "inclusive tier boundary");
+            Assert.AreEqual(1, AndroidStartupTextureBudget.RequiredMipLimit(2048, 0));
+            Assert.AreEqual(1, AndroidStartupTextureBudget.RequiredMipLimit(1, 0));
+        }
+
+        [Test]
+        public void StartupTextureBudgetLeavesLargerAndUnknownDevicesUnchanged()
+        {
+            foreach (int memory in new[] { -1, 0, 4097, 6144, 8192, int.MaxValue })
+                foreach (int configured in new[] { 0, 1, 2, 3 })
+                    Assert.AreEqual(configured, AndroidStartupTextureBudget.RequiredMipLimit(memory, configured));
+        }
+
+        [Test]
+        public void StartupTextureBudgetNeverIncreasesTextureResolutionOrCompounds()
+        {
+            foreach (int configured in new[] { 1, 2, 3 })
+                Assert.AreEqual(configured, AndroidStartupTextureBudget.RequiredMipLimit(3789, configured));
+            int once = AndroidStartupTextureBudget.RequiredMipLimit(3789, 0);
+            Assert.AreEqual(once, AndroidStartupTextureBudget.RequiredMipLimit(3789, once));
+        }
+
+        [Test]
         public void AResizedWindowGetsItsOwnScale()
         {
             // Review of #432: Android allows split screen (androidResizeableActivity); the scale follows the new window.

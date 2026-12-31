@@ -20,6 +20,22 @@ namespace AreArpg.UnityClient
         public const int BatteryFrameRate = 30;
         private bool _fullyDrawnReported;
 
+        // Apply before loading AshenEntry or its runtime scenery. Doing this in Awake or on
+        // a low-memory warning would re-upload already loaded textures synchronously.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+        private static void ConfigureAndroidStartupTextureBudget()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            int memoryMb = SystemInfo.systemMemorySize;
+            int configured = QualitySettings.globalTextureMipmapLimit;
+            int target = AndroidStartupTextureBudget.RequiredMipLimit(memoryMb, configured);
+            if (target != configured)
+                QualitySettings.globalTextureMipmapLimit = target;
+            Debug.Log("Ashen Crypt: startup texture mip limit " + QualitySettings.globalTextureMipmapLimit +
+                " (configured " + configured + ", memory " + memoryMb + " MB)");
+#endif
+        }
+
         private void ApplyAndroidHints()
         {
             if (Application.platform != RuntimePlatform.Android) return;
