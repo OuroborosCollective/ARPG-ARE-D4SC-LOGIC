@@ -10,6 +10,58 @@ namespace AreArpg.Core
     /// </summary>
     public static class VillageBoard
     {
+        /// <summary>Only locally knowable wood: this is not an inventory of the forest or of absent workers.</summary>
+        public readonly struct WoodSupply
+        {
+            public bool Active { get; }
+            public int FreeWood { get; }
+            public long LocalReservedWood { get; }
+            public long VisibleInboundWood { get; }
+            /// <summary>One or more residents are away from the visible village. Their cargo is not reported.</summary>
+            public bool HasUnobservedResidents { get; }
+
+            internal WoodSupply(bool active, int freeWood, long localReservedWood, long visibleInboundWood, bool hasUnobservedResidents)
+            {
+                Active = active;
+                FreeWood = freeWood;
+                LocalReservedWood = localReservedWood;
+                VisibleInboundWood = visibleInboundWood;
+                HasUnobservedResidents = hasUnobservedResidents;
+            }
+        }
+
+        /// <summary>
+        /// Read the existing village wood store, local work commitments and only the incoming load already visible
+        /// at the gate. Reserved and carried wood are not free stock. A resident beyond the visible village is
+        /// unknown, never a forecast of delivery or of the forest's stock. No new observations or state are written.
+        /// </summary>
+        public static WoodSupply LocalWoodSupply(CharacterProgression p)
+        {
+            if (p == null) throw new ArgumentNullException(nameof(p));
+            VillageEconomyState e = p.Economy;
+            if (!e.Started) return default;
+            long reserved = 0, inbound = 0;
+            bool unobserved = false;
+            var residents = e.Residents;
+            for (int i = 0; i < residents.Count; i++)
+            {
+                VillageResidentState resident = residents[i];
+                if (!resident.Walking && resident.Site == VillageSite.Village)
+                {
+                    reserved += resident.Held(VillageGood.Wood);
+                    continue;
+                }
+                if (!VillageEconomyLayout.Seen(resident, out _))
+                {
+                    unobserved = true;
+                    continue;
+                }
+                if (resident.Walking && resident.Destination == VillageSite.Village)
+                    inbound += resident.Carried(VillageGood.Wood);
+            }
+            return new WoodSupply(true, e.Commons(VillageGood.Wood), reserved, inbound, unobserved);
+        }
+
         /// <summary>Goods the player can carry to the village, in the order the board offers them.</summary>
         private static readonly VillageGood[] Gifts =
             { VillageGood.Wood, VillageGood.ThornBerry, VillageGood.Metal, VillageGood.Herb, VillageGood.WoodFrame, VillageGood.Bow };
