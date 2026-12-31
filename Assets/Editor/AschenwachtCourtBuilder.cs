@@ -236,6 +236,17 @@ namespace AreArpg.EditorTools
         private static bool IsRuntimeCourtBendModel(string path) =>
             RuntimeCourtBend.Any(name => string.Equals(path, CourtModels + name + ".fbx", StringComparison.Ordinal));
 
+        // Match LoadCourtBend's direct-child selector and BorderPiece's
+        // activeSelf rule, even if the source lawn itself is inactive.
+        private static void RequireKnownRuntimeCourtBendParts(Transform lawn)
+        {
+            foreach (Transform piece in lawn)
+                if (piece.gameObject.activeSelf &&
+                    piece.name.StartsWith("Pilgerweg_", StringComparison.Ordinal) &&
+                    !RuntimeCourtBend.Contains(piece.name, StringComparer.Ordinal))
+                    throw new InvalidDataException("Unreviewed active court walking part: " + piece.name);
+        }
+
         // Read-only Android build preflight: the actual private prefab must
         // reference the exact five inspected sources, and the importer must
         // keep them readable in the built player. Editor mesh access alone
@@ -245,6 +256,7 @@ namespace AreArpg.EditorTools
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Output);
             var lawn = prefab == null ? null : prefab.transform.Find("Glockenhof");
             if (lawn == null) throw new InvalidDataException("Glockenhof runtime walking surface is missing.");
+            RequireKnownRuntimeCourtBendParts(lawn);
             foreach (string name in RuntimeCourtBend)
             {
                 var parts = lawn.Cast<Transform>().Where(p => p.name == name && p.gameObject.activeSelf).ToArray();
