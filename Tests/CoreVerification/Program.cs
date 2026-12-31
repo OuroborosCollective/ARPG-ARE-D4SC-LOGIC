@@ -42,7 +42,13 @@ internal static class Program
                 if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
                 if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
                 if (args.Length == 1 && args[0] == "--woodland-generic-pauldron") return WoodlandGenericPauldronTests.Diagnose();
-                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity or --woodland-generic-pauldron.");
+                if (args.Length == 1 && args[0] == "--pilot-encounter-matrix")
+                {
+                    PilotEncounterMatrixTests.Run(Require, true);
+                    Console.WriteLine("ALL PASS: " + _checks + " authored pilot encounter matrix assertions");
+                    return 0;
+                }
+                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity, --woodland-generic-pauldron or --pilot-encounter-matrix.");
             }
             WoodlandDensityTests.Run(Require);
             TestMath();
@@ -168,6 +174,7 @@ internal static class Program
             VillageEconomyErrandTests.Run(Require);
             VillagePlaceTests.Run(Require);
             WildwoodFightTests.Run(Require);
+            PilotEncounterMatrixTests.Run(Require);
             JewelryTests.Run(Require);
         VillageBuildingSiteTests.Run(Require);
             Console.WriteLine("ALL PASS: " + _checks + " deterministic core assertions");
