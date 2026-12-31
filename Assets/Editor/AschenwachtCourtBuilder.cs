@@ -226,6 +226,143 @@ namespace AreArpg.EditorTools
             return material;
         }
 
+        private static readonly string[] RuntimeCourtBend = {
+            "Pilgerweg_Halbstueck", "Pilgerweg_Kurve", "Pilgerweg_Abzweig",
+            "Pilgerweg_Gerade", "Gelaende_Glockenhof"
+        };
+
+        // Exact five files, not a prefix or the other set's models. The
+        // private builder does not create MeshColliders in the visual assets.
+        private static bool IsRuntimeCourtBendModel(string path) =>
+            RuntimeCourtBend.Any(name => string.Equals(path, CourtModels + name + ".fbx", StringComparison.Ordinal));
+
+        // Match LoadCourtBend's direct-child selector and BorderPiece's
+        // activeSelf rule, even if the source lawn itself is inactive.
+        private static void RequireKnownRuntimeCourtBendParts(Transform lawn)
+        {
+            foreach (Transform piece in lawn)
+                if (piece.gameObject.activeSelf &&
+                    piece.name.StartsWith("Pilgerweg_", StringComparison.Ordinal) &&
+                    !RuntimeCourtBend.Contains(piece.name, StringComparer.Ordinal))
+                    throw new InvalidDataException("Unreviewed active court walking part: " + piece.name);
+        }
+
+        // Read-only Android build preflight: the actual private prefab must
+        // reference the exact five inspected sources, and the importer must
+        // keep them readable in the built player. Editor mesh access alone
+        // can succeed despite isReadable=false on the importer.
+        internal static void RequireRuntimeCourtBendMeshes()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Output);
+            var lawn = prefab == null ? null : prefab.transform.Find("Glockenhof");
+            if (lawn == null) throw new InvalidDataException("Glockenhof runtime walking surface is missing.");
+            RequireKnownRuntimeCourtBendParts(lawn);
+            foreach (string name in RuntimeCourtBend)
+            {
+                var parts = lawn.Cast<Transform>().Where(p => p.name == name && p.gameObject.activeSelf).ToArray();
+                if (parts.Length != 1)
+                    throw new InvalidDataException("Expected one active court walking part: " + name);
+                var part = parts[0];
+                var filters = part.GetComponentsInChildren<MeshFilter>(true).Where(f =>
+                {
+                    for (var t = f.transform; t != null; t = t.parent)
+                    {
+                        if (!t.gameObject.activeSelf) return false;
+                        if (t == part) break;
+                    }
+                    var mesh = f.sharedMesh;
+                    if (mesh == null || !f.TryGetComponent(out MeshRenderer face) || !face.enabled ||
+                        face.forceRenderingOff || face.shadowCastingMode == ShadowCastingMode.ShadowsOnly) return false;
+                    var materials = face.sharedMaterials;
+                    return mesh.subMeshCount > 0 && materials.Length >= mesh.subMeshCount &&
+                        materials.Take(mesh.subMeshCount).All(m => m != null);
+                }).ToArray();
+                if (filters.Length != 1)
+                    throw new InvalidDataException("Expected one rendered court walking mesh: " + name);
+                var source = filters[0].sharedMesh;
+                string path = AssetDatabase.GetAssetPath(source);
+                string expected = CourtModels + name + ".fbx";
+                if (!string.Equals(path, expected, StringComparison.Ordinal) ||
+                    !(AssetImporter.GetAtPath(path) is ModelImporter importer) ||
+                    !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string guid, out long fileId) ||
+                    guid != AssetDatabase.AssetPathToGUID(expected) || fileId == 0)
+                    throw new InvalidDataException("Unexpected source of court walking mesh: " + name);
+                if (!importer.isReadable || !source.isReadable || importer.addCollider)
+                    throw new InvalidDataException("Court walking mesh needs Read/Write, no imported collider: " + path);
+                Debug.Log($"ARE_COURT_BEND_IMPORT name={name} guid={guid} fileId={fileId} readWrite=true vertices={source.vertexCount}");
+            }
+        }
+
+        // The actual Forecourt placement sources selected by BindCourtFloor.
+        // Match the exact reviewed FBX paths, not all files with a name prefix.
+        // The build guard below requires every actual eligible instance and
+        // rejects an unreviewed new source instead of releasing an unreadable mesh.
+        private static readonly (string group, string prefix, string[] models)[] RuntimeCourtFloor = {
+            ("Boden", "Hofboden_", new[] { "Hofboden_84x92" }),
+            ("Treppenabstieg", "Flachstufe", new[] { "Flachstufe" }),
+            ("Prozessionsweg", "Gehwegplatte_", new[] {
+                "Gehwegplatte_01", "Gehwegplatte_02", "Gehwegplatte_03", "Gehwegplatte_04",
+                "Gehwegplatte_05", "Gehwegplatte_06", "Gehwegplatte_07", "Gehwegplatte_08",
+                "Gehwegplatte_09", "Gehwegplatte_10"
+            }),
+            ("Anschluss", "Anschluss_Glockenhof", new[] { "Anschluss_Glockenhof" })
+        };
+
+        private static bool IsRuntimeForecourtFloorModel(string path) =>
+            RuntimeCourtFloor.Any(group => group.models.Any(name =>
+                string.Equals(path, ForecourtModels + name + ".fbx", StringComparison.Ordinal)));
+
+        // Read-only, on the actual prefab. The runtime binds MeshFilter.name
+        // within these four groups (not the model filename alone). Repeated
+        // stairs and slabs are all checked; only importer settings are deduplicated.
+        internal static void RequireRuntimeCourtFloorMeshes()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Output);
+            if (prefab == null || !prefab.activeSelf)
+                throw new InvalidDataException("Glockenhof runtime walking surface is missing.");
+            foreach (var spec in RuntimeCourtFloor)
+            {
+                var group = prefab.transform.Find(spec.group);
+                if (group == null || !group.gameObject.activeSelf)
+                    throw new InvalidDataException("Missing active court floor group: " + spec.group);
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                int instances = 0;
+                foreach (var filter in group.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!filter.name.StartsWith(spec.prefix, StringComparison.Ordinal)) continue;
+                    bool active = true;
+                    for (var t = filter.transform; t != null; t = t.parent)
+                    {
+                        if (!t.gameObject.activeSelf) { active = false; break; }
+                        if (t == group) break;
+                    }
+                    var source = filter.sharedMesh;
+                    if (!active || source == null || !filter.TryGetComponent(out MeshRenderer face) ||
+                        !face.enabled || face.forceRenderingOff ||
+                        face.shadowCastingMode == ShadowCastingMode.ShadowsOnly) continue;
+                    var materials = face.sharedMaterials;
+                    if (source.subMeshCount == 0 || materials.Length < source.subMeshCount ||
+                        materials.Take(source.subMeshCount).Any(m => m == null)) continue;
+
+                    string path = AssetDatabase.GetAssetPath(source);
+                    string model = spec.models.SingleOrDefault(name =>
+                        string.Equals(path, ForecourtModels + name + ".fbx", StringComparison.Ordinal));
+                    if (model == null || !(AssetImporter.GetAtPath(path) is ModelImporter importer) ||
+                        !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string guid, out long fileId) ||
+                        guid != AssetDatabase.AssetPathToGUID(path) || fileId == 0)
+                        throw new InvalidDataException("Unexpected source of court floor: " + spec.group + "/" + filter.name);
+                    if (!importer.isReadable || !source.isReadable || importer.addCollider)
+                        throw new InvalidDataException("Court floor needs Read/Write, no imported collider: " + path);
+                    if (seen.Add(model))
+                        Debug.Log($"ARE_COURT_FLOOR_IMPORT group={spec.group} model={model} guid={guid} fileId={fileId} readWrite=true vertices={source.vertexCount}");
+                    instances++;
+                }
+                if (!seen.SetEquals(spec.models))
+                    throw new InvalidDataException("Incomplete reviewed court floor source set: " + spec.group);
+                Debug.Log($"ARE_COURT_FLOOR_GROUP group={spec.group} instances={instances} models={seen.Count}");
+            }
+        }
+
         private static void PrepareModels(string folder, Dictionary<string, Material> materials, Dictionary<string, Dictionary<string, Material>> perModel)
         {
             string avatarModel = folder + "Aschbeter.fbx";
@@ -240,7 +377,9 @@ namespace AreArpg.EditorTools
                 bool changed = false;
                 void Set<T>(T now, T want, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(now, want)) { apply(want); changed = true; } }
                 Set(importer.bakeAxisConversion, true, v => importer.bakeAxisConversion = v);
-                Set(importer.isReadable, false, v => importer.isReadable = v);
+                // LoadCourtBend and BindCourtFloor cook these exact reviewed sources
+                // in the player. Every other source retains the original import policy.
+                Set(importer.isReadable, IsRuntimeCourtBendModel(path) || IsRuntimeForecourtFloorModel(path), v => importer.isReadable = v);
                 Set(importer.importCameras, false, v => importer.importCameras = v);
                 Set(importer.importLights, false, v => importer.importLights = v);
                 Set(importer.addCollider, false, v => importer.addCollider = v);
