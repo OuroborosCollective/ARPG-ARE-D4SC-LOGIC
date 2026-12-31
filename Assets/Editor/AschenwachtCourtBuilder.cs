@@ -226,6 +226,61 @@ namespace AreArpg.EditorTools
             return material;
         }
 
+        private static readonly string[] RuntimeCourtBend = {
+            "Pilgerweg_Halbstueck", "Pilgerweg_Kurve", "Pilgerweg_Abzweig",
+            "Pilgerweg_Gerade", "Gelaende_Glockenhof"
+        };
+
+        // Exact five files, not a prefix or the other set's models. The
+        // private builder does not create MeshColliders in the visual assets.
+        private static bool IsRuntimeCourtBendModel(string path) =>
+            RuntimeCourtBend.Any(name => string.Equals(path, CourtModels + name + ".fbx", StringComparison.Ordinal));
+
+        // Read-only Android build preflight: the actual private prefab must
+        // reference the exact five inspected sources, and the importer must
+        // keep them readable in the built player. Editor mesh access alone
+        // can succeed despite isReadable=false on the importer.
+        internal static void RequireRuntimeCourtBendMeshes()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Output);
+            var lawn = prefab == null ? null : prefab.transform.Find("Glockenhof");
+            if (lawn == null) throw new InvalidDataException("Glockenhof runtime walking surface is missing.");
+            foreach (string name in RuntimeCourtBend)
+            {
+                var parts = lawn.Cast<Transform>().Where(p => p.name == name && p.gameObject.activeSelf).ToArray();
+                if (parts.Length != 1)
+                    throw new InvalidDataException("Expected one active court walking part: " + name);
+                var part = parts[0];
+                var filters = part.GetComponentsInChildren<MeshFilter>(true).Where(f =>
+                {
+                    for (var t = f.transform; t != null; t = t.parent)
+                    {
+                        if (!t.gameObject.activeSelf) return false;
+                        if (t == part) break;
+                    }
+                    var mesh = f.sharedMesh;
+                    if (mesh == null || !f.TryGetComponent(out MeshRenderer face) || !face.enabled ||
+                        face.forceRenderingOff || face.shadowCastingMode == ShadowCastingMode.ShadowsOnly) return false;
+                    var materials = face.sharedMaterials;
+                    return mesh.subMeshCount > 0 && materials.Length >= mesh.subMeshCount &&
+                        materials.Take(mesh.subMeshCount).All(m => m != null);
+                }).ToArray();
+                if (filters.Length != 1)
+                    throw new InvalidDataException("Expected one rendered court walking mesh: " + name);
+                var source = filters[0].sharedMesh;
+                string path = AssetDatabase.GetAssetPath(source);
+                string expected = CourtModels + name + ".fbx";
+                if (!string.Equals(path, expected, StringComparison.Ordinal) ||
+                    !(AssetImporter.GetAtPath(path) is ModelImporter importer) ||
+                    !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out string guid, out long fileId) ||
+                    guid != AssetDatabase.AssetPathToGUID(expected) || fileId == 0)
+                    throw new InvalidDataException("Unexpected source of court walking mesh: " + name);
+                if (!importer.isReadable || !source.isReadable || importer.addCollider)
+                    throw new InvalidDataException("Court walking mesh needs Read/Write, no imported collider: " + path);
+                Debug.Log($"ARE_COURT_BEND_IMPORT name={name} guid={guid} fileId={fileId} readWrite=true vertices={source.vertexCount}");
+            }
+        }
+
         private static void PrepareModels(string folder, Dictionary<string, Material> materials, Dictionary<string, Dictionary<string, Material>> perModel)
         {
             string avatarModel = folder + "Aschbeter.fbx";
@@ -240,7 +295,9 @@ namespace AreArpg.EditorTools
                 bool changed = false;
                 void Set<T>(T now, T want, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(now, want)) { apply(want); changed = true; } }
                 Set(importer.bakeAxisConversion, true, v => importer.bakeAxisConversion = v);
-                Set(importer.isReadable, false, v => importer.isReadable = v);
+                // These five source meshes are cooked by LoadCourtBend in the player.
+                // Keep their CPU geometry; every other model retains the original policy.
+                Set(importer.isReadable, IsRuntimeCourtBendModel(path), v => importer.isReadable = v);
                 Set(importer.importCameras, false, v => importer.importCameras = v);
                 Set(importer.importLights, false, v => importer.importLights = v);
                 Set(importer.addCollider, false, v => importer.addCollider = v);

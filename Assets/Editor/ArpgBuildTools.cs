@@ -320,6 +320,7 @@ namespace AreArpg.EditorTools
             RequireAndroidWorldProfile(symbols, compiled, source, bundle);
 #if ASHEN_OPEN_WORLD_PALLISADE
             AreVillageMeshLods.RequirePlayableVillage();
+            AschenwachtCourtBuilder.RequireRuntimeCourtBendMeshes();
 #endif
 #endif
         }
