@@ -321,6 +321,7 @@ namespace AreArpg.EditorTools
 #if ASHEN_OPEN_WORLD_PALLISADE
             AreVillageMeshLods.RequirePlayableVillage();
             AschenwachtCourtBuilder.RequireRuntimeCourtBendMeshes();
+            AschenwachtCourtBuilder.RequireRuntimeCourtFloorMeshes();
 #endif
 #endif
         }

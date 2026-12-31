@@ -1,5 +1,6 @@
 #if ASHEN_OPEN_WORLD_PALLISADE
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using AreArpg.UnityClient;
@@ -93,6 +94,117 @@ namespace AreArpg.PlayMode.Tests
             finally
             {
                 Object.Destroy(frame);
+                Object.Destroy(host);
+            }
+            yield return null;
+        }
+        // The court floor is projected into the fixed exterior chart.
+        // Follow every real selected render filter, including repeated stairs
+        // and paving, and test its own same-mesh collider at that world pose.
+        [UnityTest, Timeout(420000), Category("PlayerRun"), Category("PrivateArt")]
+        public IEnumerator CourtFloorCooksEverySelectedForecourtMeshInPlayer()
+        {
+            var prefab = Resources.Load<GameObject>("ARE/Visuals/EntryCourtWorld");
+            Assert.IsNotNull(prefab);
+            var artRoot = new GameObject("QA court floor art");
+            var gate = new GameObject("QA fixed gate");
+            var host = new GameObject("QA inactive runtime for court floor");
+            host.SetActive(false);
+            try
+            {
+                var instanceFlags = BindingFlags.Instance | BindingFlags.NonPublic;
+                var staticFlags = BindingFlags.Static | BindingFlags.NonPublic;
+                var type = typeof(ArenaRuntime);
+                var runtime = host.AddComponent<ArenaRuntime>();
+                Assert.IsNull(type.GetField("_game", instanceFlags).GetValue(runtime));
+                Assert.IsTrue(PassiveArtVisuals.TryBindPrefab(artRoot.transform, prefab));
+                var art = artRoot.transform.Find("Art_EntryCourtWorld");
+                Assert.IsNotNull(art);
+                var seat = type.GetMethod("SeatCryptLanding", staticFlags);
+                var fit = type.GetMethod("FitProcessionVerge", staticFlags);
+                Assert.IsNotNull(seat);
+                Assert.IsNotNull(fit);
+                seat.Invoke(null, new object[] { art });
+                fit.Invoke(null, new object[] { art });
+                var gateField = type.GetField("_gateBuildings", instanceFlags);
+                Assert.IsNotNull(gateField);
+                gateField.SetValue(runtime, gate.transform);
+                var bind = type.GetMethod("BindCourtFloor", instanceFlags);
+                Assert.IsNotNull(bind);
+                bind.Invoke(runtime, new object[] { art });
+                var floor = gate.transform.Find("Glockenhof ground");
+                Assert.IsNotNull(floor);
+                var remaining = new HashSet<MeshCollider>(floor.GetComponentsInChildren<MeshCollider>());
+                var buffers = new Dictionary<Mesh, (Vector3[] vertices, int[] indices)>();
+                var groups = new[] { "Boden", "Treppenabstieg", "Prozessionsweg", "Anschluss" };
+                var prefixes = new[] { "Hofboden_", "Flachstufe", "Gehwegplatte_", "Anschluss_Glockenhof" };
+                Physics.SyncTransforms(); // only this fixture, not runtime correction
+                for (int groupIndex = 0; groupIndex < groups.Length; groupIndex++)
+                {
+                    var group = art.Find(groups[groupIndex]);
+                    Assert.IsNotNull(group, groups[groupIndex]);
+                    var selected = group.GetComponentsInChildren<MeshFilter>().Where(f =>
+                    {
+                        var mesh = f.sharedMesh;
+                        if (!f.name.StartsWith(prefixes[groupIndex], System.StringComparison.Ordinal) ||
+                            mesh == null || !f.gameObject.activeInHierarchy ||
+                            !f.TryGetComponent(out MeshRenderer face) || !face.enabled || face.forceRenderingOff ||
+                            face.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) return false;
+                        var materials = face.sharedMaterials;
+                        return mesh.subMeshCount > 0 && materials.Length >= mesh.subMeshCount &&
+                            materials.Take(mesh.subMeshCount).All(m => m != null);
+                    }).ToArray();
+                    Assert.IsNotEmpty(selected, groups[groupIndex]);
+                    int supportedInstances = 0;
+                    foreach (var visual in selected)
+                    {
+                        var mesh = visual.sharedMesh;
+                        Assert.IsTrue(mesh.isReadable, visual.name + " must keep CPU geometry in the player");
+                        Vector3 projectedPosition = floor.TransformPoint(visual.transform.position);
+                        Quaternion projectedRotation = floor.rotation * visual.transform.rotation;
+                        var collider = remaining.FirstOrDefault(c =>
+                            c.sharedMesh == mesh && c.name == "Ground " + visual.name &&
+                            Vector3.Distance(c.transform.position, projectedPosition) <= .001f &&
+                            Quaternion.Angle(c.transform.rotation, projectedRotation) <= .05f &&
+                            Vector3.Distance(c.transform.localScale, visual.transform.lossyScale) <= .001f);
+                        Assert.IsNotNull(collider, groups[groupIndex] + "/" + visual.name + " missing its projected collider");
+                        Assert.IsTrue(remaining.Remove(collider));
+                        Assert.IsTrue(collider.enabled && collider.gameObject.activeInHierarchy);
+                        Assert.AreEqual(29, collider.gameObject.layer);
+                        Assert.IsFalse(collider.convex || collider.isTrigger);
+                        if (!buffers.TryGetValue(mesh, out var buffer))
+                        {
+                            buffer = (mesh.vertices, mesh.triangles);
+                            buffers.Add(mesh, buffer);
+                        }
+                        int supported = 0;
+                        Vector3 World(int index) => floor.TransformPoint(visual.transform.TransformPoint(buffer.vertices[index]));
+                        for (int i = 0; i + 2 < buffer.indices.Length; i += 3)
+                        {
+                            Vector3 a = World(buffer.indices[i]), b = World(buffer.indices[i + 1]), c = World(buffer.indices[i + 2]);
+                            if (Vector3.Cross(b - a, c - a).normalized.y <= .2f) continue;
+                            Vector3 centre = (a + b + c) / 3f;
+                            if (collider.Raycast(new Ray(centre + Vector3.up * .25f, Vector3.down), out var hit, .5f) &&
+                                hit.normal.y > 0f && Mathf.Abs(hit.point.y - centre.y) <= .075f)
+                            {
+                                supported++;
+                                if (supported >= 3) break;
+                            }
+                        }
+                        Assert.Greater(supported, 0, groups[groupIndex] + "/" + visual.name + " has no cooked support on its own rendered triangles");
+                        supportedInstances++;
+                    }
+                    Assert.AreEqual(selected.Length, supportedInstances, groups[groupIndex]);
+                    TestContext.WriteLine($"COURT_FLOOR_COOKED group={groups[groupIndex]} selected={selected.Length} supported={supportedInstances} distinctMeshes={selected.Select(f => f.sharedMesh).Distinct().Count()}");
+                }
+                Assert.IsEmpty(remaining, "unexpected unpaired floor colliders");
+                Assert.IsNull(type.GetField("_game", instanceFlags).GetValue(runtime));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.Destroy(artRoot);
+                Object.Destroy(gate);
                 Object.Destroy(host);
             }
             yield return null;
