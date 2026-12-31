@@ -41,6 +41,7 @@ internal static class VillageEconomyTests
         PlayerHelps(check);
         Places(check);
         TheBoard(check);
+        LocalWoodSupply(check);
         TamperedSavesAreRejected(check);
         WholeSaves(check);
         LiveVillage(check);
@@ -1110,6 +1111,115 @@ internal static class VillageEconomyTests
             }
         }
         check(offers && giver.Economy.Audit().Count == 0, "the-board-offers-exactly-what-the-pack-can-give");
+    }
+
+    // #888: numeric, locally knowable wood supply; reflection permits executable RED before this API exists.
+    private static void LocalWoodSupply(Action<bool, string> check)
+    {
+        var query = typeof(VillageBoard).GetMethod("LocalWoodSupply", new[] { typeof(CharacterProgression) });
+        check(query != null, "wood-supply-query-exists");
+        (bool active, int free, long reserved, long inbound, bool unknown) Read(CharacterProgression p)
+        {
+            object row = query.Invoke(null, new object[] { p });
+            var type = row.GetType();
+            return ((bool)type.GetProperty("Active").GetValue(row),
+                (int)type.GetProperty("FreeWood").GetValue(row),
+                (long)type.GetProperty("LocalReservedWood").GetValue(row),
+                (long)type.GetProperty("VisibleInboundWood").GetValue(row),
+                (bool)type.GetProperty("HasUnobservedResidents").GetValue(row));
+        }
+
+        var dormant = Village(0);
+        Pass(dormant, 20);
+        string dormantSave = dormant.SaveString();
+        check(Read(dormant) == (false, 0, 0L, 0L, false) && dormant.SaveString() == dormantSave,
+            "wood-supply-inactive-not-started-by-reading");
+
+        var frame = Village(1);
+        TakeFromCamp(frame, 3);
+        var fe = frame.Economy;
+        check(PassUntil(frame, 1000, () => fe.Residents.Any(r => r.Work == VillageWork.MakeFrame && r.Held(VillageGood.Wood) == 2)) >= 0,
+            "wood-supply-real-frame-reservation-reached");
+        var reserved = Read(frame);
+        check(reserved.active && reserved.free == fe.Commons(VillageGood.Wood) && reserved.free == 2 &&
+            reserved.reserved == 2 && reserved.inbound == 0 && !reserved.unknown && fe.Present(VillageGood.Wood) == 4 && fe.Audit().Count == 0,
+            "wood-supply-reserved-wood-is-not-free");
+        check(PassUntil(frame, 1000, () => fe.Made(VillageGood.WoodFrame) == 1) >= 0,
+            "wood-supply-real-frame-completed");
+        check(Read(frame).reserved == 0 && Read(frame).free == fe.Commons(VillageGood.Wood) &&
+            fe.Used(VillageGood.Wood) == 2 && fe.Audit().Count == 0, "wood-supply-consumption-settles-once");
+
+        // This is a declared, balanced starting fixture for the existing injury-aborts-work transition.
+        var injured = Village(1);
+        TakeFromCamp(injured, 3);
+        var scene = Scene.Of(injured);
+        var hurt = scene.Resident(0);
+        hurt[3] = 500; hurt[7] = (long)VillageWork.MakeFrame; hurt[8] = 200; hurt[Scene.Held(VillageGood.Wood)] = 2;
+        scene.Commons[(int)VillageGood.Wood] = 2;
+        scene.Into(injured);
+        check(Read(injured).reserved == 2 && Read(injured).free == 2, "wood-supply-injured-fixture-reserved-before-step");
+        Pass(injured, 10);
+        check(Read(injured).reserved == 0 && Read(injured).free == 4 && injured.Economy.Audit().Count == 0,
+            "wood-supply-abandoned-work-returns-reservation-once");
+
+        var forest = Village(1);
+        var e = forest.Economy;
+        bool Returning(VillageResidentState r) => r.Walking && r.Destination == VillageSite.Village && r.Carried(VillageGood.Wood) > 0;
+        check(PassUntil(forest, 4500, () => e.Residents.Any(r => Returning(r) && !VillageEconomyLayout.Seen(r, out _))) >= 0,
+            "wood-supply-real-unseen-wood-return-reached");
+        var carrier = e.Residents.Single(r => Returning(r));
+        int load = carrier.Carried(VillageGood.Wood);
+        int free = e.Commons(VillageGood.Wood);
+        string before = forest.SaveString();
+        ulong hash = e.StableHash;
+        check(load > 0 && e.Made(VillageGood.Wood) >= load && Read(forest) == (true, free, 0L, 0L, true) &&
+            e.Present(VillageGood.Wood) == free + load && e.Audit().Count == 0, "wood-supply-remote-cargo-not-revealed");
+        check(forest.SaveString() == before && e.StableHash == hash, "wood-supply-reading-leaves-save-and-economy-hash");
+        check(CharacterProgression.TryLoad(before, out var loaded) && loaded.SaveString() == before &&
+            Read(loaded) == Read(forest), "wood-supply-mid-return-save-roundtrip");
+
+        int visibleAfter = PassUntil(forest, VillageEconomyRules.ForestTravelTicks,
+            () => Returning(carrier) && VillageEconomyLayout.Seen(carrier, out _));
+        check(visibleAfter > 0, "wood-supply-real-visible-gate-return-reached");
+        Pass(loaded, visibleAfter);
+        check(Read(forest) == (true, free, 0L, (long)load, false) &&
+            Read(loaded) == Read(forest) && Text(loaded) == Text(forest) && e.Audit().Count == 0,
+            "wood-supply-visible-return-is-not-free-before-arrival");
+        int arrivalAfter = PassUntil(forest, VillageEconomyRules.ForestTravelTicks,
+            () => !carrier.Walking && carrier.Site == VillageSite.Village);
+        check(arrivalAfter > 0, "wood-supply-real-arrival-reached");
+        Pass(loaded, arrivalAfter);
+        check(Read(forest) == (true, free + load, 0L, 0L, false) && Read(loaded) == Read(forest) &&
+            e.Present(VillageGood.Wood) == free + load && e.Audit().Count == 0 &&
+            loaded.SaveString() == forest.SaveString(), "wood-supply-arrival-credits-wood-exactly-once");
+
+        var first = new ArenaSimulation(71, Village(1), 1, LootCatalog.Version1);
+        var second = new ArenaSimulation(71, Village(1), 1, LootCatalog.Version1);
+        bool same = true;
+        for (int i = 1; i <= 10000; i++)
+        {
+            first.Step(); second.Step();
+            if (i % 100 != 0) continue;
+            ulong worldHash = first.ComputeWorldHash();
+            string save = first.Progression.SaveString();
+            same &= Read(first.Progression) == Read(second.Progression) &&
+                worldHash == second.ComputeWorldHash() && first.ComputeWorldHash() == worldHash &&
+                first.Progression.SaveString() == save && first.Progression.Economy.Audit().Count == 0;
+        }
+        check(same && first.Progression.Economy.Started && first.Progression.Economy.LastTick == 10000 &&
+            first.Progression.SaveString() == second.Progression.SaveString(),
+            "wood-supply-same-seed-ten-thousand-world-ticks-and-query-read-only");
+
+        var giver = Village(1);
+        Pass(giver, 10);
+        var world = new ArenaSimulation(88, giver, 1, LootCatalog.Version1);
+        ToBoard(world);
+        string giftSave = giver.SaveString();
+        ulong giftHash = world.ComputeWorldHash();
+        var stock = Read(giver);
+        check(!world.GiveToVillage(VillageGood.Wood, giver.Crafting.VillageGiftCount(VillageGood.Wood) + 1).Accepted &&
+            Read(giver) == stock && giver.SaveString() == giftSave && world.ComputeWorldHash() == giftHash,
+            "wood-supply-rejected-real-gift-changes-no-stock");
     }
 
     private static void TamperedSavesAreRejected(Action<bool, string> check)
