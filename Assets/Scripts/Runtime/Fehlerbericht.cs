@@ -17,13 +17,17 @@ namespace AreArpg.UnityClient
         public string Art = "";
         public string Nachricht = "";
         public string Stack = "";
+        // Legacy JSONL has no provenance: leave it unknown rather than
+        // implicitly assigning the version of the report's current process.
+        public string Build = "";
+        public string Sitzung = "";
         public int Anzahl = 1;
     }
 
     /// <summary>What the report says about the game and the device; never the save game.</summary>
     public sealed class FehlerKontext
     {
-        public string Version = "", Build = "", Geraet = "", System = "", Grafik = "", Gebiet = "", WeltHash = "", Neuro = "";
+        public string Version = "", Build = "", Geraet = "", System = "", Grafik = "", Gebiet = "", WeltHash = "", Neuro = "", Startup = "";
         public int SpeicherMb, Akt;
     }
 
@@ -42,12 +46,20 @@ namespace AreArpg.UnityClient
         private readonly object _gate = new object();
         private readonly List<FehlerEintrag> _entries = new List<FehlerEintrag>(RingSize);
         private readonly string _file;
+        private readonly string _session = Guid.NewGuid().ToString("N");
+        private string _build = "";
 
         public Fehlerbericht(string folder)
         {
             _file = string.IsNullOrEmpty(folder) ? null : Path.Combine(folder, FileName);
             Load();
             Active = this;
+        }
+
+        // Called on the main thread; never read Unity APIs from Record's log thread.
+        public void SetBuildIdentity(string build)
+        {
+            lock (_gate) { _build = Cut(build, 120).Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' '); }
         }
 
         public int Count { get { lock (_gate) return _entries.Count; } }
@@ -64,7 +76,8 @@ namespace AreArpg.UnityClient
             lock (_gate)
             {
                 var last = _entries.Count > 0 ? _entries[_entries.Count - 1] : null;
-                if (last != null && last.Nachricht == message && last.Stack == stack && last.Art == Name(art))
+                if (last != null && last.Nachricht == message && last.Stack == stack && last.Art == Name(art)
+                    && last.Build == _build && last.Sitzung == _session)
                 {
                     last.Anzahl++;
                     // An error repeated every frame must not rewrite the file every frame.
@@ -75,7 +88,7 @@ namespace AreArpg.UnityClient
                 _entries.Add(new FehlerEintrag
                 {
                     Wann = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
-                    Art = Name(art), Nachricht = message, Stack = stack
+                    Art = Name(art), Nachricht = message, Stack = stack, Build = _build, Sitzung = _session
                 });
                 Save();
             }
@@ -98,6 +111,7 @@ namespace AreArpg.UnityClient
                 .Append(" | Speicher ").Append(k.SpeicherMb.ToString(CultureInfo.InvariantCulture)).Append(" MB\n");
             head.Append("Ort: ").Append(k.Gebiet).Append(", Akt ").Append(k.Akt.ToString(CultureInfo.InvariantCulture))
                 .Append(", Welt-Hash ").Append(k.WeltHash).Append('\n');
+            if (!string.IsNullOrEmpty(k.Startup)) head.Append('\n').Append(Cut(k.Startup, 4096)).Append('\n');
             var entries = Entries;
             string tail = "\nNeuro-Wächter: " + (k.Neuro ?? "") + "\n";
             if (entries.Count == 0) return head.Append("\nKeine Fehler gespeichert.\n").Append(tail).ToString();
@@ -108,7 +122,10 @@ namespace AreArpg.UnityClient
             {
                 var e = entries[i];
                 string block = "\n[" + (entries.Count - i).ToString(CultureInfo.InvariantCulture) + "] " + e.Wann + "  " + e.Art +
-                               (e.Anzahl > 1 ? " ×" + e.Anzahl.ToString(CultureInfo.InvariantCulture) : "") + "\n" + e.Nachricht + "\n" +
+                               (e.Anzahl > 1 ? " ×" + e.Anzahl.ToString(CultureInfo.InvariantCulture) : "") +
+                               "  [Build: " + (string.IsNullOrEmpty(e.Build)
+                                   ? (string.IsNullOrEmpty(e.Sitzung) ? "unbekannt (Altbestand)" : "unbekannt (nicht erfasst)")
+                                   : e.Build) + "]\n" + e.Nachricht + "\n" +
                                (string.IsNullOrEmpty(e.Stack) ? "" : e.Stack + "\n");
                 if (body.Length + block.Length > budget) { body.Append("\n… ").Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append(" ältere Fehler gekürzt\n"); break; }
                 body.Append(block);
@@ -129,6 +146,8 @@ namespace AreArpg.UnityClient
                     catch (ArgumentException) { continue; }
                     if (e == null || string.IsNullOrEmpty(e.Art)) continue;
                     e.Nachricht = Cut(e.Nachricht, MessageLimit); e.Stack = Cut(e.Stack, StackLimit); e.Anzahl = Math.Max(1, e.Anzahl);
+                    e.Build = Cut(e.Build, 120).Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' ');
+                    e.Sitzung = Cut(e.Sitzung, 32);
                     if (_entries.Count == RingSize) _entries.RemoveAt(0);
                     _entries.Add(e);
                 }
@@ -155,7 +174,7 @@ namespace AreArpg.UnityClient
         }
 
         private static FehlerEintrag Copy(FehlerEintrag e) =>
-            new FehlerEintrag { Wann = e.Wann, Art = e.Art, Nachricht = e.Nachricht, Stack = e.Stack, Anzahl = e.Anzahl };
+            new FehlerEintrag { Wann = e.Wann, Art = e.Art, Nachricht = e.Nachricht, Stack = e.Stack, Anzahl = e.Anzahl, Build = e.Build, Sitzung = e.Sitzung };
 
         private static string Name(FehlerArt art) => art == FehlerArt.Ausnahme ? "Ausnahme" : art == FehlerArt.Pruefung ? "Prüfung" : "Fehler";
 

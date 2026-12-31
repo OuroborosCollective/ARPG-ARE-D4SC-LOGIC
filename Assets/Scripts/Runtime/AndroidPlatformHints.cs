@@ -90,6 +90,8 @@ namespace AreArpg.UnityClient
         private void OnLowMemory()
         {
             LowMemoryWarnings++;
+            // Preserve the warning before save/unload can themselves be interrupted.
+            StartupDiagnostics.LowMemory();
             SaveCharacter();
             Resources.UnloadUnusedAssets();
             Debug.LogWarning("Ashen Crypt: low memory warning " + LowMemoryWarnings + ": progress saved, unused assets released.");
