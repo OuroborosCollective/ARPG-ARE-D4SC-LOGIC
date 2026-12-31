@@ -189,6 +189,123 @@ internal static class DuelTargetLock880Tests
         }
     }
 
+    private static void AliveRest(bool lantern, bool locked, Action<bool,string> check)
+    {
+        var w=World(out var a,out var b);
+        string name=(lantern?"lantern":"checkpoint")+"-"+(locked?"committed":"free");
+        if(!w.TryGetCheckpointLanternAnchor(out long lx,out long lz))throw new InvalidOperationException("No real checkpoint anchor");
+        SetPlayer(w,lx,lz);
+        foreach(var m in w.Monsters)
+        {
+            m.Xmm=m.PreviousXmm=20000; m.Zmm=m.PreviousZmm=20000;
+        }
+        a.Xmm=a.PreviousXmm=lx+1500; a.Zmm=a.PreviousZmm=lz;
+        if(lantern)
+        {
+            var light=w.UseCheckpointLantern();
+            check(light.Accepted&&light.Lit&&w.CheckpointLanternLit&&w.NearCheckpointLantern,"lock880-alive-rest-real-lantern-light-"+name);
+        }
+        w.ApplyEnvironmentalDamage(15); // Actual preparation: rest must heal a living, wounded hero.
+        int focus=w.Resource, stamina=w.Stamina;
+        var start=Act(w,1,locked?(int?)a.Id:null);
+        var timing=w.CurrentActionTiming;
+        if(!start.Activated||timing.Startup<=1)throw new InvalidOperationException("Rest fixture did not enter heavy windup");
+        w.Step();
+        check(!w.GameOver&&w.ActionPhase==CombatPhase.Windup&&w.ActionTick==1&&Committed(w)==(locked?(int?)a.Id:null)&&
+            w.Resource==focus-SkillCatalog.Get(1).FocusCost&&w.Stamina==stamina-timing.Stamina,
+            "lock880-alive-rest-real-heavy-windup-costs-"+name);
+        int spent=w.Stamina, tick=w.ActionTick; ulong seq=w.ActionSequence;
+        var before=(w.Kills,w.Progression.LifetimeKills,w.Progression.TotalExperience,w.Progression.LootOrdinal,w.GroundLoot.Count);
+        if(lantern)
+        {
+            // Deliberate external actor death lifecycle, as in Invalidated("dead"). Real lantern restores the same instance.
+            a.Health=0; a.LootGranted=true;
+        }
+        int refilled=lantern?w.RestAtLantern():w.RestAtCheckpoint();
+        check(refilled>=0&&!w.GameOver&&w.PlayerHealth==w.MaxPlayerHealth&&w.Resource==100&&w.Cooldowns.All(c=>c==0)&&
+            w.Stamina==spent&&w.ActionSequence==seq&&before==(w.Kills,w.Progression.LifetimeKills,w.Progression.TotalExperience,w.Progression.LootOrdinal,w.GroundLoot.Count),
+            "lock880-alive-rest-real-reset-no-refund-or-reward-"+name);
+        if(lantern)
+        {
+            // Compare against the actual canonical constructor's roster, not a fabricated respawn or copied actor.
+            var spawn=new List<MonsterState>(); ArenaSimulation.AddJourneyRoster(spawn,w.CryptDepth,w.Progression);
+            var original=spawn.Single(m=>m.Id==a.Id);
+            check(ReferenceEquals(w.Monsters.Single(m=>m.Id==a.Id),a)&&a.Health==a.MaxHealth&&a.Health==original.MaxHealth&&
+                !a.LootGranted&&a.Xmm==original.Xmm&&a.Zmm==original.Zmm,
+                "lock880-alive-lantern-real-same-instance-respawn-"+name);
+        }
+        bool retained=Committed(w).HasValue; var afterKind=w.ActionKind; int afterTick=w.ActionTick;
+        ulong afterRestHash=w.ComputeWorldHash();
+        check(locked?(!retained&&afterKind==CombatActionKind.None&&afterTick==0):(!retained&&afterKind==CombatActionKind.HeavyStrike&&afterTick==tick),
+            "lock880-alive-rest-cancels-only-explicit-"+name);
+        var hp=w.Monsters.Select(m=>m.Health).ToArray(); int impacts=0, committedImpacts=0, damage=0;
+        for(int i=0;i<timing.Total+2;i++)
+        {
+            w.Step();
+            impacts+=w.Impacts.Count; committedImpacts+=w.Impacts.Count(r=>Committed(r).HasValue);
+            damage+=w.Impacts.Sum(r=>r.TotalDamage);
+        }
+        if(locked)
+            check(impacts==0&&committedImpacts==0&&hp.SequenceEqual(w.Monsters.Select(m=>m.Health))&&
+                before==(w.Kills,w.Progression.LifetimeKills,w.Progression.TotalExperience,w.Progression.LootOrdinal,w.GroundLoot.Count)&&Committed(w)==null,
+                "lock880-alive-rest-no-old-impact-or-reward-"+name);
+        else
+            check(impacts==1&&committedImpacts==0&&Committed(w)==null,"lock880-alive-rest-preserves-free-impact-"+name);
+        Console.WriteLine("LOCK_880 REST "+name+" retained="+retained+" action="+afterKind+" tick="+afterTick+" impacts="+impacts+
+            " committedImpacts="+committedImpacts+" damage="+damage+" restHash="+afterRestHash+" finalHash="+w.ComputeWorldHash());
+    }
+
+    private static void LateLethalStep(bool locked,Action<bool,string> check)
+    {
+        var w=World(out var a,out var b,ax:1000);
+        b.Xmm=b.PreviousXmm=w.PlayerXmm-1200;
+        string name=locked?"committed":"free";
+        // Prepare the hero at one HP through actual protected damage. Trigger the lethal blow via a real enemy's own Step.
+        int chip=1;
+        while(w.DamageAfterProtection(chip)<w.PlayerHealth-1)chip++;
+        w.ApplyEnvironmentalDamage(chip);
+        if(w.PlayerHealth!=1)throw new InvalidOperationException("Late lethal fixture did not prepare one HP");
+        b.AttackCooldownTicks=0; // The ordinary second foe may now announce its natural blow.
+        int stamina=w.Stamina;
+        ulong began=w.CurrentTick;
+        var start=Act(w,1,locked?(int?)a.Id:null);
+        var timing=w.CurrentActionTiming;
+        if(!start.Activated||timing.Total<=CombatV2Rules.StaminaRegenDelayTicks+1)throw new InvalidOperationException("Late lethal fixture did not enter long heavy");
+        int spent=w.Stamina, incoming=w.IncomingAttacks;
+        ulong seq=w.ActionSequence;
+        check(spent==stamina-timing.Stamina,"lock880-late-lethal-real-heavy-cost-"+name);
+        w.Step();
+        int warning=b.BossWindupTicks;
+        check(warning==CombatV2Rules.EnemyWindupTicks(b.Role,b.Kind)&&warning>CombatV2Rules.StaminaRegenDelayTicks&&
+            !b.WindupAtCompanion&&!w.GameOver,"lock880-late-lethal-real-enemy-warning-"+name);
+        while(!w.GameOver&&w.CurrentTick-began<(ulong)timing.Total+2)w.Step();
+        ulong lethalTick=w.CurrentTick-began;
+        check(w.GameOver&&w.IncomingAttacks==incoming+1&&lethalTick==(ulong)(warning+1)&&lethalTick>(ulong)CombatV2Rules.StaminaRegenDelayTicks&&
+            lethalTick<=(ulong)timing.Total&&b.BossWindupTicks==0&&w.ActionSequence==seq,
+            "lock880-late-lethal-real-step-kills-during-heavy-"+name);
+        check(locked?(Committed(w)==null&&w.ActionKind==CombatActionKind.None&&w.ActionTick==0):
+            (Committed(w)==null&&w.ActionKind==CombatActionKind.HeavyStrike&&w.ActionTick==(int)lethalTick),
+            "lock880-late-lethal-clears-only-explicit-"+name);
+        check(w.Stamina==spent,"lock880-late-lethal-no-stamina-regen-on-attack-tick-"+name);
+        int lethalStamina=w.Stamina; ulong lethalHash=w.ComputeWorldHash();
+        for(int i=0;i<4;i++)w.Step();
+        check(w.Impacts.Count==0&&w.Stamina==lethalStamina&&w.ActionSequence==seq,"lock880-late-lethal-no-phantom-after-defeat-"+name);
+        Console.WriteLine("LOCK_880 LATE_LETHAL "+name+" tick="+lethalTick+" warning="+warning+" stamina="+spent+"->"+lethalStamina+
+            " action="+w.ActionKind+" lethalHash="+lethalHash+" finalHash="+w.ComputeWorldHash());
+    }
+
+    private static void RestAndLethalBoundaries(Action<bool,string> require)
+    {
+        // Collect independent fixture observations before failing, so both lifecycle paths and the lethal tick retain RED receipts.
+        var results=new List<(bool Passed,string Label)>();
+        Action<bool,string> collect=(passed,label)=>results.Add((passed,label));
+        foreach(bool lantern in new[]{false,true})
+        foreach(bool locked in new[]{false,true})AliveRest(lantern,locked,collect);
+        foreach(bool locked in new[]{false,true})LateLethalStep(locked,collect);
+        foreach(var result in results.Where(r=>!r.Passed))Console.WriteLine("LOCK_880 BOUNDARY_FAIL "+result.Label);
+        foreach(var result in results)require(result.Passed,result.Label);
+    }
+
     private static void SaveCold(Action<bool,string> require)
     {
         var w=World(out var a,out var b);
@@ -340,6 +457,7 @@ internal static class DuelTargetLock880Tests
         Crossing(0,true,true,require);
         foreach(string why in new[]{"dead","removed","replaced","duplicate","range"})Invalidated(why,require);
         HeroDeath(require);
+        RestAndLethalBoundaries(require);
         SaveCold(require);
         TravelAndRecovery(require);
         Los(true,require);

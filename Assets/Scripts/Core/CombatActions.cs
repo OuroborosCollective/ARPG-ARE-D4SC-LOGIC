@@ -521,9 +521,9 @@ namespace AreArpg.Core
         /// comes back on a tick on which a strike, a heavy strike or Ruin runs (its last tick included), so a slow attack
         /// no longer pays for itself; the delay still counts from the spend, and the guard and the dodge keep their rule.
         /// </summary>
-        private void AdvanceCombatAfterTick()
+        private void AdvanceCombatAfterTick(bool committedAttackRan)
         {
-            bool attacking = IsAttack(ActionKind);
+            bool attacking = committedAttackRan || IsAttack(ActionKind);
             if (ActionKind == CombatActionKind.Guard && _guardReleased && ActionTick >= _timing.Recovery) EndAction();
             else if (ActionKind != CombatActionKind.None && ActionKind != CombatActionKind.Guard && ActionTick >= _timing.Total) EndAction();
             bool rested = !_staminaSpent || CurrentTick > _staminaSpentTick + CombatV2Rules.StaminaRegenDelayTicks;

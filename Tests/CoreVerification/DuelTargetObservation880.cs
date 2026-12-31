@@ -4,7 +4,7 @@ using System.Linq;
 using AreArpg.Core;
 
 // #880: public-Core observation ONLY. Free attacks intentionally reacquire at impact.
-// No target-lock input exists on this revision; this probe does not pretend to exercise one.
+// The explicit target input has its own Core tests; this probe exercises only historical free input.
 // Fixture mutates only initial positions/recovery of existing spawned actors, before Start.
 internal static class DuelTargetObservation880
 {
@@ -120,7 +120,7 @@ internal static class DuelTargetObservation880
         require(cross.AcceptedId != cross.HitId && cross.HitId != -1 && cross.Damage > 0 &&
             cross.FacingAtImpactX > 0 && cross.BeforeA == cross.AfterA && cross.BeforeB > cross.AfterB,
             "880-free-attack-reacquires-after-real-windup-steering");
-        Console.WriteLine("DUEL_880 LOCK_POLICY_COUNTEREXAMPLE: free strike faces accepted actor but hits different actor; explicit lock not implemented.");
+        Console.WriteLine("DUEL_880 LOCK_POLICY_COUNTEREXAMPLE: free strike faces accepted actor but hits different actor; the separate explicit-input path is not exercised here.");
         var miss = Replay("miss", false, require);
         require(miss.HitId == -1 && miss.Damage == 0 && miss.BeforeA == miss.AfterA && miss.BeforeB == miss.AfterB,
             "880-impact-rechecks-range-and-misses");
@@ -128,6 +128,6 @@ internal static class DuelTargetObservation880
         var reverse = Replay("tie", true, require);
         require(tie.AcceptedId != reverse.AcceptedId && tie.HitId == tie.AcceptedId && reverse.HitId == reverse.AcceptedId,
             "880-equal-distance-free-selection-depends-on-initial-iteration-order");
-        Console.WriteLine("DUEL_880 stable-id lock tie-break is future contract; both current free ordering variants replay identically.");
+        Console.WriteLine("DUEL_880 target-selection tie-break is not part of this free-input probe; both free ordering variants replay identically.");
     }
 }

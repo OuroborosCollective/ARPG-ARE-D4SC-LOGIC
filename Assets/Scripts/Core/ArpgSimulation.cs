@@ -1177,6 +1177,8 @@ namespace AreArpg.Core
             StepImmergruenCurfew();
             if (GameOver) { SaveDungeonPlayer(); SaveWoodlandPlayer(); return; }
 
+            // A lethal enemy blow can immediately clear an explicit attack before this tick's stamina accounting.
+            bool committedAttackRan = CombatV2 && CommittedTargetId.HasValue && IsAttack(ActionKind);
             AssignAttackPlaces();
             foreach (MonsterState enemy in Monsters)
             {
@@ -1299,7 +1301,7 @@ namespace AreArpg.Core
                     if (GameOver) break;
                 }
             }
-            if (CombatV2) AdvanceCombatAfterTick();
+            if (CombatV2) AdvanceCombatAfterTick(committedAttackRan);
             SaveDungeonPlayer(); SaveWoodlandPlayer();
         }
 
