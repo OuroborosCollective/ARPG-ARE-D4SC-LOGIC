@@ -17,6 +17,16 @@ on:
       - 'Assets/Editor/UrpBuildProjectionGuard.cs.meta'
       - 'Assets/Tests/EditMode/AndroidPlayBundleTests.cs.meta'
       - 'Assets/Tests/EditMode/UrpBuildProjectionTests.cs.meta'
+      - 'Assets/Scripts/Runtime/AndroidPlatformHints.cs'
+      - 'Assets/Scripts/Runtime/ArenaRuntime.cs'
+      - 'Assets/Scripts/Runtime/Fehlerbericht.cs'
+      - 'Assets/Scripts/Runtime/FehlerberichtPresentation.cs'
+      - 'Assets/Scripts/Runtime/OpenWorldExteriorPaths.cs'
+      - 'Assets/Scripts/Runtime/StartupDiagnostics.cs'
+      - 'Assets/Scripts/Runtime/StartupDiagnostics.cs.meta'
+      - 'Assets/Scripts/Runtime/StartupJournal.cs'
+      - 'Assets/Scripts/Runtime/StartupJournal.cs.meta'
+      - 'Assets/Tests/EditMode/FehlerberichtTests.cs'
       - 'Assets/Tests/EditMode/*.asmdef*'
       - 'Assets/Editor/*.asmdef*'
       - 'Assets/Settings/Rendering/**'
@@ -102,7 +112,7 @@ jobs:
           artifactsPath: artifacts-build-editmode
           checkName: Focused build EditMode NUnit results
           customParameters: >-
-            -testFilter "AreArpg.EditMode.Tests.UrpBuildProjectionTests;AreArpg.EditMode.Tests.AndroidPlayBundleTests"
+            -testFilter "AreArpg.EditMode.Tests.UrpBuildProjectionTests;AreArpg.EditMode.Tests.AndroidPlayBundleTests;AreArpg.EditMode.Tests.FehlerberichtTests.OldErrorsRemainUnknownAndNewIdenticalErrorsAreNotFoldedAcrossBoots;AreArpg.EditMode.Tests.FehlerberichtTests.CurrentErrorWithoutBuildStampIsNotLabeledLegacy;AreArpg.EditMode.Tests.FehlerberichtTests.StartMarkersAreIncludedBeforeOldErrorsAndReportRemainsBounded;AreArpg.EditMode.Tests.FehlerberichtTests.StartupJournalKeepsPriorCrashMarkerAndMatchesOnlyThePidLifetime"
 
       # Even if the action encounters the known Personal-license return error,
       # actual complete editor log, exact case set and unchanged inputs must pass.

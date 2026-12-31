@@ -9,7 +9,7 @@ from pathlib import Path
 
 from scripts.ci.validate_unity_build_editmode import (
     ANDROID_CASES, EXPECTED, PRIVATE_ART, PRIVATE_ART_REASON, QUALITY_CASES,
-    SOURCE_FILES, URP_CASES, VERSION, main, sha256, source_snapshot, validate_cases,
+    SOURCE_FILES, STARTUP_CASES, URP_CASES, VERSION, main, sha256, source_snapshot, validate_cases,
     QUALITY_PERSISTENCE_EXPERIMENT, QUALITY_PERSISTENCE_MARKER,
 )
 
@@ -46,13 +46,14 @@ class FocusedEditModeValidatorTests(unittest.TestCase):
         ET.ElementTree(doc).write(self.xml, encoding="utf-8", xml_declaration=True)
 
     def test_exact_case_contract(self):
-        self.assertEqual((17, 5, 10, 33),
-                         tuple(map(len, (URP_CASES, QUALITY_CASES, ANDROID_CASES, EXPECTED))))
+        self.assertEqual((17, 5, 10, 4, 37),
+                         tuple(map(len, (URP_CASES, QUALITY_CASES, ANDROID_CASES, STARTUP_CASES, EXPECTED))))
         self.assertIn(QUALITY_PERSISTENCE_EXPERIMENT, EXPECTED)
         self.assertNotIn(QUALITY_PERSISTENCE_EXPERIMENT, URP_CASES | QUALITY_CASES | ANDROID_CASES)
         self.assertEqual(4, sum("SignedBundleQualityProjection" in x for x in QUALITY_CASES))
         report = validate_cases(self.root, "success")
-        self.assertEqual(33, report["summary"]["passed"])
+        self.assertEqual(37, report["summary"]["passed"])
+        self.assertEqual(4, report["startupDiagnosticPassed"])
         self.assertTrue(report["qualityPersistenceExperimentPassed"])
         self.assertEqual(17, report["urpPassed"])
         self.assertEqual(5, report["qualityTransactionPassed"])
@@ -60,10 +61,35 @@ class FocusedEditModeValidatorTests(unittest.TestCase):
         self.assertEqual(sha256(self.xml.read_bytes()), report["result"]["sha256"])
         self.assertEqual(sha256(self.log.read_bytes()), report["editorLog"]["sha256"])
 
+    def test_workflow_selects_exact_diagnostic_cases_and_binds_their_inputs(self):
+        workflow = (Path(__file__).resolve().parents[2] /
+                    ".github/workflows/unity-build-editmode.yml").read_text()
+        filter_line = next(line for line in workflow.splitlines()
+                           if "-testFilter " in line)
+        selected = set(filter_line.split('"')[1].split(";"))
+        self.assertEqual(selected, {
+            "AreArpg.EditMode.Tests.UrpBuildProjectionTests",
+            "AreArpg.EditMode.Tests.AndroidPlayBundleTests",
+        } | STARTUP_CASES)
+        for path in (
+            "Assets/Scripts/Runtime/AndroidPlatformHints.cs",
+            "Assets/Scripts/Runtime/ArenaRuntime.cs",
+            "Assets/Scripts/Runtime/Fehlerbericht.cs",
+            "Assets/Scripts/Runtime/FehlerberichtPresentation.cs",
+            "Assets/Scripts/Runtime/OpenWorldExteriorPaths.cs",
+            "Assets/Scripts/Runtime/StartupDiagnostics.cs",
+            "Assets/Scripts/Runtime/StartupDiagnostics.cs.meta",
+            "Assets/Scripts/Runtime/StartupJournal.cs",
+            "Assets/Scripts/Runtime/StartupJournal.cs.meta",
+            "Assets/Tests/EditMode/FehlerberichtTests.cs",
+        ):
+            self.assertIn(path, SOURCE_FILES)
+            self.assertIn(f"      - '{path}'", workflow)
+
     def test_only_exact_private_art_skip_is_accepted(self):
         self.write(result_xml(skipped={PRIVATE_ART}))
         self.assertTrue(validate_cases(self.root, "success")["privateArtSkipped"])
-        for case in URP_CASES | QUALITY_CASES | {QUALITY_PERSISTENCE_EXPERIMENT}:
+        for case in EXPECTED - {PRIVATE_ART}:
             with self.subTest(case=case):
                 self.write(result_xml(skipped={case}))
                 with self.assertRaisesRegex(ValueError, "unexpected skipped"):
@@ -76,7 +102,9 @@ class FocusedEditModeValidatorTests(unittest.TestCase):
         a = sorted(QUALITY_CASES)[0]
         for names in (EXPECTED-{a}, EXPECTED|{"foreign"}, (EXPECTED-{a})|{"foreign"},
                       EXPECTED-{QUALITY_PERSISTENCE_EXPERIMENT},
-                      (EXPECTED-{QUALITY_PERSISTENCE_EXPERIMENT})|{"foreign"}):
+                      (EXPECTED-{QUALITY_PERSISTENCE_EXPERIMENT})|{"foreign"},
+                      EXPECTED - STARTUP_CASES,
+                      (EXPECTED - {sorted(STARTUP_CASES)[0]}) | {"foreign"}):
             self.write(result_xml(names))
             with self.assertRaises(ValueError):
                 validate_cases(self.root, "success")
@@ -216,6 +244,19 @@ class FocusedSourceReceiptTests(unittest.TestCase):
         before = json.loads(self.source.read_text())
         before["runAttempt"] = "2"
         self.source.write_text(json.dumps(before))
+        self.assertEqual(1, self.finish())
+        self.assertFalse(self.receipt.exists())
+
+    def test_startup_diagnostic_drift_is_bound_before_and_after_editor(self):
+        path = self.root / "Assets/Scripts/Runtime/StartupJournal.cs"
+        original = path.read_bytes()
+        path.write_text("changed before editor")
+        self.assertEqual(1, main(["capture", *self.args]))
+        self.assertFalse(self.source.exists())
+        path.write_bytes(original)
+        self.capture()
+        self.populate()
+        path.write_text("changed after editor")
         self.assertEqual(1, self.finish())
         self.assertFalse(self.receipt.exists())
 
