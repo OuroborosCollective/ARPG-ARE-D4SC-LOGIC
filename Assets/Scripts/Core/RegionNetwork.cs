@@ -180,6 +180,20 @@ namespace AreArpg.Core
         }
 
         public bool IsVisited(string region) => JourneyFloorFor(region)?.Visited ?? (Read(region)?.Visited == true);
+        /// <summary>
+        /// Snapshot of recorded visits in canonical region order. Unlocks, the story act and logical transition
+        /// edges are not discovery evidence. Active journey floors use their existing owner through IsVisited.
+        /// Older saves and unrecorded travel can return an incomplete list; this query never fills missing history.
+        /// No route, gate observation, position or new saved state is inferred.
+        /// </summary>
+        public IReadOnlyList<string> DiscoveredRegions()
+        {
+            var discovered = new List<string>();
+            foreach (string region in Ordered)
+                if (IsVisited(region)) discovered.Add(region);
+            return discovered.AsReadOnly();
+        }
+
         public bool IsCleared(string region) => JourneyFloorFor(region)?.Cleared ?? (Read(region)?.Cleared == true);
         public int ReturnRun(string region) { var n = Read(region); return n == null ? 0 : n.ReturnRun; }
         public int Events(string region) { var n = Read(region); return n == null ? 0 : n.Events; }
