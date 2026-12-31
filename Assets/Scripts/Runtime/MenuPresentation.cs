@@ -31,7 +31,7 @@ namespace AreArpg.UnityClient
         private const int InventoryPageSize = InventoryColumns * InventoryRows;
         private Vector2 _menuScreenSize;
         private Rect _menuSafeArea;
-        private bool _menuCredits;
+        private bool _menuCredits, _menuGraphics;
         private Camera _portraitCamera;
         private RenderTexture _portraitTexture;
         private const int PortraitLayer = 30;
@@ -45,6 +45,7 @@ namespace AreArpg.UnityClient
         {
             ExitFilms();
             _menuTab = Mathf.Clamp(tab, 0, MenuTitles.Length - 1);
+            _menuGraphics = false;
             _hungerJournalOpen = false;
             if (_game != null) _game.SetMoveInput(0, 0);
             ReleasePresentationTouches();
@@ -54,7 +55,7 @@ namespace AreArpg.UnityClient
         public void CloseMenu()
         {
             ExitFilms();
-            _menuTab = -1; _menuCredits = false;
+            _menuTab = -1; _menuCredits = false; _menuGraphics = false;
             if (_menuRoot != null) Destroy(_menuRoot.gameObject);
             _menuRoot = null;
             RestorePortraitLayers();
@@ -732,18 +733,71 @@ namespace AreArpg.UnityClient
                     UiText.T("STIMMEN UND QUELLEN"), () => { _menuCredits = true; BuildMenu(); });
             }
 
-            var view = AshenUiTheme.Frame("View", body, new Rect(colW + 12f, 0f, colW, size.y), UiText.T("Kamera und Steuerung"));
+            bool androidGraphics = Application.platform == RuntimePlatform.Android && !Application.isEditor;
+            var view = AshenUiTheme.Frame("View", body, new Rect(colW + 12f, 0f, colW, size.y),
+                androidGraphics && _menuGraphics ? (UiText.English ? "Graphics" : "Grafik") : UiText.T("Kamera und Steuerung"));
+            if (androidGraphics && _menuGraphics)
+            {
+                BuildAndroidGraphicsOptions(view.transform, colW, size.y);
+                BuildFehlerberichtRow(view.transform, colW, size.y);
+                return;
+            }
             AshenUiTheme.MenuButton("CameraAuto", view.transform, new Rect(16f, 40f, colW - 32f, 40f), UiText.T("KAMERA HINTER DEN HELDEN"),
                 () => { ApplyCameraControl(2); SetMessage(() => UiText.T("Die Kamera steht wieder hinter dem Helden.")); });
             // Owner 2026-12-17: menus, buttons, hints and options in English; both words stay so either reader finds it.
             AshenUiTheme.MenuButton("Language", view.transform, new Rect(16f, 88f, colW - 32f, 40f),
                 UiText.English ? "LANGUAGE / SPRACHE: ENGLISH" : "LANGUAGE / SPRACHE: DEUTSCH", ToggleLanguage);
+            if (androidGraphics)
+                AshenUiTheme.MenuButton("Graphics", view.transform, new Rect(16f, 136f, colW - 32f, 40f),
+                    UiText.English ? "GRAPHICS" : "GRAFIK", () => { _menuGraphics = true; BuildMenu(); });
             var help = AshenUiTheme.Label("Help", view.transform, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
             BuildFehlerberichtRow(view.transform, colW, size.y);
             help.text = Application.isMobilePlatform
                 ? UiText.T("<b><color=#F3E5C8>Touch</color></b>\nLinks unten ziehen: bewegen\nRechts unten: Klinge und Fertigkeiten\nFreie Fläche ziehen: Kamera drehen\nZwei Finger: Kamera zoomen\nOben rechts: Held, Tasche, Quests, Optionen")
                 : UiText.T("<b><color=#F3E5C8>Tastatur und Maus</color></b>\nWASD: bewegen    1–4: Fertigkeiten    E: aufheben\nF / V / B / H: grüßen, versorgen, angreifen, ausrauben\nK: Held    I: Tasche    L: Quests    O: Begleiter\nF8: Optionen    J: Spuren\nRechte Maustaste ziehen: Kamera drehen    Mausrad: Zoom\nEsc: Menü schließen");
-            FitMenuText("HelpViewport", new Rect(16f, 140f, colW - 32f, size.y - 296f), 0f, help);
+            float helpTop = androidGraphics ? 184f : 140f;
+            FitMenuText("HelpViewport", new Rect(16f, helpTop, colW - 32f, size.y - helpTop - 156f), 0f, help);
+        }
+
+        private static string GraphicsModeLabel(AndroidGraphicsMode mode) => mode switch
+        {
+            AndroidGraphicsMode.Low => UiText.English ? "LOW" : "NIEDRIG",
+            AndroidGraphicsMode.Medium => UiText.English ? "MEDIUM" : "MITTEL",
+            AndroidGraphicsMode.High => UiText.English ? "HIGH" : "HOCH",
+            _ => "AUTO"
+        };
+
+        private void BuildAndroidGraphicsOptions(Transform view, float colW, float height)
+        {
+            AshenUiTheme.MenuButton("GraphicsBack", view, new Rect(16f, 40f, colW - 32f, 40f),
+                UiText.T("ZURÜCK"), () => { _menuGraphics = false; BuildMenu(); });
+            var selected = ReadAndroidGraphicsPreference();
+            string[] names = QualitySettings.names;
+            float w = Mathf.Floor((colW - 40f) * .5f);
+            for (int i = 0; i <= 3; i++)
+            {
+                var mode = (AndroidGraphicsMode)i;
+                var button = AshenUiTheme.MenuButton("Graphics" + mode, view,
+                    new Rect(16f + (i % 2) * (w + 8f), 88f + (i / 2) * 48f, w, 44f),
+                    GraphicsModeLabel(mode), () =>
+                    {
+                        if (StoreAndroidGraphicsPreference(mode))
+                            SetMessage(() => UiText.English ? "Graphics choice saved. Applies after restart." : "Grafikauswahl gespeichert. Gilt nach Neustart.");
+                        else
+                            SetMessage(() => UiText.English ? "Graphics choice could not be saved." : "Grafikauswahl konnte nicht gespeichert werden.");
+                        BuildMenu();
+                    }, mode == selected ? new Color(.62f, .38f, .16f, 1f) : (Color?)null, 14);
+                button.interactable = mode == AndroidGraphicsMode.Auto || AndroidGraphicsSettings.FindQualityIndex(names, mode) >= 0;
+            }
+            var details = AshenUiTheme.Label("GraphicsStatus", view, 13, AshenUiTheme.Muted, TextAnchor.UpperLeft);
+            var active = ActiveAndroidGraphicsMode();
+            var next = AndroidGraphicsSettings.ModeAt(names, AndroidGraphicsSettings.StartupQualityIndex(names, selected, SystemInfo.systemMemorySize));
+            string activeLabel = active == AndroidGraphicsMode.Auto ? (UiText.English ? "CURRENT" : "AKTUELL") : GraphicsModeLabel(active);
+            string nextLabel = next == AndroidGraphicsMode.Auto ? (UiText.English ? "CURRENT" : "AKTUELL") : GraphicsModeLabel(next);
+            details.text = UiText.English
+                ? "Active: " + activeLabel + " | Next start: " + nextLabel + "\nRestart the app to apply. High adds rendering load."
+                : "Aktiv: " + activeLabel + " | Nächster Start: " + nextLabel + "\nApp neu starten. Hoch erhöht die Grafiklast.";
+            FitMenuText("GraphicsViewport", new Rect(16f, 188f, colW - 32f, height - 344f), 0f, details);
         }
 
         /// <summary>Switches menus, buttons and hints between German and English; the HUD rebuilds on its next update.</summary>

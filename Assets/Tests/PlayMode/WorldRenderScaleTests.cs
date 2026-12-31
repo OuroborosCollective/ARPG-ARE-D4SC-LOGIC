@@ -1,5 +1,7 @@
 using AreArpg.UnityClient;
 using NUnit.Framework;
+using UnityEngine;
+using System.Reflection;
 
 namespace AreArpg.PlayMode.Tests
 {
@@ -59,6 +61,112 @@ namespace AreArpg.PlayMode.Tests
                 Assert.AreEqual(configured, AndroidStartupTextureBudget.RequiredMipLimit(3789, configured));
             int once = AndroidStartupTextureBudget.RequiredMipLimit(3789, 0);
             Assert.AreEqual(once, AndroidStartupTextureBudget.RequiredMipLimit(3789, once));
+        }
+
+        [Test]
+        public void GraphicsAutoUsesConservativeMemoryTiersButExplicitChoicesWin()
+        {
+            foreach (int memory in new[] { -1, 0, 3789, 4096 })
+                Assert.AreEqual(AndroidGraphicsMode.Low, AndroidGraphicsSettings.Resolve(AndroidGraphicsMode.Auto, memory));
+            foreach (int memory in new[] { 4097, 6144, 8192, int.MaxValue })
+                Assert.AreEqual(AndroidGraphicsMode.Medium, AndroidGraphicsSettings.Resolve(AndroidGraphicsMode.Auto, memory));
+            foreach (int memory in new[] { 0, 3789, 8192 })
+                foreach (var mode in new[] { AndroidGraphicsMode.Low, AndroidGraphicsMode.Medium, AndroidGraphicsMode.High })
+                    Assert.AreEqual(mode, AndroidGraphicsSettings.Resolve(mode, memory));
+            Assert.AreEqual(AndroidGraphicsMode.Low, AndroidGraphicsSettings.Resolve((AndroidGraphicsMode)99, 0));
+        }
+
+        [Test]
+        public void GraphicsPresetsResolveByUniqueNameNotByIndexAndFailSafely()
+        {
+            var names = new[] { "Ultra", "High", "Medium", "Low" };
+            Assert.AreEqual(3, AndroidGraphicsSettings.StartupQualityIndex(names, AndroidGraphicsMode.Auto, 3789));
+            Assert.AreEqual(2, AndroidGraphicsSettings.StartupQualityIndex(names, AndroidGraphicsMode.Auto, 8192));
+            Assert.AreEqual(1, AndroidGraphicsSettings.StartupQualityIndex(names, AndroidGraphicsMode.High, 3789));
+            Assert.AreEqual(1, AndroidGraphicsSettings.StartupQualityIndex(new[] { "Medium", "Low" }, AndroidGraphicsMode.High, 3789));
+            Assert.AreEqual(-1, AndroidGraphicsSettings.StartupQualityIndex(new[] { "High", "High" }, AndroidGraphicsMode.High, 3789));
+            Assert.AreEqual(-1, AndroidGraphicsSettings.StartupQualityIndex(new[] { "Ultra" }, AndroidGraphicsMode.Auto, 0));
+            Assert.AreEqual(-1, AndroidGraphicsSettings.FindQualityIndex(null, AndroidGraphicsMode.Low));
+            Assert.AreEqual(AndroidGraphicsMode.Auto, AndroidGraphicsSettings.ModeAt(names, 0));
+            Assert.AreEqual(AndroidGraphicsMode.High, AndroidGraphicsSettings.ModeAt(names, 1));
+            // Actual current Unity project quality names and authored monotonic LOD biases are checked natively.
+            int original = QualitySettings.GetQualityLevel(); int originalMip = QualitySettings.globalTextureMipmapLimit;
+            try
+            {
+                float previous = 0f;
+                foreach (var mode in new[] { AndroidGraphicsMode.Low, AndroidGraphicsMode.Medium, AndroidGraphicsMode.High })
+                {
+                    int index = AndroidGraphicsSettings.FindQualityIndex(QualitySettings.names, mode);
+                    Assert.GreaterOrEqual(index, 0, "authored Unity preset exists");
+                    QualitySettings.SetQualityLevel(index, true);
+                    Assert.Greater(QualitySettings.lodBias, previous, "existing authored LOD bias increases");
+                    previous = QualitySettings.lodBias;
+                }
+            }
+            finally
+            {
+                QualitySettings.SetQualityLevel(original, true);
+                if (QualitySettings.globalTextureMipmapLimit != originalMip) QualitySettings.globalTextureMipmapLimit = originalMip;
+            }
+        }
+
+        [Test]
+        public void GraphicsChoiceIsStoredSeparatelyAndRereadWithoutChangingLiveQuality()
+        {
+            const string key = "QA_ashen_graphics_choice_v1";
+            Assert.IsTrue(Application.isEditor, "test slot is editor-only");
+            bool had = PlayerPrefs.HasKey(key); int old = PlayerPrefs.GetInt(key, 0);
+            var read = typeof(ArenaRuntime).GetMethod("ReadAndroidGraphicsPreference", BindingFlags.NonPublic | BindingFlags.Static);
+            var store = typeof(ArenaRuntime).GetMethod("StoreAndroidGraphicsPreference", BindingFlags.NonPublic | BindingFlags.Static);
+            int current = QualitySettings.GetQualityLevel(); int mips = QualitySettings.globalTextureMipmapLimit;
+            try
+            {
+                PlayerPrefs.DeleteKey(key);
+                Assert.AreEqual(AndroidGraphicsMode.Auto, read.Invoke(null, new object[] { key }));
+                foreach (var mode in new[] { AndroidGraphicsMode.Low, AndroidGraphicsMode.Medium, AndroidGraphicsMode.High, AndroidGraphicsMode.Auto })
+                {
+                    Assert.AreEqual(true, store.Invoke(null, new object[] { mode, key }));
+                    Assert.AreEqual(mode, read.Invoke(null, new object[] { key }));
+                    Assert.AreEqual((int)mode, PlayerPrefs.GetInt(key, -1));
+                    Assert.AreEqual(current, QualitySettings.GetQualityLevel(), "choice does not change current session");
+                    Assert.AreEqual(mips, QualitySettings.globalTextureMipmapLimit);
+                }
+                Assert.AreEqual(false, store.Invoke(null, new object[] { (AndroidGraphicsMode)99, key }));
+                Assert.AreEqual(false, store.Invoke(null, new object[] { AndroidGraphicsMode.High, AndroidGraphicsSettings.PreferenceKey }));
+                PlayerPrefs.SetInt(key, 99);
+                Assert.AreEqual(AndroidGraphicsMode.Auto, read.Invoke(null, new object[] { key }));
+            }
+            finally
+            {
+                if (had) PlayerPrefs.SetInt(key, old); else PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
+            }
+        }
+
+        [Test]
+        public void GraphicsLowAndMediumComposeWithScreenBudgetAndKeepTheMemoryFloor()
+        {
+            foreach (var (w, h) in new[] { (1340, 800), (2400, 1080), (7680, 4320) })
+            {
+                float low = ArenaRuntime.WorldRenderScaleFor(w, h, AndroidGraphicsMode.Low);
+                float mid = ArenaRuntime.WorldRenderScaleFor(w, h, AndroidGraphicsMode.Medium);
+                float high = ArenaRuntime.WorldRenderScaleFor(w, h, AndroidGraphicsMode.High);
+                Assert.LessOrEqual(low, mid); Assert.LessOrEqual(mid, high);
+                Assert.LessOrEqual(high, ArenaRuntime.WorldRenderScaleFor(w, h));
+                Assert.GreaterOrEqual(low, ArenaRuntime.MinimumWorldRenderScale);
+            }
+            Assert.AreEqual(.75f, ArenaRuntime.WorldRenderScaleFor(1340, 800, AndroidGraphicsMode.Low), .001f);
+            Assert.AreEqual(.9f, ArenaRuntime.WorldRenderScaleFor(1340, 800, AndroidGraphicsMode.Medium), .001f);
+            Assert.AreEqual(1f, ArenaRuntime.WorldRenderScaleFor(1340, 800, AndroidGraphicsMode.High), .001f);
+            Assert.AreEqual(20f, AndroidGraphicsSettings.ShadowDistance(AndroidGraphicsMode.Low));
+            Assert.AreEqual(40f, AndroidGraphicsSettings.ShadowDistance(AndroidGraphicsMode.Medium));
+            Assert.AreEqual(60f, AndroidGraphicsSettings.ShadowDistance(AndroidGraphicsMode.High));
+            foreach (var mode in new[] { AndroidGraphicsMode.Low, AndroidGraphicsMode.Medium, AndroidGraphicsMode.High })
+                Assert.AreEqual(1, AndroidGraphicsSettings.TextureMipLimit(mode, 3789, 0));
+            Assert.AreEqual(1, AndroidGraphicsSettings.TextureMipLimit(AndroidGraphicsMode.Low, 8192, 0));
+            Assert.AreEqual(0, AndroidGraphicsSettings.TextureMipLimit(AndroidGraphicsMode.High, 8192, 0));
+            Assert.AreEqual(3, AndroidGraphicsSettings.TextureMipLimit(AndroidGraphicsMode.Low, 3789, 3));
+            Assert.AreEqual(2530000L, AndroidGraphicsSettings.RenderedTriangleCeiling);
         }
 
         [Test]

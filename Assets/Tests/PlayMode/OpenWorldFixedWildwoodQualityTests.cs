@@ -14,6 +14,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEditor;
 using UnityEngine.Profiling;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using Unity.Profiling;
 using Object=UnityEngine.Object;
 
@@ -40,6 +42,7 @@ namespace AreArpg.PlayMode.Tests
         RenderTexture target; System.Diagnostics.Process process; int savedQuality=-1;
         ProfilerRecorder triangles,draws;
         long peakRss,peakAllocated,peakReserved; int frames,zeroMask;
+        readonly Dictionary<string,long> profileTriangles=new Dictionary<string,long>();
         string Number(double n)=>n.ToString("F4",CultureInfo.InvariantCulture);
         void Memory()
         {
@@ -86,7 +89,7 @@ namespace AreArpg.PlayMode.Tests
             }
             return total;
         }
-        IEnumerator Sample(int trip,string place,float yaw)
+        IEnumerator Sample(int trip,string place,float yaw,bool releaseProfile=false)
         {
             var camera=(Camera)Read(runtime,"_camera");
             Assert.AreNotEqual(0,camera.cullingMask);
@@ -119,6 +122,13 @@ namespace AreArpg.PlayMode.Tests
                     maxTri=Math.Max(maxTri,UnityStats.triangles);maxDraw=Math.Max(maxDraw,UnityStats.drawCalls);
                     if(f%10==0)Memory();
                     Assert.AreNotEqual(0,camera.cullingMask);
+                }
+                if(releaseProfile)
+                {
+                    Assert.AreEqual(45,validTri,place+" every frame has a real renderer triangle observation");
+                    Assert.Greater(maxTri,0,place+" nonzero rendered frame evidence");
+                    Assert.LessOrEqual(maxTri,AndroidGraphicsSettings.RenderedTriangleCeiling,place+" full frame ceiling");
+                    profileTriangles.Add(place,maxTri);
                 }
                 samples.Sort();
                 double Quant(double p)=>samples[Math.Max(0,(int)Math.Ceiling(p*samples.Count)-1)];
@@ -181,6 +191,56 @@ namespace AreArpg.PlayMode.Tests
                     yield return Sample(trip,"wildwood"+quality+"_90",90);
                 }
                 QualitySettings.SetQualityLevel(savedQuality,true);
+                // Preserve both historical quality samples above. Separately test all three supported
+                // release profiles at the same fixed poses with the simulation clock frozen.
+                float previousScale=Time.timeScale;int previousMip=QualitySettings.globalTextureMipmapLimit;
+                ulong worldHash=Game(runtime).ComputeWorldHash();
+                profileTriangles.Clear();Time.timeScale=0;
+                try
+                {
+                    foreach(var mode in new[]{AndroidGraphicsMode.Low,AndroidGraphicsMode.Medium,AndroidGraphicsMode.High})
+                    {
+                        int index=AndroidGraphicsSettings.FindQualityIndex(QualitySettings.names,mode);
+                        Assert.GreaterOrEqual(index,0,mode+" actual authored preset");
+                        QualitySettings.SetQualityLevel(index,true);
+                        int mip=AndroidGraphicsSettings.TextureMipLimit(mode,3789,QualitySettings.globalTextureMipmapLimit);
+                        QualitySettings.globalTextureMipmapLimit=mip;
+                        var previousPipeline=QualitySettings.renderPipeline;
+                        var sourcePipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                        Assert.IsNotNull(sourcePipeline,"actual URP asset for profile");
+                        var profilePipeline=Object.Instantiate(sourcePipeline);
+                        try
+                        {
+                            // Use a transient clone, never mutate the authored URP asset in an editor test.
+                            profilePipeline.renderScale=ArenaRuntime.WorldRenderScaleFor(960,540,mode);
+                            profilePipeline.shadowDistance=AndroidGraphicsSettings.ShadowDistance(mode);
+                            QualitySettings.renderPipeline=profilePipeline;
+                            yield return new WaitForSecondsRealtime(1.0f);
+                            Assert.AreSame(profilePipeline,GraphicsSettings.currentRenderPipeline);
+                            Assert.AreEqual(1,QualitySettings.globalTextureMipmapLimit,"4GB texture floor on every manual tier");
+                            yield return Sample(trip,"profile"+mode+"_180",180,true);
+                            yield return Sample(trip,"profile"+mode+"_90",90,true);
+                            Assert.AreEqual(worldHash,Game(runtime).ComputeWorldHash(),"matched frozen Core state");
+                        }
+                        finally { QualitySettings.renderPipeline=previousPipeline;Object.DestroyImmediate(profilePipeline); }
+                    }
+                    long low=0,medium=0,high=0;
+                    foreach(int yaw in new[]{180,90})
+                    {
+                        long l=profileTriangles["profileLow_"+yaw],m=profileTriangles["profileMedium_"+yaw],h=profileTriangles["profileHigh_"+yaw];
+                        Assert.LessOrEqual(l,m,"Low must not render more triangles than Medium at the matched heading");
+                        Assert.LessOrEqual(m,h,"Medium must not render more triangles than High at the matched heading");
+                        low+=l;medium+=m;high+=h;
+                    }
+                    Assert.Less(low,medium,"Low must reduce observed rendered triangles at the matched poses");
+                    Assert.Less(medium,high,"High must increase observed rendered triangles at the matched poses without exceeding the per-frame ceiling");
+                }
+                finally
+                {
+                    QualitySettings.SetQualityLevel(savedQuality,true);
+                    QualitySettings.globalTextureMipmapLimit=previousMip;
+                    Time.timeScale=previousScale;
+                }
                 savedQuality=-1;
                 begin=Time.realtimeSinceStartup;z0=zeroMask;f0=frames;
                 Assert.IsTrue(Queue(runtime));var g=Game(runtime);
