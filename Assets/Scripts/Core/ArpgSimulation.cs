@@ -225,6 +225,8 @@ namespace AreArpg.Core
         /// <summary>Position of the accepted target when the ability was executed; presentation facing only.</summary>
         public bool HasTarget;
         public long TargetXmm, TargetZmm;
+        /// <summary>Stable identity of an explicitly committed strike target, including an invalidated miss. Null for free attacks.</summary>
+        public int? CommittedTargetId;
         /// <summary>Monsters that actually took damage, in application order; presentation hit reactions only.</summary>
         public readonly System.Collections.Generic.List<int> HitMonsterIds = new System.Collections.Generic.List<int>();
         // Presentation receipt of the original roll. Never sampled a second time.
@@ -1323,13 +1325,16 @@ namespace AreArpg.Core
             return true;
         }
 
+        private bool AttackableMonster(MonsterState enemy) => !enemy.IsDead && !SleepingWarlord(enemy) &&
+            (enemy.Kind != 4 || Progression.Road.Started);
+
         private MonsterState NearestMonster(long maxDistanceMm)
         {
             long bestDistance2 = FixedMath.Square(maxDistanceMm);
             MonsterState target = null;
             foreach (MonsterState enemy in Monsters)
             {
-                if (enemy.IsDead || SleepingWarlord(enemy) || (enemy.Kind == 4 && !Progression.Road.Started)) continue;
+                if (!AttackableMonster(enemy)) continue;
                 long d2 = DistanceSquared(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm);
                 if (d2 <= bestDistance2 && CombatSight(PlayerXmm, PlayerZmm, enemy.Xmm, enemy.Zmm)) { bestDistance2 = d2; target = enemy; }
             }
@@ -1454,14 +1459,19 @@ namespace AreArpg.Core
         }
 
         /// <summary>Execute a shipped skill contract using the existing cooldown, resource and target owners.</summary>
-        public SkillResult ActivateSkill(int slot)
+        public SkillResult ActivateSkill(int slot) => ActivateSkill(slot, null);
+
+        /// <summary>Optional explicit target for the bounded combat-v2 duel slice. No input means the historical free attack.</summary>
+        public SkillResult ActivateSkill(int slot, int? requestedTargetId)
         {
             var result = new SkillResult();
             if (Progression.PilgrimWalk.HasValue) { result.Message = "Noch mitten in einer Bewegung"; return result; }
             if (GameOver) { result.Message = "Defeated - restart (R)"; return result; }
             if (slot < 0 || slot >= SkillCatalog.Count) { result.Message = "Unknown ability"; return result; }
             // Combat v2 starts a windup here; the hit lands on the action's impact tick inside Step.
-            if (CombatV2) return StartSkillAction(slot);
+            if (requestedTargetId.HasValue && (!CombatV2 || (slot != 0 && slot != 1) || !InCommittedTargetScope))
+            { result.Message = "No enemy within reach"; return result; }
+            if (CombatV2) return StartSkillAction(slot, requestedTargetId);
             var skill = SkillCatalog.Get(slot);
             if (Cooldowns[slot] > 0) { result.Message = "Ability cooling down"; return result; }
             if (Resource < skill.FocusCost) { result.Message = "Insufficient focus"; return result; }

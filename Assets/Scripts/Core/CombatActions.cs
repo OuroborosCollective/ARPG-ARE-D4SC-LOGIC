@@ -27,6 +27,8 @@ namespace AreArpg.Core
         // Revision 10 changes defense, wound pressure, attribute scaling and stance punishments.
         // The combat section remains readable. Replay hashes must identify the changed rules.
         public const int Revision = 10;
+        // Explicit-only extension. Historical free-attack rule identity and hashes stay exact.
+        internal const int CommittedTargetRevision = 1;
         public const int StaminaMax = 100, StaminaRegenPerTick = 6, StaminaRegenDelayTicks = 5;
         /// <summary>Revision 8: 2.34 m over 9 ticks (2.6 m/s) instead of 2.8 m over 8; the untouchable ticks 2 to 4 stay.</summary>
         public static readonly ActionTiming Dodge = new ActionTiming(1, 3, 5, 25);
@@ -330,7 +332,43 @@ namespace AreArpg.Core
             }
         }
 
-        private SkillResult StartSkillAction(int slot)
+        // The accepted target belongs to this live ArenaSimulation, never to a save or a different actor/region.
+        // Ordinary active arena/dungeon only: external/parked regional authorities require separate integration.
+        private bool InCommittedTargetScope => ActiveResourceLand == null && !Progression.ResourceLandRoute.HasValue &&
+            !Progression.OpenWorldPilotTransit.HasValue && !InJourney && !InPilotRedCryptTechnical &&
+            !InCourt && !InKilnYard && !InRavenRefuge && (Progression.EntryAct <= 1 || InDungeon);
+        private MonsterState _committedTarget;
+        private int _committedArea, _committedDepth;
+        private ulong _committedSeed;
+        public int? CommittedTargetId { get; private set; }
+
+        private MonsterState UniqueTarget(int id)
+        {
+            MonsterState found = null;
+            foreach (var member in Monsters)
+                if (member.Id == id)
+                {
+                    if (found != null) return null;
+                    found = member;
+                }
+            return found;
+        }
+
+        private bool IsCommittedActorCurrent => CommittedTargetId.HasValue && _committedTarget != null &&
+            InCommittedTargetScope && PresentationLocation == _committedArea && CompanionAreaSeed == _committedSeed &&
+            CompanionAreaDepth == _committedDepth && ReferenceEquals(UniqueTarget(CommittedTargetId.Value), _committedTarget);
+
+        private bool TargetInReach(MonsterState target, long range) => target != null && AttackableMonster(target) &&
+            DistanceSquared(PlayerXmm, PlayerZmm, target.Xmm, target.Zmm) <= FixedMath.Square(range) &&
+            CombatSight(PlayerXmm, PlayerZmm, target.Xmm, target.Zmm);
+
+        private void ClearCommittedTarget()
+        {
+            CommittedTargetId = null; _committedTarget = null;
+            _committedArea = _committedDepth = 0; _committedSeed = 0;
+        }
+
+        private SkillResult StartSkillAction(int slot, int? requestedTargetId)
         {
             var result = new SkillResult();
             var skill = SkillCatalog.Get(slot);
@@ -342,10 +380,13 @@ namespace AreArpg.Core
             int haste = Progression.GearBonus(WeaponAffix.Haste);
             var timing = slot == 0 ? CombatV2Rules.Primary(weapon, haste) : slot == 1 ? CombatV2Rules.Heavy(weapon, haste) : CombatV2Rules.Ruin;
             if (Stamina < timing.Stamina) { result.Message = "Nicht genug Ausdauer"; return result; }
+            MonsterState target = requestedTargetId.HasValue ? UniqueTarget(requestedTargetId.Value) : null;
+            if (requestedTargetId.HasValue && !TargetInReach(target, AttackRange(slot)))
+            { result.Message = "No enemy within reach"; return result; }
             Resource -= skill.FocusCost;
             Cooldowns[slot] = AttackCooldown(slot);
             SpendStamina(timing.Stamina);
-            MonsterState target = NearestMonster(AttackRange(slot));
+            if (!requestedTargetId.HasValue) target = NearestMonster(AttackRange(slot));
             if (target != null)
             {
                 Face(target.Xmm - PlayerXmm, target.Zmm - PlayerZmm);
@@ -362,6 +403,12 @@ namespace AreArpg.Core
                 result.HasTarget = true; result.TargetXmm = undead.Xmm; result.TargetZmm = undead.Zmm;
             }
             BeginAction(slot == 0 ? CombatActionKind.Strike : slot == 1 ? CombatActionKind.HeavyStrike : CombatActionKind.Ruin, timing, slot);
+            if (requestedTargetId.HasValue)
+            {
+                _committedTarget = target; CommittedTargetId = requestedTargetId;
+                _committedArea = PresentationLocation; _committedSeed = CompanionAreaSeed; _committedDepth = CompanionAreaDepth;
+                result.CommittedTargetId = requestedTargetId;
+            }
             result.Activated = true;
             result.Message = skill.DisplayName + ": holt aus";
             return result;
@@ -406,6 +453,7 @@ namespace AreArpg.Core
 
         private void BeginAction(CombatActionKind kind, ActionTiming timing, int slot)
         {
+            ClearCommittedTarget();
             _primaryBaseTicks = kind == CombatActionKind.Strike
                 ? CombatV2Rules.Primary(Progression.Equipment.Weapon?.Definition).Total : 0;
             ActionKind = kind; _timing = timing; ActionSlot = slot; ActionTick = 0; _guardReleased = false;
@@ -414,6 +462,7 @@ namespace AreArpg.Core
 
         private void EndAction()
         {
+            ClearCommittedTarget();
             _primaryBaseTicks = 0;
             ActionKind = CombatActionKind.None; ActionSlot = -1; ActionTick = 0; _guardReleased = false;
             HealTarget = HealTargetKind.None; HealTargetIndex = -1;
@@ -551,6 +600,21 @@ namespace AreArpg.Core
             var skill = SkillCatalog.Get(slot);
             var result = new SkillResult { Activated = true, Slot = slot };
             long range = AttackRange(slot);
+            if (CommittedTargetId.HasValue)
+            {
+                result.CommittedTargetId = CommittedTargetId;
+                // The exact accepted incarnation must still be unique and in its original active region.
+                // A failed lock never falls through to the free-target or special-opponent branches.
+                if (!IsCommittedActorCurrent || !TargetInReach(_committedTarget, range))
+                    result.Message = skill.DisplayName + ": ins Leere";
+                else
+                {
+                    Resource = Math.Min(100, Resource + skill.FocusGain);
+                    ApplySkillHits(skill, slot, _committedTarget, range, result);
+                }
+                Impacts.Add(result);
+                return;
+            }
             MonsterState nearest = NearestMonster(range);
             if (nearest == null && AschbeterInReach(range))
             {
@@ -588,6 +652,15 @@ namespace AreArpg.Core
                 if (ActionKind == CombatActionKind.Strike) Mix(ref h, (ulong)_primaryBaseTicks);
                 Mix(ref h, (ulong)_timing.Startup); Mix(ref h, (ulong)_timing.Active);
                 Mix(ref h, (ulong)_timing.Recovery); Mix(ref h, (ulong)_timing.Stamina);
+            }
+            // Conditional digest only while an explicitly committed action exists. Hash stable provenance
+            // and whether the same incarnation remains, not a process-local object reference/hash code.
+            if (CommittedTargetId.HasValue)
+            {
+                Mix(ref h, 0x4C4F434B383830UL); Mix(ref h, CombatV2Rules.CommittedTargetRevision);
+                Mix(ref h, unchecked((ulong)CommittedTargetId.Value)); Mix(ref h, (ulong)_committedArea);
+                Mix(ref h, _committedSeed); Mix(ref h, (ulong)_committedDepth);
+                Mix(ref h, IsCommittedActorCurrent ? 1UL : 0UL);
             }
             Mix(ref h, (ulong)Stamina); Mix(ref h, _staminaSpent ? _staminaSpentTick + 1 : 0UL); Mix(ref h, GuardHeld ? 1UL : 0UL); Mix(ref h, _guardReleased ? 1UL : 0UL);
             Mix(ref h, (ulong)FacingXbp); Mix(ref h, (ulong)FacingZbp); Mix(ref h, (ulong)_dodgeXbp); Mix(ref h, (ulong)_dodgeZbp);
