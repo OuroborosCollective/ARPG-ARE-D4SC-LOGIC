@@ -228,10 +228,47 @@ namespace AreArpg.EditorTools
         /// <summary>#337: where the build writes "&lt;sha8&gt; / &lt;versionCode&gt;"; the game reads it for its error report.</summary>
         internal const string BuildStampPath = "Assets/Resources/ARE/BuildStamp.txt";
 
-        internal static string BuildStampText(string sourceSha, int versionCode)
+        // Strict readback of scripts/ci/build_identity.py stamp. Compare the
+        // complete canonical document, not only the 16 displayed hex digits.
+        internal static string ReceiptStampText(byte[] document, string digest, string source,
+            string platform, string package, string profile, int code, string editor)
         {
-            bool hex = !string.IsNullOrEmpty(sourceSha) && sourceSha.Length >= 8 &&
-                       System.Text.RegularExpressions.Regex.IsMatch(sourceSha, "^[0-9a-f]+$");
+            bool Matches(string value, string pattern) => value != null &&
+                System.Text.RegularExpressions.Regex.IsMatch(value, @"\A" + pattern + @"\z",
+                    System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            if (document == null || !Matches(digest, "[a-f0-9]{64}") || !Matches(source, "[a-f0-9]{40}") ||
+                (platform != "android" && platform != "windows") || code < 1 || code > 2100000000 ||
+                !Matches(profile, "[a-z0-9][a-z0-9-]{0,62}") ||
+                !Matches(package, @"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+") ||
+                !Matches(editor, @"[0-9]+\.[0-9]+\.[0-9]+[a-z][0-9]+"))
+                throw new InvalidDataException("A verified build receipt and exact target are required.");
+
+            // Only unescaped ASCII values can reach this point.
+            string id = "ac1-" + digest.Substring(0, 16);
+            string expected = "{\"build_id\":\"" + id + "\",\"manifest_sha256\":\"" + digest +
+                "\",\"package\":\"" + package + "\",\"platform\":\"" + platform +
+                "\",\"profile\":\"" + profile + "\",\"schema\":\"are.arpg.build-identity.v1\"" +
+                ",\"source_commit_sha\":\"" + source + "\",\"unity_editor_version\":\"" + editor +
+                "\",\"version_code\":" + code.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}\n";
+            if (!System.Linq.Enumerable.SequenceEqual(document, System.Text.Encoding.UTF8.GetBytes(expected)))
+                throw new InvalidDataException("The build receipt does not match the requested player.");
+            return BuildStampText(id, code);
+        }
+
+        // Public receipts use the same text as BuildIdentity.Parse. Only the
+        // receipt verifier may supply an ac1 ID to the player build.
+        internal static string BuildStampText(string identity, int versionCode)
+        {
+            if (identity != null && System.Text.RegularExpressions.Regex.IsMatch(identity, @"\Aac1-[0-9a-f]{16}\z"))
+                return identity;
+            return LegacySourceStamp(identity, versionCode);
+        }
+
+        // ARE_BUILD_SOURCE is just a commit hint, never a build receipt.
+        private static string LegacySourceStamp(string sourceSha, int versionCode)
+        {
+            bool hex = sourceSha != null &&
+                       System.Text.RegularExpressions.Regex.IsMatch(sourceSha, @"\A[0-9a-f]{8,}\z");
             return (hex ? sourceSha.Substring(0, 8) : "unbekannt") + " / " + versionCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 
@@ -336,7 +373,7 @@ namespace AreArpg.EditorTools
             try
             {
                 PlayerSettings.Android.bundleVersionCode = PlayVersionCode(DateTime.UtcNow);
-                File.WriteAllText(BuildStampPath, BuildStampText(Environment.GetEnvironmentVariable("ARE_BUILD_SOURCE"),
+                File.WriteAllText(BuildStampPath, LegacySourceStamp(Environment.GetEnvironmentVariable("ARE_BUILD_SOURCE"),
                     PlayerSettings.Android.bundleVersionCode));
                 AssetDatabase.ImportAsset(BuildStampPath, ImportAssetOptions.ForceSynchronousImport);
                 EditorUserBuildSettings.buildAppBundle = true;
