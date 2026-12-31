@@ -39,6 +39,8 @@ internal static class Program
         {
             if (args.Length != 0)
             {
+                if (args.Length == 1 && args[0] == "--duel-target-lock-880") { DuelTargetLock880Tests.Run(Require); Console.WriteLine("ALL PASS: " + _checks + " scoped lock Core assertions"); return 0; }
+                if (args.Length == 1 && args[0] == "--duel-target-observation-880") { DuelTargetObservation880.Run(Require); Console.WriteLine("ALL PASS: " + _checks + " scoped public Core assertions"); return 0; }
                 if (args.Length == 1 && args[0] == "--combat-benchmark") return CombatBenchmark.Run();
                 if (args.Length == 1 && args[0] == "--combat-sensitivity") return CombatBenchmark.RunSensitivity();
                 if (args.Length == 1 && args[0] == "--woodland-generic-pauldron") return WoodlandGenericPauldronTests.Diagnose();
@@ -48,7 +50,7 @@ internal static class Program
                     Console.WriteLine("ALL PASS: " + _checks + " authored pilot encounter matrix assertions");
                     return 0;
                 }
-                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity, --woodland-generic-pauldron or --pilot-encounter-matrix.");
+                throw new ArgumentException("Expected no arguments, --combat-benchmark, --combat-sensitivity, --woodland-generic-pauldron, --pilot-encounter-matrix, --duel-target-lock-880 or --duel-target-observation-880.");
             }
             WoodlandDensityTests.Run(Require);
             TestMath();
@@ -103,6 +105,7 @@ internal static class Program
             OfflineNeuralTests.Run(Require);
             ChainInputTests.Run(Require);
             CombatV2Tests.Run(Require);
+            DuelTargetLock880Tests.Run(Require);
             HealingCourseTests.Run(Require);
             LivingChronicleTests.Run(Require);
             SupplyTheftTests.Run(Require);

@@ -108,7 +108,13 @@ namespace AreArpg.Core
         /// <summary>Test/event hook for environmental damage that bypasses the shield block.</summary>
         internal void ApplyEnvironmentalDamage(int amount) { ReceiveEnvironmentalDamage(amount); }
 
-        private void ApplyProtectedDamage(int amount) => PlayerHealth = Math.Max(0, PlayerHealth - DamageAfterProtection(amount));
+        private void ApplyProtectedDamage(int amount)
+        {
+            PlayerHealth = Math.Max(0, PlayerHealth - DamageAfterProtection(amount));
+            // An explicit commitment must not survive defeat or resume after
+            // rest. Preserve the historical free-action death presentation.
+            if (GameOver && CommittedTargetId.HasValue) EndAction();
+        }
 
         internal int DamageAfterProtection(int amount)
         {
