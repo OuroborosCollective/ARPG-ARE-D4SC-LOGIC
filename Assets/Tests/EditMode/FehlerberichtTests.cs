@@ -105,6 +105,70 @@ namespace AreArpg.EditMode.Tests
         }
 
         [Test]
+        public void OldErrorsRemainUnknownAndNewIdenticalErrorsAreNotFoldedAcrossBoots()
+        {
+            File.WriteAllText(Path.Combine(_dir, Fehlerbericht.FileName),
+                "{\"Wann\":\"2026-12-31T01:28:26Z\",\"Art\":\"Fehler\",\"Nachricht\":\"mesh\",\"Stack\":\"at Awake()\",\"Anzahl\":1}\n");
+            var first = new Fehlerbericht(_dir);
+            first.SetBuildIdentity("1.0.23 / 0d8f99a8 / 31462663");
+            first.Record(FehlerArt.Fehler, "mesh", "at Awake()");
+            first.Record(FehlerArt.Fehler, "mesh", "at Awake()");
+            Assert.AreEqual(2, first.Count);
+            Assert.AreEqual("", first.Entries[0].Build);
+            Assert.AreEqual(2, first.Entries[1].Anzahl);
+            var second = new Fehlerbericht(_dir);
+            second.SetBuildIdentity("1.0.23 / 0d8f99a8 / 31462663");
+            second.Record(FehlerArt.Fehler, "mesh", "at Awake()");
+            Assert.AreEqual(3, second.Count);
+            Assert.AreEqual(1, second.Entries[2].Anzahl);
+            var report = second.Build(Kontext());
+            StringAssert.Contains("Build: unbekannt (Altbestand)", report);
+            StringAssert.Contains("Build: 1.0.23 / 0d8f99a8 / 31462663", report);
+        }
+
+        [Test]
+        public void CurrentErrorWithoutBuildStampIsNotLabeledLegacy()
+        {
+            File.WriteAllText(Path.Combine(_dir, Fehlerbericht.FileName),
+                "{\"Wann\":\"2026-12-31T01:28:26Z\",\"Art\":\"Fehler\",\"Nachricht\":\"old mesh\",\"Anzahl\":1}\n");
+            var first = new Fehlerbericht(_dir);
+            first.Record(FehlerArt.Fehler, "current without stamp", "");
+            var afterReload = new Fehlerbericht(_dir);
+            string report = afterReload.Build(Kontext());
+            StringAssert.Contains("[Build: unbekannt (nicht erfasst)]\ncurrent without stamp", report);
+            StringAssert.Contains("[Build: unbekannt (Altbestand)]\nold mesh", report);
+        }
+
+        [Test]
+        public void StartMarkersAreIncludedBeforeOldErrorsAndReportRemainsBounded()
+        {
+            var b = new Fehlerbericht(_dir);
+            for (int i = 0; i < Fehlerbericht.RingSize; i++)
+                b.Record(FehlerArt.Fehler, i.ToString() + new string('m', 500), new string('s', 1500));
+            var context = Kontext();
+            context.Startup = "Android-Prozesshistorie" + new string('x', 5000);
+            string report = b.Build(context);
+            Assert.LessOrEqual(report.Length, Fehlerbericht.ReportLimit);
+            StringAssert.Contains("Android-Prozesshistorie", report);
+            StringAssert.Contains("Fehler (", report);
+            Assert.Less(report.IndexOf("Android-Prozesshistorie"), report.IndexOf("Fehler ("));
+        }
+
+        [Test]
+        public void StartupJournalKeepsPriorCrashMarkerAndMatchesOnlyThePidLifetime()
+        {
+            var first = new StartupJournal(_dir, 17, "old", 1000);
+            first.Mark(StartupStage.CourtBendStarted, 1100);
+            first.LowMemory(1200);
+            var second = new StartupJournal(_dir, 18, "new", 2000);
+            Assert.AreEqual("old", second.BuildForExit(17, 1500));
+            Assert.AreEqual("unbekannt", second.BuildForExit(17, 900));
+            Assert.AreEqual("unbekannt", second.BuildForExit(17, 2000));
+            Assert.AreEqual("unbekannt", second.BuildForExit(18, 2100));
+            StringAssert.Contains("CourtBendStarted LowMemory-Warnungen=1", second.Describe());
+        }
+
+        [Test]
         public void AnEmptyReportSaysSo()
         {
             StringAssert.Contains("Keine Fehler gespeichert", new Fehlerbericht(_dir).Build(Kontext()));

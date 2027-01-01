@@ -24,9 +24,11 @@ namespace AreArpg.UnityClient
         private static void InstallFehlerbericht()
         {
             if (_fehlerHooked) return;
-            _fehlerHooked = true;
             if (Fehlerbericht.Active == null) new Fehlerbericht(Application.persistentDataPath);
             Application.logMessageReceivedThreaded += (condition, stack, type) => Fehlerbericht.Active?.Record(FehlerArtOf(type), condition, stack);
+            _fehlerHooked = true;
+            try { Fehlerbericht.Active.SetBuildIdentity(Application.version + " / " + CurrentBuildIdentity()); }
+            catch (Exception) { } // A failed build-stamp read must not disable error collection.
         }
 
         public static FehlerArt FehlerArtOf(LogType type) =>
@@ -48,7 +50,8 @@ namespace AreArpg.UnityClient
                 System = SystemInfo.operatingSystem,
                 Grafik = SystemInfo.graphicsDeviceName + " (" + SystemInfo.graphicsDeviceType + ")",
                 SpeicherMb = SystemInfo.systemMemorySize,
-                Neuro = _neuro != null ? _neuro.Snapshot() : ""
+                Neuro = _neuro != null ? _neuro.Snapshot() : "",
+                Startup = StartupDiagnostics.Describe()
             };
             if (_game != null)
             {

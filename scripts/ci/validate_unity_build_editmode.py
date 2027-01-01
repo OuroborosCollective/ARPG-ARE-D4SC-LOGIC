@@ -60,12 +60,29 @@ ANDROID_CASES = {
         "TheBundleSizeWarningOnlyAppearsAboveThreeGigabytes")},
     PRIVATE_ART,
 }
-EXPECTED = URP_CASES | QUALITY_CASES | ANDROID_CASES | {QUALITY_PERSISTENCE_EXPERIMENT}
+STARTUP = NAMESPACE + "FehlerberichtTests."
+STARTUP_CASES = {
+    STARTUP + "OldErrorsRemainUnknownAndNewIdenticalErrorsAreNotFoldedAcrossBoots",
+    STARTUP + "CurrentErrorWithoutBuildStampIsNotLabeledLegacy",
+    STARTUP + "StartMarkersAreIncludedBeforeOldErrorsAndReportRemainsBounded",
+    STARTUP + "StartupJournalKeepsPriorCrashMarkerAndMatchesOnlyThePidLifetime",
+}
+EXPECTED = URP_CASES | QUALITY_CASES | ANDROID_CASES | STARTUP_CASES | {QUALITY_PERSISTENCE_EXPERIMENT}
 SOURCE_FILES = (
     "Assets/Editor/UrpBuildProjectionGuard.cs",
     "Assets/Editor/ArpgBuildTools.cs",
     "Assets/Tests/EditMode/UrpBuildProjectionTests.cs",
     "Assets/Tests/EditMode/AndroidPlayBundleTests.cs",
+    "Assets/Scripts/Runtime/AndroidPlatformHints.cs",
+    "Assets/Scripts/Runtime/ArenaRuntime.cs",
+    "Assets/Scripts/Runtime/Fehlerbericht.cs",
+    "Assets/Scripts/Runtime/FehlerberichtPresentation.cs",
+    "Assets/Scripts/Runtime/OpenWorldExteriorPaths.cs",
+    "Assets/Scripts/Runtime/StartupDiagnostics.cs",
+    "Assets/Scripts/Runtime/StartupDiagnostics.cs.meta",
+    "Assets/Scripts/Runtime/StartupJournal.cs",
+    "Assets/Scripts/Runtime/StartupJournal.cs.meta",
+    "Assets/Tests/EditMode/FehlerberichtTests.cs",
     "Assets/Settings/Rendering/AreUrpPipeline.asset",
     "Assets/Settings/Rendering/AreUrpGlobalSettings.asset",
     "Assets/Settings/Rendering/AreUrpDefaultVolumeProfile.asset",
@@ -77,6 +94,7 @@ SOURCE_FILES = (
     ".github/workflows/unity-build-editmode.yml",
     "scripts/ci/validate_unity_playmode.py",
     "scripts/ci/validate_unity_build_editmode.py",
+    "Tests/Preflight/test_unity_build_editmode.py",
 )
 
 
@@ -134,8 +152,8 @@ def validate_cases(root: Path, action_outcome: str) -> dict:
     summary = validate(root, action_outcome, mode="editmode")
     xml, log = _artifact_files(root, mode="editmode")
     xml_bytes, log_bytes = read_regular(xml), read_regular(log)
-    if summary["total"] != len(EXPECTED) or len(EXPECTED) != 33:
-        raise ValueError(f"expected exactly 33 focused Editor cases, got {summary['total']}")
+    if summary["total"] != len(EXPECTED) or len(EXPECTED) != 37:
+        raise ValueError(f"expected exactly 37 focused Editor cases, got {summary['total']}")
     cases = {}
     for case in ET.fromstring(xml_bytes).iter("test-case"):
         name = case.get("fullname")
@@ -152,8 +170,8 @@ def validate_cases(root: Path, action_outcome: str) -> dict:
     if set(cases) != EXPECTED:
         raise ValueError(f"focused identities mismatch; missing={sorted(EXPECTED - cases.keys())}, "
                          f"unexpected={sorted(cases.keys() - EXPECTED)}")
-    if summary["passed"] not in (32, 33):
-        raise ValueError(f"expected 32 or 33 passing cases, got {summary['passed']}")
+    if summary["passed"] not in (36, 37):
+        raise ValueError(f"expected 36 or 37 passing cases, got {summary['passed']}")
     # Confirm the native log reports the approved engine version, not just
     # a directory name or the version selected in the action input.
     if not re.search(r"(?m)^[ \t]*(?:Unity Editor version:|Initialize engine version:"
@@ -165,6 +183,7 @@ def validate_cases(root: Path, action_outcome: str) -> dict:
     return {
         "summary": summary, "caseResults": dict(sorted(cases.items())),
         "qualityTransactionPassed": len(QUALITY_CASES), "urpPassed": len(URP_CASES),
+        "startupDiagnosticPassed": sum(cases[name] == "Passed" for name in STARTUP_CASES),
         "qualityPersistenceExperimentPassed": cases[QUALITY_PERSISTENCE_EXPERIMENT] == "Passed",
         "privateArtSkipped": cases[PRIVATE_ART] == "Skipped",
         "actionOutcome": action_outcome,

@@ -167,6 +167,8 @@ namespace AreArpg.UnityClient
         /// <summary>Load only an independently verified character save and install its real chapter projection.</summary>
         private void Awake()
         {
+            StartupDiagnostics.Begin();
+            StartupDiagnostics.Mark(StartupStage.AwakeStarted);
             InstallFehlerbericht(); // first, so errors while loading are kept too (#337)
             Application.lowMemory += OnLowMemory; // open beta 2026-12-16: keep the progress before Android ends the app
             _entryProfile = gameObject.scene.name == "AshenEntry";
@@ -234,15 +236,30 @@ namespace AreArpg.UnityClient
                     UiText.T("deine bisherige Schutz-Übung bleibt erhalten und zählt jetzt als Heilkunst, die Orsel an der Mühle lehrt."));
                 SaveCharacter();
             }
+            StartupDiagnostics.Mark(StartupStage.SaveAndCoreReady);
+            StartupDiagnostics.Mark(StartupStage.BuildWorldStarted);
             BuildWorld();
+            StartupDiagnostics.Mark(StartupStage.BuildWorldReady);
+            StartupDiagnostics.Mark(StartupStage.SkyStarted);
             InitializeWorldSky();
+            StartupDiagnostics.Mark(StartupStage.SkyReady);
+            StartupDiagnostics.Mark(StartupStage.HorizonStarted);
             if (_entryProfile) WorldHorizon.Attach(this, _hero);
+            StartupDiagnostics.Mark(StartupStage.HorizonReady);
+            StartupDiagnostics.Mark(StartupStage.PostProcessStarted);
             InitializePostProcessing();
+            StartupDiagnostics.Mark(StartupStage.PostProcessReady);
             // A camera can submit a frame after Awake but before the first Update.
             UpdateHud();
             OpenExteriorTrace(Application.persistentDataPath);
+            StartupDiagnostics.Mark(StartupStage.ResumeWorldStarted);
             ResumeResourceLand();
             PresentExterior();
+            StartupDiagnostics.Mark(StartupStage.ResumeWorldReady);
+            StartupDiagnostics.Mark(StartupStage.AwakeReady);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            StartCoroutine(StartupDiagnostics.EndOfFirstFrame());
+#endif
         }
 
         /// <summary>Load only the selected entry or legacy slot through the existing verified persistence contract.</summary>
@@ -587,8 +604,12 @@ namespace AreArpg.UnityClient
         {
             ResetVillageDetails();
             ResetRavenProjection();
+            StartupDiagnostics.Mark(StartupStage.ChapterSceneryStarted);
             BuildChapterSceneryParts();
+            StartupDiagnostics.Mark(StartupStage.ChapterSceneryReady);
+            StartupDiagnostics.Mark(StartupStage.ExteriorApproachesStarted);
             BuildExteriorApproaches();
+            StartupDiagnostics.Mark(StartupStage.ExteriorApproachesReady);
             FinishStreetGrid();
             RefreshRavenCourt();
             PlaceCheckpointLantern(); // issue #320: the Glockenlaterne stands in every area

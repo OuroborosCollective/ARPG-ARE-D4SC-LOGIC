@@ -29,6 +29,7 @@ namespace AreArpg.UnityClient
         private void LoadGateVillage(GameObject village)
         {
             if (_gateBuildings != null) return;
+            StartupDiagnostics.Mark(StartupStage.GateVillageStarted);
             _gateBuildings = new GameObject("Glockenhof und Aschengrenze").transform;
             _gateBuildings.SetParent(transform, true);
             if (village == null) return;
@@ -85,6 +86,7 @@ namespace AreArpg.UnityClient
                         break;
                 }
             }
+            StartupDiagnostics.Mark(StartupStage.GateVillageReady);
         }
 
         private Transform _villageFloor, _villageFeather;
@@ -183,7 +185,9 @@ namespace AreArpg.UnityClient
             _gateCourt = frame;
             frame.SetParent(_gateBuildings, false);
             frame.SetPositionAndRotation(CourtOrigin, Quaternion.Euler(0, 90, 0));
+            StartupDiagnostics.Mark(StartupStage.CourtBendStarted);
             LoadCourtBend(frame, court.transform.Find("Glockenhof"));
+            StartupDiagnostics.Mark(StartupStage.CourtBendReady);
             _gateTower = BorderPiece(frame, court, "Glockenhof/Glockenturm");
             _gateChoir = BorderPiece(frame, court, "Glockenhof/Chorkapelle");
             if (_gateTower != null)
