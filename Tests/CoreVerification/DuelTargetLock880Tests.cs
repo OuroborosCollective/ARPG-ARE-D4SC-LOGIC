@@ -421,6 +421,8 @@ internal static class DuelTargetLock880Tests
         SetPlayer(w,px,pz);a.Xmm=a.PreviousXmm=tx;a.Zmm=a.PreviousZmm=tz;
         foreach(var m in w.Monsters)m.AttackCooldownTicks=CombatV2Rules.EnemyRecoveryTicks(m.Role,m.Kind);
         int hp=a.Health;
+        var selectedUi=new AreArpg.UnityClient.CombatTargetSelection();
+        require(w.TryCaptureCombatTarget(a.Id,out var sightCapture)&&selectedUi.Toggle(w,sightCapture,14000),"lock880-touch-real-los-select-"+label);
         require(layout.HasSight(px,pz,tx,tz)&&Act(w,0,a.Id).Activated,"lock880-real-sight-at-acceptance-"+label);
         w.SetMoveInput(mx*10000,mz*10000);
         var timing=w.CurrentActionTiming;
@@ -437,6 +439,10 @@ internal static class DuelTargetLock880Tests
         }
         require(impacts==1&&a.Health==hp&&Committed(w)==null,"lock880-los-miss-no-damage-"+label);
         Reject(w,0,a.Id,require,"actual-wall-at-acceptance-"+label);
+        ulong sightHash=w.ComputeWorldHash(); string sightSave=w.Progression.SaveString();
+        selectedUi.BeginFrame(); selectedUi.Invalidate(w,14000);
+        require(!selectedUi.Current.HasValue&&!selectedUi.TryIntent(w,0,out _)&&w.ComputeWorldHash()==sightHash&&w.Progression.SaveString()==sightSave,
+            "lock880-touch-real-wall-clears-lock-no-free-"+label);
         Console.WriteLine("LOCK_880 LOS start="+px+","+pz+" end="+w.PlayerXmm+","+w.PlayerZmm+
             " target="+tx+","+tz+" layout="+w.Progression.Dungeon.LayoutRevision);
     }
@@ -511,6 +517,49 @@ internal static class DuelTargetLock880Tests
         }
     }
 
+    // P2: shared UI selection state and the actual Core accepted action, no simulated impact loop.
+    private static void SelectedIncarnationAtAdmission(Action<bool,string> require)
+    {
+        var w=World(out var a,out var b);
+        var ui=new AreArpg.UnityClient.CombatTargetSelection();
+        require(w.TryCaptureCombatTarget(a.Id,out var selected),"lock880-touch-capture-visible-actor");
+        require(ui.Toggle(w,selected,14000),"lock880-touch-explicit-select");
+        ui.BeginFrame();
+        var replacement=(MonsterState)typeof(object).GetMethod("MemberwiseClone",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(a,null);
+        w.Monsters[w.Monsters.IndexOf(a)]=replacement;
+        require(selected.MatchesActor(a)&&!selected.MatchesActor(replacement),"lock880-touch-projected-old-incarnation-not-replacement");
+        require(w.TryCaptureCombatTarget(a.Id,out var fresh)&&!fresh.MatchesActor(a)&&fresh.MatchesActor(replacement),"lock880-touch-fresh-token-requires-matching-new-projection");
+        ui.Invalidate(w,14000);
+        require(!ui.TryIntent(w,0,out _),"lock880-touch-selection-does-not-recapture-replacement");
+        require(!ui.Current.HasValue,"lock880-touch-stale-reticle-cleared");
+        ui.BeginFrame();
+        require(ui.TryIntent(w,0,out var free)&&!free.IsExplicit,"lock880-touch-next-visible-unlocked-frame-free");
+        require(w.TryCaptureCombatTarget(b.Id,out var targetB)&&ui.Toggle(w,targetB,14000),"lock880-touch-deliberate-select-b");
+        require(ui.TryIntent(w,0,out free)&&!free.IsExplicit,"lock880-touch-same-frame-selection-does-not-rewrite-tap");
+        ui.BeginFrame();
+        require(w.TryCaptureCombatTarget(a.Id,out var targetA)&&ui.Toggle(w,targetA,14000),"lock880-touch-deliberate-switch-a");
+        require(ui.TryIntent(w,0,out var locked)&&locked.IsExplicit,"lock880-touch-frame-captures-b");
+        require(locked.Activate(w).Activated&&Committed(w)==b.Id,"lock880-touch-same-frame-switch-no-retarget");
+        ui.BeginFrame();
+        require(ui.Toggle(w,targetA,14000)&&!ui.Current.HasValue,"lock880-touch-same-target-unlocks");
+        require(ui.TryIntent(w,3,out var area)&&!area.IsExplicit,"lock880-touch-area-skill-keeps-free-contract");
+        ui.Clear(); ui.BeginFrame();
+        require(ui.TryIntent(w,0,out free)&&!free.IsExplicit,"lock880-touch-cancel-clears-selection-and-frame");
+        require(ui.Toggle(w,targetB,14000),"lock880-touch-display-loss-capture");
+        ui.BeginFrame(); ui.LoseDisplay();
+        require(!ui.TryIntent(w,0,out _) && !ui.Current.HasValue,"lock880-touch-display-loss-no-hidden-or-free-attack");
+        ui.BeginFrame();
+        require(ui.TryIntent(w,0,out free)&&!free.IsExplicit,"lock880-touch-next-visible-free-after-display-loss");
+        require(ui.Toggle(w,targetB,14000),"lock880-touch-range-loss-capture");
+        ui.BeginFrame(); b.Xmm=w.PlayerXmm+14001; b.Zmm=w.PlayerZmm;
+        ui.Invalidate(w,14000);
+        require(!ui.Current.HasValue&&!ui.TryIntent(w,0,out _),"lock880-touch-outside-existing-selection-radius-no-free");
+        var rankA=new AreArpg.UnityClient.CombatTapRank(100,50,2);
+        var rankB=new AreArpg.UnityClient.CombatTapRank(100,50,1);
+        require(rankB.Before(rankA)&&!rankA.Before(rankB),"lock880-touch-exact-tie-stable-id");
+        require(new AreArpg.UnityClient.CombatTapRank(99,999,3).Before(rankB)&&new AreArpg.UnityClient.CombatTapRank(100,49,9).Before(rankB),"lock880-touch-depth-angle-order");
+    }
+
     public static void Run(Action<bool,string> require)
     {
         Api=typeof(ArenaSimulation).GetMethod("ActivateSkill",new[]{typeof(int),typeof(int?)});
@@ -520,6 +569,7 @@ internal static class DuelTargetLock880Tests
         RejectBeforeAccept(require);
         require(BufferedExplicitFollowUp(require)==BufferedExplicitFollowUp(require),"lock880-pending-exact-replay");
         PendingInvalidation(require);
+        SelectedIncarnationAtAdmission(require);
         foreach(int slot in new[]{0,1})
         foreach(bool locked in new[]{false,true})
         {

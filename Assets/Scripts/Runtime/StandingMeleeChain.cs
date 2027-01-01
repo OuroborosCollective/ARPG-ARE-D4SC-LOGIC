@@ -18,7 +18,13 @@ namespace AreArpg.UnityClient
         internal static bool TryExplicit(ArenaSimulation world, int slot, int id, out PendingSkillIntent intent)
         {
             intent = default;
-            if ((slot != 0 && slot != 1) || !world.TryCaptureCombatTarget(id, out var target)) return false;
+            return world.TryCaptureCombatTarget(id, out var target) && TryExplicit(world, slot, target, out intent);
+        }
+
+        internal static bool TryExplicit(ArenaSimulation world, int slot, CombatInputTarget target, out PendingSkillIntent intent)
+        {
+            intent = default;
+            if ((slot != 0 && slot != 1) || !world.IsCapturedCombatTargetCurrent(target)) return false;
             intent = new PendingSkillIntent(slot, target);
             return true;
         }
@@ -28,6 +34,52 @@ namespace AreArpg.UnityClient
             (!_target.HasValue || _target.Value.SameAs(other._target.Value));
         internal SkillResult Activate(ArenaSimulation world) => _target.HasValue
             ? world.ActivateCapturedSkill(Slot, _target.Value) : world.ActivateSkill(Slot);
+    }
+
+    // The displayed selection is presentation-owned. Freeze it for a whole input frame, so two
+    // fingers cannot change an attack's meaning by arriving in a different enumeration order.
+    internal sealed class CombatTargetSelection
+    {
+        internal CombatInputTarget? Current { get; private set; }
+        private CombatInputTarget? _frame;
+        private bool _frameBlocked;
+        internal void BeginFrame() { _frame = Current; _frameBlocked = false; }
+        internal void Clear() { Current = _frame = null; _frameBlocked = false; }
+        internal void LoseDisplay()
+        {
+            // A tap in the frame that loses the displayed lock is still not a free attack.
+            if (_frame.HasValue) _frameBlocked = true;
+            Current = null;
+        }
+        internal void Invalidate(ArenaSimulation world, long radiusMm)
+        {
+            if (Current.HasValue && !world.IsCapturedCombatTargetSelectable(Current.Value, radiusMm)) LoseDisplay();
+        }
+        internal bool Toggle(ArenaSimulation world, CombatInputTarget target, long radiusMm)
+        {
+            if (!world.IsCapturedCombatTargetSelectable(target, radiusMm)) return false;
+            Current = Current.HasValue && Current.Value.SameAs(target) ? (CombatInputTarget?)null : target;
+            return true;
+        }
+        internal bool TryIntent(ArenaSimulation world, int slot, out PendingSkillIntent intent)
+        {
+            if (_frame.HasValue && (slot == 0 || slot == 1))
+            {
+                intent = default;
+                return !_frameBlocked && PendingSkillIntent.TryExplicit(world, slot, _frame.Value, out intent);
+            }
+            intent = new PendingSkillIntent(slot);
+            return true;
+        }
+    }
+
+    // Quantized presentation ranks only; Core never depends on screen-space floating point.
+    internal readonly struct CombatTapRank
+    {
+        internal readonly int DepthMm, AngleBucket, Id;
+        internal CombatTapRank(int depthMm, int angleBucket, int id) { DepthMm = depthMm; AngleBucket = angleBucket; Id = id; }
+        internal bool Before(CombatTapRank other) => DepthMm < other.DepthMm || DepthMm == other.DepthMm &&
+            (AngleBucket < other.AngleBucket || AngleBucket == other.AngleBucket && Id < other.Id);
     }
 
     // Transient player input, like the touch queue. Only Core can spend resources or start a strike.
