@@ -73,22 +73,25 @@ namespace AreArpg.PlayMode.Tests
             var camera = Camera.main;
             var rig = camera.GetComponent<ArenaCameraRig>();
             rig.SnapToTarget();
-            // Fixed distances in the real camera heading, not a synthetic target-picker or forced selection.
+            // Real game camera and actor projections; choose deterministic fixture poses by independent
+            // renderer-ray witnesses, not by accepting whichever actor the picker happens to return.
             float yaw = rig.ViewYaw * Mathf.Deg2Rad;
-            long bx = (long)Mathf.Round(Mathf.Sin(yaw) * 1700f), bz = (long)Mathf.Round(Mathf.Cos(yaw) * 1700f);
-            long ax = (long)Mathf.Round(-Mathf.Cos(yaw) * 700f), az = (long)Mathf.Round(Mathf.Sin(yaw) * 700f);
+            long OffsetX(float forward, float right) => (long)Mathf.Round(Mathf.Sin(yaw) * forward + Mathf.Cos(yaw) * right);
+            long OffsetZ(float forward, float right) => (long)Mathf.Round(Mathf.Cos(yaw) * forward - Mathf.Sin(yaw) * right);
+            long bx = OffsetX(1700f, 0), bz = OffsetZ(1700f, 0), ax = 0, az = 0;
+            void Project()
+            {
+                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+            }
             void Place()
             {
                 a.Xmm = a.PreviousXmm = game.PlayerXmm + ax; a.Zmm = a.PreviousZmm = game.PlayerZmm + az;
                 b.Xmm = b.PreviousXmm = game.PlayerXmm + bx; b.Zmm = b.PreviousZmm = game.PlayerZmm + bz;
-                typeof(ArenaRuntime).GetMethod("UpdatePresentation", Flags).Invoke(_runtime, new object[] { 1f });
+                Project();
             }
-            Place();
-            Assert.IsTrue(game.TryCaptureCombatTarget(a.Id, out var captureA) && game.IsCapturedCombatTargetSelectable(captureA, game.AttackRange(0)));
-            Assert.IsTrue(game.TryCaptureCombatTarget(b.Id, out var captureB) && game.IsCapturedCombatTargetSelectable(captureB, game.AttackRange(0)));
-            Assert.Less(ax * ax + az * az, bx * bx + bz * bz, "A is nearer than the explicit B target");
             var layout = (ArenaHudLayout)typeof(ArenaRuntime).GetMethod("CurrentHudLayout", Flags).Invoke(_runtime, null);
             var reticle = typeof(ArenaRuntime).GetMethod("TryCombatReticle", Flags);
+            var pick = typeof(ArenaRuntime).GetMethod("TryPickCombatTarget", Flags);
             var selection = typeof(ArenaRuntime).GetField("_combatSelection", Flags).GetValue(_runtime);
             var current = selection.GetType().GetProperty("Current", Flags);
             var poll = typeof(ArenaRuntime).GetMethod("PollInputs", Flags);
@@ -99,39 +102,134 @@ namespace AreArpg.PlayMode.Tests
                 object[] args = { layout, default(Rect) };
                 bool shown = (bool)reticle.Invoke(_runtime, args); r = (Rect)args[1]; return shown;
             }
+            int? SelectedId() => current.GetValue(selection) is CombatInputTarget token ? token.TargetId : (int?)null;
+            bool Pick(Vector2 guiPoint, out int id)
+            {
+                object[] args = { layout, layout.ToScreenTouch(guiPoint), default(CombatInputTarget) };
+                bool found = (bool)pick.Invoke(_runtime, args); id = ((CombatInputTarget)args[2]).TargetId; return found;
+            }
+            Renderer[] Renderers(MonsterState actor) => Find("Enemy_" + actor.Id).GetComponentsInChildren<Renderer>();
+            bool Visible(Renderer candidate) => candidate.enabled && candidate.gameObject.activeInHierarchy &&
+                (candidate is MeshRenderer || candidate is SkinnedMeshRenderer) && !candidate.forceRenderingOff &&
+                candidate.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly &&
+                (camera.cullingMask & (1 << candidate.gameObject.layer)) != 0;
+            float RayDepth(MonsterState actor, Vector2 guiPoint)
+            {
+                Ray ray = camera.ScreenPointToRay(layout.ToScreenTouch(guiPoint));
+                float depth = float.PositiveInfinity;
+                foreach (var renderer in Renderers(actor))
+                    if (Visible(renderer) && renderer.bounds.IntersectRay(ray, out float hit) && hit >= 0f)
+                        depth = Mathf.Min(depth, hit);
+                return depth;
+            }
+            bool FreePoint(Vector2 guiPoint) => layout.IsWithinSafeArea(layout.ToScreenTouch(guiPoint)) &&
+                !layout.BlocksCameraGesture(guiPoint, false, game.NearestNpc() != null, game.CampPanelVisible,
+                    game.Progression.UnspentMasteryPoints > 0, game.Progression.EntryAct == 2 && game.CampPanelVisible, game.CanDonateCampRation);
             Vector2 ScreenPointB()
             {
-                var actor = Find("Enemy_" + b.Id);
-                Renderer renderer = null;
-                foreach (var candidate in actor.GetComponentsInChildren<Renderer>())
-                    if (candidate.enabled && (candidate is MeshRenderer || candidate is SkinnedMeshRenderer) &&
-                        !candidate.forceRenderingOff && candidate.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly)
-                    { renderer = candidate; break; }
-                Assert.NotNull(renderer);
-                Vector3 screen = camera.WorldToScreenPoint(renderer.bounds.center);
-                Assert.Greater(screen.z, 0f);
-                Assert.IsTrue(layout.IsWithinSafeArea(screen));
-                return layout.ToGuiTouch(screen);
+                foreach (var renderer in Renderers(b))
+                {
+                    if (!Visible(renderer)) continue;
+                    Vector3 screen = camera.WorldToScreenPoint(renderer.bounds.center);
+                    Vector2 point = layout.ToGuiTouch(screen);
+                    if (screen.z > 0f && FreePoint(point)) return point;
+                }
+                Assert.Fail("B has no actual visible free-world renderer center"); return default;
+            }
+            bool ClearPointA(out Vector2 point)
+            {
+                // A visible patch outside B's ray bounds, including an exposed edge of an overlapping actor.
+                foreach (var renderer in Renderers(a))
+                {
+                    if (!Visible(renderer)) continue;
+                    Bounds bounds = renderer.bounds;
+                    Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity), max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+                    for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++)
+                    {
+                        Vector3 screen = camera.WorldToScreenPoint(new Vector3(x == 0 ? bounds.min.x : bounds.max.x,
+                            y == 0 ? bounds.min.y : bounds.max.y, z == 0 ? bounds.min.z : bounds.max.z));
+                        if (screen.z <= 0f) continue;
+                        Vector2 gui = layout.ToGuiTouch(screen); min = Vector2.Min(min, gui); max = Vector2.Max(max, gui);
+                    }
+                    if (float.IsInfinity(min.x) || float.IsInfinity(max.x)) continue;
+                    for (int y = 1; y < 9; y++) for (int x = 1; x < 9; x++)
+                    {
+                        Vector2 gui = new Vector2(Mathf.Lerp(min.x, max.x, x / 9f), Mathf.Lerp(min.y, max.y, y / 9f));
+                        if (FreePoint(gui) && !float.IsInfinity(RayDepth(a, gui)) && float.IsInfinity(RayDepth(b, gui)) &&
+                            Pick(gui, out int id) && id == a.Id)
+                        { point = gui; return true; }
+                    }
+                }
+                point = default; return false;
+            }
+            bool Eligible(MonsterState actor, long radius) => game.TryCaptureCombatTarget(actor.Id, out var capture) &&
+                game.IsCapturedCombatTargetSelectable(capture, radius);
+            void Tap(Vector2 guiPoint)
+            {
+                phone.Tap(layout, guiPoint); phone.Commit(); poll.Invoke(_runtime, null);
+                phone.Commit(); poll.Invoke(_runtime, null);
             }
             try
             {
                 PlayerDevice.Scripted = phone;
                 int hpA = a.Health, hpB = b.Health; ulong sequence = game.ActionSequence;
-                Vector2 target = ScreenPointB();
-                // A real roster substitution with the same stable ID before the next projection must not
-                // authorize the old on-screen geometry. After actual projection, a new tap may select it.
+                bool clearFixture = false; Vector2 target = default, clearA = default;
+                foreach (int side in new[] { -1200, -1400, -1600, 1200, 1400, 1600 })
+                {
+                    ax = OffsetX(0, side); az = OffsetZ(0, side); Place(); target = ScreenPointB();
+                    if (!Eligible(a, game.AttackRange(0)) || !Eligible(b, game.AttackRange(0)) ||
+                        !float.IsInfinity(RayDepth(a, target)) || float.IsInfinity(RayDepth(b, target)) ||
+                        !Pick(target, out int expectedB) || expectedB != b.Id || !ClearPointA(out clearA)) continue;
+                    clearFixture = true; break;
+                }
+                Assert.IsTrue(clearFixture, "A and B must be actual selectable separate ray hits before the substitution");
+                Assert.Less(ax * ax + az * az, bx * bx + bz * bz, "A is nearer than the explicit B target");
+                long clearAx = ax, clearAz = az;
+                Assert.IsTrue(Pick(target, out int initialB) && initialB == b.Id, "Pre-substitution picker must select B, actual ID " + initialB);
+                Assert.IsTrue(Pick(clearA, out int initialA) && initialA == a.Id, "Clear A ray must select A, actual ID " + initialA);
+                Debug.Log($"TARGET880 clear a={a.Id} b={b.Id} tap={target} Bdepth={RayDepth(b,target)} Adepth={RayDepth(a,target)}");
+                // Unique foreground B, then the actual same-ID substitution before projection.
                 var replacement = (MonsterState)typeof(object).GetMethod("MemberwiseClone", Flags).Invoke(b, null);
                 game.Monsters[game.Monsters.IndexOf(b)] = replacement;
-                phone.Tap(layout, target); phone.Commit(); poll.Invoke(_runtime, null);
-                phone.Commit(); poll.Invoke(_runtime, null);
-                Assert.IsNull(current.GetValue(selection), "Stale displayed incarnation cannot bind the substituted actor");
+                Tap(target);
+                Assert.IsNull(SelectedId(), "Stale displayed incarnation cannot bind the substituted actor; actual ID " + SelectedId());
                 Assert.IsFalse(Marker(out _));
                 b = replacement; Place(); target = ScreenPointB();
+                Assert.IsTrue(Pick(target, out int projectedB) && projectedB == b.Id, "Successful real projection authorizes the new B incarnation");
+
+                // Real overlapping projected bounds: B is in front, A is live behind yet has a clear exposed patch.
+                bool overlap = false; Vector2 overlapTap = default, exposedA = default;
+                foreach (int behind in new[] { 300, 600, 900, 1200, 1500 })
+                {
+                    foreach (int side in new[] { -300, 300, -600, 600, -900, 900, -1200, 1200 })
+                    {
+                        ax = bx + OffsetX(behind, side); az = bz + OffsetZ(behind, side); Place(); overlapTap = ScreenPointB();
+                        float front = RayDepth(b, overlapTap), rear = RayDepth(a, overlapTap);
+                        if (float.IsInfinity(front) || float.IsInfinity(rear) || rear <= front + .01f || !Eligible(a, 14000) ||
+                            !Pick(overlapTap, out int expectedB) || expectedB != b.Id || !ClearPointA(out exposedA)) continue;
+                        overlap = true; break;
+                    }
+                    if (overlap) break;
+                }
+                Assert.IsTrue(overlap, "A valid current rear actor must intersect B's ray behind it and expose a separate clear ray");
+                Assert.IsTrue(Pick(overlapTap, out int frontId) && frontId == b.Id, "Actual overlapping front winner must be B, ID " + frontId);
+                Assert.IsTrue(Pick(exposedA, out int exposedId) && exposedId == a.Id, "Actual separate ray must select A, ID " + exposedId);
+                Debug.Log($"TARGET880 overlap front={b.Id}:{RayDepth(b,overlapTap)} rear={a.Id}:{RayDepth(a,overlapTap)} exposedA={exposedA}");
+                var secondReplacement = (MonsterState)typeof(object).GetMethod("MemberwiseClone", Flags).Invoke(b, null);
+                game.Monsters[game.Monsters.IndexOf(b)] = secondReplacement;
+                Tap(overlapTap);
+                Assert.IsNull(SelectedId(), "Stale front B blocks live rear A; actual ID " + SelectedId());
+                Assert.IsFalse(Marker(out _));
+                Tap(exposedA);
+                Assert.AreEqual(a.Id, SelectedId(), "A truly separate ray still deliberately selects A while B is stale");
+                Tap(exposedA); Assert.IsNull(SelectedId(), "A deliberately toggles off");
+                b = secondReplacement; ax = clearAx; az = clearAz; Place(); target = ScreenPointB();
+                Assert.IsTrue(Pick(target, out int finalB) && finalB == b.Id, "Fresh B projection remains the exact selected actor");
                 phone.Tap(layout, target); phone.Commit(); poll.Invoke(_runtime, null);
                 Assert.IsFalse(Marker(out _), "Began is not a deliberate selection yet");
                 phone.Commit(); poll.Invoke(_runtime, null);
                 Assert.IsTrue(Marker(out Rect box), "Actual gameplay projection has the selected reticle");
-                Assert.AreEqual(b.Id, ((CombatInputTarget)current.GetValue(selection)).TargetId);
+                Assert.AreEqual(b.Id, SelectedId());
                 Assert.IsFalse(layout.OverlapsCombatControl(box));
                 Assert.AreEqual(sequence, game.ActionSequence, "Selection itself is not a strike");
                 phone.Tap(layout, layout.SkillRect(0).center); phone.Commit(); TickOnce();

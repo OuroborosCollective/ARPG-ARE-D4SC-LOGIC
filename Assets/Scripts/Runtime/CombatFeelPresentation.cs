@@ -47,12 +47,13 @@ namespace AreArpg.UnityClient
                 SimulationPaused || _appPaused || _appUnfocused || _storageFault || _resourceLand != null || OnPilgrimPath) return false;
             Ray ray = _camera.ScreenPointToRay(screen);
             Vector2 tap = layout.ToGuiTouch(screen);
-            bool found = false; CombatTapRank best = default;
-            foreach (var actor in _game.Monsters)
+            var choice = new CombatTapChoice();
+            // Include the last projected live actor even if its Core incarnation has since changed.
+            // Death/forget/chapter already remove the stamp. Only the single front winner is validated.
+            foreach (var projected in _combatProjectedActors)
             {
-                if (!_game.TryCaptureCombatTarget(actor.Id, out var capture) ||
-                    !_game.IsCapturedCombatTargetSelectable(capture, CombatSelectionRadiusMm) ||
-                    !TryCombatVisual(capture, out var visual)) continue;
+                if (!_monsterVisuals.TryGetValue(projected.Key, out var visual) || visual == null ||
+                    !visual.gameObject.activeInHierarchy) continue;
                 visual.GetComponentsInChildren(false, _combatPickRenderers);
                 foreach (var renderer in _combatPickRenderers)
                 {
@@ -63,13 +64,13 @@ namespace AreArpg.UnityClient
                         float.IsNaN(depth) || float.IsInfinity(depth) || depth > _camera.farClipPlane ||
                         !_cameraRig.TargetPointVisible(ray.GetPoint(depth))) continue;
                     var rank = new CombatTapRank(Mathf.RoundToInt(depth * 1000f),
-                        Mathf.RoundToInt((layout.ToGuiTouch(center) - tap).sqrMagnitude * 16f), actor.Id);
-                    if (!found || rank.Before(best)) { target = capture; best = rank; found = true; }
+                        Mathf.RoundToInt((layout.ToGuiTouch(center) - tap).sqrMagnitude * 16f), projected.Key);
+                    choice.Consider(rank, projected.Value);
                 }
             }
             _combatPickRenderers.Clear();
             // Do not create a hidden selection if its marker cannot be shown over the actual actor.
-            return found && TryCombatReticleFor(layout, target, out _);
+            return choice.TryCapture(_game, CombatSelectionRadiusMm, out target) && TryCombatReticleFor(layout, target, out _);
         }
 
         private void BeginCombatWorldTap(ArenaHudLayout layout, int finger, Vector2 screen)

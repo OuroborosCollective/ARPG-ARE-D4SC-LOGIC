@@ -529,6 +529,17 @@ internal static class DuelTargetLock880Tests
         w.Monsters[w.Monsters.IndexOf(a)]=replacement;
         require(selected.MatchesActor(a)&&!selected.MatchesActor(replacement),"lock880-touch-projected-old-incarnation-not-replacement");
         require(w.TryCaptureCombatTarget(a.Id,out var fresh)&&!fresh.MatchesActor(a)&&fresh.MatchesActor(replacement),"lock880-touch-fresh-token-requires-matching-new-projection");
+        // The real Core roster changed, but the foreground display stamp still owns the old actor.
+        // Candidate order cannot let the current valid actor behind it borrow the tap.
+        var frontRank=new AreArpg.UnityClient.CombatTapRank(100,0,a.Id);
+        var rearRank=new AreArpg.UnityClient.CombatTapRank(200,0,b.Id);
+        var forward=new AreArpg.UnityClient.CombatTapChoice(); forward.Consider(frontRank,a); forward.Consider(rearRank,b);
+        var reverse=new AreArpg.UnityClient.CombatTapChoice(); reverse.Consider(rearRank,b); reverse.Consider(frontRank,a);
+        require(!forward.TryCapture(w,14000,out _)&&!reverse.TryCapture(w,14000,out _),"lock880-touch-stale-front-never-falls-through-to-live-rear");
+        var clear=new AreArpg.UnityClient.CombatTapChoice(); clear.Consider(rearRank,b);
+        require(clear.TryCapture(w,14000,out var clearToken)&&clearToken.TargetId==b.Id,"lock880-touch-clear-live-actor-still-selectable");
+        var projectedReplacement=new AreArpg.UnityClient.CombatTapChoice(); projectedReplacement.Consider(frontRank,replacement); projectedReplacement.Consider(rearRank,b);
+        require(projectedReplacement.TryCapture(w,14000,out var projectedToken)&&projectedToken.SameAs(fresh),"lock880-touch-new-projection-authorizes-only-new-front-incarnation");
         ui.Invalidate(w,14000);
         require(!ui.TryIntent(w,0,out _),"lock880-touch-selection-does-not-recapture-replacement");
         require(!ui.Current.HasValue,"lock880-touch-stale-reticle-cleared");

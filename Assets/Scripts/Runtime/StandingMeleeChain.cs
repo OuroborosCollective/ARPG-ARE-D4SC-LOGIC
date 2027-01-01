@@ -82,6 +82,27 @@ namespace AreArpg.UnityClient
             (AngleBucket < other.AngleBucket || AngleBucket == other.AngleBucket && Id < other.Id);
     }
 
+    // Rank the rendered candidates before checking the live roster. A stale foreground visual
+    // must block the tap; dropping it before ranking would substitute a different actor behind it.
+    internal struct CombatTapChoice
+    {
+        private bool _found;
+        private CombatTapRank _best;
+        private MonsterState _projected;
+        internal void Consider(CombatTapRank rank, MonsterState projected)
+        {
+            if (!_found || rank.Before(_best)) { _found = true; _best = rank; _projected = projected; }
+        }
+        internal bool TryCapture(ArenaSimulation world, long radiusMm, out CombatInputTarget target)
+        {
+            target = default;
+            if (!_found || !world.TryCaptureCombatTarget(_best.Id, out var capture) ||
+                !capture.MatchesActor(_projected) || !world.IsCapturedCombatTargetSelectable(capture, radiusMm)) return false;
+            target = capture;
+            return true;
+        }
+    }
+
     // Transient player input, like the touch queue. Only Core can spend resources or start a strike.
     internal sealed class StandingMeleeChain
     {
