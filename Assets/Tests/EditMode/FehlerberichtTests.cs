@@ -149,6 +149,8 @@ namespace AreArpg.EditMode.Tests
             context.Startup = "Android-Prozesshistorie" + new string('x', 5000);
             string report = b.Build(context);
             Assert.LessOrEqual(report.Length, Fehlerbericht.ReportLimit);
+            StringAssert.Contains("Android-Prozesshistorie", report);
+            StringAssert.Contains("Fehler (", report);
             Assert.Less(report.IndexOf("Android-Prozesshistorie"), report.IndexOf("Fehler ("));
         }
 

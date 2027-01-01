@@ -67,6 +67,16 @@ namespace AreArpg.UnityClient
             AndroidGraphicsMode.High => 60f, _ => -1f
         };
 
+        // Auto can select Low for unknown hardware without changing its configured texture budget.
+        // An explicit Low opts in only when the Low preset is actually active.
+        public static int StartupMipLimit(AndroidGraphicsMode preference, AndroidGraphicsMode active,
+            int deviceMemoryMb, int configured)
+        {
+            if (deviceMemoryMb <= 0 && Parse((int)preference) != AndroidGraphicsMode.Low)
+                return configured;
+            return TextureMipLimit(active, deviceMemoryMb, configured);
+        }
+
         // Keep the 4GB crash mitigation even for explicit High; Low opts into it on larger devices too.
         public static int TextureMipLimit(AndroidGraphicsMode active, int deviceMemoryMb, int configured)
         {

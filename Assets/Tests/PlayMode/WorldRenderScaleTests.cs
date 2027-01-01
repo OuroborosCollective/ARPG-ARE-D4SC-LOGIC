@@ -166,6 +166,24 @@ namespace AreArpg.PlayMode.Tests
             Assert.AreEqual(1, AndroidGraphicsSettings.TextureMipLimit(AndroidGraphicsMode.Low, 8192, 0));
             Assert.AreEqual(0, AndroidGraphicsSettings.TextureMipLimit(AndroidGraphicsMode.High, 8192, 0));
             Assert.AreEqual(3, AndroidGraphicsSettings.TextureMipLimit(AndroidGraphicsMode.Low, 3789, 3));
+            foreach (int memory in new[] { -1, 0 })
+            {
+                foreach (int configured in new[] { 0, 1, 3 })
+                {
+                    Assert.AreEqual(AndroidGraphicsMode.Low, AndroidGraphicsSettings.Resolve(AndroidGraphicsMode.Auto, memory));
+                    Assert.AreEqual(configured, AndroidGraphicsSettings.StartupMipLimit(AndroidGraphicsMode.Auto, AndroidGraphicsMode.Low, memory, configured));
+                    Assert.AreEqual(configured, AndroidGraphicsSettings.StartupMipLimit((AndroidGraphicsMode)99, AndroidGraphicsMode.Low, memory, configured));
+                    Assert.AreEqual(System.Math.Max(1, configured), AndroidGraphicsSettings.StartupMipLimit(AndroidGraphicsMode.Low, AndroidGraphicsMode.Low, memory, configured));
+                    Assert.AreEqual(configured, AndroidGraphicsSettings.StartupMipLimit(AndroidGraphicsMode.Low, AndroidGraphicsMode.High, memory, configured));
+                }
+            }
+            foreach (int memory in new[] { 3789, 4096 })
+                foreach (var mode in new[] { AndroidGraphicsMode.Low, AndroidGraphicsMode.Medium, AndroidGraphicsMode.High })
+                    Assert.AreEqual(1, AndroidGraphicsSettings.StartupMipLimit(mode, mode, memory, 0));
+            Assert.AreEqual(1, AndroidGraphicsSettings.StartupMipLimit(AndroidGraphicsMode.Auto, AndroidGraphicsMode.Low, 3789, 0));
+            Assert.AreEqual(1, AndroidGraphicsSettings.StartupMipLimit(AndroidGraphicsMode.Low, AndroidGraphicsMode.Low, 8192, 0));
+            Assert.AreEqual(0, AndroidGraphicsSettings.StartupMipLimit(AndroidGraphicsMode.High, AndroidGraphicsMode.High, 8192, 0));
+            Assert.AreEqual(3, AndroidGraphicsSettings.StartupMipLimit(AndroidGraphicsMode.High, AndroidGraphicsMode.High, 3789, 3));
             Assert.AreEqual(2530000L, AndroidGraphicsSettings.RenderedTriangleCeiling);
         }
 

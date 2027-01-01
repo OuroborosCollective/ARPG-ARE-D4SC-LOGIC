@@ -38,7 +38,7 @@ namespace AreArpg.UnityClient
             _activeAndroidGraphicsMode = AndroidGraphicsSettings.ModeAt(QualitySettings.names, QualitySettings.GetQualityLevel());
             var active = _activeAndroidGraphicsMode;
             int configured = QualitySettings.globalTextureMipmapLimit;
-            int target = AndroidGraphicsSettings.TextureMipLimit(active, memoryMb, configured);
+            int target = AndroidGraphicsSettings.StartupMipLimit(requested, active, memoryMb, configured);
             if (target != configured)
                 QualitySettings.globalTextureMipmapLimit = target;
             Debug.Log("Ashen Crypt: startup graphics requested " + requested + ", active " + active +
