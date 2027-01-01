@@ -152,7 +152,7 @@ namespace AreArpg.PlayMode.Tests
             }
             Camera.main.GetComponent<ArenaCameraRig>().SnapToTarget();yield return Capture("journey-worldforge-entry.png");
             var firstEnemy=Game.Monsters[0];JourneyNativeWalk(firstEnemy.Xmm,firstEnemy.Zmm,false);
-            var pending=(Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills",Flags).GetValue(_runtime);int killsBefore=Game.Kills;pending.Enqueue(0);
+            var pending=(Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills",Flags).GetValue(_runtime);int killsBefore=Game.Kills;pending.Enqueue(0);
             _runtime.enabled=true;for(int frame=0;frame<120&&pending.Count>0;frame++)yield return null;_runtime.enabled=false;
             Assert.AreEqual(0,pending.Count,"Actual runtime fixed step consumes combat input");Assert.Greater(Game.Kills,killsBefore,"Queued skill defeats the reachable enemy");
             var firstLoot=Game.GroundLoot.First();JourneyNativeWalk(firstLoot.Xmm,firstLoot.Zmm,false);

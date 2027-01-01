@@ -765,7 +765,7 @@ namespace AreArpg.UnityClient
             // Sun, HUD and far plane of the village were remembered before the binding (EnterResourceLand).
             if (_hudCanvas != null) _hudCanvas.enabled = false;
             _camera.farClipPlane = 760f;
-            _pendingSkills.Clear();
+            CancelPendingCombatInput();
             _pendingPickup = false;
             _pendingDodge = _pendingFlask = _pendingHeal = false;
             bool coldEntry = resuming && !preserveLiveHubTouch;
@@ -774,7 +774,6 @@ namespace AreArpg.UnityClient
                 ReleasePresentationTouches();
                 _resourceTouch.Reset();
             }
-            else _meleeChain.Clear();
             _resourceAccumulator = 0f;
             _resourceLand = layout;
             bool initializeGatherSeed = !resuming || !layout.HasGatherSeed;

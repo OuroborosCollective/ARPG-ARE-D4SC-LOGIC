@@ -189,7 +189,7 @@ namespace AreArpg.PlayMode.Tests
             target.Xmm = Game.PlayerXmm + 1000; target.Zmm = Game.PlayerZmm;
             int startingHealth = target.Health;
             var rank = p.PracticeLevel(0);
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             queue.Enqueue(0); TickOnce();
             // Combat v2: the swing lands on its impact tick, after the windup.
             for (int i = 0; i < 12 && target.Health == startingHealth; i++) TickOnce();

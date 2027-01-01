@@ -71,7 +71,7 @@ namespace AreArpg.UnityClient
         private Animator[] _heroMeleeAnimations = new Animator[0];
         private readonly StandingMeleeChain _meleeChain = new StandingMeleeChain();
         private EntryWeaponGrip _chainGrip;
-        private readonly Queue<int> _pendingSkills = new Queue<int>();
+        private readonly Queue<PendingSkillIntent> _pendingSkills = new Queue<PendingSkillIntent>();
         private bool _pendingPickup;
         private bool _pendingLantern;
         // Combat v2 (issue #127): dodge and flask are queued like skills; SCHUTZ is held by a finger, a mouse or key 3.
@@ -382,10 +382,16 @@ namespace AreArpg.UnityClient
             else ReapplyAndroidGameMode();
         }
 
+        private void CancelPendingCombatInput()
+        {
+            _pendingSkills.Clear();
+            _meleeChain.Clear();
+        }
+
         /// <summary>Discard interrupted gestures without changing chosen zoom or character progression.</summary>
         private void ReleasePresentationTouches()
         {
-            _meleeChain.Clear();
+            CancelPendingCombatInput();
             _villageBridgeStep = null;
             if (_forestBridgeStep != null)
             {
@@ -1512,10 +1518,10 @@ namespace AreArpg.UnityClient
                 if (Input.GetKeyDown(KeyCode.Q)) _pendingFlask = true;
                 if (Input.GetKeyDown(KeyCode.X) && _game.Progression.Healing.Learned) _pendingHeal = true;
             }
-            if (Input.GetKeyDown(KeyCode.Alpha1)) _pendingSkills.Enqueue(0);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) _pendingSkills.Enqueue(1);
-            if (Input.GetKeyDown(KeyCode.Alpha3) && !_game.CombatV2) _pendingSkills.Enqueue(2);
-            if (Input.GetKeyDown(KeyCode.Alpha4)) _pendingSkills.Enqueue(3);
+            if (Input.GetKeyDown(KeyCode.Alpha1)) QueueSkillInput(0);
+            if (Input.GetKeyDown(KeyCode.Alpha2)) QueueSkillInput(1);
+            if (Input.GetKeyDown(KeyCode.Alpha3) && !_game.CombatV2) QueueSkillInput(2);
+            if (Input.GetKeyDown(KeyCode.Alpha4)) QueueSkillInput(3);
             if (Input.GetKeyDown(KeyCode.E))
             {
                 // #277 step 2: the checkpoint lantern takes the interaction key while the hero stands at it.
@@ -1537,6 +1543,18 @@ namespace AreArpg.UnityClient
             if (Input.GetKeyDown(KeyCode.G) && _game.CampPanelVisible) _pendingCampDonation = true;
         }
 
+        // A later explicit lock UI can pass the selected ID here. Invalid explicit input never becomes free.
+        private bool QueueSkillInput(int slot, int? requestedTargetId = null)
+        {
+            if (_game == null || _game.GameOver || _storageFault || _appPaused || _appUnfocused ||
+                SimulationPaused || _resourceLand != null || OnPilgrimPath) return false;
+            PendingSkillIntent intent = new PendingSkillIntent(slot);
+            if (requestedTargetId.HasValue &&
+                !PendingSkillIntent.TryExplicit(_game, slot, requestedTargetId.Value, out intent)) return false;
+            _pendingSkills.Enqueue(intent);
+            return true;
+        }
+
         /// <summary>One routing table for touch and mouse; Core actions are only queued, never applied here.</summary>
         private void RouteHudControl(ArenaHudControl control)
         {
@@ -1547,7 +1565,7 @@ namespace AreArpg.UnityClient
             else if (control >= ArenaHudControl.NpcGreet && control <= ArenaHudControl.NpcRob)
                 QueueNpcAction((NpcAction)((int)control - (int)ArenaHudControl.NpcGreet));
             else if (control >= ArenaHudControl.Skill0 && control <= ArenaHudControl.Skill3)
-                _pendingSkills.Enqueue((int)control - (int)ArenaHudControl.Skill0);
+                QueueSkillInput((int)control - (int)ArenaHudControl.Skill0);
             else if (control >= ArenaHudControl.MasteryMight && control <= ArenaHudControl.MasteryResolve)
                 _pendingMastery.Enqueue((MasteryPath)((int)control - (int)ArenaHudControl.MasteryMight));
             else if (control == ArenaHudControl.Donate && _game.CampPanelVisible)
@@ -1727,7 +1745,7 @@ namespace AreArpg.UnityClient
             // Travel replaces the scenery, including the gate lights.
             BuildVillageLights();
             ApplyEntryLighting();
-            _pendingSkills.Clear();
+            CancelPendingCombatInput();
             _pendingMastery.Clear();
             _pendingPickup = false;
             _pendingLantern = false;
@@ -1744,8 +1762,8 @@ namespace AreArpg.UnityClient
             ClearRoadVisuals(); ClearRattlerVisuals();
             _roadVisualAct = -1;
             _hungerJournalOpen = false;
-            if (walking) _meleeChain.Clear(); // keep held movement and fractional time only
-            else { ReleasePresentationTouches(); _accumulator = 0f; }
+            // On a walking join keep held movement and fractional time only; combat input was cleared above.
+            if (!walking) { ReleasePresentationTouches(); _accumulator = 0f; }
             ClearBossWarning();
             foreach (Transform t in _monsterVisuals.Values) if (t != null) Destroy(t.gameObject);
             foreach (Transform t in _lootVisuals.Values) if (t != null) Destroy(t.gameObject);
@@ -1839,6 +1857,7 @@ namespace AreArpg.UnityClient
         {
             if (_storageFault)
             {
+                CancelPendingCombatInput();
                 if (_resourceHudCanvas != null) _resourceHudCanvas.enabled = false;
                 UpdateHud();
                 // The expedition parked the village canvas. Show only its storage-fault panel:
@@ -1855,11 +1874,12 @@ namespace AreArpg.UnityClient
                     bool handled = PollResourceLand();
                     if (handled && _pilotNorthLandingPending) PublishPilotNorthLanding();
                     StepOk(FrameStep.ResourceLand);
-                    if (handled) return false;
+                    if (handled) { CancelPendingCombatInput(); return false; }
                 }
-                catch (Exception e) { StepFailed(FrameStep.ResourceLand, e); return false; }
+                catch (Exception e) { CancelPendingCombatInput(); StepFailed(FrameStep.ResourceLand, e); return false; }
             }
-            else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive) return false;
+            else if (_resourceLand != null || _resourceBusy || PilotBridgeActive || PilotRoadActive || PilotCityActive || PilotHiddenFjordActive)
+            { CancelPendingCombatInput(); return false; }
             _regionFade = Mathf.Max(0f, _regionFade - Time.deltaTime / 0.75f);
             // A pending movement needs this frame's input. A menu, a release or
             // reversing the stick must not carry the last eastbound sample across.
@@ -1875,6 +1895,7 @@ namespace AreArpg.UnityClient
                     _resourceLand == null && ResourceLandExpedition.CanDepart(_game) && QueueResourceLand())
                 {
                     // Submit the anchor on its own, before a held finger spends the first bridge tick.
+                    CancelPendingCombatInput();
                     FollowHeroLight();
                     UpdateWorldCamera();
                     UpdateHud();
@@ -1883,7 +1904,7 @@ namespace AreArpg.UnityClient
                 }
             }
             // The modal menu pauses the deterministic simulation; no ticks accumulate while it is open.
-            if (SimulationPaused) _meleeChain.Clear();
+            if (SimulationPaused || _appPaused || _appUnfocused || _game.GameOver) CancelPendingCombatInput();
             if (!SimulationPaused) _accumulator += Mathf.Min(Time.deltaTime, 0.25f);
             // A resting simulation holds the world still: it must not run on while the player cannot act on it.
             if (!StepClosed(FrameStep.Simulation)) _accumulator = 0f;
@@ -1969,17 +1990,18 @@ namespace AreArpg.UnityClient
                 }
                 // Steering keeps the combo (owner 2026-12-12, #324); a dodge, heal or flask ends it.
                 _meleeChain.Observe(_game, _pendingDodge || _pendingHeal || _pendingFlask);
-                int followUp = _meleeChain.TakeReady(_game);
-                while (followUp >= 0 || _pendingSkills.Count > 0)
+                bool hasFollowUp = _meleeChain.TryTakeReady(_game, out var followUp);
+                while (hasFollowUp || _pendingSkills.Count > 0)
                 {
-                    int slot = followUp >= 0 ? followUp : _pendingSkills.Dequeue();
-                    followUp = -1;
-                    if (_meleeChain.Buffer(_game, slot)) continue;
+                    PendingSkillIntent intent = hasFollowUp ? followUp : _pendingSkills.Dequeue();
+                    hasFollowUp = false;
+                    int slot = intent.Slot;
+                    if (_meleeChain.Buffer(_game, intent)) continue;
                     System.Numerics.BigInteger previousRank = _game.Progression.PracticeLevel(slot);
-                    SkillResult outcome = _game.ActivateSkill(slot);
+                    SkillResult outcome = intent.Activate(_game);
                     _atmosphere.Skill(outcome, slot, _game);
                     // Combat v2: the swing starts now; its hit is presented on the impact tick below.
-                    if (_game.CombatV2) PresentActionStart(outcome, slot); else PresentAbility(outcome, slot);
+                    if (_game.CombatV2) PresentActionStart(outcome, intent); else PresentAbility(outcome, slot);
                     SetMessage(() => PresentedSkillFeedback(outcome, slot, _game.Progression));
                     bool learned = _game.Progression.PracticeLevel(slot) > previousRank;
                     if (learned) AppendMessage(() => UiText.T(" / Durch Uebung gewachsen: Rang ") + _game.Progression.PracticeLevel(slot));
@@ -2011,7 +2033,7 @@ namespace AreArpg.UnityClient
                     var flask = _game.Progression.Crafting;
                     SetMessage(() => PresentedLanternMessage(lantern, flask.FlaskCharges, flask.FlaskCapacity));
                     RefreshCheckpointLantern();
-                    if (lantern.Accepted) { ResetLootVisuals(); SaveCharacter(); }
+                    if (lantern.Accepted) { CancelPendingCombatInput(); ResetLootVisuals(); SaveCharacter(); }
                     if (_storageFault) break;
                 }
                 if (_pendingFlaskUpgrade)

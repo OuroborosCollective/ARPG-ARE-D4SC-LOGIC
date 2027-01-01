@@ -46,13 +46,14 @@ namespace AreArpg.UnityClient
         /// <summary>Legacy combat: the accepted ability starts and lands in the same tick.</summary>
         private void PresentAbility(SkillResult outcome, int slot)
         {
-            PresentActionStart(outcome, slot);
+            PresentActionStart(outcome, new PendingSkillIntent(slot));
             PresentImpact(outcome, slot);
         }
 
         /// <summary>The hero turns to the accepted target and starts the action's animation.</summary>
-        private void PresentActionStart(SkillResult outcome, int slot)
+        private void PresentActionStart(SkillResult outcome, PendingSkillIntent intent)
         {
+            int slot = intent.Slot;
             if (!_entryProfile || outcome == null || !outcome.Activated || _hero == null) return;
             if (outcome.HasTarget)
             {
@@ -65,7 +66,7 @@ namespace AreArpg.UnityClient
                 }
             }
             // One visible action per executed ability, even when two abilities resolve in the same tick.
-            int stage = _meleeChain.Accept(_game, slot);
+            int stage = _meleeChain.Accept(_game, intent);
             if (stage >= 0 && _chainGrip != null) _chainGrip.BeginChain(_game, stage);
             if (stage >= 0)
                 foreach (var rig in _heroMeleeAnimations)

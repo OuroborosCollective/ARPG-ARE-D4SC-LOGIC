@@ -41,7 +41,7 @@ namespace AreArpg.PlayMode.Tests
             int worst = 0;
             var m = Game.Monsters[0];
             long hx = Game.PlayerXmm, hz = Game.PlayerZmm;
-            var skills = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var skills = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             try
             {
                 Time.captureDeltaTime = .05f;

@@ -6779,3 +6779,7 @@ Auf [656b949c](https://github.com/OuroborosCollective/ARPG-ARE-D4SC-LOGIC/commit
 ## 2026-12-30 · SOFA
 
 Auf d30e37207d12 wurde der neue Abschnitt in AGENTS.md samt bestehendem Text auf GitHub geprüft. Die Freigabe gilt für unabhängig bestätigte, anonymisierte Erkenntnisse. Interne Belege bleiben privat. Keine Änderung der Spielregeln, der laufenden Editorarbeit oder der Veröffentlichung von Builds.
+
+## 2027-01-01 · #880 · Wartende explizite Kampfeingabe
+
+Basis `1b17f2fc1904b8da15755c6f0eaf5e572256e857`, Quellpatch SHA-256 `ddd7d5aa0ac37f5ff55aef3e5fd4e33271ea1828b028ff56937b0f5baf85a468`. Alter Slot-Puffer reproduzierte den Zielverlust; getypte Eingabe bewahrt Zielinstanz und Rast-Epoche bis zur bestehenden Core-Annahme. Echter isolierter Core-Lauf: 38.746/38.746 (+39 bei unveränderten 38.707 alten PASS-Zeilen); Bindung 185/185, Beobachtung 89/89. Native Fokus-/Pause-/Menü-Prüfung vorbereitet, nicht ausgeführt; Touch-Zielauswahl und Lenovo bleiben offen. Kein Build, keine Veröffentlichung und kein Abschluss von #880. Revisionsgebundene Belege werden getrennt im privaten Projektlogbuch geführt.

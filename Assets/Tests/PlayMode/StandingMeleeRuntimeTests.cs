@@ -12,6 +12,51 @@ namespace AreArpg.PlayMode.Tests
 {
     public sealed partial class EntryJourneyRuntimeTests
     {
+        [UnityTest]
+        public IEnumerator ExplicitQueuedSkillDoesNotResumeAfterFocusPauseOrMenu()
+        {
+            _runtime.enabled = false;
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var enqueue = typeof(ArenaRuntime).GetMethod("QueueSkillInput", Flags);
+            var focus = typeof(ArenaRuntime).GetMethod("OnApplicationFocus", Flags);
+            var pause = typeof(ArenaRuntime).GetMethod("OnApplicationPause", Flags);
+            Assert.IsTrue(Game.CombatV2);
+            var target = Game.Monsters[0];
+            target.Xmm = target.PreviousXmm = Game.PlayerXmm + 700;
+            target.Zmm = target.PreviousZmm = Game.PlayerZmm;
+            foreach (var m in Game.Monsters) m.AttackCooldownTicks = 99999;
+            ulong sequence = Game.ActionSequence;
+            int hp = target.Health;
+            focus.Invoke(_runtime, new object[] { true });
+            pause.Invoke(_runtime, new object[] { false });
+            for (int boundary = 0; boundary < 3; boundary++)
+            {
+                Assert.IsTrue((bool)enqueue.Invoke(_runtime, new object[] { 0, (int?)target.Id }));
+                Assert.AreEqual(1, queue.Count);
+                Assert.IsTrue(queue.Peek().IsExplicit);
+                if (boundary == 0) focus.Invoke(_runtime, new object[] { false });
+                else if (boundary == 1) pause.Invoke(_runtime, new object[] { true });
+                else _runtime.OpenMenu(0);
+                Assert.AreEqual(0, queue.Count, "The actual boundary discards the queued target");
+                Assert.IsFalse((bool)enqueue.Invoke(_runtime, new object[] { 0, (int?)target.Id }));
+                if (boundary == 0) focus.Invoke(_runtime, new object[] { true });
+                else if (boundary == 1) pause.Invoke(_runtime, new object[] { false });
+                else _runtime.CloseMenu();
+                TickOnce();
+                Assert.AreEqual(sequence, Game.ActionSequence);
+                Assert.AreEqual(hp, target.Health);
+            }
+            // Positive control: the same actual admission and tick drain can still accept an explicit action.
+            target.Xmm = target.PreviousXmm = Game.PlayerXmm + 700;
+            target.Zmm = target.PreviousZmm = Game.PlayerZmm;
+            Assert.IsTrue((bool)enqueue.Invoke(_runtime, new object[] { 0, (int?)target.Id }));
+            TickOnce();
+            Assert.AreEqual(sequence + 1, Game.ActionSequence);
+            Assert.AreEqual(target.Id, Game.CommittedTargetId);
+            Assert.AreEqual(0, queue.Count);
+            yield return null;
+        }
+
         [UnityTest, Timeout(300000)]
         public IEnumerator StandingWeaponChainsMoveTheEquippedHero()
         {
@@ -22,7 +67,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.NotNull(hero);
             Assert.NotNull(hero.GetComponent<EntryWeaponGrip>());
             Time.captureDeltaTime = 1f/30;
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             foreach (var m in Game.Monsters) { m.Xmm = 25000; m.Zmm = 25000; m.AttackCooldownTicks = 99999; }
             Transform hand = hero.GetBoneTransform(HumanBodyBones.RightHand);
             Transform hips = hero.GetBoneTransform(HumanBodyBones.Hips);
