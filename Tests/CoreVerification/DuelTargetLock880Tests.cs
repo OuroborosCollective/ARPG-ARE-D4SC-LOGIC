@@ -441,6 +441,76 @@ internal static class DuelTargetLock880Tests
             " target="+tx+","+tz+" layout="+w.Progression.Dungeon.LayoutRevision);
     }
 
+    // Real Core and the same typed buffer/drain used by Unity, without a synthetic combat loop.
+    private static string BufferedExplicitFollowUp(Action<bool,string> require)
+    {
+        var w=World(out var a,out var b);
+        foreach(var m in w.Monsters) m.AttackCooldownTicks=100000;
+        b.Health=b.MaxHealth=100000;
+        var chain=new AreArpg.UnityClient.StandingMeleeChain();
+        chain.Observe(w,false);
+        require(AreArpg.UnityClient.PendingSkillIntent.TryExplicit(w,0,b.Id,out var intent),"lock880-pending-capture-explicit");
+        require(intent.Activate(w).Activated&&chain.Accept(w,intent)==0,"lock880-pending-start-explicit");
+        for(int i=0;i<30&&w.ActionPhase==CombatPhase.Windup;i++)w.Step();
+        require(chain.Buffer(w,intent)&&chain.Buffer(w,intent),"lock880-pending-buffer-explicit-followup");
+        require(AreArpg.UnityClient.PendingSkillIntent.TryExplicit(w,0,a.Id,out var other)&&!chain.Buffer(w,other)&&!chain.Buffer(w,0),"lock880-pending-no-retarget-or-free-overwrite");
+        for(int i=0;i<40&&(w.ActionKind!=CombatActionKind.None||w.Cooldowns[0]>0);i++)w.Step();
+        chain.Observe(w,false);
+        require(chain.TakeReady(w)==-1,"lock880-pending-no-slot-only-drain");
+        require(chain.TryTakeReady(w,out var ready)&&ready.SameAs(intent),"lock880-pending-followup-ready");
+        require(!chain.TryTakeReady(w,out _),"lock880-pending-only-one-drain");
+        a.Xmm=a.PreviousXmm=w.PlayerXmm+700;a.Zmm=a.PreviousZmm=w.PlayerZmm;
+        b.Xmm=b.PreviousXmm=w.PlayerXmm-1700;b.Zmm=b.PreviousZmm=w.PlayerZmm;
+        int hpA=a.Health,hpB=b.Health,stamina=w.Stamina,focus=w.Resource;ulong sequence=w.ActionSequence;
+        var second=ready.Activate(w);
+        require(second.Activated&&Committed(second)==b.Id&&Committed(w)==b.Id&&w.ActionSequence==sequence+1&&
+            w.Stamina==stamina-w.CurrentActionTiming.Stamina&&w.Resource==focus-SkillCatalog.Get(0).FocusCost&&chain.Accept(w,ready)==1,
+            "lock880-pending-followup-never-downgrades-to-free");
+        var trace=new List<string>{Trace(w)}; int impacts=0;
+        var timing=w.CurrentActionTiming;
+        for(int i=0;i<timing.Total;i++)
+        {
+            w.Step(); trace.Add(Trace(w));
+            foreach(var hit in w.Impacts){impacts++;require(hit.HitMonsterIds.SequenceEqual(new[]{b.Id})&&Committed(hit)==b.Id&&hit.TotalDamage>0,"lock880-pending-followup-actual-locked-impact");}
+        }
+        require(impacts==1&&a.Health==hpA&&b.Health<hpB&&w.Kills==0&&!w.LootOnGround&&Committed(w)==null,"lock880-pending-followup-no-repeat-or-reward");
+        return string.Join("\n",trace)+"\n"+w.Progression.SaveString();
+    }
+
+    private static void PendingInvalidation(Action<bool,string> require)
+    {
+        foreach(string reason in new[]{"dead","removed","replaced","duplicate","rest","lantern","foreign"})
+        {
+            var w=World(out var a,out var b);
+            if(reason=="lantern")
+            {
+                if(!w.TryGetCheckpointLanternAnchor(out long lx,out long lz))throw new InvalidOperationException("No real checkpoint anchor");
+                SetPlayer(w,lx,lz);
+                var light=w.UseCheckpointLantern();
+                require(light.Accepted&&light.Lit&&w.NearCheckpointLantern,"lock880-pending-lantern-real-light");
+            }
+            require(AreArpg.UnityClient.PendingSkillIntent.TryExplicit(w,0,a.Id,out var intent),"lock880-pending-capture-"+reason);
+            if(reason=="dead")a.Health=0;
+            if(reason=="removed")w.Monsters.Remove(a);
+            if(reason=="replaced")w.Monsters[w.Monsters.IndexOf(a)]=(MonsterState)typeof(object).GetMethod("MemberwiseClone",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(a,null);
+            if(reason=="duplicate")b.Id=a.Id;
+            if(reason=="rest")w.RestAtCheckpoint();
+            if(reason=="lantern")
+            {
+                a.Health=0; a.LootGranted=true;
+                require(w.RestAtLantern()>=0&&ReferenceEquals(w.Monsters.Single(m=>m.Id==a.Id),a)&&a.Health==a.MaxHealth&&!a.LootGranted,
+                    "lock880-pending-lantern-real-same-instance-revive");
+            }
+            if(reason=="rest"||reason=="lantern")
+                require(AreArpg.UnityClient.PendingSkillIntent.TryExplicit(w,0,a.Id,out var fresh)&&fresh.IsCurrent(w)&&!fresh.SameAs(intent),
+                    "lock880-pending-fresh-rest-epoch-"+reason);
+            if(reason=="foreign")w=World(out _,out _);
+            ulong hash=w.ComputeWorldHash(),seq=w.ActionSequence; string save=w.Progression.SaveString(); int stamina=w.Stamina,focus=w.Resource;
+            require(!intent.IsCurrent(w)&&!intent.Activate(w).Activated&&hash==w.ComputeWorldHash()&&save==w.Progression.SaveString()&&
+                seq==w.ActionSequence&&stamina==w.Stamina&&focus==w.Resource,"lock880-pending-invalid-no-state-change-"+reason);
+        }
+    }
+
     public static void Run(Action<bool,string> require)
     {
         Api=typeof(ArenaSimulation).GetMethod("ActivateSkill",new[]{typeof(int),typeof(int?)});
@@ -448,6 +518,8 @@ internal static class DuelTargetLock880Tests
         ResultId=typeof(SkillResult).GetField("CommittedTargetId");
         require(Api!=null&&OwnerId!=null&&ResultId!=null,"lock880-explicit-accepted-target-contract");
         RejectBeforeAccept(require);
+        require(BufferedExplicitFollowUp(require)==BufferedExplicitFollowUp(require),"lock880-pending-exact-replay");
+        PendingInvalidation(require);
         foreach(int slot in new[]{0,1})
         foreach(bool locked in new[]{false,true})
         {

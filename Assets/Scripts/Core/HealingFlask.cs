@@ -162,6 +162,7 @@ namespace AreArpg.Core
         {
             // Rest can also revive an ordinary enemy in the same live simulation and object instance.
             // Explicit input belongs to the pre-rest encounter; historical free actions retain their behavior.
+            unchecked { _combatInputRestEpoch++; }
             if (CommittedTargetId.HasValue) EndAction();
             if (InJourney) RestartJourneyPlayer();
             else

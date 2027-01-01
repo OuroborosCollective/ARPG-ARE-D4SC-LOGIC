@@ -6,6 +6,21 @@ namespace AreArpg.Core
     public enum CombatActionKind { None = 0, Strike = 1, HeavyStrike = 2, Ruin = 3, Dodge = 4, Guard = 5, Drink = 6, Cast = 7 }
     public enum CombatPhase { Idle = 0, Windup = 1, Active = 2, Recovery = 3 }
 
+    /// <summary>Ephemeral input capture, not a save or replay event. The accepted action still owns the stable ID.</summary>
+    public readonly struct CombatInputTarget
+    {
+        internal readonly ArenaSimulation World;
+        internal readonly MonsterState Actor;
+        internal readonly int Id, Area, Depth;
+        internal readonly ulong Seed, RestEpoch;
+        internal CombatInputTarget(ArenaSimulation world, MonsterState actor, int id, int area, ulong seed, int depth, ulong restEpoch)
+        { World = world; Actor = actor; Id = id; Area = area; Seed = seed; Depth = depth; RestEpoch = restEpoch; }
+
+        public bool SameAs(CombatInputTarget other) =>
+            object.ReferenceEquals(World, other.World) && object.ReferenceEquals(Actor, other.Actor) &&
+            Id == other.Id && Area == other.Area && Seed == other.Seed && Depth == other.Depth && RestEpoch == other.RestEpoch;
+    }
+
     /// <summary>Ticks of one action: windup, active (the impact or the invulnerable dodge) and recovery, plus stamina.</summary>
     public readonly struct ActionTiming
     {
@@ -338,6 +353,8 @@ namespace AreArpg.Core
             !Progression.OpenWorldPilotTransit.HasValue && !InJourney && !InPilotRedCryptTechnical &&
             !InCourt && !InKilnYard && !InRavenRefuge && (Progression.EntryAct <= 1 || InDungeon);
         private MonsterState _committedTarget;
+        // A lit lantern can revive the same actor object. Invalidate pre-rest captures, not free input or saved state.
+        private ulong _combatInputRestEpoch;
         private int _committedArea, _committedDepth;
         private ulong _committedSeed;
         public int? CommittedTargetId { get; private set; }
@@ -353,6 +370,29 @@ namespace AreArpg.Core
                 }
             return found;
         }
+
+        /// <summary>Capture one explicit live incarnation at input time; acceptance still checks range, LOS and cost.</summary>
+        public bool TryCaptureCombatTarget(int targetId, out CombatInputTarget target)
+        {
+            target = default;
+            if (!CombatV2 || GameOver || !InCommittedTargetScope) return false;
+            var actor = UniqueTarget(targetId);
+            if (actor == null || !AttackableMonster(actor)) return false;
+            target = new CombatInputTarget(this, actor, targetId, PresentationLocation, CompanionAreaSeed,
+                CompanionAreaDepth, _combatInputRestEpoch);
+            return true;
+        }
+
+        public bool IsCapturedCombatTargetCurrent(CombatInputTarget target) =>
+            CombatV2 && !GameOver && InCommittedTargetScope && ReferenceEquals(target.World, this) &&
+            target.Actor != null && target.RestEpoch == _combatInputRestEpoch &&
+            target.Area == PresentationLocation && target.Seed == CompanionAreaSeed && target.Depth == CompanionAreaDepth &&
+            ReferenceEquals(UniqueTarget(target.Id), target.Actor) && AttackableMonster(target.Actor);
+
+        /// <summary>An invalid explicit capture is rejected, never converted into the historical free command.</summary>
+        public SkillResult ActivateCapturedSkill(int slot, CombatInputTarget target) =>
+            IsCapturedCombatTargetCurrent(target) ? ActivateSkill(slot, target.Id) :
+                new SkillResult { Message = "No enemy within reach" };
 
         private bool IsCommittedActorCurrent => CommittedTargetId.HasValue && _committedTarget != null &&
             InCommittedTargetScope && PresentationLocation == _committedArea && CompanionAreaSeed == _committedSeed &&

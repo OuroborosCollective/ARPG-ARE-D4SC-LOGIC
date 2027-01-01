@@ -309,7 +309,7 @@ namespace AreArpg.PlayMode.Tests
             var animator = hero.GetComponentInChildren<Animator>();
             Assert.IsNotNull(animator);
             Assert.IsTrue(animator.HasState(0, Animator.StringToHash("Melee")), "Reviewed melee state is missing");
-            var queue = (System.Collections.Generic.Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (System.Collections.Generic.Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             foreach (var enemy in Game.Monsters) { enemy.Xmm = 20000; enemy.Zmm = 20000; }
             // The old combat rejects a strike without a target in reach. Combat v2 accepts a strike at the air as a
             // Core action of its own (its swing is covered by EveryExecutedAbilityShowsAVisibleHeroAction).
@@ -392,7 +392,7 @@ namespace AreArpg.PlayMode.Tests
             animator.Update(0f); animator.Update(.2f);
             var enemy = Game.Monsters[0];
             enemy.Xmm = Game.PlayerXmm + 1000; enemy.Zmm = Game.PlayerZmm; enemy.Health = 1000;
-            var queue = (System.Collections.Generic.Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (System.Collections.Generic.Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             queue.Enqueue(0); TickOnce();
             // The accepted strike reaches its impact after the weapon's Core windup.
             int startup = CombatV2Rules.Primary(Game.Progression.Equipment.Weapon?.Definition).Startup;

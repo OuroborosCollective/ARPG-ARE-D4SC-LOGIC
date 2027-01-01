@@ -135,7 +135,7 @@ namespace AreArpg.PlayMode.Tests
         public IEnumerator CryptBowSingleArrowLeavesNeighborsUnhurt()
         {
             yield return EquipCryptBow();
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             var target = Game.Monsters[0];
             var others = Game.Monsters.Skip(1).ToArray();
             Assert.GreaterOrEqual(others.Length, 2);
@@ -218,7 +218,7 @@ namespace AreArpg.PlayMode.Tests
             int attackState=Animator.StringToHash("Melee"),idleState=Animator.StringToHash("Idle");
             animator.ResetTrigger("Melee");animator.SetFloat("MoveMagnitude",0);animator.Play(idleState,0,0);animator.Update(0);
 
-            var queue=(Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills",Flags).GetValue(_runtime);
+            var queue=(Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills",Flags).GetValue(_runtime);
             Assert.IsNotEmpty(Game.Monsters);
             foreach(var enemy in Game.Monsters){enemy.Xmm=20000;enemy.Zmm=20000;}
             queue.Enqueue(0);TickOnce();animator.Update(.05f);

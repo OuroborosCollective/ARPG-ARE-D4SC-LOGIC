@@ -87,10 +87,10 @@ namespace AreArpg.UnityClient
         private void ClearHiddenFjordPendingActions()
         {
             // Technical walking never queues original station interactions to execute later.
-            _pendingWorldInteraction=null;_pendingSkills.Clear();_pendingNpcActions.Clear();_pendingMastery.Clear();
+            _pendingWorldInteraction=null;CancelPendingCombatInput();_pendingNpcActions.Clear();_pendingMastery.Clear();
             _pendingPickup=_pendingLantern=_pendingDodge=_pendingFlask=_pendingHeal=_guardMouse=false;
             _pendingCampDonation=_pendingTakeRation=false;
-            _meleeChain.Clear();_guardFinger=-1;
+            _guardFinger=-1;
         }
         private bool PollPilotHiddenFjord()
         {

@@ -4,7 +4,33 @@ namespace AreArpg.UnityClient
 {
     internal enum MeleeForm { None, Sword, SwordShield, GreatAxe, Greatsword }
 
-    // Transient player input, like the touch queue. Only ActivateSkill can spend resources or start a strike.
+    /// <summary>A queued tap carries the original explicit/free intention, never a later selection.</summary>
+    public readonly struct PendingSkillIntent
+    {
+        public readonly int Slot;
+        private readonly CombatInputTarget? _target;
+        public bool IsExplicit => _target.HasValue;
+        public PendingSkillIntent(int slot) { Slot = slot; _target = null; }
+        private PendingSkillIntent(int slot, CombatInputTarget target) { Slot = slot; _target = target; }
+        // Existing free commands remain free; there is deliberately no reverse conversion to an integer.
+        public static implicit operator PendingSkillIntent(int slot) => new PendingSkillIntent(slot);
+
+        internal static bool TryExplicit(ArenaSimulation world, int slot, int id, out PendingSkillIntent intent)
+        {
+            intent = default;
+            if ((slot != 0 && slot != 1) || !world.TryCaptureCombatTarget(id, out var target)) return false;
+            intent = new PendingSkillIntent(slot, target);
+            return true;
+        }
+
+        internal bool IsCurrent(ArenaSimulation world) => !_target.HasValue || world.IsCapturedCombatTargetCurrent(_target.Value);
+        internal bool SameAs(PendingSkillIntent other) => Slot == other.Slot && IsExplicit == other.IsExplicit &&
+            (!_target.HasValue || _target.Value.SameAs(other._target.Value));
+        internal SkillResult Activate(ArenaSimulation world) => _target.HasValue
+            ? world.ActivateCapturedSkill(Slot, _target.Value) : world.ActivateSkill(Slot);
+    }
+
+    // Transient player input, like the touch queue. Only Core can spend resources or start a strike.
     internal sealed class StandingMeleeChain
     {
         // Five 100-ms ticks keep a deliberate follow-up connected after the strike ends.
@@ -12,7 +38,9 @@ namespace AreArpg.UnityClient
         private ArenaSimulation _world;
         private WeaponItem _weapon, _shield;
         private ulong _sequence, _expires;
-        private int _slot = -1, _stage = -1, _buffer = -1;
+        private int _slot = -1, _stage = -1;
+        private PendingSkillIntent _acceptedIntent;
+        private PendingSkillIntent? _buffer;
         // Owner 2026-12-12 (#324): the stick only steers the strokes. Walking this far between two strokes ends the chain.
         internal const long WalkOffMm = 1000;
         private bool _resting;
@@ -41,7 +69,7 @@ namespace AreArpg.UnityClient
                 family == WeaponFamily.Spear || family == WeaponFamily.Staff ? 4 : 0;
         }
 
-        internal void Clear() { _stage = _slot = _buffer = -1; _resting = false; }
+        internal void Clear() { _stage = _slot = -1; _buffer = null; _acceptedIntent = default; _resting = false; }
 
         /// <summary>Between two strokes (no action running) the hero may turn on the spot, but walking off ends the chain.</summary>
         private bool WalkedOff(ArenaSimulation w)
@@ -56,36 +84,50 @@ namespace AreArpg.UnityClient
         {
             var gear = w.Progression.Equipment;
             if (_world != w || _weapon != gear.Weapon || _shield != gear.Shield || interrupted ||
-                _sequence != w.ActionSequence || w.CurrentTick > _expires || w.GameOver || w.GuardHeld || WalkedOff(w))
+                _sequence != w.ActionSequence || w.CurrentTick > _expires || w.GameOver || w.GuardHeld ||
+                (_stage >= 0 && !_acceptedIntent.IsCurrent(w)) || WalkedOff(w))
                 Clear();
             _world = w; _weapon = gear.Weapon; _shield = gear.Shield;
         }
 
-        internal int Accept(ArenaSimulation w, int slot)
+        internal int Accept(ArenaSimulation w, int slot) => Accept(w, new PendingSkillIntent(slot));
+
+        internal int Accept(ArenaSimulation w, PendingSkillIntent intent)
         {
+            int slot = intent.Slot;
             int count = StrokeCount(w.Progression.Equipment, slot);
             if (!w.CombatV2 || slot > 1 || count == 0) { Clear(); return -1; }
-            _stage = _slot == slot ? (_stage + 1) % count : 0;
-            _slot = slot; _resting = false;
+            _stage = _slot == slot && _acceptedIntent.SameAs(intent) ? (_stage + 1) % count : 0;
+            _slot = slot; _acceptedIntent = intent; _resting = false;
             _sequence = w.ActionSequence;
             _expires = w.CurrentTick + (ulong)(w.CurrentActionTiming.Total + HoldTicks);
-            _buffer = -1;
+            _buffer = null;
             return _stage;
         }
 
-        internal bool Buffer(ArenaSimulation w, int slot)
+        internal bool Buffer(ArenaSimulation w, int slot) => Buffer(w, new PendingSkillIntent(slot));
+
+        internal bool Buffer(ArenaSimulation w, PendingSkillIntent intent)
         {
-            // Coalesce taps throughout impact and recovery; Core still admits the next strike.
-            if (slot != _slot || _stage < 0 ||
+            // A different target or unlock is a new intent, not permission to rewrite this buffered stroke.
+            if (_stage < 0 || !_acceptedIntent.SameAs(intent) || !intent.IsCurrent(w) ||
                 (w.ActionPhase != CombatPhase.Active && w.ActionPhase != CombatPhase.Recovery)) return false;
-            _buffer = slot;
+            _buffer = intent;
             return true;
         }
 
+        internal bool TryTakeReady(ArenaSimulation w, out PendingSkillIntent intent)
+        {
+            intent = default;
+            if (!_buffer.HasValue || w.ActionKind != CombatActionKind.None || w.Cooldowns[_buffer.Value.Slot] > 0) return false;
+            intent = _buffer.Value; _buffer = null; return true;
+        }
+
+        // Compatibility for existing free-only callers/tests. Explicit input must use the typed drain.
         internal int TakeReady(ArenaSimulation w)
         {
-            if (_buffer < 0 || w.ActionKind != CombatActionKind.None || w.Cooldowns[_buffer] > 0) return -1;
-            int slot = _buffer; _buffer = -1; return slot;
+            if (_buffer.HasValue && _buffer.Value.IsExplicit) return -1;
+            return TryTakeReady(w, out var intent) ? intent.Slot : -1;
         }
     }
 }

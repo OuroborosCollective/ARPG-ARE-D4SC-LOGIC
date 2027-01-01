@@ -155,7 +155,7 @@ namespace AreArpg.PlayMode.Tests
 
                 // The combo: the player taps the strike again and again (every 0.35 s, as on a phone); the taps chain the weapon's
                 // stages instead of being dropped while the previous swing is still running.
-                var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+                var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
                 var seen = new HashSet<string>(); float strikeReach = 0f;
                 Vector3 handStart = hero.Root.InverseTransformPoint(hero.RightHand.position);
                 float nextTap = 0f;
@@ -318,7 +318,7 @@ namespace AreArpg.PlayMode.Tests
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false;
             Time.captureDeltaTime = 1f / 30; // TickOnce's accumulator plus this frame clock cannot catch up twice.
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             try
             {
                 ArrangeCryptKill(); ScriptMove(0, 0);
@@ -365,7 +365,7 @@ namespace AreArpg.PlayMode.Tests
             HcapHeroProjection.Enabled = true; // the dormant captures stay tested for the retargeted version (owner 12-17, C)
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false; Time.captureDeltaTime = 1f / 30;
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             try
             {
                 ArrangeCryptKill(); yield return Issue299Rest(hero);
@@ -421,7 +421,7 @@ namespace AreArpg.PlayMode.Tests
             // the taps still run through the weapon's own strokes. Only walking off between two strokes starts the combo over.
             var hero = RequireIssue299Hero(out var projection, out string bank);
             float clock = Time.captureDeltaTime; _runtime.enabled = false; Time.captureDeltaTime = 1f / 30;
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             var chain = typeof(ArenaRuntime).GetField("_meleeChain", Flags).GetValue(_runtime);
             try
             {

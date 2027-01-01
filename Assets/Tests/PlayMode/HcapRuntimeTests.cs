@@ -39,7 +39,7 @@ namespace AreArpg.PlayMode.Tests
                 monster.AttackCooldownTicks = 99999;
             }
             Time.captureDeltaTime = 1f / 30;
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             string[] clips = { "great_hammer__attack_01", "great_hammer__attack_02", "great_hammer__attack_04" };
             foreach (string clip in clips)
                 Assert.NotNull(Resources.Load<AnimationClip>("ARE/Hcap/" + clip), clip + " is an original imported clip");
@@ -158,7 +158,7 @@ namespace AreArpg.PlayMode.Tests
                 monster.AttackCooldownTicks = 99999;
             }
             Time.captureDeltaTime = 1f / 30;
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             var profiles = new[]
             {
                 (WeaponFamily.Dagger, false, "dagger"), (WeaponFamily.Axe, false, "axe"),
@@ -261,7 +261,7 @@ namespace AreArpg.PlayMode.Tests
             for (int i = 0; i < 4; i++) yield return null;
             var projection = rig.GetComponent<HcapHeroProjection>();
             Assert.NotNull(projection);
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             for (int stroke = 1; stroke <= 4; stroke++)
             {
                 ulong accepted = Game.ActionSequence + 1;
@@ -302,7 +302,7 @@ namespace AreArpg.PlayMode.Tests
             var rig=Find("Wanderer").GetComponentInChildren<Animator>();
             Assert.NotNull(rig);
             var hand=rig.GetBoneTransform(HumanBodyBones.RightHand);
-            var queue=(Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills",Flags).GetValue(_runtime);
+            var queue=(Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills",Flags).GetValue(_runtime);
             foreach (var m in Game.Monsters) { m.Xmm=25000; m.Zmm=25000; m.AttackCooldownTicks=99999; }
             Time.captureDeltaTime=1f/30;
             for(int i=0;i<4;i++) yield return null;

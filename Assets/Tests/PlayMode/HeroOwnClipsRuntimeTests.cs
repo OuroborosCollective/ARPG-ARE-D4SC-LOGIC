@@ -26,7 +26,7 @@ namespace AreArpg.PlayMode.Tests
             Assert.NotNull(Resources.Load<TextAsset>("ARE/Hcap/index"), "The HCAP capture bank is provisioned beside the private hero");
             Time.captureDeltaTime = 1f / 30;
             for (int i = 0; i < 4; i++) yield return null;
-            var queue = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+            var queue = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
             var shown = new HashSet<string>();
             int foreign = 0;
             string foreignClip = null;

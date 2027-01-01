@@ -228,7 +228,7 @@ namespace AreArpg.PlayMode.Tests
                 Assert.IsFalse(rig.applyRootMotion);
                 Assert.IsTrue(Game.CombatV2);
                 var monster = Game.Monsters[0];
-                var inputs = (Queue<int>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
+                var inputs = (Queue<PendingSkillIntent>)typeof(ArenaRuntime).GetField("_pendingSkills", Flags).GetValue(_runtime);
                 long hx = Game.PlayerXmm, hz = Game.PlayerZmm;
                 var root = bones.Root.position;
 
