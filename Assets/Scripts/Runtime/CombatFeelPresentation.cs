@@ -60,7 +60,7 @@ namespace AreArpg.UnityClient
                     if (!CombatRendererVisible(renderer)) continue;
                     Bounds bounds = renderer.bounds;
                     Vector3 center = _camera.WorldToScreenPoint(bounds.center);
-                    if (center.z <= 0f || !layout.IsWithinSafeArea(center) || !bounds.IntersectRay(ray, out float depth) || depth < 0f ||
+                    if (center.z <= 0f || !bounds.IntersectRay(ray, out float depth) || depth < 0f ||
                         float.IsNaN(depth) || float.IsInfinity(depth) || depth > _camera.farClipPlane ||
                         !_cameraRig.TargetPointVisible(ray.GetPoint(depth))) continue;
                     var rank = new CombatTapRank(Mathf.RoundToInt(depth * 1000f),
