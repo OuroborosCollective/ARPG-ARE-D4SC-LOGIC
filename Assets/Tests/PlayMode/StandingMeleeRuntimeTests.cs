@@ -257,6 +257,172 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [UnityTest, Timeout(300000)]
+        public IEnumerator PartlyVisibleForegroundBlocksRearCombatSelection()
+        {
+            _runtime.enabled = false;
+            var game = Game;
+            typeof(ArenaRuntime).GetMethod("OnApplicationFocus", Flags).Invoke(_runtime, new object[] { true });
+            typeof(ArenaRuntime).GetMethod("OnApplicationPause", Flags).Invoke(_runtime, new object[] { false });
+            Assert.IsTrue(game.CombatV2);
+            Assert.GreaterOrEqual(game.Monsters.Count, 2);
+            var rear = game.Monsters[0]; var front = game.Monsters[1];
+            foreach (var m in game.Monsters)
+            { m.Xmm = m.PreviousXmm = 25000; m.Zmm = m.PreviousZmm = 25000; m.AttackCooldownTicks = 99999; }
+            var camera = Camera.main;
+            var rig = camera.GetComponent<ArenaCameraRig>();
+            rig.SnapToTarget();
+            var arena = typeof(ArenaRuntime);
+            var project = arena.GetMethod("UpdatePresentation", Flags);
+            var pick = arena.GetMethod("TryPickCombatTarget", Flags);
+            var reticle = arena.GetMethod("TryCombatReticleFor", Flags);
+            var occlusion = typeof(ArenaCameraRig).GetMethod("TargetPointVisible", Flags);
+            var actionHud = arena.GetMethod("BlocksActionHudCameraGesture", Flags);
+            var visuals = (Dictionary<int, Transform>)arena.GetField("_monsterVisuals", Flags).GetValue(_runtime);
+            var projected = (Dictionary<int, MonsterState>)arena.GetField("_combatProjectedActors", Flags).GetValue(_runtime);
+            var layout = (ArenaHudLayout)arena.GetMethod("CurrentHudLayout", Flags).Invoke(_runtime, null);
+            float yaw = rig.ViewYaw * Mathf.Deg2Rad;
+            long X(float forward, float right) => (long)Mathf.Round(Mathf.Sin(yaw) * forward + Mathf.Cos(yaw) * right);
+            long Z(float forward, float right) => (long)Mathf.Round(Mathf.Cos(yaw) * forward - Mathf.Sin(yaw) * right);
+            void Place(MonsterState actor, long x, long z)
+            {
+                actor.Xmm = actor.PreviousXmm = game.PlayerXmm + x;
+                actor.Zmm = actor.PreviousZmm = game.PlayerZmm + z;
+            }
+            bool Visible(Renderer candidate) => candidate != null && candidate.enabled && candidate.gameObject.activeInHierarchy &&
+                (candidate is MeshRenderer || candidate is SkinnedMeshRenderer) && !candidate.forceRenderingOff &&
+                candidate.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly &&
+                (camera.cullingMask & (1 << candidate.gameObject.layer)) != 0;
+            var renderers = new Dictionary<int, Renderer[]>();
+            void SnapshotRenderers()
+            {
+                renderers.Clear();
+                foreach (var actor in projected)
+                    if (visuals.TryGetValue(actor.Key, out var visual) && visual != null && visual.gameObject.activeInHierarchy)
+                        renderers.Add(actor.Key, visual.GetComponentsInChildren<Renderer>(false));
+            }
+            var frontCenters = new List<Vector2>(); var rearCenters = new List<Vector2>();
+            float Hits(int actorId, Ray ray, List<Vector2> centers)
+            {
+                centers?.Clear();
+                float nearest = float.PositiveInfinity;
+                if (!renderers.TryGetValue(actorId, out var list)) return nearest;
+                foreach (var renderer in list)
+                {
+                    if (!Visible(renderer)) continue;
+                    Bounds bounds = renderer.bounds;
+                    Vector3 center = camera.WorldToScreenPoint(bounds.center);
+                    if (center.z <= 0f || !bounds.IntersectRay(ray, out float depth) || depth < 0f ||
+                        float.IsNaN(depth) || float.IsInfinity(depth) || depth > camera.farClipPlane ||
+                        !(bool)occlusion.Invoke(rig, new object[] { ray.GetPoint(depth) })) continue;
+                    nearest = Mathf.Min(nearest, depth); centers?.Add(center);
+                }
+                return nearest;
+            }
+            List<Vector2> RearSamplePoints()
+            {
+                var points = new List<Vector2>();
+                Vector2 min = new Vector2(float.PositiveInfinity, float.PositiveInfinity), max = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+                if (!renderers.TryGetValue(rear.Id, out var list)) return points;
+                foreach (var renderer in list)
+                {
+                    if (!Visible(renderer)) continue;
+                    Bounds bounds = renderer.bounds;
+                    Vector3 center = camera.WorldToScreenPoint(bounds.center);
+                    if (center.z > 0f) points.Add(center);
+                    for (int x = 0; x < 2; x++) for (int y = 0; y < 2; y++) for (int z = 0; z < 2; z++)
+                    {
+                        Vector3 screen = camera.WorldToScreenPoint(new Vector3(x == 0 ? bounds.min.x : bounds.max.x,
+                            y == 0 ? bounds.min.y : bounds.max.y, z == 0 ? bounds.min.z : bounds.max.z));
+                        if (screen.z > 0f) { min = Vector2.Min(min, screen); max = Vector2.Max(max, screen); }
+                    }
+                }
+                if (float.IsInfinity(min.x) || float.IsInfinity(max.x)) return points;
+                for (int y = 1; y < 10; y++) for (int x = 1; x < 10; x++)
+                    points.Add(new Vector2(Mathf.Lerp(min.x, max.x, x / 10f), Mathf.Lerp(min.y, max.y, y / 10f)));
+                return points;
+            }
+            bool Markable(ArenaHudLayout candidate, CombatInputTarget token) => (bool)reticle.Invoke(_runtime,
+                new object[] { candidate, token, default(Rect) });
+            bool Pick(ArenaHudLayout candidate, Vector2 screen, out int id)
+            {
+                object[] args = { candidate, screen, default(CombatInputTarget) };
+                bool accepted = (bool)pick.Invoke(_runtime, args); id = ((CombatInputTarget)args[2]).TargetId; return accepted;
+            }
+            bool FreePoint(ArenaHudLayout candidate, Vector2 screen)
+            {
+                Vector2 gui = candidate.ToGuiTouch(screen);
+                return candidate.IsWithinSafeArea(screen) && !candidate.BlocksCameraGesture(gui, false, game.NearestNpc() != null,
+                    game.CampPanelVisible, game.Progression.UnspentMasteryPoints > 0,
+                    game.Progression.EntryAct == 2 && game.CampPanelVisible, game.CanDonateCampRation) &&
+                    !(bool)actionHud.Invoke(_runtime, new object[] { candidate, gui });
+            }
+            // Fixed, bounded real actor poses; choose solely using independent ray/marker witnesses, never Pick.
+            long fx = X(1700f, 0), fz = Z(1700f, 0);
+            bool found = false; ArenaHudLayout edge = default; Vector2 tap = default;
+            float frontDepth = 0f, rearDepth = 0f;
+            foreach (int behind in new[] { 300, 600, 900, 1200, 1500 })
+            {
+                foreach (int side in new[] { -300, 300, -600, 600, -900, 900, -1200, 1200 })
+                {
+                    Place(front, fx, fz); Place(rear, fx + X(behind, side), fz + Z(behind, side));
+                    project.Invoke(_runtime, new object[] { 1f }); SnapshotRenderers();
+                    if (!game.TryCaptureCombatTarget(front.Id, out var frontToken) || !game.TryCaptureCombatTarget(rear.Id, out var rearToken) ||
+                        !game.IsCapturedCombatTargetSelectable(frontToken, 14000) || !game.IsCapturedCombatTargetSelectable(rearToken, 14000)) continue;
+                    foreach (Vector2 screen in RearSamplePoints())
+                    {
+                        if (!layout.IsWithinSafeArea(screen)) continue;
+                        Ray ray = camera.ScreenPointToRay(screen);
+                        float f = Hits(front.Id, ray, frontCenters), r = Hits(rear.Id, ray, rearCenters);
+                        if (float.IsInfinity(f) || float.IsInfinity(r) || Mathf.RoundToInt(f * 1000f) >= Mathf.RoundToInt(r * 1000f)) continue;
+                        bool third = false;
+                        foreach (var actor in projected)
+                            if (actor.Key != front.Id && actor.Key != rear.Id && !float.IsInfinity(Hits(actor.Key, ray, null)))
+                            { third = true; break; }
+                        if (third) continue;
+                        // Cut just outside every ray-hitting foreground renderer's center. Keep the ray within the original physical bounds.
+                        float minX = float.PositiveInfinity, minY = float.PositiveInfinity, maxX = float.NegativeInfinity, maxY = float.NegativeInfinity;
+                        foreach (Vector2 center in frontCenters)
+                        { minX = Mathf.Min(minX, center.x); minY = Mathf.Min(minY, center.y); maxX = Mathf.Max(maxX, center.x); maxY = Mathf.Max(maxY, center.y); }
+                        for (int cut = 0; cut < 4; cut++)
+                        {
+                            Rect safe = layout.SafeArea;
+                            float left = safe.xMin, right = safe.xMax, bottom = safe.yMin, top = safe.yMax;
+                            if (cut == 0) left = Mathf.Max(left, maxX + 1f);
+                            else if (cut == 1) right = Mathf.Min(right, minX - 1f);
+                            else if (cut == 2) bottom = Mathf.Max(bottom, maxY + 1f);
+                            else top = Mathf.Min(top, minY - 1f);
+                            if (right <= left || top <= bottom) continue;
+                            Rect inset = Rect.MinMaxRect(left, bottom, right, top);
+                            var candidate = new ArenaHudLayout(Mathf.Max(Screen.width, safe.xMax), Mathf.Max(Screen.height, safe.yMax),
+                                inset, layout.CombatRingShown, layout.HealShown);
+                            if (!FreePoint(candidate, screen)) continue;
+                            bool frontCenterInside = false, rearCenterInside = false;
+                            foreach (Vector2 center in frontCenters) if (candidate.IsWithinSafeArea(center)) frontCenterInside = true;
+                            foreach (Vector2 center in rearCenters) if (candidate.IsWithinSafeArea(center)) rearCenterInside = true;
+                            if (frontCenterInside || !rearCenterInside || Markable(candidate, frontToken) || !Markable(candidate, rearToken)) continue;
+                            edge = candidate; tap = screen; frontDepth = f; rearDepth = r; found = true; break;
+                        }
+                        if (found) break;
+                    }
+                    if (found) break;
+                }
+                if (found) break;
+            }
+            Assert.IsTrue(found, "Need a real front ray hit with every hit center outside, a markable rear ray hit, and a free touch inside a physical inset");
+            Debug.Log($"TARGET880 edge front={front.Id}:{frontDepth} rear={rear.Id}:{rearDepth} screen={tap} safe={edge.SafeArea}");
+            // Independent positive control: only removing the actual front projection exposes the markable rear.
+            Assert.IsTrue(projected.TryGetValue(front.Id, out var displayedFront));
+            projected.Remove(front.Id);
+            try
+            {
+                Assert.IsTrue(Pick(edge, tap, out int rearId) && rearId == rear.Id, "Rear actor must be selectable without the front projection");
+            }
+            finally { projected.Add(front.Id, displayedFront); }
+            Assert.IsFalse(Pick(edge, tap, out int actualId), "An unmarkable front must reject a touch instead of selecting the rear; actual ID " + actualId);
+            yield return null;
+        }
+
+        [UnityTest, Timeout(300000)]
         public IEnumerator StandingWeaponChainsMoveTheEquippedHero()
         {
             var hero = Find("Wanderer").GetComponentInChildren<Animator>();
