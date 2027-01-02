@@ -85,14 +85,18 @@ namespace AreArpg.UnityClient
         private struct Finger
         {
             public int Id;
-            public Vector2 Position, Last;
-            public bool Seen;
+            public Vector2 Position, Last, TapStart;
+            public bool Seen, TapEligible;
         }
         private Finger _first = new Finger { Id = -1 };
         private Finger _second = new Finger { Id = -1 };
         private readonly List<Finger> _started = new List<Finger>(4);
         private float _previousSpan;
         private bool _hasSpan;
+        private const float WorldTapSlop = 8f; // logical HUD units, not physical pixels
+        private int _tapReleasedId = -1, _tapReleaseCount;
+        private Vector2 _tapReleasedPoint;
+        private bool _worldTapAvailable;
         public float Distance { get; private set; }
 
         /// <summary>Choose the profile's framing and immediately place a newly created camera.</summary>
@@ -153,6 +157,7 @@ namespace AreArpg.UnityClient
             _first.Id = _second.Id = -1;
             _first.Seen = _second.Seen = false;
             _hasSpan = false;
+            _tapReleasedId = -1; _tapReleaseCount = 0; _worldTapAvailable = false;
         }
 
         /// <summary>Every held finger must be observed again; disappearing OS touches cannot remain captured.</summary>
@@ -160,6 +165,7 @@ namespace AreArpg.UnityClient
         {
             _started.Clear();
             _first.Seen = _second.Seen = false;
+            _tapReleasedId = -1; _tapReleaseCount = 0; _worldTapAvailable = false;
         }
 
         /// <summary>Capture only a new touch that began on free world space, keyed by stable finger ID.</summary>
@@ -168,15 +174,38 @@ namespace AreArpg.UnityClient
             if (id < 0 || !Finite(position.x) || !Finite(position.y)) return;
             if (phase == TouchPhase.Ended || phase == TouchPhase.Canceled)
             {
-                if (_first.Id == id) { _first.Id = -1; _hasSpan = false; }
-                if (_second.Id == id) { _second.Id = -1; _hasSpan = false; }
+                if (_first.Id == id) { ObserveRelease(_first, phase, position, canStart); _first.Id = -1; _hasSpan = false; }
+                if (_second.Id == id) { ObserveRelease(_second, phase, position, canStart); _second.Id = -1; _hasSpan = false; }
                 return;
             }
-            if (_first.Id == id) { _first.Position = position; _first.Seen = true; return; }
-            if (_second.Id == id) { _second.Position = position; _second.Seen = true; return; }
+            if (_first.Id == id) { ObserveHeld(ref _first, position, canStart); return; }
+            if (_second.Id == id) { ObserveHeld(ref _second, position, canStart); return; }
             if (phase != TouchPhase.Began || !canStart) return;
             // Selection waits until releases and absent contacts have freed their slots.
-            _started.Add(new Finger { Id = id, Position = position, Last = position, Seen = true });
+            _started.Add(new Finger { Id = id, Position = position, Last = position, Seen = true, TapStart = position, TapEligible = true });
+        }
+
+        private static void ObserveHeld(ref Finger finger, Vector2 position, bool freeWorld)
+        {
+            finger.Position = position; finger.Seen = true;
+            if (!freeWorld || (position - finger.TapStart).sqrMagnitude > WorldTapSlop * WorldTapSlop) finger.TapEligible = false;
+        }
+
+        private void ObserveRelease(Finger finger, TouchPhase phase, Vector2 position, bool freeWorld)
+        {
+            _tapReleaseCount++;
+            if (phase != TouchPhase.Ended || !freeWorld || !finger.TapEligible ||
+                (position - finger.TapStart).sqrMagnitude > WorldTapSlop * WorldTapSlop) return;
+            _tapReleasedId = finger.Id; _tapReleasedPoint = position;
+        }
+
+        // Read after EndTouchFrame, once only. No change to yaw, pitch, zoom or camera ownership.
+        internal bool TryConsumeWorldTap(out int fingerId, out Vector2 point)
+        {
+            fingerId = _tapReleasedId; point = _tapReleasedPoint;
+            if (!_worldTapAvailable) return false;
+            _worldTapAvailable = false;
+            return true;
         }
 
         /// <summary>
@@ -197,6 +226,10 @@ namespace AreArpg.UnityClient
             }
             _started.Clear();
             bool first = _first.Id >= 0, second = _second.Id >= 0;
+            _worldTapAvailable = _tapReleaseCount == 1 && _tapReleasedId >= 0 && !first && !second;
+            // A pinch participant can never become a tap when its partner lifts first.
+            if (first && second || _tapReleaseCount > 0 && (first || second))
+            { _first.TapEligible = false; _second.TapEligible = false; }
             if (first != second)
             {
                 // A lone finger drags the view; the pinch baseline is rebuilt when a partner arrives.
@@ -346,6 +379,21 @@ namespace AreArpg.UnityClient
             float opposite = Offset(-side);
             if (ClearSide(-side, opposite)) _sidestep = opposite;
             // Do not flip repeatedly if both sides are blocked. PlaceCamera still safeguards the final lens position.
+        }
+
+        // The target marker is not a second camera solver. Respect the existing local-space occluders.
+        internal bool TargetPointVisible(Vector3 worldPoint)
+        {
+            Vector3 eye = NativePoint(transform.position), point = NativePoint(worldPoint), delta = point - eye;
+            float distance = delta.magnitude;
+            if (!Finite(distance) || distance <= .001f) return false;
+            var ray = new Ray(eye, delta / distance);
+            foreach (Bounds box in _lensBounds)
+            {
+                if (box.Contains(eye) && box.Contains(point)) continue;
+                if (box.Contains(eye) || box.IntersectRay(ray, out float hit) && hit < distance - .005f) return false;
+            }
+            return true;
         }
 
         private bool LensBlocked(Vector3 eye)

@@ -27,6 +27,43 @@ namespace AreArpg.PlayMode.Tests
         }
 
         [Test]
+        public void WorldTapIsConsumedOnceWithoutStealingOrbitOrPinch()
+        {
+            var consume = typeof(ArenaCameraRig).GetMethod("TryConsumeWorldTap", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            bool Take(out int id)
+            {
+                object[] args = { -1, Vector2.zero };
+                bool result = (bool)consume.Invoke(_rig, args); id = (int)args[0]; return result;
+            }
+            void TouchFrame(int id, TouchPhase phase, Vector2 p, bool free = true)
+            { _rig.BeginTouchFrame(); _rig.ObserveTouch(id, phase, p, free); _rig.EndTouchFrame(); }
+            Vector2 start = new Vector2(400f, 200f);
+            TouchFrame(9, TouchPhase.Began, start); Assert.IsFalse(Take(out _));
+            TouchFrame(9, TouchPhase.Ended, start); Assert.IsTrue(Take(out int tapId)); Assert.AreEqual(9, tapId); Assert.IsFalse(Take(out _));
+            float yaw = _rig.Yaw;
+            TouchFrame(9, TouchPhase.Began, start);
+            TouchFrame(9, TouchPhase.Moved, start + Vector2.right * 30f);
+            TouchFrame(9, TouchPhase.Ended, start + Vector2.right * 30f);
+            Assert.IsFalse(Take(out _)); Assert.AreNotEqual(yaw, _rig.Yaw, "Real orbit still turns the same camera");
+            TouchFrame(9, TouchPhase.Began, start);
+            TouchFrame(9, TouchPhase.Canceled, start); Assert.IsFalse(Take(out _));
+            TouchFrame(9, TouchPhase.Began, start);
+            TouchFrame(9, TouchPhase.Ended, start, false); Assert.IsFalse(Take(out _));
+            TouchFrame(9, TouchPhase.Began, start);
+            _rig.BeginTouchFrame(); _rig.EndTouchFrame(); Assert.IsFalse(Take(out _));
+            TouchFrame(9, TouchPhase.Ended, start); Assert.IsFalse(Take(out _));
+            _rig.BeginTouchFrame(); _rig.ObserveTouch(9, TouchPhase.Began, start, true);
+            _rig.ObserveTouch(7, TouchPhase.Began, start + Vector2.right * 100f, true); _rig.EndTouchFrame();
+            float before = _rig.Distance;
+            _rig.BeginTouchFrame(); _rig.ObserveTouch(9, TouchPhase.Moved, start - Vector2.right * 50f, true);
+            _rig.ObserveTouch(7, TouchPhase.Stationary, start + Vector2.right * 100f, true); _rig.EndTouchFrame();
+            Assert.Less(_rig.Distance, before, "Actual pinch still zooms");
+            _rig.BeginTouchFrame(); _rig.ObserveTouch(9, TouchPhase.Ended, start, true);
+            _rig.ObserveTouch(7, TouchPhase.Ended, start + Vector2.right * 100f, true); _rig.EndTouchFrame();
+            Assert.IsFalse(Take(out _), "No pinch participant becomes a selection on release");
+        }
+
+        [Test]
         public void SlowWallApproachAndRetreatKeepTheElevatedEyeContinuous()
         {
             var lens = _camera.GetComponent<Camera>();

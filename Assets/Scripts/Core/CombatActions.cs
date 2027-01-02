@@ -16,6 +16,10 @@ namespace AreArpg.Core
         internal CombatInputTarget(ArenaSimulation world, MonsterState actor, int id, int area, ulong seed, int depth, ulong restEpoch)
         { World = world; Actor = actor; Id = id; Area = area; Seed = seed; Depth = depth; RestEpoch = restEpoch; }
 
+        public int TargetId => Id;
+        // Presentation stamps the last successfully projected actor, not a second authority or ID lookup.
+        public bool MatchesActor(MonsterState actor) => actor != null && Id == actor.Id && object.ReferenceEquals(Actor, actor);
+
         public bool SameAs(CombatInputTarget other) =>
             object.ReferenceEquals(World, other.World) && object.ReferenceEquals(Actor, other.Actor) &&
             Id == other.Id && Area == other.Area && Seed == other.Seed && Depth == other.Depth && RestEpoch == other.RestEpoch;
@@ -388,6 +392,10 @@ namespace AreArpg.Core
             target.Actor != null && target.RestEpoch == _combatInputRestEpoch &&
             target.Area == PresentationLocation && target.Seed == CompanionAreaSeed && target.Depth == CompanionAreaDepth &&
             ReferenceEquals(UniqueTarget(target.Id), target.Actor) && AttackableMonster(target.Actor);
+
+        // A presentation may test a bounded selection radius; this never changes accepted attack reach or cost.
+        public bool IsCapturedCombatTargetSelectable(CombatInputTarget target, long radiusMm) =>
+            radiusMm > 0 && radiusMm <= int.MaxValue && IsCapturedCombatTargetCurrent(target) && TargetInReach(target.Actor, radiusMm);
 
         /// <summary>An invalid explicit capture is rejected, never converted into the historical free command.</summary>
         public SkillResult ActivateCapturedSkill(int slot, CombatInputTarget target) =>

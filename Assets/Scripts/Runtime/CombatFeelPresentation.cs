@@ -12,6 +12,144 @@ namespace AreArpg.UnityClient
     /// </summary>
     public sealed partial class ArenaRuntime
     {
+        // The existing camera-danger radius limits selection only; actual skill reach stays in Core.
+        private const long CombatSelectionRadiusMm = 14000;
+        private readonly CombatTargetSelection _combatSelection = new CombatTargetSelection();
+        private readonly List<Renderer> _combatPickRenderers = new List<Renderer>();
+        private readonly Dictionary<int, MonsterState> _combatProjectedActors = new Dictionary<int, MonsterState>();
+        private CombatInputTarget? _combatTapCandidate;
+        private int _combatTapFinger = -1;
+
+        private void ClearCombatSelection()
+        {
+            _combatSelection.Clear(); _combatTapCandidate = null; _combatTapFinger = -1;
+        }
+
+        private bool TryCombatVisual(CombatInputTarget target, out Transform visual)
+        {
+            int id = target.TargetId;
+            return _monsterVisuals.TryGetValue(id, out visual) && visual != null && visual.gameObject.activeInHierarchy &&
+                _combatProjectedActors.TryGetValue(id, out var projected) && target.MatchesActor(projected);
+        }
+
+        private bool CombatRendererVisible(Renderer renderer) => renderer != null && renderer.enabled &&
+            !renderer.forceRenderingOff && renderer.gameObject.activeInHierarchy &&
+            (renderer is MeshRenderer || renderer is SkinnedMeshRenderer) &&
+            renderer.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly &&
+            (_camera.cullingMask & (1 << renderer.gameObject.layer)) != 0;
+
+        // Read actual projected actor geometry in display/world coordinates, never a physics damage collider.
+        // Rank quantized ray depth, angular screen offset, then stable ID, regardless of roster order.
+        private bool TryPickCombatTarget(ArenaHudLayout layout, Vector2 screen, out CombatInputTarget target)
+        {
+            target = default;
+            if (_game == null || _camera == null || _cameraRig == null || !layout.IsWithinSafeArea(screen) ||
+                SimulationPaused || _appPaused || _appUnfocused || _storageFault || _resourceLand != null || OnPilgrimPath) return false;
+            Ray ray = _camera.ScreenPointToRay(screen);
+            Vector2 tap = layout.ToGuiTouch(screen);
+            var choice = new CombatTapChoice();
+            // Include the last projected live actor even if its Core incarnation has since changed.
+            // Death/forget/chapter already remove the stamp. Only the single front winner is validated.
+            foreach (var projected in _combatProjectedActors)
+            {
+                if (!_monsterVisuals.TryGetValue(projected.Key, out var visual) || visual == null ||
+                    !visual.gameObject.activeInHierarchy) continue;
+                visual.GetComponentsInChildren(false, _combatPickRenderers);
+                foreach (var renderer in _combatPickRenderers)
+                {
+                    if (!CombatRendererVisible(renderer)) continue;
+                    Bounds bounds = renderer.bounds;
+                    Vector3 center = _camera.WorldToScreenPoint(bounds.center);
+                    if (center.z <= 0f || !bounds.IntersectRay(ray, out float depth) || depth < 0f ||
+                        float.IsNaN(depth) || float.IsInfinity(depth) || depth > _camera.farClipPlane ||
+                        !_cameraRig.TargetPointVisible(ray.GetPoint(depth))) continue;
+                    var rank = new CombatTapRank(Mathf.RoundToInt(depth * 1000f),
+                        Mathf.RoundToInt((layout.ToGuiTouch(center) - tap).sqrMagnitude * 16f), projected.Key);
+                    choice.Consider(rank, projected.Value);
+                }
+            }
+            _combatPickRenderers.Clear();
+            // Do not create a hidden selection if its marker cannot be shown over the actual actor.
+            return choice.TryCapture(_game, CombatSelectionRadiusMm, out target) && TryCombatReticleFor(layout, target, out _);
+        }
+
+        private void BeginCombatWorldTap(ArenaHudLayout layout, int finger, Vector2 screen)
+        {
+            _combatTapFinger = finger;
+            _combatTapCandidate = TryPickCombatTarget(layout, screen, out var capture) ? capture : (CombatInputTarget?)null;
+        }
+
+        private void FinishCombatWorldTap(ArenaHudLayout layout)
+        {
+            if (_cameraRig == null || !_cameraRig.TryConsumeWorldTap(out int finger, out Vector2 point)) return;
+            // Ended must still refer to the same live incarnation picked on Began. No retarget under a moving finger.
+            if (finger == _combatTapFinger && _combatTapCandidate.HasValue &&
+                TryPickCombatTarget(layout, layout.ToScreenTouch(point), out var end) && end.SameAs(_combatTapCandidate.Value))
+                _combatSelection.Toggle(_game, _combatTapCandidate.Value, CombatSelectionRadiusMm);
+            _combatTapFinger = -1; _combatTapCandidate = null;
+        }
+
+        private void TapCombatTargetWithMouse(ArenaHudLayout layout, Vector2 screen)
+        {
+            if (TryPickCombatTarget(layout, screen, out var target)) _combatSelection.Toggle(_game, target, CombatSelectionRadiusMm);
+        }
+
+        // This is the exact read-only rectangle used by the real Repaint and native regression.
+        private bool TryCombatReticle(ArenaHudLayout layout, out Rect rect)
+        {
+            rect = default;
+            var selected = _combatSelection.Current;
+            return selected.HasValue && TryCombatReticleFor(layout, selected.Value, out rect);
+        }
+
+        private bool TryCombatReticleFor(ArenaHudLayout layout, CombatInputTarget selected, out Rect rect)
+        {
+            rect = default;
+            if (_camera == null || _cameraRig == null || _game == null || SimulationPaused ||
+                _appPaused || _appUnfocused || _storageFault || _resourceLand != null || OnPilgrimPath ||
+                !_game.IsCapturedCombatTargetSelectable(selected, CombatSelectionRadiusMm) ||
+                !TryCombatVisual(selected, out var visual)) return false;
+            visual.GetComponentsInChildren(false, _combatPickRenderers);
+            bool found = false; Bounds bounds = default;
+            foreach (var renderer in _combatPickRenderers)
+            {
+                if (!CombatRendererVisible(renderer)) continue;
+                if (!found) { bounds = renderer.bounds; found = true; } else bounds.Encapsulate(renderer.bounds);
+            }
+            _combatPickRenderers.Clear();
+            if (!found || !_cameraRig.TargetPointVisible(bounds.center)) return false;
+            Vector3 screen = _camera.WorldToScreenPoint(bounds.center);
+            if (screen.z < _camera.nearClipPlane || screen.z > _camera.farClipPlane || !layout.IsWithinSafeArea(screen)) return false;
+            Vector2 point = layout.ToGuiTouch(screen);
+            rect = new Rect(point.x - 15f, point.y - 15f, 30f, 30f);
+            if (rect.xMin < 0f || rect.yMin < 0f || rect.xMax > layout.Width || rect.yMax > layout.Height ||
+                layout.OverlapsCombatControl(rect)) { rect = default; return false; }
+            bool nearNpc = _game.NearestNpc() != null, camp = _game.CampPanelVisible, mastery = _game.Progression.UnspentMasteryPoints > 0;
+            bool Blocks(Vector2 p) => layout.BlocksCameraGesture(p, false, nearNpc, camp, mastery,
+                _game.Progression.EntryAct == 2 && camp, _game.CanDonateCampRation) || BlocksActionHudCameraGesture(layout, p);
+            if (Blocks(rect.center) || Blocks(rect.min) || Blocks(rect.max) || Blocks(new Vector2(rect.xMin, rect.yMax)) ||
+                Blocks(new Vector2(rect.xMax, rect.yMin))) { rect = default; return false; }
+            foreach (var marker in _worldTargets)
+                if (marker.Hit.width > 0f && marker.Hit.Overlaps(rect)) { rect = default; return false; }
+            return true;
+        }
+
+        private void DrawCombatReticle(ArenaHudLayout layout)
+        {
+            if (Event.current.type != EventType.Repaint || !TryCombatReticle(layout, out Rect r)) return;
+            // Four small corner strokes, no new texture, input area, allocation or world geometry.
+            Color color = GUI.color; GUI.color = new Color(1f, .78f, .3f, .95f);
+            const float edge = 7f, line = 2f;
+            for (int ix = 0; ix < 2; ix++)
+            for (int iy = 0; iy < 2; iy++)
+            {
+                float x = ix == 0 ? r.xMin : r.xMax - line, y = iy == 0 ? r.yMin : r.yMax - line;
+                GUI.DrawTexture(new Rect(x, iy == 0 ? y : r.yMax - edge, line, edge), Texture2D.whiteTexture);
+                GUI.DrawTexture(new Rect(ix == 0 ? x : r.xMax - edge, y, edge, line), Texture2D.whiteTexture);
+            }
+            GUI.color = color;
+        }
+
         private const float HitReactionSeconds = .28f, HitReactionMetres = .34f, HitTiltDegrees = 14f, HitStopSeconds = .06f;
         private const float ToppleSeconds = .45f, SinkSeconds = .9f, ToppleDegrees = 84f, LevelBannerSeconds = 3f;
         private const float FaceTargetSeconds = .45f, HeroActionSpacing = .35f;

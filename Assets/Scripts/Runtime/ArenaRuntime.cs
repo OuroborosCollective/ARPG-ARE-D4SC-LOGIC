@@ -386,6 +386,7 @@ namespace AreArpg.UnityClient
         {
             _pendingSkills.Clear();
             _meleeChain.Clear();
+            ClearCombatSelection();
         }
 
         /// <summary>Discard interrupted gestures without changing chosen zoom or character progression.</summary>
@@ -1238,6 +1239,7 @@ namespace AreArpg.UnityClient
                 var actor = _riftPresentation.Spawn(monster);
                 _monsterVisuals.Add(monster.Id, actor);
                 RegisterActorMotion(actor);
+                _combatProjectedActors[monster.Id] = monster;
                 return;
             }
             if (monster.Kind == 4 || monster.Kind == 5) return;
@@ -1279,6 +1281,7 @@ namespace AreArpg.UnityClient
                 crown.SetParent(root, false);
                 crown.localPosition = new Vector3(0f, 0.75f, 0f);
             }
+            _combatProjectedActors[monster.Id] = monster;
         }
 
         /// <summary>Read the current physical viewport once per input or drawing pass.</summary>
@@ -1412,6 +1415,9 @@ namespace AreArpg.UnityClient
             if (!pilgrim && PollVillageSiteInput(layout)) { ReleasePresentationTouches(); return; }
             if (!pilgrim && PollOrselInput(layout)) { ReleasePresentationTouches(); return; }
             if (!pilgrim && PollRattlerInput(layout)) { ReleasePresentationTouches(); return; }
+            _combatSelection.BeginFrame();
+            _combatSelection.Invalidate(_game, CombatSelectionRadiusMm);
+            if (_combatSelection.Current.HasValue && !TryCombatReticle(layout, out _)) _combatSelection.LoseDisplay();
             long x = 0, z = 0;
             bool nearNpc = _game.NearestNpc() != null;
             bool hasMastery = _game.Progression.UnspentMasteryPoints > 0;
@@ -1458,10 +1464,13 @@ namespace AreArpg.UnityClient
                 }
 
                 if (_cameraRig != null)
-                    _cameraRig.ObserveTouch(touch.fingerId, touch.phase, guiPoint,
-                        insideSafeArea && !layout.BlocksCameraGesture(guiPoint, false,
-                            nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
-                        !BlocksActionHudCameraGesture(layout, guiPoint));
+                {
+                    bool freeWorld = insideSafeArea && !layout.BlocksCameraGesture(guiPoint, false,
+                        nearNpc, campOpen, hasMastery, canTakeRation, canDonate) && !BlocksActionHudCameraGesture(layout, guiPoint);
+                    if (!pilgrim && freeWorld && control == ArenaHudControl.None && touch.phase == TouchPhase.Began)
+                        BeginCombatWorldTap(layout, touch.fingerId, touch.position);
+                    _cameraRig.ObserveTouch(touch.fingerId, touch.phase, guiPoint, freeWorld);
+                }
 
                 if (!pilgrim && _game.CombatV2 && (touch.fingerId == _guardFinger || (control == ArenaHudControl.Skill2 && touch.phase == TouchPhase.Began)))
                 {
@@ -1493,8 +1502,9 @@ namespace AreArpg.UnityClient
                     nearNpc, campOpen, hasMastery, canTakeRation, canDonate);
                 if (!pilgrim && clicked == ArenaHudControl.None &&
                     !layout.BlocksCameraGesture(layout.ToGuiTouch(Input.mousePosition), false, nearNpc, campOpen, hasMastery, canTakeRation, canDonate) &&
-                    !BlocksActionHudCameraGesture(layout, layout.ToGuiTouch(Input.mousePosition)))
-                    TryTapWorldTarget(Input.mousePosition, layout.ToGuiTouch(Input.mousePosition));
+                    !BlocksActionHudCameraGesture(layout, layout.ToGuiTouch(Input.mousePosition)) &&
+                    !TryTapWorldTarget(Input.mousePosition, layout.ToGuiTouch(Input.mousePosition)))
+                    TapCombatTargetWithMouse(layout, Input.mousePosition);
                 if (!pilgrim && _game.CombatV2 && clicked == ArenaHudControl.Skill2) _guardMouse = true;
                 else if (clicked != ArenaHudControl.Move && (!pilgrim || PilgrimHudControl(clicked))) RouteHudControl(clicked);
             }
@@ -1504,6 +1514,7 @@ namespace AreArpg.UnityClient
             // Release if the OS dropped the tracked finger without Ended/Canceled.
             if (_movementTouch.IsCaptured && !capturedFingerPresent) _movementTouch.Reset();
             if (_cameraRig != null) _cameraRig.EndTouchFrame();
+            if (!pilgrim && !MenuOpen && _worldConversation == null) FinishCombatWorldTap(layout);
             if (MenuOpen || _worldConversation != null) { _game.SetMoveInput(0, 0); return; }
 
             if (_scriptedMove.HasValue) { x = _scriptedMove.Value.x; z = _scriptedMove.Value.z; }
@@ -1518,10 +1529,10 @@ namespace AreArpg.UnityClient
                 if (Input.GetKeyDown(KeyCode.Q)) _pendingFlask = true;
                 if (Input.GetKeyDown(KeyCode.X) && _game.Progression.Healing.Learned) _pendingHeal = true;
             }
-            if (Input.GetKeyDown(KeyCode.Alpha1)) QueueSkillInput(0);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) QueueSkillInput(1);
-            if (Input.GetKeyDown(KeyCode.Alpha3) && !_game.CombatV2) QueueSkillInput(2);
-            if (Input.GetKeyDown(KeyCode.Alpha4)) QueueSkillInput(3);
+            if (Input.GetKeyDown(KeyCode.Alpha1)) QueueSelectedSkillInput(0);
+            if (Input.GetKeyDown(KeyCode.Alpha2)) QueueSelectedSkillInput(1);
+            if (Input.GetKeyDown(KeyCode.Alpha3) && !_game.CombatV2) QueueSelectedSkillInput(2);
+            if (Input.GetKeyDown(KeyCode.Alpha4)) QueueSelectedSkillInput(3);
             if (Input.GetKeyDown(KeyCode.E))
             {
                 // #277 step 2: the checkpoint lantern takes the interaction key while the hero stands at it.
@@ -1543,14 +1554,23 @@ namespace AreArpg.UnityClient
             if (Input.GetKeyDown(KeyCode.G) && _game.CampPanelVisible) _pendingCampDonation = true;
         }
 
-        // A later explicit lock UI can pass the selected ID here. Invalid explicit input never becomes free.
+        private bool CanQueueCombatInput() => _game != null && !_game.GameOver && !_storageFault && !_appPaused && !_appUnfocused &&
+            !SimulationPaused && _resourceLand == null && !OnPilgrimPath;
+
+        // Existing explicit admission remains available; selected UI uses the captured token below, never a recaptured ID.
         private bool QueueSkillInput(int slot, int? requestedTargetId = null)
         {
-            if (_game == null || _game.GameOver || _storageFault || _appPaused || _appUnfocused ||
-                SimulationPaused || _resourceLand != null || OnPilgrimPath) return false;
+            if (!CanQueueCombatInput()) return false;
             PendingSkillIntent intent = new PendingSkillIntent(slot);
             if (requestedTargetId.HasValue &&
                 !PendingSkillIntent.TryExplicit(_game, slot, requestedTargetId.Value, out intent)) return false;
+            _pendingSkills.Enqueue(intent);
+            return true;
+        }
+
+        private bool QueueSelectedSkillInput(int slot)
+        {
+            if (!CanQueueCombatInput() || !_combatSelection.TryIntent(_game, slot, out var intent)) return false;
             _pendingSkills.Enqueue(intent);
             return true;
         }
@@ -1565,7 +1585,7 @@ namespace AreArpg.UnityClient
             else if (control >= ArenaHudControl.NpcGreet && control <= ArenaHudControl.NpcRob)
                 QueueNpcAction((NpcAction)((int)control - (int)ArenaHudControl.NpcGreet));
             else if (control >= ArenaHudControl.Skill0 && control <= ArenaHudControl.Skill3)
-                QueueSkillInput((int)control - (int)ArenaHudControl.Skill0);
+                QueueSelectedSkillInput((int)control - (int)ArenaHudControl.Skill0);
             else if (control >= ArenaHudControl.MasteryMight && control <= ArenaHudControl.MasteryResolve)
                 _pendingMastery.Enqueue((MasteryPath)((int)control - (int)ArenaHudControl.MasteryMight));
             else if (control == ArenaHudControl.Donate && _game.CampPanelVisible)
@@ -1769,6 +1789,7 @@ namespace AreArpg.UnityClient
             foreach (Transform t in _lootVisuals.Values) if (t != null) Destroy(t.gameObject);
             ReleaseLootMaterials();
             _monsterVisuals.Clear();
+            _combatProjectedActors.Clear();
             _lootVisuals.Clear();
             ClearSupplyVisuals();
             _stationaryLootVisuals.Clear();
@@ -2238,6 +2259,7 @@ namespace AreArpg.UnityClient
                 }
                 if (enemy.IsDead)
                 {
+                    _combatProjectedActors.Remove(enemy.Id);
                     // A creature killed while it reels or lies dies from its own pose, not on top of the stance tilt.
                     UndoStancePose(enemy.Id, visual);
                     if (!PresentDeath(enemy.Id, visual) && visual.gameObject.activeSelf) visual.gameObject.SetActive(false);
@@ -2255,6 +2277,8 @@ namespace AreArpg.UnityClient
                     ApplyStancePose(enemy, visual);
                     UpdateEnemyClips(enemy, visual);
                     if (enemy.Rift != RiftFoe.None) RiftPresentation.FaceStrike(enemy, visual);
+                    // This actor's actual projection succeeded. A same-ID replacement cannot borrow an old pose.
+                    _combatProjectedActors[enemy.Id] = enemy;
                 }
             }
             ProjectBossWarning(windingWarden);
@@ -2361,6 +2385,7 @@ namespace AreArpg.UnityClient
                 if (DrawOrselPanel(layout)) return;
                 DrawVillageDoorHint(layout);
                 DrawWorldTargets();
+                DrawCombatReticle(layout);
                 DrawSpeechSubtitle(layout);
                 DrawSerachBark(layout);
             }

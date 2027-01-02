@@ -10,7 +10,7 @@ namespace AreArpg.UnityClient
         private bool CameraDangerNear(long x, long z)
         {
             long dx = x - _game.PlayerXmm, dz = z - _game.PlayerZmm;
-            return dx * dx + dz * dz <= 14000L * 14000L;
+            return dx * dx + dz * dz <= CombatSelectionRadiusMm * CombatSelectionRadiusMm;
         }
 
         private readonly List<Renderer> _occluderScan = new List<Renderer>();

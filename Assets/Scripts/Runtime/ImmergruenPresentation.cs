@@ -317,6 +317,7 @@ namespace AreArpg.UnityClient
         {
             if (visual != null) { _actorAnimations.Remove(visual); _visualAnimators.Remove(visual); Destroy(visual.gameObject); }
             _monsterVisuals.Remove(id);
+            _combatProjectedActors.Remove(id);
             _hitDirection.Remove(id); _hitTime.Remove(id); _hitBaseRotation.Remove(id); _hitAppliedRotation.Remove(id);
             _deathTime.Remove(id); _deathSeconds.Remove(id); _deathPosition.Remove(id); _deathRotation.Remove(id);
             _seenAlive.Remove(id); _enemyClips.Remove(id);
